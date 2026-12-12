@@ -298,7 +298,37 @@ function updateTraffic(dt){
     (state.mesh.userData.wheels||[]).forEach(w=>{w.mesh.rotation.x+=state.direction*state.currentSpeed*dt/.43});
   }
 }
-async function loadOSM(){const q=`[out:json][timeout:25];(way["highway"~"primary|secondary|tertiary|residential|service|unclassified"]( ${BOUNDS.s},${BOUNDS.w},${BOUNDS.n},${BOUNDS.e});way["building"]( ${BOUNDS.s},${BOUNDS.w},${BOUNDS.n},${BOUNDS.e}););out body geom;`;for(const host of ['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'])try{const res=await fetch(host,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q)});if(!res.ok)continue;const data=await res.json();let roadCount=0,buildingCount=0;for(const el of data.elements||[]){if(el.tags?.highway&&el.geometry){const pts=el.geometry.map(p=>toWorld(p.lat,p.lon));const w=el.tags.highway==='primary'?12:el.tags.highway==='secondary'?10:el.tags.highway==='tertiary'?8:6;addRoad(pts,w);roadCount++}else if(el.tags?.building&&el.geometry){addBuilding(el);buildingCount++}}if(roadCount)return {roadCount,buildingCount}}catch(e){console.warn('OSM source unavailable',e)}return {roadCount:0,buildingCount:0}}
+const OSM_CACHE_KEY='muscat-life-osm-v1',OSM_CACHE_MAX_AGE=7*24*60*60*1000;
+function buildOSMWorld(data){
+  roads.clear();buildings.clear();obstacles.length=0;roadSegments.length=0;
+  let roadCount=0,buildingCount=0;
+  for(const el of data.elements||[]){
+    if(el.tags?.highway&&el.geometry){const pts=el.geometry.map(p=>toWorld(p.lat,p.lon));const w=el.tags.highway==='primary'?12:el.tags.highway==='secondary'?10:el.tags.highway==='tertiary'?8:6;addRoad(pts,w);roadCount++}
+    else if(el.tags?.building&&el.geometry){addBuilding(el);buildingCount++}
+  }
+  return {roadCount,buildingCount};
+}
+async function loadOSM(){
+  try{
+    const cached=JSON.parse(localStorage.getItem(OSM_CACHE_KEY)||'null');
+    if(cached?.savedAt&&Date.now()-cached.savedAt<OSM_CACHE_MAX_AGE&&Array.isArray(cached.data?.elements)){
+      const result=buildOSMWorld(cached.data);if(result.roadCount)return {...result,source:'cache'};
+    }
+  }catch(error){console.info('OSM cache unavailable',error)}
+  const q=`[out:json][timeout:20];(way["highway"~"primary|secondary|tertiary|residential|service|unclassified"](${BOUNDS.s},${BOUNDS.w},${BOUNDS.n},${BOUNDS.e});way["building"](${BOUNDS.s},${BOUNDS.w},${BOUNDS.n},${BOUNDS.e}););out body geom;`;
+  for(const host of ['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter']){
+    const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),23000);
+    try{
+      const res=await fetch(host,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q),signal:controller.signal});
+      if(!res.ok)continue;
+      const data=await res.json();if(!Array.isArray(data.elements))continue;
+      const result=buildOSMWorld(data);if(!result.roadCount)continue;
+      try{localStorage.setItem(OSM_CACHE_KEY,JSON.stringify({savedAt:Date.now(),data}))}catch(error){console.info('OSM cache storage full',error)}
+      return {...result,source:'live'};
+    }catch(error){console.warn('OSM source unavailable',host,error)}finally{clearTimeout(timeout)}
+  }
+  return {roadCount:0,buildingCount:0,source:'unavailable'};
+}
 for(let z=-140;z<=140;z+=35){palm(-13,z);palm(13,z)}
 const gltf=new GLTFLoader();
 const assetRegistry={
@@ -374,8 +404,17 @@ document.querySelector('#interact').addEventListener('click',()=>{
   else if(player.position.distanceTo(car.position)<6){inCar=true;heading=car.rotation.y}
   else toast('اقترب أكثر من السيارة للدخول');
 });
+document.querySelector('#horn').addEventListener('click',()=>{
+  if(!inCar){toast('البوق يعمل أثناء القيادة فقط');return}
+  try{
+    const AudioContextClass=window.AudioContext||window.webkitAudioContext;if(!AudioContextClass)return;
+    const ctx=new AudioContextClass(),now=ctx.currentTime;
+    [392,494].forEach((frequency,i)=>{const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sawtooth';osc.frequency.value=frequency;gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.12,now+.025);gain.gain.setValueAtTime(.12,now+.22);gain.gain.exponentialRampToValueAtTime(.0001,now+.42);osc.connect(gain);gain.connect(ctx.destination);osc.start(now);osc.stop(now+.44)});
+    setTimeout(()=>ctx.close(),650);
+  }catch(error){toast('الصوت غير متاح في هذا المتصفح')}
+});
 document.querySelector('#day-night').addEventListener('click',()=>{night=!night;setVehicleLights(car,night);const c=night?0x111d2b:0x9db6c3;scene.background.setHex(c);scene.fog.color.setHex(c);sun.intensity=night ? 0.22 : 2.25;scene.children.find(o=>o.isHemisphereLight).intensity=night ? 0.35 : 1.45;document.querySelector('#day-night').textContent=night?'☾':'☼';toast(night?'الوضع الليلي':'الوضع النهاري')});
 document.querySelectorAll('[data-control]').forEach(btn=>{const key=btn.dataset.control;const down=e=>{e.preventDefault();input[key]=true;btn.classList.add('held')},up=()=>{input[key]=false;btn.classList.remove('held')};btn.addEventListener('pointerdown',down);['pointerup','pointercancel','pointerleave'].forEach(ev=>btn.addEventListener(ev,up))});
 addEventListener('keydown',e=>{const map={ArrowUp:'forward',w:'forward',ArrowDown:'back',s:'back',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',Shift:'run',' ':'jump'};if(map[e.key])input[map[e.key]]=true;if(e.key.toLowerCase()==='e')document.querySelector('#interact').click()});addEventListener('keyup',e=>{const map={ArrowUp:'forward',w:'forward',ArrowDown:'back',s:'back',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',Shift:'run',' ':'jump'};if(map[e.key])input[map[e.key]]=false});
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);frame(dt);renderer.render(scene,camera)}animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-const restored=loadGame();if(restored)toast('تم استرجاع تقدمك السابق');addEventListener('pagehide',()=>saveGame(false));document.querySelector('#world-state').textContent='تحميل بيانات الطرق والمباني';loadOSM().then(({roadCount,buildingCount})=>{const trafficCount=roadCount?spawnTraffic():0;const policeCount=roadCount?spawnPolice():0;const pedestrianCount=roadCount?spawnPedestrians():0;document.querySelector('#world-state').textContent=roadCount?`OSM · ${roadCount} طرق · ${buildingCount} مبانٍ · ${trafficCount} مركبات · ${policeCount} شرطة · ${pedestrianCount} مشاة`:'مشهد احتياطي · OSM غير متاح';if(!roadCount)toast('تعذر تحميل خريطة OSM حالياً');document.querySelector('#loading').style.opacity=0;setTimeout(()=>document.querySelector('#loading')?.remove(),550)});
+const restored=loadGame();if(restored)toast('تم استرجاع تقدمك السابق');addEventListener('pagehide',()=>saveGame(false));document.querySelector('#world-state').textContent='تحميل بيانات الطرق والمباني';loadOSM().then(({roadCount,buildingCount})=>{const trafficCount=roadCount?spawnTraffic():0;const policeCount=roadCount?spawnPolice():0;const pedestrianCount=roadCount?spawnPedestrians():0;document.querySelector('#world-state').textContent=roadCount?`OSM ${'·'} ${'${roadCount}'} طرق · ${'${buildingCount}'} مبانٍ · ${'${trafficCount}'} مركبات · ${'${policeCount}'} شرطة · ${'${pedestrianCount}'} مشاة · ${'${source==='cache'?'محفوظ':'مباشر'}'}`:'مشهد احتياطي · OSM غير متاح';if(!roadCount)toast('تعذر تحميل خريطة OSM حالياً');document.querySelector('#loading').style.opacity=0;setTimeout(()=>document.querySelector('#loading')?.remove(),550)});
