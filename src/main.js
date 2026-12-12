@@ -498,7 +498,16 @@ function updateTraffic(dt){
         if(nearB)candidates.push({segment:next,t:1,direction:-1});
       }
       if(candidates.length){
-        const choice=candidates[(i+Math.floor(performance.now()/5000))%candidates.length];
+        const incoming=segment.b.clone().sub(segment.a).normalize().multiplyScalar(state.direction);
+        let bestScore=-Infinity,choice=null;
+        candidates.forEach((candidate,index)=>{
+          const outgoing=candidate.segment.b.clone().sub(candidate.segment.a).normalize().multiplyScalar(candidate.direction);
+          const continuity=incoming.dot(outgoing);
+          const lanePenalty=candidate.segment.width<5.5?.08:0;
+          const tieBreak=((i*7+index*11)%13)*.001;
+          const score=continuity-lanePenalty+tieBreak;
+          if(score>bestScore){bestScore=score;choice=candidate}
+        });
         state.segment=choice.segment;state.t=choice.t;state.direction=choice.direction;segment=state.segment;
       }else{
         state.t=atEnd?1:0;state.direction=atEnd?-1:1;
@@ -662,7 +671,10 @@ document.querySelector('#save-game').addEventListener('click',()=>saveGame(true)
 document.querySelector('#change-vehicle').addEventListener('click',changeVehicle);
 document.querySelector('#interact').addEventListener('click',()=>{
   if(inCar&&car.position.distanceTo(repairPoint)<9){
-    playerHealth=100;document.querySelector('#health').textContent='سلامة المركبة 100%';speed=0;saveGame(false);toast('تم إصلاح المركبة بالكامل');return;
+    if(playerHealth>=100){toast('المركبة لا تحتاج إلى إصلاح');return}
+    const repairCost=25;
+    if(credits<repairCost){toast(`رصيدك غير كافٍ. الإصلاح يحتاج ${repairCost} ر.ع`);return}
+    credits-=repairCost;playerHealth=100;document.querySelector('#health').textContent='سلامة المركبة 100%';document.querySelector('#credits').textContent=`الرصيد ${credits.toLocaleString('en-US')} ر.ع`;speed=0;saveGame(false);toast(`تم الإصلاح بنجاح · ${repairCost} ر.ع`);return;
   }
   if(inCar){inCar=false;player.position.set(car.position.x+2.5,0,car.position.z);speed=0}
   else if(player.position.distanceTo(car.position)<6){inCar=true;heading=car.rotation.y}
