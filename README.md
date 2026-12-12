@@ -20,7 +20,8 @@ A mobile-first Three.js open-world driving prototype focused on South Al Mawaleh
 - Mission checkpoints snapped to the nearest loaded road segment
 - Pedestrian proximity response to the player's vehicle
 - Traffic signal phases with basic AI vehicle stopping behavior
-- Patrol vehicles, basic collision damage and repair point
+- Patrol vehicles with a basic wanted-level escalation and direct police pursuit after collisions; arrest ends the chase
+- Basic collision damage and repair point
 - Local save/restore with periodic autosave, including vehicle occupancy
 - OpenStreetMap attribution displayed in-game
 
