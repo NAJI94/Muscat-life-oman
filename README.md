@@ -23,6 +23,7 @@ A mobile-first Three.js open-world driving prototype focused on South Al Mawaleh
 - Patrol vehicles with a basic wanted-level escalation and direct police pursuit after collisions; arrest ends the chase
 - Traffic vehicles choose connected road segments using directional continuity to reduce random junction turns
 - Repair bay charges 25 virtual OMR credits and refuses repairs when the balance is insufficient
+- Garage showroom UI displays all seven vehicle choices, current selection, ownership, and virtual prices; players can buy or select owned vehicles from the showroom
 - Garage ownership and virtual-currency purchases: the starter SUV is owned; additional vehicle archetypes require credits and ownership persists in the local save
 - Basic collision damage and repair point
 - Local save/restore with periodic autosave, including vehicle occupancy
