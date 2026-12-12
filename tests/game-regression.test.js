@@ -26,3 +26,10 @@ test('save data restores vehicle occupancy and autosaves during play', () => {
   assert.match(source, /autoSaveElapsed>=20/);
   assert.match(source, /addEventListener\('pagehide',\(\)=>saveGame\(false\)\)/);
 });
+
+test('mission checkpoints award credits and persist the balance', () => {
+  assert.match(source, /credits\+=reward/);
+  assert.match(source, /reward=missionIndex===missionStops\.length-1\?500:250/);
+  assert.match(source, /credits,night,selectedVehicle/);
+  assert.match(html, /id="credits"/);
+});
