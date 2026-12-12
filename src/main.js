@@ -182,9 +182,17 @@ function updatePedestrians(dt){
     const d=npc.segment.b.clone().sub(npc.segment.a),len=Math.max(d.length(),.001);
     const p=npc.segment.a.clone().lerp(npc.segment.b,npc.t);
     const side=new THREE.Vector3(-d.z/len,0,d.x/len).multiplyScalar(npc.side*(npc.segment.width/2+2.2));
-    p.add(side);npc.person.position.set(p.x,0,p.z);
-    npc.person.rotation.y=Math.atan2(d.x*npc.direction,d.z*npc.direction);
-    animatePerson(dt,true,1,npc.person);
+    p.add(side);
+    const dx=p.x-car.position.x,dz=p.z-car.position.z,dist=Math.hypot(dx,dz);
+    let pace=1;
+    if(dist<11){
+      const strength=THREE.MathUtils.clamp((11-dist)*.48,0,4.2);
+      const inv=1/Math.max(dist,.01);p.x+=dx*inv*strength;p.z+=dz*inv*strength;
+      pace=dist<4?.35:.7;
+    }
+    npc.person.position.set(p.x,0,p.z);
+    npc.person.rotation.y=dist<8?Math.atan2(dx,dz):Math.atan2(d.x*npc.direction,d.z*npc.direction);
+    animatePerson(dt,true,pace,npc.person);
   }
 }
 function makeSUV(style='luxurySUV',bodyColor=0xe8edf0){
@@ -313,6 +321,20 @@ const missionStops=[
   {name:'أكمل الجولة',x:-110,z:430}
 ];
 let missionIndex=0;
+function snapMissionStopsToRoads(){
+  if(!roadSegments.length)return;
+  for(let i=0;i<missionStops.length;i++){
+    const stop=missionStops[i];let best=null,bestDist=Infinity;
+    for(const segment of roadSegments){
+      const dx=segment.b.x-segment.a.x,dz=segment.b.z-segment.a.z;
+      const len2=dx*dx+dz*dz;if(len2<.01)continue;
+      const t=THREE.MathUtils.clamp(((stop.x-segment.a.x)*dx+(stop.z-segment.a.z)*dz)/len2,0,1);
+      const x=segment.a.x+dx*t,z=segment.a.z+dz*t,dist=Math.hypot(x-stop.x,z-stop.z);
+      if(dist<bestDist){bestDist=dist;best={x,z}}
+    }
+    if(best){stop.x=best.x;stop.z=best.z;missionMarkers[i]?.position.set(best.x,0,best.z)}
+  }
+}
 const missionMarkers=[];
 const missionGroup=new THREE.Group();scene.add(missionGroup);
 missionStops.forEach((stop,i)=>{
@@ -616,4 +638,4 @@ document.querySelector('#day-night').addEventListener('click',()=>{night=!night;
 document.querySelectorAll('[data-control]').forEach(btn=>{const key=btn.dataset.control;const down=e=>{e.preventDefault();input[key]=true;btn.classList.add('held')},up=()=>{input[key]=false;btn.classList.remove('held')};btn.addEventListener('pointerdown',down);['pointerup','pointercancel','pointerleave'].forEach(ev=>btn.addEventListener(ev,up))});
 addEventListener('keydown',e=>{const map={ArrowUp:'forward',w:'forward',ArrowDown:'back',s:'back',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',Shift:'run',' ':'jump'};if(map[e.key])input[map[e.key]]=true;if(e.key.toLowerCase()==='e')document.querySelector('#interact').click()});addEventListener('keyup',e=>{const map={ArrowUp:'forward',w:'forward',ArrowDown:'back',s:'back',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',Shift:'run',' ':'jump'};if(map[e.key])input[map[e.key]]=false});
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);frame(dt);renderer.render(scene,camera)}animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-const restored=loadGame();if(restored)toast('تم استرجاع تقدمك السابق');addEventListener('pagehide',()=>saveGame(false));document.querySelector('#world-state').textContent='تحميل بيانات الطرق والمباني';loadOSM().then(({roadCount,buildingCount,source})=>{const junctionCount=roadCount?buildTrafficJunctions():0;const trafficCount=roadCount?spawnTraffic():0;const policeCount=roadCount?spawnPolice():0;const pedestrianCount=roadCount?spawnPedestrians():0;document.querySelector('#world-state').textContent=roadCount?`OSM · ${roadCount} طرق · ${buildingCount} مبانٍ · ${junctionCount} تقاطعات بإشارات · ${trafficCount} مركبات · ${policeCount} شرطة · ${pedestrianCount} مشاة · ${source==='cache'?'محفوظ':'مباشر'}`:'مشهد احتياطي · OSM غير متاح';if(!roadCount)toast('تعذر تحميل خريطة OSM حالياً');document.querySelector('#loading').style.opacity=0;setTimeout(()=>document.querySelector('#loading')?.remove(),550)});
+const restored=loadGame();if(restored)toast('تم استرجاع تقدمك السابق');addEventListener('pagehide',()=>saveGame(false));document.querySelector('#world-state').textContent='تحميل بيانات الطرق والمباني';loadOSM().then(({roadCount,buildingCount,source})=>{if(roadCount)snapMissionStopsToRoads();const junctionCount=roadCount?buildTrafficJunctions():0;const trafficCount=roadCount?spawnTraffic():0;const policeCount=roadCount?spawnPolice():0;const pedestrianCount=roadCount?spawnPedestrians():0;document.querySelector('#world-state').textContent=roadCount?`OSM · ${roadCount} طرق · ${buildingCount} مبانٍ · ${junctionCount} تقاطعات بإشارات · ${trafficCount} مركبات · ${policeCount} شرطة · ${pedestrianCount} مشاة · ${source==='cache'?'محفوظ':'مباشر'}`:'مشهد احتياطي · OSM غير متاح';if(!roadCount)toast('تعذر تحميل خريطة OSM حالياً');document.querySelector('#loading').style.opacity=0;setTimeout(()=>document.querySelector('#loading')?.remove(),550)});
