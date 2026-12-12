@@ -136,8 +136,36 @@ function setVehicleLights(vehicle,on){
   lights.taillights.forEach(m=>m.material.emissiveIntensity=on?1.1:.22);
   lights.beams.forEach(l=>l.intensity=on?85:0);
 }
-const player=makePerson();scene.add(player);const car=makeSUV();car.position.set(5,0,4);scene.add(car);
+const player=makePerson();scene.add(player);
+const car=makeSUV('luxurySUV',0xe8edf0);car.position.set(5,0,4);scene.add(car);
+const vehicleChoices=[
+  {style:'luxurySUV',name:'SUV فاخرة · طابع Lexus NX',asset:'lexus',color:0xe8edf0},
+  {style:'boxy4x4',name:'دفع رباعي · طابع G-Class / Patrol',asset:'gClass',color:0x17232b},
+  {style:'performanceSUV',name:'SUV رياضية · طابع Range Rover Sport',asset:'rangeRover',color:0x8d969b},
+  {style:'sportCoupe',name:'كوبيه رياضية · طابع Porsche 911',asset:'porsche911',color:0x7d2424},
+  {style:'sportCoupe',name:'كوبيه عضلية · طابع BMW M4',asset:'bmwM4',color:0x222222},
+  {style:'boxy4x4',name:'دفع رباعي كبير · طابع Land Cruiser 300',asset:'landCruiser',color:0xc3bba8},
+  {style:'sportCoupe',name:'GT رياضية · طابع Mercedes-AMG GT',asset:'amgGT',color:0x263c48}
+];
+let selectedVehicle=0;
+function changeVehicle(){
+  if(inCar){toast('انزل من السيارة أولاً لتبديل المركبة');return}
+  if(player.position.distanceTo(car.position)>12){toast('اقترب من المرآب لتبديل السيارة');return}
+  selectedVehicle=(selectedVehicle+1)%vehicleChoices.length;
+  const choice=vehicleChoices[selectedVehicle],replacement=makeSUV(choice.style,choice.color);
+  while(car.children.length){const child=car.children[0];car.remove(child);replacement.add(child)}
+  replacement.children.forEach(child=>{if(child.userData?.vehicleLights)return});
+  // Replace the persistent vehicle group contents without changing its world transform.
+  const newLights=replacement.userData.vehicleLights,newWheels=replacement.userData.wheels;
+  car.userData.vehicleLights=newLights;car.userData.wheels=newWheels;car.userData.vehicleStyle=choice.style;car.userData.hasExternalModel=false;
+  replacement.children.slice().forEach(child=>{replacement.remove(child);car.add(child)});
+  car.scale.copy(replacement.scale);setVehicleLights(car,night);
+  if(choice.asset)installVehicleAsset(car,choice.asset,{x:2.12,y:2.12,z:4.75});
+  document.querySelector('#vehicle-label').textContent=choice.name;
+  toast('تم اختيار: '+choice.name);saveGame(false);
+}
 installVehicleAsset(car,'lexus',{x:2.12,y:2.12,z:4.75});
+
 const repairPoint=new THREE.Vector3(34,0,4);
 const repairBay=new THREE.Group();
 const bayPad=new THREE.Mesh(new THREE.CylinderGeometry(7.2,7.2,.16,40),new THREE.MeshStandardMaterial({color:0x38524c,roughness:.85}));
@@ -169,7 +197,7 @@ missionStops.forEach((stop,i)=>{
 let inCar=false,speed=0,heading=0,night=false,jump=0,vertical=0,playerHealth=100,damageCooldown=0;const input={};const clock=new THREE.Clock();let toastTimer;
 const SAVE_KEY='muscat-life-oman-save-v1';
 function saveGame(showMessage=true){
-  const data={x:player.position.x,z:player.position.z,carX:car.position.x,carZ:car.position.z,carRotation:car.rotation.y,missionIndex,playerHealth,night,savedAt:Date.now()};
+  const data={x:player.position.x,z:player.position.z,carX:car.position.x,carZ:car.position.z,carRotation:car.rotation.y,missionIndex,playerHealth,night,selectedVehicle,savedAt:Date.now()};
   try{localStorage.setItem(SAVE_KEY,JSON.stringify(data));if(showMessage)toast('تم حفظ تقدمك على هذا الجهاز');return true}catch(e){if(showMessage)toast('تعذر حفظ التقدم في هذا المتصفح');return false}
 }
 function loadGame(){
@@ -184,7 +212,8 @@ function loadGame(){
     car.rotation.y=data.carRotation;heading=data.carRotation;
     missionIndex=THREE.MathUtils.clamp(Math.floor(data.missionIndex),0,missionStops.length);
     playerHealth=THREE.MathUtils.clamp(data.playerHealth,0,100);
-    night=Boolean(data.night);
+    night=Boolean(data.night);selectedVehicle=Number.isInteger(data.selectedVehicle)?THREE.MathUtils.clamp(data.selectedVehicle,0,vehicleChoices.length-1):0;
+    document.querySelector('#vehicle-label').textContent=vehicleChoices[selectedVehicle].name;
     document.querySelector('#health').textContent=`سلامة المركبة ${playerHealth}%`;
     if(night){setVehicleLights(car,true);scene.background.setHex(0x111d2b);scene.fog.color.setHex(0x111d2b);sun.intensity=.22;scene.children.find(o=>o.isHemisphereLight).intensity=.35;document.querySelector('#day-night').textContent='☾'}
     return true;
@@ -316,6 +345,7 @@ function updateMission(dt){
 function frame(dt){updateTraffic(dt);updatePolice(dt);updatePedestrians(dt);updateDamage(dt);let characterMoving=false,characterPace=1;const turn=(input.right?1:0)-(input.left?1:0);if(inCar){if(input.accelerate)speed=Math.min(25,speed+dt*9);else if(input.brake)speed=Math.max(-5,speed-dt*13);else speed*=Math.pow(.985,dt*60);heading-=turn*dt*(.72+Math.abs(speed)*.018);car.rotation.y=heading;const nx=car.position.x+Math.sin(heading)*speed*dt,nz=car.position.z+Math.cos(heading)*speed*dt;if(!blocked(nx,nz)&&!trafficBlocked(nx,nz)){car.position.x=nx;car.position.z=nz}else{if(Math.abs(speed)>4)toast('انتبه لحركة المرور');speed=0;}player.position.copy(car.position);cameraFollow(car,new THREE.Vector3(0,6.5,-12.5),dt)}else{const f=(input.forward?1:0)-(input.back?1:0),s=(input.right?1:0)-(input.left?1:0);if(f||s){characterMoving=true;characterPace=input.run?2:1;const v=new THREE.Vector3(s,0,-f).normalize(),pace=input.run?8:4.5;v.applyAxisAngle(new THREE.Vector3(0,1,0),heading);const nx=player.position.x+v.x*pace*dt,nz=player.position.z+v.z*pace*dt;if(!blocked(nx,nz)){player.position.x=nx;player.position.z=nz}player.rotation.y=Math.atan2(v.x,-v.z)}if(input.jump&&jump===0){vertical=5.2;jump=1}vertical-=13*dt;player.position.y=Math.max(0,player.position.y+vertical*dt);if(player.position.y===0){vertical=0;jump=0}cameraFollow(player,new THREE.Vector3(0,5.3,8.8),dt)}
 animatePerson(dt,characterMoving,characterPace);updateMission(dt);const near=player.position.distanceTo(car.position)<6;const atRepair=inCar&&car.position.distanceTo(repairPoint)<9;document.querySelector('#interact').textContent=atRepair?'إصلاح المركبة':inCar?'النزول من السيارة':near?'دخول السيارة':'اقترب من السيارة';document.querySelector('#speed').textContent=Math.round(Math.abs(speed)*3.6)+' km/h';document.querySelector('#mode-label').textContent=inCar?'قيادة حرة':'استكشف الموالح الجنوبية';document.querySelector('#hint').textContent=inCar?'استخدم الدعس والفرامل والتوجيه.':'تحرك واستكشف، واقترب من السيارة للدخول.'}
 document.querySelector('#save-game').addEventListener('click',()=>saveGame(true));
+document.querySelector('#change-vehicle').addEventListener('click',changeVehicle);
 document.querySelector('#interact').addEventListener('click',()=>{
   if(inCar&&car.position.distanceTo(repairPoint)<9){
     playerHealth=100;document.querySelector('#health').textContent='سلامة المركبة 100%';speed=0;saveGame(false);toast('تم إصلاح المركبة بالكامل');return;
