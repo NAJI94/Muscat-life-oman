@@ -675,7 +675,8 @@ function updateMission(dt){
   const actor=inCar?car:player;
   const stop=missionStops[missionIndex];
   missionMarkers.forEach((m,i)=>{m.visible=i===missionIndex;if(i===missionIndex){m.rotation.y+=dt*.55;const pulse=1+Math.sin(performance.now()*.003)*.06;m.scale.setScalar(pulse)}});
-  if(!stop){document.querySelector('#objective').textContent='اكتملت الجولة التجريبية';return}
+  if(!stop){document.querySelector('#objective').textContent='اكتملت الجولة التجريبية · يمكنك إعادة اللعب';document.querySelector('#restart-mission').hidden=false;return}
+  document.querySelector('#restart-mission').hidden=true;
   const distance=Math.hypot(actor.position.x-stop.x,actor.position.z-stop.z);
   document.querySelector('#objective').textContent=`الهدف ${missionIndex+1}/${missionStops.length}: ${stop.name} · ${Math.round(distance)} م`;
   if(distance<9){
@@ -696,6 +697,12 @@ document.addEventListener('visibilitychange',()=>{
   }
 });
 document.querySelector('#save-game').addEventListener('click',()=>saveGame(true));
+document.querySelector('#restart-mission').addEventListener('click',()=>{
+  missionIndex=0;missionMarkers.forEach((marker,index)=>{marker.visible=index===0;marker.scale.setScalar(1)});
+  document.querySelector('#restart-mission').hidden=true;
+  document.querySelector('#objective').textContent='الهدف 1/3: نقطة البداية';
+  saveGame(false);toast('بدأت جولة استكشاف جديدة');
+});
 document.querySelector('#change-vehicle').addEventListener('click',changeVehicle);
 document.querySelector('#close-garage').addEventListener('click',()=>{document.querySelector('#garage-modal').hidden=true});
 document.querySelector('#garage-modal').addEventListener('click',event=>{if(event.target.id==='garage-modal')event.currentTarget.hidden=true});
