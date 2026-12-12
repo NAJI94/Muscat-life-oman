@@ -344,7 +344,7 @@ function updatePolice(dt){
 }
 function updateTraffic(dt){
   for(let i=0;i<trafficCars.length;i++){
-    const state=trafficCars[i],segment=state.segment;
+    const state=trafficCars[i];let segment=state.segment;
     let targetSpeed=state.cruiseSpeed||state.speed;
     for(let j=0;j<trafficCars.length;j++){
       if(i===j)continue;
@@ -355,11 +355,25 @@ function updateTraffic(dt){
     }
     state.currentSpeed=THREE.MathUtils.damp(state.currentSpeed??state.speed,targetSpeed,3.2,dt);
     state.t+=state.direction*state.currentSpeed*dt/segment.length;
-    if(state.t>1){state.t=1;state.direction=-1}
-    if(state.t<0){state.t=0;state.direction=1}
-    const p=segment.a.clone().lerp(segment.b,state.t);
-    const d=segment.b.clone().sub(segment.a);
-    // Keep vehicles on the correct side of the road (right-hand traffic).
+    // At a mapped road endpoint, continue onto a connected OSM segment instead of reversing.
+    if(state.t>1||state.t<0){
+      const atEnd=state.t>1,node=atEnd?segment.b:segment.a;
+      const candidates=[];
+      for(const next of roadSegments){
+        if(next===segment||next.length<8)continue;
+        const nearA=next.a.distanceTo(node)<4.5,nearB=next.b.distanceTo(node)<4.5;
+        if(nearA)candidates.push({segment:next,t:0,direction:1});
+        if(nearB)candidates.push({segment:next,t:1,direction:-1});
+      }
+      if(candidates.length){
+        const choice=candidates[(i+Math.floor(performance.now()/5000))%candidates.length];
+        state.segment=choice.segment;state.t=choice.t;state.direction=choice.direction;segment=state.segment;
+      }else{
+        state.t=atEnd?1:0;state.direction=atEnd?-1:1;
+      }
+    }
+    const p=segment.a.clone().lerp(segment.b,state.t),d=segment.b.clone().sub(segment.a);
+    // Right-hand traffic: offset each direction into its own lane.
     const laneOffset=Math.min(1.65,segment.width*.22);
     p.x+=(d.x/segment.length)*state.direction*laneOffset;
     p.z+=(-d.z/segment.length)*state.direction*laneOffset;
