@@ -96,3 +96,15 @@ test('completed exploration route can be replayed without clearing vehicle owner
   assert.match(source, /missionIndex=0;missionMarkers\.forEach/);
   assert.match(source, /saveGame\(false\);toast\('بدأت جولة استكشاف جديدة'\)/);
 });
+
+test('passenger delivery mission has pickup, drop-off, one-time reward, and saved state', () => {
+  assert.match(html, /id="delivery-mission"/);
+  assert.match(html, /id="delivery-status"/);
+  assert.match(source, /let deliveryState='idle'/);
+  assert.match(source, /deliveryState='pickup'/);
+  assert.match(source, /deliveryState='dropoff'/);
+  assert.match(source, /deliveryState='completed';credits\+=350/);
+  assert.match(source, /version:5,ownedVehicles,deliveryState/);
+  assert.match(source, /deliveryState=\['idle','pickup','dropoff','completed'\]\.includes\(data\.deliveryState\)/);
+  assert.match(source, /updateDeliveryMission\(dt\)/);
+});
