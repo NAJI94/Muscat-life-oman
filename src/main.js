@@ -285,6 +285,8 @@ const vehicleChoices=[
   {style:'sportCoupe',name:'GT رياضية · طابع Mercedes-AMG GT',asset:'amgGT',color:0x263c48}
 ];
 let selectedVehicle=0;
+const vehiclePrices=[0,500,750,900,1000,850,1200];
+let ownedVehicles=[0];
 function applyVehicleChoice(index,notify=false){
   selectedVehicle=THREE.MathUtils.clamp(index,0,vehicleChoices.length-1);
   const choice=vehicleChoices[selectedVehicle],replacement=makeSUV(choice.style,choice.color);
@@ -303,7 +305,14 @@ function applyVehicleChoice(index,notify=false){
 function changeVehicle(){
   if(inCar){toast('انزل من السيارة أولاً لتبديل المركبة');return}
   if(player.position.distanceTo(car.position)>12){toast('اقترب من المرآب لتبديل السيارة');return}
-  applyVehicleChoice((selectedVehicle+1)%vehicleChoices.length,true);
+  const next=(selectedVehicle+1)%vehicleChoices.length,choice=vehicleChoices[next],price=vehiclePrices[next];
+  if(!ownedVehicles.includes(next)){
+    if(credits<price){toast(`هذه المركبة غير مملوكة · السعر ${price} ر.ع`);return}
+    credits-=price;ownedVehicles.push(next);
+    document.querySelector('#credits').textContent=`الرصيد ${credits.toLocaleString('en-US')} ر.ع`;
+    toast(`تم شراء المركبة · ${price} ر.ع`);
+  }
+  applyVehicleChoice(next,true);
 }
 installVehicleAsset(car,'lexus',{x:2.12,y:2.12,z:4.75});
 
@@ -352,7 +361,7 @@ missionStops.forEach((stop,i)=>{
 let inCar=false,speed=0,heading=0,night=false,jump=0,vertical=0,playerHealth=100,credits=0,damageCooldown=0,autoSaveElapsed=0,wantedLevel=0,wantedTimer=0,policeArrestCooldown=0;const input={};const clock=new THREE.Clock();let toastTimer;
 const SAVE_KEY='muscat-life-oman-save-v1';
 function saveGame(showMessage=true){
-  const data={version:3,x:player.position.x,z:player.position.z,playerRotation:player.rotation.y,carX:car.position.x,carZ:car.position.z,carRotation:car.rotation.y,inCar,missionIndex,playerHealth,credits,night,selectedVehicle,savedAt:Date.now()};
+  const data={version:4,ownedVehicles,x:player.position.x,z:player.position.z,playerRotation:player.rotation.y,carX:car.position.x,carZ:car.position.z,carRotation:car.rotation.y,inCar,missionIndex,playerHealth,credits,night,selectedVehicle,savedAt:Date.now()};
   try{localStorage.setItem(SAVE_KEY,JSON.stringify(data));if(showMessage)toast('تم حفظ تقدمك على هذا الجهاز');return true}catch(e){if(showMessage)toast('تعذر حفظ التقدم في هذا المتصفح');return false}
 }
 function loadGame(){
@@ -370,6 +379,9 @@ function loadGame(){
     missionIndex=THREE.MathUtils.clamp(Math.floor(data.missionIndex),0,missionStops.length);
     playerHealth=THREE.MathUtils.clamp(data.playerHealth,0,100);
     credits=Number.isFinite(data.credits)?Math.max(0,Math.floor(data.credits)):0;
+    ownedVehicles=Array.isArray(data.ownedVehicles)?[...new Set(data.ownedVehicles.filter(i=>Number.isInteger(i)&&i>=0&&i<vehicleChoices.length))]:[0];
+    if(!ownedVehicles.includes(0))ownedVehicles.unshift(0);
+    if(!ownedVehicles.includes(selectedVehicle))selectedVehicle=0;
     document.querySelector('#credits').textContent=`الرصيد ${credits.toLocaleString('en-US')} ر.ع`;
     night=Boolean(data.night);selectedVehicle=Number.isInteger(data.selectedVehicle)?THREE.MathUtils.clamp(data.selectedVehicle,0,vehicleChoices.length-1):0;
     applyVehicleChoice(selectedVehicle,false);
