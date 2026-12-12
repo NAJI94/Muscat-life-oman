@@ -39,3 +39,7 @@
 @media(max-width:420px){.garage-dialog{padding:12px}.garage-list{gap:7px}.garage-card{padding:9px}.garage-card b{font-size:10px}}
 
 .restart-mission{display:block;margin-top:8px;padding:8px 12px;background:#b78348;color:#172128;border:0;font-size:10px;pointer-events:auto}
+
+.delivery-mission{display:block;margin-top:7px;padding:8px 10px;background:#29434a;color:#f4dfb9;border:1px solid #d3a15f77;font-size:10px;pointer-events:auto}
+.delivery-mission:disabled{opacity:.65;background:#33444a;color:#d0d8d6}
+.delivery-status{display:block;margin-top:5px;color:#b9c9c8;font-size:9px}
