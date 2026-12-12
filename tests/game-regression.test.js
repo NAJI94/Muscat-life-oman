@@ -78,3 +78,14 @@ test('garage requires virtual credits to purchase unowned vehicles', () => {
   assert.match(source, /ownedVehicles,x:player\.position\.x/);
   assert.match(source, /ownedVehicles=Array\.isArray\(data\.ownedVehicles\)/);
 });
+
+test('garage showroom lists ownership, prices, and supports selecting purchased vehicles', () => {
+  assert.match(html, /id="garage-modal"/);
+  assert.match(html, /id="garage-list"/);
+  assert.match(html, /id="close-garage"/);
+  assert.match(source, /function renderGarage\(\)/);
+  assert.match(source, /owned\?['"]المركبة الحالية['"]:owned\?['"]مملوكة لك['"]/);
+  assert.match(source, /credits-=price;ownedVehicles\.push\(index\)/);
+  assert.match(source, /applyVehicleChoice\(index,true\);renderGarage\(\)/);
+  assert.match(source, /document\.querySelector\('#garage-modal'\)\.hidden=false/);
+});
