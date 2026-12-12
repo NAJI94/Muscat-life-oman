@@ -21,6 +21,8 @@ A mobile-first Three.js open-world driving prototype focused on South Al Mawaleh
 - Pedestrian proximity response to the player's vehicle
 - Traffic signal phases with basic AI vehicle stopping behavior and player-car red-light stopping
 - Patrol vehicles with a basic wanted-level escalation and direct police pursuit after collisions; arrest ends the chase
+- Traffic vehicles choose connected road segments using directional continuity to reduce random junction turns
+- Repair bay charges 25 virtual OMR credits and refuses repairs when the balance is insufficient
 - Basic collision damage and repair point
 - Local save/restore with periodic autosave, including vehicle occupancy
 - OpenStreetMap attribution displayed in-game
