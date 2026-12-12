@@ -55,3 +55,16 @@ test('player vehicle evaluates nearby red junction signals before advancing', ()
   assert.match(source, /redDistance=playerRedLightDistance\(car\.position,travelDirection\)/);
   assert.match(source, /if\(redDistance<3\.15\)speed=0/);
 });
+
+test('traffic selects connected road segments by directional continuity', () => {
+  assert.match(source, /const incoming=segment\.b\.clone\(\)\.sub\(segment\.a\)\.normalize\(\)\.multiplyScalar\(state\.direction\)/);
+  assert.match(source, /const continuity=incoming\.dot\(outgoing\)/);
+  assert.match(source, /if\(score>bestScore\)\{bestScore=score;choice=candidate\}/);
+});
+
+test('repair bay charges virtual credits and prevents unaffordable repairs', () => {
+  assert.match(source, /const repairCost=25/);
+  assert.match(source, /if\(credits<repairCost\)/);
+  assert.match(source, /credits-=repairCost;playerHealth=100/);
+  assert.match(source, /المركبة لا تحتاج إلى إصلاح/);
+});
