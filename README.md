@@ -1,11 +1,36 @@
-# MUSCAT LIFE — South Al Mawaleh (prototype)
+# MUSCAT LIFE — OMAN EDITION
 
-A browser-based Three.js prototype for mobile Safari.
+A mobile-first Three.js open-world driving prototype focused on South Al Mawaleh, Muscat.
 
-## Run
-Open the GitHub Pages URL after enabling Pages with **GitHub Actions** as the build and deployment source.
+## Run locally
+- Node.js 20+
+- `npm install`
+- `npm run dev`
+- Production validation: `npm run build`
 
-## Prototype limitations
-- Uses Three.js from jsDelivr and attempts to fetch road geometry from OpenStreetMap Overpass at runtime.
-- Buildings and the player/SUV are procedural placeholder meshes, not production-grade 3D assets or photogrammetry.
-- This is an early playable prototype, not a finished GTA-scale game.
+## Current build
+- Vite + Three.js
+- Fullscreen mobile-first UI, touch controls and keyboard fallback
+- Third-person walking, running, jumping, enter/exit interaction and basic vehicle motion
+- Day/night lighting switch
+- OpenStreetMap Overpass query for roads and building footprints in a bounded South Al Mawaleh area
+- Procedural blockout building, palm and vehicle stand-ins
+- Basic collision bounds around generated buildings
+- OpenStreetMap attribution displayed in-game
+
+## Important limitations — not a final release
+This branch is a playable technical foundation, not a finished commercial-quality game.
+- The Omani character and white SUV are procedural placeholders. They are not rigged production character/vehicle assets.
+- The white SUV is not an authentic Lexus NX 350 2024 model. Do not advertise it as one.
+- Requested branded vehicle models (G-Class, Range Rover Sport, Porsche 911, BMW M4, Nissan Patrol, Land Cruiser 300, AMG GT) have not been integrated.
+- Buildings are low-detail blockout volumes, not photorealistic architecture.
+- There is no full traffic AI, police, mission campaign, save/profile system, audio design, robust vehicle physics or damage system.
+- Runtime map loading depends on third-party Overpass availability and may fail or be rate-limited. A production deployment should use a properly attributed local OSM extract/tile strategy.
+- The project has passed the GitHub Actions production build, but has not yet been physically tested on iPhone Safari.
+
+## Data and asset licensing
+- Map data © OpenStreetMap contributors, ODbL: https://www.openstreetmap.org/copyright
+- See [ASSET_REGISTER.md](./ASSET_REGISTER.md). Individual downloadable assets must be checked for exact license, attribution and redistribution rights before inclusion.
+
+## Release policy
+Do not merge this branch into `main` or call it the final game until production-grade assets, gameplay systems, device testing, performance testing and license checks are complete.
