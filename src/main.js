@@ -137,6 +137,7 @@ function setVehicleLights(vehicle,on){
   lights.beams.forEach(l=>l.intensity=on?85:0);
 }
 const player=makePerson();scene.add(player);const car=makeSUV();car.position.set(5,0,4);scene.add(car);
+installVehicleAsset(car,'lexus',{x:2.12,y:2.12,z:4.75});
 const repairPoint=new THREE.Vector3(34,0,4);
 const repairBay=new THREE.Group();
 const bayPad=new THREE.Mesh(new THREE.CylinderGeometry(7.2,7.2,.16,40),new THREE.MeshStandardMaterial({color:0x38524c,roughness:.85}));
@@ -256,8 +257,40 @@ function updateTraffic(dt){
 }
 async function loadOSM(){const q=`[out:json][timeout:25];(way["highway"~"primary|secondary|tertiary|residential|service|unclassified"]( ${BOUNDS.s},${BOUNDS.w},${BOUNDS.n},${BOUNDS.e});way["building"]( ${BOUNDS.s},${BOUNDS.w},${BOUNDS.n},${BOUNDS.e}););out body geom;`;for(const host of ['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'])try{const res=await fetch(host,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q)});if(!res.ok)continue;const data=await res.json();let roadCount=0,buildingCount=0;for(const el of data.elements||[]){if(el.tags?.highway&&el.geometry){const pts=el.geometry.map(p=>toWorld(p.lat,p.lon));const w=el.tags.highway==='primary'?12:el.tags.highway==='secondary'?10:el.tags.highway==='tertiary'?8:6;addRoad(pts,w);roadCount++}else if(el.tags?.building&&el.geometry){addBuilding(el);buildingCount++}}if(roadCount)return {roadCount,buildingCount}}catch(e){console.warn('OSM source unavailable',e)}return {roadCount:0,buildingCount:0}}
 for(let z=-140;z<=140;z+=35){palm(-13,z);palm(13,z)}
-const gltf=new GLTFLoader();const assetRegistry={player:'/assets/models/omani-character.glb',lexus:'/assets/models/lexus-nx-350-2024.glb',trafficSUV:'/assets/models/city-suv.glb'};
-async function loadOptionalAsset(key){try{const gltfScene=await gltf.loadAsync(assetRegistry[key]);return gltfScene.scene}catch{return null}}
+const gltf=new GLTFLoader();
+const assetRegistry={
+  player:'/assets/models/omani-character.glb',
+  lexus:'/assets/models/lexus-nx-350-2024.glb',
+  gClass:'/assets/models/mercedes-g-class.glb',
+  rangeRover:'/assets/models/range-rover-sport.glb',
+  porsche911:'/assets/models/porsche-911.glb',
+  bmwM4:'/assets/models/bmw-m4.glb',
+  patrol:'/assets/models/nissan-patrol.glb',
+  landCruiser:'/assets/models/land-cruiser-300.glb',
+  amgGT:'/assets/models/mercedes-amg-gt.glb',
+  trafficSUV:'/assets/models/city-suv.glb'
+};
+async function loadOptionalAsset(key){
+  const url=assetRegistry[key];if(!url)return null;
+  try{const result=await gltf.loadAsync(url);return result.scene}catch(error){console.info('Optional licensed model not installed yet:',key);return null}
+}
+function fitVehicleModel(model,vehicle,target={x:2.1,y:2.15,z:4.8}){
+  model.updateMatrixWorld(true);
+  const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
+  if(!Number.isFinite(size.x)||size.x<.01||size.y<.01||size.z<.01)return false;
+  const scale=Math.min(target.x/size.x,target.y/size.y,target.z/size.z);
+  model.scale.multiplyScalar(scale);
+  model.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);
+  model.traverse(node=>{if(node.isMesh){node.castShadow=true;node.receiveShadow=true;if(node.material){for(const mat of (Array.isArray(node.material)?node.material:[node.material])){if(mat.map)mat.map.colorSpace=THREE.SRGBColorSpace;mat.needsUpdate=true}}}});
+  const keep=new Set([...(vehicle.userData.vehicleLights?.headlights||[]),...(vehicle.userData.vehicleLights?.taillights||[]),...(vehicle.userData.vehicleLights?.beams||[])]);
+  vehicle.children.forEach(child=>{if(!keep.has(child)&&!keep.has(child.target))child.visible=false});
+  model.name='licensed-vehicle-model';vehicle.add(model);vehicle.userData.hasExternalModel=true;return true;
+}
+async function installVehicleAsset(vehicle,key,target){
+  const model=await loadOptionalAsset(key);if(!model)return false;
+  const installed=fitVehicleModel(model,vehicle,target);if(installed)toast('تم تحميل موديل المركبة');return installed;
+}
+
 const followTarget=new THREE.Vector3(),desiredCamera=new THREE.Vector3();let dragX=null;renderer.domElement.addEventListener('pointerdown',e=>{dragX=e.clientX});renderer.domElement.addEventListener('pointermove',e=>{if(dragX!==null){const dx=e.clientX-dragX;dragX=e.clientX;heading-=dx*.004;if(!inCar)player.rotation.y=heading;else car.rotation.y=heading}});renderer.domElement.addEventListener('pointerup',()=>dragX=null);renderer.domElement.addEventListener('pointercancel',()=>dragX=null);
 function cameraFollow(target,offset,dt){const off=offset.clone().applyAxisAngle(new THREE.Vector3(0,1,0),target.rotation.y);desiredCamera.copy(target.position).add(off);camera.position.lerp(desiredCamera,1-Math.pow(.001,dt));followTarget.copy(target.position);followTarget.y+=1.15;camera.lookAt(followTarget)}
 function blocked(x,z){return obstacles.some(o=>x>o.minX&&x<o.maxX&&z>o.minZ&&z<o.maxZ)}
