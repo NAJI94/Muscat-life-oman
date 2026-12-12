@@ -153,9 +153,11 @@ function changeVehicle(){
   if(player.position.distanceTo(car.position)>12){toast('اقترب من المرآب لتبديل السيارة');return}
   selectedVehicle=(selectedVehicle+1)%vehicleChoices.length;
   const choice=vehicleChoices[selectedVehicle],replacement=makeSUV(choice.style,choice.color);
-  while(car.children.length){const child=car.children[0];car.remove(child);replacement.add(child)}
-  replacement.children.forEach(child=>{if(child.userData?.vehicleLights)return});
-  // Replace the persistent vehicle group contents without changing its world transform.
+  // Replace only the visual children; keep the persistent car Group and its world transform.
+  while(car.children.length){
+    const child=car.children[0];car.remove(child);
+    child.traverse?.(node=>{if(node.geometry)node.geometry.dispose();if(node.material){for(const mat of (Array.isArray(node.material)?node.material:[node.material]))mat.dispose?.()}});
+  }
   const newLights=replacement.userData.vehicleLights,newWheels=replacement.userData.wheels;
   car.userData.vehicleLights=newLights;car.userData.wheels=newWheels;car.userData.vehicleStyle=choice.style;car.userData.hasExternalModel=false;
   replacement.children.slice().forEach(child=>{replacement.remove(child);car.add(child)});
