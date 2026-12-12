@@ -59,7 +59,7 @@ function loadGame(){
     return true;
   }catch{return false}
 }
-const el=document.querySelector('#toast');el.textContent=msg;el.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.opacity=0,1900)}
+function toast(msg){const el=document.querySelector('#toast');el.textContent=msg;el.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.opacity=0,1900)}
 function spawnTraffic(){
   const candidates=roadSegments.filter(r=>r.length>45&&r.length<360);
   if(!candidates.length)return 0;
