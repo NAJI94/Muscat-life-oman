@@ -302,17 +302,33 @@ function applyVehicleChoice(index,notify=false){
   document.querySelector('#vehicle-label').textContent=choice.name;
   if(notify){toast('تم اختيار: '+choice.name);saveGame(false)}
 }
+function renderGarage(){
+  const list=document.querySelector('#garage-list');
+  list.innerHTML='';
+  vehicleChoices.forEach((choice,index)=>{
+    const owned=ownedVehicles.includes(index),selected=selectedVehicle===index,price=vehiclePrices[index];
+    const card=document.createElement('article');card.className='garage-card'+(selected?' selected':'');
+    const title=document.createElement('b');title.textContent=choice.name;
+    const status=document.createElement('span');status.textContent=selected?'المركبة الحالية':owned?'مملوكة لك':`السعر: ${price.toLocaleString('en-US')} ر.ع`;
+    const action=document.createElement('button');action.type='button';
+    action.textContent=selected?'مستخدمة':owned?'اختيار المركبة':credits>=price?'شراء المركبة':'رصيد غير كافٍ';
+    action.disabled=selected||(!owned&&credits<price);
+    action.addEventListener('click',()=>{
+      if(!owned){
+        if(credits<price){toast('رصيدك غير كافٍ لشراء هذه المركبة');return}
+        credits-=price;ownedVehicles.push(index);
+        document.querySelector('#credits').textContent=`الرصيد ${credits.toLocaleString('en-US')} ر.ع`;
+        toast(`تم شراء ${choice.name} · ${price} ر.ع`);
+      }
+      applyVehicleChoice(index,true);renderGarage();
+    });
+    card.append(title,status,action);list.append(card);
+  });
+}
 function changeVehicle(){
-  if(inCar){toast('انزل من السيارة أولاً لتبديل المركبة');return}
-  if(player.position.distanceTo(car.position)>12){toast('اقترب من المرآب لتبديل السيارة');return}
-  const next=(selectedVehicle+1)%vehicleChoices.length,choice=vehicleChoices[next],price=vehiclePrices[next];
-  if(!ownedVehicles.includes(next)){
-    if(credits<price){toast(`هذه المركبة غير مملوكة · السعر ${price} ر.ع`);return}
-    credits-=price;ownedVehicles.push(next);
-    document.querySelector('#credits').textContent=`الرصيد ${credits.toLocaleString('en-US')} ر.ع`;
-    toast(`تم شراء المركبة · ${price} ر.ع`);
-  }
-  applyVehicleChoice(next,true);
+  if(inCar){toast('انزل من السيارة أولاً لزيارة المرآب');return}
+  if(player.position.distanceTo(car.position)>12){toast('اقترب من السيارة لفتح المرآب');return}
+  renderGarage();document.querySelector('#garage-modal').hidden=false;
 }
 installVehicleAsset(car,'lexus',{x:2.12,y:2.12,z:4.75});
 
@@ -681,6 +697,8 @@ document.addEventListener('visibilitychange',()=>{
 });
 document.querySelector('#save-game').addEventListener('click',()=>saveGame(true));
 document.querySelector('#change-vehicle').addEventListener('click',changeVehicle);
+document.querySelector('#close-garage').addEventListener('click',()=>{document.querySelector('#garage-modal').hidden=true});
+document.querySelector('#garage-modal').addEventListener('click',event=>{if(event.target.id==='garage-modal')event.currentTarget.hidden=true});
 document.querySelector('#interact').addEventListener('click',()=>{
   if(inCar&&car.position.distanceTo(repairPoint)<9){
     if(playerHealth>=100){toast('المركبة لا تحتاج إلى إصلاح');return}
