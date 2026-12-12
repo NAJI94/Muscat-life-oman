@@ -36,7 +36,30 @@ missionStops.forEach((stop,i)=>{
   beam.position.y=4.7;marker.add(beam);marker.position.set(stop.x,0,stop.z);marker.visible=i===0;missionGroup.add(marker);missionMarkers.push(marker);
 });
 let inCar=false,speed=0,heading=0,night=false,jump=0,vertical=0,playerHealth=100,damageCooldown=0;const input={};const clock=new THREE.Clock();let toastTimer;
-function toast(msg){const el=document.querySelector('#toast');el.textContent=msg;el.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.opacity=0,1900)}
+const SAVE_KEY='muscat-life-oman-save-v1';
+function saveGame(showMessage=true){
+  const data={x:player.position.x,z:player.position.z,carX:car.position.x,carZ:car.position.z,carRotation:car.rotation.y,missionIndex,playerHealth,night,savedAt:Date.now()};
+  try{localStorage.setItem(SAVE_KEY,JSON.stringify(data));if(showMessage)toast('تم حفظ تقدمك على هذا الجهاز');return true}catch(e){if(showMessage)toast('تعذر حفظ التقدم في هذا المتصفح');return false}
+}
+function loadGame(){
+  try{
+    const raw=localStorage.getItem(SAVE_KEY);if(!raw)return false;
+    const data=JSON.parse(raw);
+    if(!data||typeof data!=='object')return false;
+    const nums=['x','z','carX','carZ','carRotation','missionIndex','playerHealth'];
+    if(nums.some(k=>!Number.isFinite(data[k])))return false;
+    player.position.set(THREE.MathUtils.clamp(data.x,-700,700),0,THREE.MathUtils.clamp(data.z,-700,700));
+    car.position.set(THREE.MathUtils.clamp(data.carX,-700,700),0,THREE.MathUtils.clamp(data.carZ,-700,700));
+    car.rotation.y=data.carRotation;heading=data.carRotation;
+    missionIndex=THREE.MathUtils.clamp(Math.floor(data.missionIndex),0,missionStops.length);
+    playerHealth=THREE.MathUtils.clamp(data.playerHealth,0,100);
+    night=Boolean(data.night);
+    document.querySelector('#health').textContent=`سلامة المركبة ${playerHealth}%`;
+    if(night){scene.background.setHex(0x111d2b);scene.fog.color.setHex(0x111d2b);sun.intensity=.22;scene.children.find(o=>o.isHemisphereLight).intensity=.35;document.querySelector('#day-night').textContent='☾'}
+    return true;
+  }catch{return false}
+}
+const el=document.querySelector('#toast');el.textContent=msg;el.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.opacity=0,1900)}
 function spawnTraffic(){
   const candidates=roadSegments.filter(r=>r.length>45&&r.length<360);
   if(!candidates.length)return 0;
@@ -125,13 +148,14 @@ function updateMission(dt){
   if(!stop){document.querySelector('#objective').textContent='اكتملت الجولة التجريبية';return}
   const distance=Math.hypot(actor.position.x-stop.x,actor.position.z-stop.z);
   document.querySelector('#objective').textContent=`الهدف ${missionIndex+1}/${missionStops.length}: ${stop.name} · ${Math.round(distance)} م`;
-  if(distance<9){missionIndex++;toast(missionIndex===missionStops.length?'أحسنت! أكملت الجولة التجريبية':'تم الوصول إلى النقطة التالية');}
+  if(distance<9){missionIndex++;saveGame(false);toast(missionIndex===missionStops.length?'أحسنت! أكملت الجولة التجريبية':'تم الوصول إلى النقطة التالية');}
 }
 function frame(dt){updateTraffic(dt);updatePolice(dt);updateDamage(dt);const turn=(input.right?1:0)-(input.left?1:0);if(inCar){if(input.accelerate)speed=Math.min(25,speed+dt*9);else if(input.brake)speed=Math.max(-5,speed-dt*13);else speed*=Math.pow(.985,dt*60);heading-=turn*dt*(.72+Math.abs(speed)*.018);car.rotation.y=heading;const nx=car.position.x+Math.sin(heading)*speed*dt,nz=car.position.z+Math.cos(heading)*speed*dt;if(!blocked(nx,nz)&&!trafficBlocked(nx,nz)){car.position.x=nx;car.position.z=nz}else{if(Math.abs(speed)>4)toast('انتبه لحركة المرور');speed=0;}player.position.copy(car.position);cameraFollow(car,new THREE.Vector3(0,6.5,-12.5),dt)}else{const f=(input.forward?1:0)-(input.back?1:0),s=(input.right?1:0)-(input.left?1:0);if(f||s){const v=new THREE.Vector3(s,0,-f).normalize(),pace=input.run?8:4.5;v.applyAxisAngle(new THREE.Vector3(0,1,0),heading);const nx=player.position.x+v.x*pace*dt,nz=player.position.z+v.z*pace*dt;if(!blocked(nx,nz)){player.position.x=nx;player.position.z=nz}player.rotation.y=Math.atan2(v.x,-v.z)}if(input.jump&&jump===0){vertical=5.2;jump=1}vertical-=13*dt;player.position.y=Math.max(0,player.position.y+vertical*dt);if(player.position.y===0){vertical=0;jump=0}cameraFollow(player,new THREE.Vector3(0,5.3,8.8),dt)}
 updateMission(dt);const near=player.position.distanceTo(car.position)<6;document.querySelector('#interact').textContent=inCar?'النزول من السيارة':near?'دخول السيارة':'اقترب من السيارة';document.querySelector('#speed').textContent=Math.round(Math.abs(speed)*3.6)+' km/h';document.querySelector('#mode-label').textContent=inCar?'قيادة حرة':'استكشف الموالح الجنوبية';document.querySelector('#hint').textContent=inCar?'استخدم الدعس والفرامل والتوجيه.':'تحرك واستكشف، واقترب من السيارة للدخول.'}
+document.querySelector('#save-game').addEventListener('click',()=>saveGame(true));
 document.querySelector('#interact').addEventListener('click',()=>{if(inCar){inCar=false;player.position.set(car.position.x+2.5,0,car.position.z);speed=0}else if(player.position.distanceTo(car.position)<6){inCar=true;heading=car.rotation.y}else toast('اقترب أكثر من السيارة للدخول')});
 document.querySelector('#day-night').addEventListener('click',()=>{night=!night;const c=night?0x111d2b:0x9db6c3;scene.background.setHex(c);scene.fog.color.setHex(c);sun.intensity=night ? 0.22 : 2.25;scene.children.find(o=>o.isHemisphereLight).intensity=night ? 0.35 : 1.45;document.querySelector('#day-night').textContent=night?'☾':'☼';toast(night?'الوضع الليلي':'الوضع النهاري')});
 document.querySelectorAll('[data-control]').forEach(btn=>{const key=btn.dataset.control;const down=e=>{e.preventDefault();input[key]=true;btn.classList.add('held')},up=()=>{input[key]=false;btn.classList.remove('held')};btn.addEventListener('pointerdown',down);['pointerup','pointercancel','pointerleave'].forEach(ev=>btn.addEventListener(ev,up))});
 addEventListener('keydown',e=>{const map={ArrowUp:'forward',w:'forward',ArrowDown:'back',s:'back',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',Shift:'run',' ':'jump'};if(map[e.key])input[map[e.key]]=true;if(e.key.toLowerCase()==='e')document.querySelector('#interact').click()});addEventListener('keyup',e=>{const map={ArrowUp:'forward',w:'forward',ArrowDown:'back',s:'back',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',Shift:'run',' ':'jump'};if(map[e.key])input[map[e.key]]=false});
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);frame(dt);renderer.render(scene,camera)}animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-document.querySelector('#world-state').textContent='تحميل بيانات الطرق والمباني';loadOSM().then(({roadCount,buildingCount})=>{const trafficCount=roadCount?spawnTraffic():0;const policeCount=roadCount?spawnPolice():0;document.querySelector('#world-state').textContent=roadCount?`OSM · ${roadCount} طرق · ${buildingCount} مبانٍ · ${trafficCount} مركبات · ${policeCount} شرطة`:'مشهد احتياطي · OSM غير متاح';if(!roadCount)toast('تعذر تحميل خريطة OSM حالياً');document.querySelector('#loading').style.opacity=0;setTimeout(()=>document.querySelector('#loading')?.remove(),550)});
+const restored=loadGame();if(restored)toast('تم استرجاع تقدمك السابق');addEventListener('pagehide',()=>saveGame(false));document.querySelector('#world-state').textContent='تحميل بيانات الطرق والمباني';loadOSM().then(({roadCount,buildingCount})=>{const trafficCount=roadCount?spawnTraffic():0;const policeCount=roadCount?spawnPolice():0;document.querySelector('#world-state').textContent=roadCount?`OSM · ${roadCount} طرق · ${buildingCount} مبانٍ · ${trafficCount} مركبات · ${policeCount} شرطة`:'مشهد احتياطي · OSM غير متاح';if(!roadCount)toast('تعذر تحميل خريطة OSM حالياً');document.querySelector('#loading').style.opacity=0;setTimeout(()=>document.querySelector('#loading')?.remove(),550)});
