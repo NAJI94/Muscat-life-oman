@@ -10,3 +10,5 @@
 .objective{display:block;margin-top:7px;padding-top:6px;border-top:1px solid #ffffff24;color:#f0c98e;font-size:10px;font-weight:600}
 
 .health{display:block;margin-top:3px;font-size:9px;color:#d9c39e}
+
+.save-action{position:absolute;right:15px;bottom:205px;padding:9px 13px;font-size:10px;background:#14232de8;color:#f0d5ad}
