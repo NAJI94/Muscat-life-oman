@@ -349,7 +349,7 @@ missionStops.forEach((stop,i)=>{
   const beam=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,7,8),new THREE.MeshBasicMaterial({color:0xe7b15f,transparent:true,opacity:.32}));
   beam.position.y=4.7;marker.add(beam);marker.position.set(stop.x,0,stop.z);marker.visible=i===0;missionGroup.add(marker);missionMarkers.push(marker);
 });
-let inCar=false,speed=0,heading=0,night=false,jump=0,vertical=0,playerHealth=100,credits=0,damageCooldown=0,autoSaveElapsed=0;const input={};const clock=new THREE.Clock();let toastTimer;
+let inCar=false,speed=0,heading=0,night=false,jump=0,vertical=0,playerHealth=100,credits=0,damageCooldown=0,autoSaveElapsed=0,wantedLevel=0,wantedTimer=0,policeArrestCooldown=0;const input={};const clock=new THREE.Clock();let toastTimer;
 const SAVE_KEY='muscat-life-oman-save-v1';
 function saveGame(showMessage=true){
   const data={version:3,x:player.position.x,z:player.position.z,playerRotation:player.rotation.y,carX:car.position.x,carZ:car.position.z,carRotation:car.rotation.y,inCar,missionIndex,playerHealth,credits,night,selectedVehicle,savedAt:Date.now()};
@@ -423,33 +423,44 @@ function spawnPolice(){
   return policeUnits.length;
 }
 function updatePolice(dt){
+  wantedTimer=Math.max(0,wantedTimer-dt);policeArrestCooldown=Math.max(0,policeArrestCooldown-dt);
+  if(wantedTimer===0&&wantedLevel>0){wantedLevel=Math.max(0,wantedLevel-dt*.18);if(wantedLevel<.08)wantedLevel=0;document.querySelector('#wanted').textContent=wantedLevel>0?'مطلوب للشرطة '+'★'.repeat(Math.ceil(wantedLevel)):'لا توجد مطاردة';}
   for(const unit of policeUnits){
-    let segment=unit.segment;
-    unit.t+=unit.direction*unit.speed*dt/segment.length;
-    if(unit.t>1||unit.t<0){
-      const atEnd=unit.t>1,node=atEnd?segment.b:segment.a;
-      const oldDir=segment.b.clone().sub(segment.a).normalize().multiplyScalar(unit.direction);
-      let best=null,bestScore=-Infinity;
-      for(const next of roadSegments){
-        if(next===segment||next.length<12)continue;
-        const nearA=next.a.distanceTo(node)<4.5,nearB=next.b.distanceTo(node)<4.5;
-        if(!nearA&&!nearB)continue;
-        const direction=nearA?1:-1;
-        const travel=next.b.clone().sub(next.a).normalize().multiplyScalar(direction);
-        const score=oldDir.dot(travel);
-        if(score>bestScore){bestScore=score;best={segment:next,t:nearA?0:1,direction}}
+    if(wantedLevel>=1){
+      const target=inCar?car:player,dx=target.position.x-unit.mesh.position.x,dz=target.position.z-unit.mesh.position.z,dist=Math.hypot(dx,dz);
+      if(dist>3.8){
+        const desired=Math.atan2(dx,dz),delta=Math.atan2(Math.sin(desired-unit.mesh.rotation.y),Math.cos(desired-unit.mesh.rotation.y));
+        unit.mesh.rotation.y+=THREE.MathUtils.clamp(delta,-dt*1.35,dt*1.35);
+        const chaseSpeed= Math.min(19,9+wantedLevel*3.4);
+        unit.mesh.position.x+=Math.sin(unit.mesh.rotation.y)*chaseSpeed*dt;
+        unit.mesh.position.z+=Math.cos(unit.mesh.rotation.y)*chaseSpeed*dt;
+      }else if(policeArrestCooldown===0){
+        policeArrestCooldown=7;wantedLevel=0;wantedTimer=0;speed=0;
+        if(inCar){inCar=false;player.position.set(car.position.x+2.8,0,car.position.z);player.rotation.y=car.rotation.y;}
+        document.querySelector('#wanted').textContent='لا توجد مطاردة';toast('أوقفتك الشرطة — انتهت المطاردة');
       }
-      if(best&&bestScore>-.15){unit.segment=best.segment;unit.t=best.t;unit.direction=best.direction;segment=unit.segment}
-      else{unit.t=atEnd?1:0;unit.direction=atEnd?-1:1}
+    }else{
+      let segment=unit.segment;unit.t+=unit.direction*unit.speed*dt/segment.length;
+      if(unit.t>1||unit.t<0){
+        const atEnd=unit.t>1,node=atEnd?segment.b:segment.a;
+        const oldDir=segment.b.clone().sub(segment.a).normalize().multiplyScalar(unit.direction);
+        let best=null,bestScore=-Infinity;
+        for(const next of roadSegments){
+          if(next===segment||next.length<12)continue;
+          const nearA=next.a.distanceTo(node)<4.5,nearB=next.b.distanceTo(node)<4.5;
+          if(!nearA&&!nearB)continue;
+          const direction=nearA?1:-1,travel=next.b.clone().sub(next.a).normalize().multiplyScalar(direction),score=oldDir.dot(travel);
+          if(score>bestScore){bestScore=score;best={segment:next,t:nearA?0:1,direction}}
+        }
+        if(best&&bestScore>-.15){unit.segment=best.segment;unit.t=best.t;unit.direction=best.direction;segment=unit.segment}
+        else{unit.t=atEnd?1:0;unit.direction=atEnd?-1:1}
+      }
+      const d=segment.b.clone().sub(segment.a),p=segment.a.clone().lerp(segment.b,unit.t),laneOffset=Math.min(1.55,segment.width*.2);
+      p.x+=(d.x/segment.length)*unit.direction*laneOffset;p.z+=(-d.z/segment.length)*unit.direction*laneOffset;
+      unit.mesh.position.set(p.x,0,p.z);unit.mesh.rotation.y=Math.atan2(d.x*unit.direction,d.z*unit.direction);
     }
-    const d=segment.b.clone().sub(segment.a),p=segment.a.clone().lerp(segment.b,unit.t);
-    const laneOffset=Math.min(1.55,segment.width*.2);
-    p.x+=(d.x/segment.length)*unit.direction*laneOffset;
-    p.z+=(-d.z/segment.length)*unit.direction*laneOffset;
-    unit.mesh.position.set(p.x,0,p.z);
-    unit.mesh.rotation.y=Math.atan2(d.x*unit.direction,d.z*unit.direction);
     const flash=(Math.floor(performance.now()/180)%2)===0;
-    unit.mesh.children.forEach(child=>{if(child.material?.emissive)child.material.emissiveIntensity=flash?1.8:.12});
+    unit.mesh.children.forEach(child=>{if(child.material?.emissive)child.material.emissiveIntensity=flash?2.1:.12});
   }
 }
 function updateTraffic(dt){
@@ -579,7 +590,7 @@ function updateDamage(dt){
   const pedestrianHit=pedestrians.find(n=>Math.hypot(n.person.position.x-car.position.x,n.person.position.z-car.position.z)<1.9);
   if((trafficHit||pedestrianHit)&&Math.abs(speed)>2.2){
     const impact=Math.min(24,Math.round(6+Math.abs(speed)*.55));
-    playerHealth=Math.max(0,playerHealth-impact);damageCooldown=1.6;speed*=.22;
+    playerHealth=Math.max(0,playerHealth-impact);damageCooldown=1.6;speed*=.22;wantedLevel=Math.min(3,wantedLevel+1);wantedTimer=45;document.querySelector('#wanted').textContent='مطلوب للشرطة '+ '★'.repeat(wantedLevel);
     toast(pedestrianHit?'اصطدام بمشاة! خفف السرعة وانتبه للطريق.':`اصطدام مروري! ضرر المركبة ${impact}%`);
     document.querySelector('#health').textContent=`سلامة المركبة ${playerHealth}%`;
     if(playerHealth===0){speed=0;toast('توقفت المركبة بسبب الضرر. توجه إلى نقطة الإصلاح.');}
