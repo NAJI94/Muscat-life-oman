@@ -33,3 +33,10 @@ test('mission checkpoints award credits and persist the balance', () => {
   assert.match(source, /credits,night,selectedVehicle/);
   assert.match(html, /id="credits"/);
 });
+
+test('day and night lighting updates ambient traffic and police vehicles', () => {
+  assert.match(source, /function setWorldVehicleLights\(on\)/);
+  assert.match(source, /trafficCars\.forEach\(state=>setVehicleLights\(state\.mesh,on\)\)/);
+  assert.match(source, /policeUnits\.forEach\(unit=>setVehicleLights\(unit\.mesh,on\)\)/);
+  assert.match(source, /night=!night;setWorldVehicleLights\(night\)/);
+});
