@@ -40,3 +40,11 @@ test('day and night lighting updates ambient traffic and police vehicles', () =>
   assert.match(source, /policeUnits\.forEach\(unit=>setVehicleLights\(unit\.mesh,on\)\)/);
   assert.match(source, /night=!night;setWorldVehicleLights\(night\)/);
 });
+
+test('police pursuit escalates after collisions and can end with an arrest', () => {
+  assert.match(source, /wantedLevel=Math\.min\(3,wantedLevel\+1\)/);
+  assert.match(source, /function updatePolice\(dt\)/);
+  assert.match(source, /const chaseSpeed= Math\.min\(19,9\+wantedLevel\*3\.4\)/);
+  assert.match(source, /أوقفتك الشرطة/);
+  assert.match(html, /id="wanted"/);
+});
