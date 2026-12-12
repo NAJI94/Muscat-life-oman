@@ -370,11 +370,12 @@ function blocked(x,z){return obstacles.some(o=>x>o.minX&&x<o.maxX&&z>o.minZ&&z<o
 function updateDamage(dt){
   damageCooldown=Math.max(0,damageCooldown-dt);
   if(!inCar||damageCooldown>0)return;
-  const hit=trafficCars.find(v=>Math.hypot(v.mesh.position.x-car.position.x,v.mesh.position.z-car.position.z)<2.75);
-  if(hit&&Math.abs(speed)>2.2){
+  const trafficHit=trafficCars.some(v=>Math.hypot(v.mesh.position.x-car.position.x,v.mesh.position.z-car.position.z)<2.75);
+  const pedestrianHit=pedestrians.find(n=>Math.hypot(n.person.position.x-car.position.x,n.person.position.z-car.position.z)<1.9);
+  if((trafficHit||pedestrianHit)&&Math.abs(speed)>2.2){
     const impact=Math.min(24,Math.round(6+Math.abs(speed)*.55));
-    playerHealth=Math.max(0,playerHealth-impact);damageCooldown=1.6;speed*=.28;
-    toast(`اصطدام! ضرر المركبة ${impact}%`);
+    playerHealth=Math.max(0,playerHealth-impact);damageCooldown=1.6;speed*=.22;
+    toast(pedestrianHit?'اصطدام بمشاة! خفف السرعة وانتبه للطريق.':`اصطدام مروري! ضرر المركبة ${impact}%`);
     document.querySelector('#health').textContent=`سلامة المركبة ${playerHealth}%`;
     if(playerHealth===0){speed=0;toast('توقفت المركبة بسبب الضرر. توجه إلى نقطة الإصلاح.');}
   }
@@ -394,6 +395,13 @@ function updateMission(dt){
 }
 function frame(dt){updateTraffic(dt);updatePolice(dt);updatePedestrians(dt);updateDamage(dt);let characterMoving=false,characterPace=1;const turn=(input.right?1:0)-(input.left?1:0);if(inCar){const throttle=input.accelerate?1:0,brake=input.brake?1:0;if(throttle)speed=Math.min(32,speed+dt*(9.5-Math.min(Math.abs(speed)*.12,3.2)));else if(brake){if(speed>0.8)speed=Math.max(0,speed-dt*19);else speed=Math.max(-7,speed-dt*7)}else speed*=Math.pow(speed>=0?.982:.975,dt*60);if(Math.abs(speed)<.035)speed=0;const steerFactor=Math.min(1,Math.abs(speed)/4);heading-=turn*dt*(.18+steerFactor*.95)*(speed<0?-1:1);car.rotation.y=heading;const nx=car.position.x+Math.sin(heading)*speed*dt,nz=car.position.z+Math.cos(heading)*speed*dt;if(!blocked(nx,nz)&&!trafficBlocked(nx,nz)){car.position.x=nx;car.position.z=nz}else{if(Math.abs(speed)>4)toast('انتبه لحركة المرور');speed=0;}const wheelSpin=speed*dt/.43;(car.userData.wheels||[]).forEach(w=>{w.mesh.rotation.x+=wheelSpin;w.mesh.rotation.y=w.front?turn*.22:0});(car.userData.vehicleLights?.taillights||[]).forEach(light=>light.material.emissiveIntensity=input.brake?2.2:night?1.1:.22);player.position.copy(car.position);cameraFollow(car,new THREE.Vector3(0,6.5,-12.5),dt)}else{const f=(input.forward?1:0)-(input.back?1:0),s=(input.right?1:0)-(input.left?1:0);if(f||s){characterMoving=true;characterPace=input.run?2:1;const v=new THREE.Vector3(s,0,-f).normalize(),pace=input.run?8:4.5;v.applyAxisAngle(new THREE.Vector3(0,1,0),heading);const nx=player.position.x+v.x*pace*dt,nz=player.position.z+v.z*pace*dt;if(!blocked(nx,nz)){player.position.x=nx;player.position.z=nz}player.rotation.y=Math.atan2(v.x,-v.z)}if(input.jump&&jump===0){vertical=5.2;jump=1}vertical-=13*dt;player.position.y=Math.max(0,player.position.y+vertical*dt);if(player.position.y===0){vertical=0;jump=0}cameraFollow(player,new THREE.Vector3(0,5.3,8.8),dt)}
 animatePerson(dt,characterMoving,characterPace);updateMission(dt);const near=player.position.distanceTo(car.position)<6;const atRepair=inCar&&car.position.distanceTo(repairPoint)<9;document.querySelector('#interact').textContent=atRepair?'إصلاح المركبة':inCar?'النزول من السيارة':near?'دخول السيارة':'اقترب من السيارة';document.querySelector('#speed').textContent=Math.round(Math.abs(speed)*3.6)+' km/h';document.querySelector('#mode-label').textContent=inCar?'قيادة حرة':'استكشف الموالح الجنوبية';document.querySelector('#hint').textContent=inCar?'استخدم الدعس والفرامل والتوجيه.':'تحرك واستكشف، واقترب من السيارة للدخول.'}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){
+    Object.keys(input).forEach(key=>input[key]=false);
+    document.querySelectorAll('[data-control]').forEach(btn=>btn.classList.remove('held'));
+    speed=0;saveGame(false);
+  }
+});
 document.querySelector('#save-game').addEventListener('click',()=>saveGame(true));
 document.querySelector('#change-vehicle').addEventListener('click',changeVehicle);
 document.querySelector('#interact').addEventListener('click',()=>{
