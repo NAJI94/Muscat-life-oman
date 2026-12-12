@@ -12,7 +12,7 @@ const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-per
 scene.add(new THREE.HemisphereLight(0xeaf5ff,0x75634e,1.45));const sun=new THREE.DirectionalLight(0xffe2b5,2.25);sun.position.set(-120,170,90);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-180;sun.shadow.camera.right=180;sun.shadow.camera.top=180;sun.shadow.camera.bottom=-180;scene.add(sun);
 const mats={sand:new THREE.MeshStandardMaterial({color:0xc8b38d,roughness:1}),road:new THREE.MeshStandardMaterial({color:0x343a3d,roughness:.95}),line:new THREE.MeshStandardMaterial({color:0xe7e2d5}),wall:[0xe6dfd1,0xd9d0bf,0xf0e9dd,0xcfc4b2].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.92})),glass:new THREE.MeshStandardMaterial({color:0x294653,roughness:.22,metalness:.15}),roof:new THREE.MeshStandardMaterial({color:0xb9a78d}),green:new THREE.MeshStandardMaterial({color:0x536b4c}),trunk:new THREE.MeshStandardMaterial({color:0x806448})};
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(1500,1500),mats.sand);ground.rotation.x=-Math.PI/2;ground.position.y=-.16;ground.receiveShadow=true;scene.add(ground);
-const roads=new THREE.Group(),buildings=new THREE.Group(),props=new THREE.Group(),trafficGroup=new THREE.Group();scene.add(roads,buildings,props,trafficGroup);const obstacles=[],roadSegments=[],trafficCars=[];
+const roads=new THREE.Group(),buildings=new THREE.Group(),props=new THREE.Group(),trafficGroup=new THREE.Group();scene.add(roads,buildings,props,trafficGroup);const obstacles=[],roadSegments=[],trafficCars=[],trafficJunctions=[],junctionBySegment=new Map();
 function addRoad(points,width){
   if(points.length<2)return;
   for(let i=1;i<points.length;i++){
@@ -44,6 +44,67 @@ function addRoad(points,width){
         head.position.set(.98,5.18,0);lamp.add(head);lamp.position.set(p.x,0,p.z);props.add(lamp);
       }
     }
+  }
+}
+function buildTrafficJunctions(){
+  trafficJunctions.length=0;junctionBySegment.clear();
+  const cells=new Map(),cellSize=7;
+  for(const segment of roadSegments){
+    junctionBySegment.set(segment,{a:null,b:null});
+    for(const end of ['a','b']){
+      const p=segment[end],cx=Math.floor(p.x/cellSize),cz=Math.floor(p.z/cellSize);
+      let match=null;
+      for(let dx=-1;dx<=1&&!match;dx++)for(let dz=-1;dz<=1&&!match;dz++){
+        for(const candidate of cells.get((cx+dx)+','+(cz+dz))||[]){
+          if(candidate.position.distanceTo(p)<5){match=candidate;break}
+        }
+      }
+      if(!match){match={position:p.clone(),links:[]};const key=cx+','+cz;if(!cells.has(key))cells.set(key,[]);cells.get(key).push(match)}
+      if(!match.links.some(link=>link.segment===segment))match.links.push({segment,end});
+      junctionBySegment.get(segment)[end]=match;
+    }
+  }
+  const redMat=new THREE.MeshStandardMaterial({color:0x681d19,emissive:0x390400,emissiveIntensity:.7});
+  const amberMat=new THREE.MeshStandardMaterial({color:0x76521c,emissive:0x392000,emissiveIntensity:.35});
+  const greenMat=new THREE.MeshStandardMaterial({color:0x1b603b,emissive:0x003b16,emissiveIntensity:.35});
+  for(const node of cells.values())for(const junction of node){
+    const links=junction.links.filter(link=>link.segment.length>10);
+    if(links.length<3)continue;
+    const first=links[0].segment.b.clone().sub(links[0].segment.a).normalize();
+    junction.axis=new THREE.Vector3(first.x,0,first.z);junction.phaseOffset=trafficJunctions.length*2.3;
+    junction.lamps=[];
+    const poleMat=new THREE.MeshStandardMaterial({color:0x3d474c,metalness:.55,roughness:.45});
+    for(const sign of [-1,1]){
+      const pole=new THREE.Group();
+      const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.07,.1,4.2,8),poleMat);shaft.position.y=2.1;pole.add(shaft);
+      const arm=new THREE.Mesh(new THREE.BoxGeometry(.08,.08,1.05),poleMat);arm.position.set(.42,4.05,0);pole.add(arm);
+      const housing=new THREE.Mesh(new THREE.BoxGeometry(.42,.98,.3),new THREE.MeshStandardMaterial({color:0x171d20,roughness:.6}));housing.position.set(.65,3.55,0);pole.add(housing);
+      const lamps=[];
+      [redMat,amberMat,greenMat].forEach((mat,i)=>{const bulb=new THREE.Mesh(new THREE.SphereGeometry(.105,10,8),mat);bulb.position.set(.65,3.88-i*.32,.17);pole.add(bulb);lamps.push(bulb)});
+      pole.position.set(junction.position.x+sign*3.4,0,junction.position.z+sign*3.4);props.add(pole);junction.lamps.push(lamps);
+    }
+    trafficJunctions.push(junction);
+  }
+  return trafficJunctions.length;
+}
+function junctionGreen(junction,segment){
+  const axis=segment.b.clone().sub(segment.a).normalize();
+  const sameAxis=Math.abs(axis.dot(junction.axis))>.72;
+  const phase=(performance.now()/1000+junction.phaseOffset)%18;
+  return sameAxis?phase<8:phase>=9;
+}
+function updateTrafficSignals(){
+  for(const junction of trafficJunctions){
+    const phase=(performance.now()/1000+junction.phaseOffset)%18;
+    const axisA=phase<8,axisB=phase>=9;
+    const red=phase>=8&&phase<9;
+    const axisFor=(lampIndex)=>lampIndex===0?axisA:axisB;
+    junction.lamps.forEach((lamps,index)=>{
+      const green=axisFor(index);
+      lamps[0].material.emissiveIntensity=green?.12:1.7;
+      lamps[1].material.emissiveIntensity=red?1.25:.08;
+      lamps[2].material.emissiveIntensity=green?1.8:.08;
+    });
   }
 }
 function addBuilding(el){
@@ -391,6 +452,11 @@ function updateTraffic(dt){
       }
     }
     const p=segment.a.clone().lerp(segment.b,state.t),d=segment.b.clone().sub(segment.a);
+    const junctionEnd=state.direction>0?'b':'a',junction=junctionBySegment.get(segment)?.[junctionEnd];
+    if(junction&&!junctionGreen(junction,segment)){
+      const remaining=(state.direction>0?1-state.t:state.t)*segment.length;
+      if(remaining<12)state.currentSpeed=THREE.MathUtils.damp(state.currentSpeed,0,5,dt);
+    }
     // Right-hand traffic: offset each direction into its own lane.
     const laneOffset=Math.min(1.65,segment.width*.22);
     p.x+=(d.x/segment.length)*state.direction*laneOffset;
@@ -495,7 +561,7 @@ function updateMission(dt){
   document.querySelector('#objective').textContent=`الهدف ${missionIndex+1}/${missionStops.length}: ${stop.name} · ${Math.round(distance)} م`;
   if(distance<9){missionIndex++;saveGame(false);toast(missionIndex===missionStops.length?'أحسنت! أكملت الجولة التجريبية':'تم الوصول إلى النقطة التالية');}
 }
-function frame(dt){updateTraffic(dt);updatePolice(dt);updatePedestrians(dt);updateDamage(dt);let characterMoving=false,characterPace=1;const turn=(input.right?1:0)-(input.left?1:0);if(inCar){const throttle=input.accelerate?1:0,brake=input.brake?1:0;if(throttle)speed=Math.min(32,speed+dt*(9.5-Math.min(Math.abs(speed)*.12,3.2)));else if(brake){if(speed>0.8)speed=Math.max(0,speed-dt*19);else speed=Math.max(-7,speed-dt*7)}else speed*=Math.pow(speed>=0?.982:.975,dt*60);if(Math.abs(speed)<.035)speed=0;const steerFactor=Math.min(1,Math.abs(speed)/4);heading-=turn*dt*(.18+steerFactor*.95)*(speed<0?-1:1);car.rotation.y=heading;const nx=car.position.x+Math.sin(heading)*speed*dt,nz=car.position.z+Math.cos(heading)*speed*dt;if(!blocked(nx,nz)&&!trafficBlocked(nx,nz)){car.position.x=nx;car.position.z=nz}else{if(Math.abs(speed)>4)toast('انتبه لحركة المرور');speed=0;}const wheelSpin=speed*dt/.43;(car.userData.wheels||[]).forEach(w=>{w.mesh.rotation.x+=wheelSpin;w.mesh.rotation.y=w.front?turn*.22:0});(car.userData.vehicleLights?.taillights||[]).forEach(light=>light.material.emissiveIntensity=input.brake?2.2:night?1.1:.22);player.position.copy(car.position);cameraFollow(car,new THREE.Vector3(0,6.5,-12.5),dt)}else{const f=(input.forward?1:0)-(input.back?1:0),s=(input.right?1:0)-(input.left?1:0);if(f||s){characterMoving=true;characterPace=input.run?2:1;const v=new THREE.Vector3(s,0,-f).normalize(),pace=input.run?8:4.5;v.applyAxisAngle(new THREE.Vector3(0,1,0),heading);const nx=player.position.x+v.x*pace*dt,nz=player.position.z+v.z*pace*dt;if(!blocked(nx,nz)){player.position.x=nx;player.position.z=nz}player.rotation.y=Math.atan2(v.x,-v.z)}if(input.jump&&jump===0){vertical=5.2;jump=1}vertical-=13*dt;player.position.y=Math.max(0,player.position.y+vertical*dt);if(player.position.y===0){vertical=0;jump=0}cameraFollow(player,new THREE.Vector3(0,5.3,8.8),dt)}
+function frame(dt){updateTrafficSignals();updateTraffic(dt);updatePolice(dt);updatePedestrians(dt);updateDamage(dt);let characterMoving=false,characterPace=1;const turn=(input.right?1:0)-(input.left?1:0);if(inCar){const throttle=input.accelerate?1:0,brake=input.brake?1:0;if(throttle)speed=Math.min(32,speed+dt*(9.5-Math.min(Math.abs(speed)*.12,3.2)));else if(brake){if(speed>0.8)speed=Math.max(0,speed-dt*19);else speed=Math.max(-7,speed-dt*7)}else speed*=Math.pow(speed>=0?.982:.975,dt*60);if(Math.abs(speed)<.035)speed=0;const steerFactor=Math.min(1,Math.abs(speed)/4);heading-=turn*dt*(.18+steerFactor*.95)*(speed<0?-1:1);car.rotation.y=heading;const nx=car.position.x+Math.sin(heading)*speed*dt,nz=car.position.z+Math.cos(heading)*speed*dt;if(!blocked(nx,nz)&&!trafficBlocked(nx,nz)){car.position.x=nx;car.position.z=nz}else{if(Math.abs(speed)>4)toast('انتبه لحركة المرور');speed=0;}const wheelSpin=speed*dt/.43;(car.userData.wheels||[]).forEach(w=>{w.mesh.rotation.x+=wheelSpin;w.mesh.rotation.y=w.front?turn*.22:0});(car.userData.vehicleLights?.taillights||[]).forEach(light=>light.material.emissiveIntensity=input.brake?2.2:night?1.1:.22);player.position.copy(car.position);cameraFollow(car,new THREE.Vector3(0,6.5,-12.5),dt)}else{const f=(input.forward?1:0)-(input.back?1:0),s=(input.right?1:0)-(input.left?1:0);if(f||s){characterMoving=true;characterPace=input.run?2:1;const v=new THREE.Vector3(s,0,-f).normalize(),pace=input.run?8:4.5;v.applyAxisAngle(new THREE.Vector3(0,1,0),heading);const nx=player.position.x+v.x*pace*dt,nz=player.position.z+v.z*pace*dt;if(!blocked(nx,nz)){player.position.x=nx;player.position.z=nz}player.rotation.y=Math.atan2(v.x,-v.z)}if(input.jump&&jump===0){vertical=5.2;jump=1}vertical-=13*dt;player.position.y=Math.max(0,player.position.y+vertical*dt);if(player.position.y===0){vertical=0;jump=0}cameraFollow(player,new THREE.Vector3(0,5.3,8.8),dt)}
 animatePerson(dt,characterMoving,characterPace);updateMission(dt);const near=player.position.distanceTo(car.position)<6;const atRepair=inCar&&car.position.distanceTo(repairPoint)<9;document.querySelector('#interact').textContent=atRepair?'إصلاح المركبة':inCar?'النزول من السيارة':near?'دخول السيارة':'اقترب من السيارة';document.querySelector('#speed').textContent=Math.round(Math.abs(speed)*3.6)+' km/h';document.querySelector('#mode-label').textContent=inCar?'قيادة حرة':'استكشف الموالح الجنوبية';document.querySelector('#hint').textContent=inCar?'استخدم الدعس والفرامل والتوجيه.':'تحرك واستكشف، واقترب من السيارة للدخول.'}
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){
@@ -527,4 +593,4 @@ document.querySelector('#day-night').addEventListener('click',()=>{night=!night;
 document.querySelectorAll('[data-control]').forEach(btn=>{const key=btn.dataset.control;const down=e=>{e.preventDefault();input[key]=true;btn.classList.add('held')},up=()=>{input[key]=false;btn.classList.remove('held')};btn.addEventListener('pointerdown',down);['pointerup','pointercancel','pointerleave'].forEach(ev=>btn.addEventListener(ev,up))});
 addEventListener('keydown',e=>{const map={ArrowUp:'forward',w:'forward',ArrowDown:'back',s:'back',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',Shift:'run',' ':'jump'};if(map[e.key])input[map[e.key]]=true;if(e.key.toLowerCase()==='e')document.querySelector('#interact').click()});addEventListener('keyup',e=>{const map={ArrowUp:'forward',w:'forward',ArrowDown:'back',s:'back',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',Shift:'run',' ':'jump'};if(map[e.key])input[map[e.key]]=false});
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);frame(dt);renderer.render(scene,camera)}animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-const restored=loadGame();if(restored)toast('تم استرجاع تقدمك السابق');addEventListener('pagehide',()=>saveGame(false));document.querySelector('#world-state').textContent='تحميل بيانات الطرق والمباني';loadOSM().then(({roadCount,buildingCount,source})=>{const trafficCount=roadCount?spawnTraffic():0;const policeCount=roadCount?spawnPolice():0;const pedestrianCount=roadCount?spawnPedestrians():0;document.querySelector('#world-state').textContent=roadCount?`OSM · ${roadCount} طرق · ${buildingCount} مبانٍ · ${trafficCount} مركبات · ${policeCount} شرطة · ${pedestrianCount} مشاة · ${source==='cache'?'محفوظ':'مباشر'}`:'مشهد احتياطي · OSM غير متاح';if(!roadCount)toast('تعذر تحميل خريطة OSM حالياً');document.querySelector('#loading').style.opacity=0;setTimeout(()=>document.querySelector('#loading')?.remove(),550)});
+const restored=loadGame();if(restored)toast('تم استرجاع تقدمك السابق');addEventListener('pagehide',()=>saveGame(false));document.querySelector('#world-state').textContent='تحميل بيانات الطرق والمباني';loadOSM().then(({roadCount,buildingCount,source})=>{const junctionCount=roadCount?buildTrafficJunctions():0;const trafficCount=roadCount?spawnTraffic():0;const policeCount=roadCount?spawnPolice():0;const pedestrianCount=roadCount?spawnPedestrians():0;document.querySelector('#world-state').textContent=roadCount?`OSM · ${roadCount} طرق · ${buildingCount} مبانٍ · ${junctionCount} تقاطعات بإشارات · ${trafficCount} مركبات · ${policeCount} شرطة · ${pedestrianCount} مشاة · ${source==='cache'?'محفوظ':'مباشر'}`:'مشهد احتياطي · OSM غير متاح';if(!roadCount)toast('تعذر تحميل خريطة OSM حالياً');document.querySelector('#loading').style.opacity=0;setTimeout(()=>document.querySelector('#loading')?.remove(),550)});
