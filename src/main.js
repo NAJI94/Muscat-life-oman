@@ -597,6 +597,23 @@ function updateDamage(dt){
   }
 }
 
+function playerRedLightDistance(position,direction){
+  let best=null,bestLateral=Infinity;
+  for(const segment of roadSegments){
+    const dx=segment.b.x-segment.a.x,dz=segment.b.z-segment.a.z,len2=dx*dx+dz*dz;
+    if(len2<1)continue;
+    const t=THREE.MathUtils.clamp(((position.x-segment.a.x)*dx+(position.z-segment.a.z)*dz)/len2,0,1);
+    const px=segment.a.x+dx*t,pz=segment.a.z+dz*t,lateral=Math.hypot(position.x-px,position.z-pz);
+    if(lateral>segment.width*.5+3||lateral>=bestLateral)continue;
+    const along=new THREE.Vector3(dx,0,dz).normalize();
+    if(Math.abs(along.dot(direction))<.72)continue;
+    best={segment,t,forward:along.dot(direction)>=0?1:-1};bestLateral=lateral;
+  }
+  if(!best)return Infinity;
+  const end=best.forward>0?'b':'a',junction=junctionBySegment.get(best.segment)?.[end];
+  if(!junction||junctionGreen(junction,best.segment))return Infinity;
+  return (best.forward>0?1-best.t:best.t)*best.segment.length;
+}
 function trafficBlocked(x,z){
   return trafficCars.some(v=>Math.hypot(v.mesh.position.x-x,v.mesh.position.z-z)<2.65);
 }
@@ -632,7 +649,7 @@ function updateMission(dt){
     toast(missionIndex===missionStops.length?`اكتملت الجولة! مكافأة ختامية +${reward} ر.ع`:`وصلت إلى الوجهة! مكافأة +${reward} ر.ع`);
   }
 }
-function frame(dt){autoSaveElapsed+=dt;if(autoSaveElapsed>=20){autoSaveElapsed=0;saveGame(false)}updateTrafficSignals();updateTraffic(dt);updatePolice(dt);updatePedestrians(dt);updateDamage(dt);let characterMoving=false,characterPace=1;const turn=(input.right?1:0)-(input.left?1:0);if(inCar){const throttle=input.accelerate?1:0,brake=input.brake?1:0;if(throttle)speed=Math.min(32,speed+dt*(9.5-Math.min(Math.abs(speed)*.12,3.2)));else if(brake){if(speed>0.8)speed=Math.max(0,speed-dt*19);else speed=Math.max(-7,speed-dt*7)}else speed*=Math.pow(speed>=0?.982:.975,dt*60);if(Math.abs(speed)<.035)speed=0;const steerFactor=Math.min(1,Math.abs(speed)/4);heading-=turn*dt*(.18+steerFactor*.95)*(speed<0?-1:1);car.rotation.y=heading;const nx=car.position.x+Math.sin(heading)*speed*dt,nz=car.position.z+Math.cos(heading)*speed*dt;if(!blocked(nx,nz)&&!trafficBlocked(nx,nz)){car.position.x=nx;car.position.z=nz}else{if(Math.abs(speed)>4)toast('انتبه لحركة المرور');speed=0;}const wheelSpin=speed*dt/.43;(car.userData.wheels||[]).forEach(w=>{w.mesh.rotation.x+=wheelSpin;w.mesh.rotation.y=w.front?turn*.22:0});(car.userData.vehicleLights?.taillights||[]).forEach(light=>light.material.emissiveIntensity=input.brake?2.2:night?1.1:.22);player.position.copy(car.position);cameraFollow(car,new THREE.Vector3(0,6.5,-12.5),dt)}else{const f=(input.forward?1:0)-(input.back?1:0),s=(input.right?1:0)-(input.left?1:0);if(f||s){characterMoving=true;characterPace=input.run?2:1;const v=new THREE.Vector3(s,0,-f).normalize(),pace=input.run?8:4.5;v.applyAxisAngle(new THREE.Vector3(0,1,0),heading);const nx=player.position.x+v.x*pace*dt,nz=player.position.z+v.z*pace*dt;if(!blocked(nx,nz)){player.position.x=nx;player.position.z=nz}player.rotation.y=Math.atan2(v.x,-v.z)}if(input.jump&&jump===0){vertical=5.2;jump=1}vertical-=13*dt;player.position.y=Math.max(0,player.position.y+vertical*dt);if(player.position.y===0){vertical=0;jump=0}cameraFollow(player,new THREE.Vector3(0,5.3,8.8),dt)}
+function frame(dt){autoSaveElapsed+=dt;if(autoSaveElapsed>=20){autoSaveElapsed=0;saveGame(false)}updateTrafficSignals();updateTraffic(dt);updatePolice(dt);updatePedestrians(dt);updateDamage(dt);let characterMoving=false,characterPace=1;const turn=(input.right?1:0)-(input.left?1:0);if(inCar){const throttle=input.accelerate?1:0,brake=input.brake?1:0;if(throttle)speed=Math.min(32,speed+dt*(9.5-Math.min(Math.abs(speed)*.12,3.2)));else if(brake){if(speed>0.8)speed=Math.max(0,speed-dt*19);else speed=Math.max(-7,speed-dt*7)}else speed*=Math.pow(speed>=0?.982:.975,dt*60);if(Math.abs(speed)<.035)speed=0;const steerFactor=Math.min(1,Math.abs(speed)/4);heading-=turn*dt*(.18+steerFactor*.95)*(speed<0?-1:1);car.rotation.y=heading;const travelDirection=new THREE.Vector3(Math.sin(heading),0,Math.cos(heading)),redDistance=playerRedLightDistance(car.position,travelDirection);if(redDistance<12){const allowed=Math.max(0,redDistance-3);if(speed*dt>allowed)speed=allowed/Math.max(dt,.001);if(redDistance<3.15)speed=0;}const nx=car.position.x+Math.sin(heading)*speed*dt,nz=car.position.z+Math.cos(heading)*speed*dt;if(!blocked(nx,nz)&&!trafficBlocked(nx,nz)){car.position.x=nx;car.position.z=nz}else{if(Math.abs(speed)>4)toast('انتبه لحركة المرور');speed=0;}const wheelSpin=speed*dt/.43;(car.userData.wheels||[]).forEach(w=>{w.mesh.rotation.x+=wheelSpin;w.mesh.rotation.y=w.front?turn*.22:0});(car.userData.vehicleLights?.taillights||[]).forEach(light=>light.material.emissiveIntensity=input.brake?2.2:night?1.1:.22);player.position.copy(car.position);cameraFollow(car,new THREE.Vector3(0,6.5,-12.5),dt)}else{const f=(input.forward?1:0)-(input.back?1:0),s=(input.right?1:0)-(input.left?1:0);if(f||s){characterMoving=true;characterPace=input.run?2:1;const v=new THREE.Vector3(s,0,-f).normalize(),pace=input.run?8:4.5;v.applyAxisAngle(new THREE.Vector3(0,1,0),heading);const nx=player.position.x+v.x*pace*dt,nz=player.position.z+v.z*pace*dt;if(!blocked(nx,nz)){player.position.x=nx;player.position.z=nz}player.rotation.y=Math.atan2(v.x,-v.z)}if(input.jump&&jump===0){vertical=5.2;jump=1}vertical-=13*dt;player.position.y=Math.max(0,player.position.y+vertical*dt);if(player.position.y===0){vertical=0;jump=0}cameraFollow(player,new THREE.Vector3(0,5.3,8.8),dt)}
 animatePerson(dt,characterMoving,characterPace);updateMission(dt);drawMiniMap();const near=player.position.distanceTo(car.position)<6;const atRepair=inCar&&car.position.distanceTo(repairPoint)<9;document.querySelector('#interact').textContent=atRepair?'إصلاح المركبة':inCar?'النزول من السيارة':near?'دخول السيارة':'اقترب من السيارة';document.querySelector('#speed').textContent=Math.round(Math.abs(speed)*3.6)+' km/h';document.querySelector('#mode-label').textContent=inCar?'قيادة حرة':'استكشف الموالح الجنوبية';document.querySelector('#hint').textContent=inCar?'استخدم الدعس والفرامل والتوجيه.':'تحرك واستكشف، واقترب من السيارة للدخول.'}
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){
