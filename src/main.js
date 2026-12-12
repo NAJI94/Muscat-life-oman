@@ -148,23 +148,25 @@ const vehicleChoices=[
   {style:'sportCoupe',name:'GT رياضية · طابع Mercedes-AMG GT',asset:'amgGT',color:0x263c48}
 ];
 let selectedVehicle=0;
-function changeVehicle(){
-  if(inCar){toast('انزل من السيارة أولاً لتبديل المركبة');return}
-  if(player.position.distanceTo(car.position)>12){toast('اقترب من المرآب لتبديل السيارة');return}
-  selectedVehicle=(selectedVehicle+1)%vehicleChoices.length;
+function applyVehicleChoice(index,notify=false){
+  selectedVehicle=THREE.MathUtils.clamp(index,0,vehicleChoices.length-1);
   const choice=vehicleChoices[selectedVehicle],replacement=makeSUV(choice.style,choice.color);
-  // Replace only the visual children; keep the persistent car Group and its world transform.
   while(car.children.length){
     const child=car.children[0];car.remove(child);
     child.traverse?.(node=>{if(node.geometry)node.geometry.dispose();if(node.material){for(const mat of (Array.isArray(node.material)?node.material:[node.material]))mat.dispose?.()}});
   }
-  const newLights=replacement.userData.vehicleLights,newWheels=replacement.userData.wheels;
-  car.userData.vehicleLights=newLights;car.userData.wheels=newWheels;car.userData.vehicleStyle=choice.style;car.userData.hasExternalModel=false;
+  car.userData.vehicleLights=replacement.userData.vehicleLights;car.userData.wheels=replacement.userData.wheels;
+  car.userData.vehicleStyle=choice.style;car.userData.hasExternalModel=false;
   replacement.children.slice().forEach(child=>{replacement.remove(child);car.add(child)});
-  car.scale.copy(replacement.scale);setVehicleLights(car,night);
+  setVehicleLights(car,night);
   if(choice.asset)installVehicleAsset(car,choice.asset,{x:2.12,y:2.12,z:4.75});
   document.querySelector('#vehicle-label').textContent=choice.name;
-  toast('تم اختيار: '+choice.name);saveGame(false);
+  if(notify){toast('تم اختيار: '+choice.name);saveGame(false)}
+}
+function changeVehicle(){
+  if(inCar){toast('انزل من السيارة أولاً لتبديل المركبة');return}
+  if(player.position.distanceTo(car.position)>12){toast('اقترب من المرآب لتبديل السيارة');return}
+  applyVehicleChoice((selectedVehicle+1)%vehicleChoices.length,true);
 }
 installVehicleAsset(car,'lexus',{x:2.12,y:2.12,z:4.75});
 
@@ -215,7 +217,7 @@ function loadGame(){
     missionIndex=THREE.MathUtils.clamp(Math.floor(data.missionIndex),0,missionStops.length);
     playerHealth=THREE.MathUtils.clamp(data.playerHealth,0,100);
     night=Boolean(data.night);selectedVehicle=Number.isInteger(data.selectedVehicle)?THREE.MathUtils.clamp(data.selectedVehicle,0,vehicleChoices.length-1):0;
-    document.querySelector('#vehicle-label').textContent=vehicleChoices[selectedVehicle].name;
+    applyVehicleChoice(selectedVehicle,false);
     document.querySelector('#health').textContent=`سلامة المركبة ${playerHealth}%`;
     if(night){setVehicleLights(car,true);scene.background.setHex(0x111d2b);scene.fog.color.setHex(0x111d2b);sun.intensity=.22;scene.children.find(o=>o.isHemisphereLight).intensity=.35;document.querySelector('#day-night').textContent='☾'}
     return true;
