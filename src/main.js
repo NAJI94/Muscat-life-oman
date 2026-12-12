@@ -297,6 +297,9 @@ function spawnTraffic(){
     const t=(.18+(i*.173)% .64),direction=i%2===0?1:-1;
     const delta=seg.b.clone().sub(seg.a);
     const pos=seg.a.clone().addScaledVector(delta,t);
+    const laneOffset=Math.min(1.65,seg.width*.22);
+    pos.x+=(delta.x/seg.length)*direction*laneOffset;
+    pos.z+=(-delta.z/seg.length)*direction*laneOffset;
     vehicle.position.set(pos.x,0,pos.z);
     vehicle.rotation.y=Math.atan2(delta.x*direction,delta.z*direction);
     trafficGroup.add(vehicle);
@@ -355,8 +358,12 @@ function updateTraffic(dt){
     if(state.t>1){state.t=1;state.direction=-1}
     if(state.t<0){state.t=0;state.direction=1}
     const p=segment.a.clone().lerp(segment.b,state.t);
-    state.mesh.position.set(p.x,0,p.z);
     const d=segment.b.clone().sub(segment.a);
+    // Keep vehicles on the correct side of the road (right-hand traffic).
+    const laneOffset=Math.min(1.65,segment.width*.22);
+    p.x+=(d.x/segment.length)*state.direction*laneOffset;
+    p.z+=(-d.z/segment.length)*state.direction*laneOffset;
+    state.mesh.position.set(p.x,0,p.z);
     state.mesh.rotation.y=Math.atan2(d.x*state.direction,d.z*state.direction);
     (state.mesh.userData.wheels||[]).forEach(w=>{w.mesh.rotation.x+=state.direction*state.currentSpeed*dt/.43});
   }
