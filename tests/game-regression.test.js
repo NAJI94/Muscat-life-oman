@@ -89,3 +89,10 @@ test('garage showroom lists ownership, prices, and supports selecting purchased 
   assert.match(source, /applyVehicleChoice\(index,true\);renderGarage\(\)/);
   assert.match(source, /document\.querySelector\('#garage-modal'\)\.hidden=false/);
 });
+
+test('completed exploration route can be replayed without clearing vehicle ownership or credits', () => {
+  assert.match(html, /id="restart-mission"/);
+  assert.match(source, /document\.querySelector\('#restart-mission'\)\.hidden=false/);
+  assert.match(source, /missionIndex=0;missionMarkers\.forEach/);
+  assert.match(source, /saveGame\(false\);toast\('بدأت جولة استكشاف جديدة'\)/);
+});
