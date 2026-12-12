@@ -8,7 +8,7 @@ const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 test('navigation minimap is mounted and updated during the game loop', () => {
   assert.match(html, /id="mini-map"/);
   assert.match(source, /function drawMiniMap\(/);
-  assert.match(source, /updateMission\(dt\);updateDeliveryMission\(dt\);drawMiniMap\(\)/);
+  assert.match(source, /updateMission\(dt\);updateDeliveryMission\(dt\);updateInteractionHint\(\);drawMiniMap\(\)/);
 });
 
 test('mission checkpoints are snapped to loaded road geometry', () => {
