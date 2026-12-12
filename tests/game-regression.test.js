@@ -48,3 +48,10 @@ test('police pursuit escalates after collisions and can end with an arrest', () 
   assert.match(source, /أوقفتك الشرطة/);
   assert.match(html, /id="wanted"/);
 });
+
+test('player vehicle evaluates nearby red junction signals before advancing', () => {
+  assert.match(source, /function playerRedLightDistance\(position,direction\)/);
+  assert.match(source, /junctionGreen\(junction,best\.segment\)/);
+  assert.match(source, /redDistance=playerRedLightDistance\(car\.position,travelDirection\)/);
+  assert.match(source, /if\(redDistance<3\.15\)speed=0/);
+});
