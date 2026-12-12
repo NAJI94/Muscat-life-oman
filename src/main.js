@@ -63,7 +63,33 @@ function updatePedestrians(dt){
     animatePerson(dt,true,1,npc.person);
   }
 }
-function makeSUV(){const g=new THREE.Group(),paint=new THREE.MeshPhysicalMaterial({color:0xe8edf0,metalness:.48,roughness:.24,clearcoat:1}),black=new THREE.MeshStandardMaterial({color:0x161d21,roughness:.55}),glass=new THREE.MeshPhysicalMaterial({color:0x243b46,metalness:.25,roughness:.16,transparent:true,opacity:.92});const base=new THREE.Mesh(new THREE.BoxGeometry(2.08,.72,4.55),paint);base.position.y=.9;base.castShadow=true;g.add(base);const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.78,.92,2.35),paint);cabin.position.set(0,1.68,-.25);cabin.castShadow=true;g.add(cabin);const windows=new THREE.Mesh(new THREE.BoxGeometry(1.8,.67,2.28),glass);windows.position.set(0,1.7,-.23);g.add(windows);const roof=new THREE.Mesh(new THREE.BoxGeometry(1.84,.12,2.42),paint);roof.position.set(0,2.16,-.25);g.add(roof);for(const x of [-1,1])for(const z of [-1.48,1.48]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.27,24),black);wheel.rotation.z=Math.PI/2;wheel.position.set(x*1.02,.48,z);wheel.castShadow=true;g.add(wheel)}return g}
+function makeSUV(){
+  const g=new THREE.Group(),paint=new THREE.MeshPhysicalMaterial({color:0xe8edf0,metalness:.48,roughness:.24,clearcoat:1}),black=new THREE.MeshStandardMaterial({color:0x161d21,roughness:.55}),glass=new THREE.MeshPhysicalMaterial({color:0x243b46,metalness:.25,roughness:.16,transparent:true,opacity:.92});
+  const base=new THREE.Mesh(new THREE.BoxGeometry(2.08,.72,4.55),paint);base.position.y=.9;base.castShadow=true;g.add(base);
+  const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.78,.92,2.35),paint);cabin.position.set(0,1.68,-.25);cabin.castShadow=true;g.add(cabin);
+  const windows=new THREE.Mesh(new THREE.BoxGeometry(1.8,.67,2.28),glass);windows.position.set(0,1.7,-.23);g.add(windows);
+  const roof=new THREE.Mesh(new THREE.BoxGeometry(1.84,.12,2.42),paint);roof.position.set(0,2.16,-.25);g.add(roof);
+  const headMat=new THREE.MeshStandardMaterial({color:0xf8f0d6,emissive:0xffe4a0,emissiveIntensity:.08});
+  const tailMat=new THREE.MeshStandardMaterial({color:0x8e1717,emissive:0x680000,emissiveIntensity:.22});
+  const headlights=[],taillights=[];
+  for(const x of [-.72,.72]){
+    const head=new THREE.Mesh(new THREE.BoxGeometry(.48,.2,.08),headMat);head.position.set(x,1.02,2.29);g.add(head);headlights.push(head);
+    const tail=new THREE.Mesh(new THREE.BoxGeometry(.42,.22,.08),tailMat);tail.position.set(x,1.04,-2.29);g.add(tail);taillights.push(tail);
+  }
+  for(const x of [-1,1])for(const z of [-1.48,1.48]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.27,24),black);wheel.rotation.z=Math.PI/2;wheel.position.set(x*1.02,.48,z);wheel.castShadow=true;g.add(wheel)}
+  const beams=[];
+  for(const x of [-.65,.65]){
+    const beam=new THREE.SpotLight(0xffe7b5,0,48,Math.PI/8,.55,1.5);beam.position.set(x,.98,2.25);beam.rotation.y=Math.PI;beam.target.position.set(x*.9,.15,25);g.add(beam);g.add(beam.target);beams.push(beam);
+  }
+  g.userData.vehicleLights={headlights,taillights,beams};
+  return g;
+}
+function setVehicleLights(vehicle,on){
+  const lights=vehicle?.userData?.vehicleLights;if(!lights)return;
+  lights.headlights.forEach(m=>m.material.emissiveIntensity=on?2.8:.08);
+  lights.taillights.forEach(m=>m.material.emissiveIntensity=on?1.1:.22);
+  lights.beams.forEach(l=>l.intensity=on?85:0);
+}
 const player=makePerson();scene.add(player);const car=makeSUV();car.position.set(5,0,4);scene.add(car);
 const repairPoint=new THREE.Vector3(34,0,4);
 const repairBay=new THREE.Group();
@@ -113,7 +139,7 @@ function loadGame(){
     playerHealth=THREE.MathUtils.clamp(data.playerHealth,0,100);
     night=Boolean(data.night);
     document.querySelector('#health').textContent=`سلامة المركبة ${playerHealth}%`;
-    if(night){scene.background.setHex(0x111d2b);scene.fog.color.setHex(0x111d2b);sun.intensity=.22;scene.children.find(o=>o.isHemisphereLight).intensity=.35;document.querySelector('#day-night').textContent='☾'}
+    if(night){setVehicleLights(car,true);scene.background.setHex(0x111d2b);scene.fog.color.setHex(0x111d2b);sun.intensity=.22;scene.children.find(o=>o.isHemisphereLight).intensity=.35;document.querySelector('#day-night').textContent='☾'}
     return true;
   }catch{return false}
 }
@@ -219,7 +245,7 @@ document.querySelector('#interact').addEventListener('click',()=>{
   else if(player.position.distanceTo(car.position)<6){inCar=true;heading=car.rotation.y}
   else toast('اقترب أكثر من السيارة للدخول');
 });
-document.querySelector('#day-night').addEventListener('click',()=>{night=!night;const c=night?0x111d2b:0x9db6c3;scene.background.setHex(c);scene.fog.color.setHex(c);sun.intensity=night ? 0.22 : 2.25;scene.children.find(o=>o.isHemisphereLight).intensity=night ? 0.35 : 1.45;document.querySelector('#day-night').textContent=night?'☾':'☼';toast(night?'الوضع الليلي':'الوضع النهاري')});
+document.querySelector('#day-night').addEventListener('click',()=>{night=!night;setVehicleLights(car,night);const c=night?0x111d2b:0x9db6c3;scene.background.setHex(c);scene.fog.color.setHex(c);sun.intensity=night ? 0.22 : 2.25;scene.children.find(o=>o.isHemisphereLight).intensity=night ? 0.35 : 1.45;document.querySelector('#day-night').textContent=night?'☾':'☼';toast(night?'الوضع الليلي':'الوضع النهاري')});
 document.querySelectorAll('[data-control]').forEach(btn=>{const key=btn.dataset.control;const down=e=>{e.preventDefault();input[key]=true;btn.classList.add('held')},up=()=>{input[key]=false;btn.classList.remove('held')};btn.addEventListener('pointerdown',down);['pointerup','pointercancel','pointerleave'].forEach(ev=>btn.addEventListener(ev,up))});
 addEventListener('keydown',e=>{const map={ArrowUp:'forward',w:'forward',ArrowDown:'back',s:'back',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',Shift:'run',' ':'jump'};if(map[e.key])input[map[e.key]]=true;if(e.key.toLowerCase()==='e')document.querySelector('#interact').click()});addEventListener('keyup',e=>{const map={ArrowUp:'forward',w:'forward',ArrowDown:'back',s:'back',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',Shift:'run',' ':'jump'};if(map[e.key])input[map[e.key]]=false});
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);frame(dt);renderer.render(scene,camera)}animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
