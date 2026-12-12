@@ -432,8 +432,19 @@ function updateTraffic(dt){
       const gap=(other.t-state.t)*state.direction*segment.length;
       if(gap>0&&gap<13)targetSpeed=Math.min(targetSpeed,Math.max(1.8,other.currentSpeed||other.speed)*Math.max(.18,(gap-3)/10));
     }
-    state.currentSpeed=THREE.MathUtils.damp(state.currentSpeed??state.speed,targetSpeed,3.2,dt);
+    const junctionEnd=state.direction>0?'b':'a',junction=junctionBySegment.get(segment)?.[junctionEnd];
+    let stopDistance=Infinity;
+    if(junction&&!junctionGreen(junction,segment)){
+      const remaining=(state.direction>0?1-state.t:state.t)*segment.length;
+      if(remaining<13){stopDistance=Math.max(0,remaining-3);targetSpeed=Math.min(targetSpeed,stopDistance*1.15)}
+    }
+    state.currentSpeed=THREE.MathUtils.damp(state.currentSpeed??state.speed,targetSpeed,stopDistance<Infinity?5.5:3.2,dt);
+    if(stopDistance<.25)state.currentSpeed=0;
     state.t+=state.direction*state.currentSpeed*dt/segment.length;
+    if(stopDistance<Infinity){
+      const maxAdvance=Math.max(0,stopDistance);
+      if(state.currentSpeed*dt>maxAdvance)state.t-=state.direction*(state.currentSpeed*dt-maxAdvance)/segment.length;
+    }
     // At a mapped road endpoint, continue onto a connected OSM segment instead of reversing.
     if(state.t>1||state.t<0){
       const atEnd=state.t>1,node=atEnd?segment.b:segment.a;
@@ -452,11 +463,6 @@ function updateTraffic(dt){
       }
     }
     const p=segment.a.clone().lerp(segment.b,state.t),d=segment.b.clone().sub(segment.a);
-    const junctionEnd=state.direction>0?'b':'a',junction=junctionBySegment.get(segment)?.[junctionEnd];
-    if(junction&&!junctionGreen(junction,segment)){
-      const remaining=(state.direction>0?1-state.t:state.t)*segment.length;
-      if(remaining<12)state.currentSpeed=THREE.MathUtils.damp(state.currentSpeed,0,5,dt);
-    }
     // Right-hand traffic: offset each direction into its own lane.
     const laneOffset=Math.min(1.65,segment.width*.22);
     p.x+=(d.x/segment.length)*state.direction*laneOffset;
