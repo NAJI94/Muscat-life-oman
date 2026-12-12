@@ -35,7 +35,7 @@ missionStops.forEach((stop,i)=>{
   const beam=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,7,8),new THREE.MeshBasicMaterial({color:0xe7b15f,transparent:true,opacity:.32}));
   beam.position.y=4.7;marker.add(beam);marker.position.set(stop.x,0,stop.z);marker.visible=i===0;missionGroup.add(marker);missionMarkers.push(marker);
 });
-let inCar=false,speed=0,heading=0,night=false,jump=0,vertical=0;const input={};const clock=new THREE.Clock();let toastTimer;
+let inCar=false,speed=0,heading=0,night=false,jump=0,vertical=0,playerHealth=100,damageCooldown=0;const input={};const clock=new THREE.Clock();let toastTimer;
 function toast(msg){const el=document.querySelector('#toast');el.textContent=msg;el.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.opacity=0,1900)}
 function spawnTraffic(){
   const candidates=roadSegments.filter(r=>r.length>45&&r.length<360);
@@ -108,7 +108,13 @@ async function loadOptionalAsset(key){try{const gltfScene=await gltf.loadAsync(a
 const followTarget=new THREE.Vector3(),desiredCamera=new THREE.Vector3();let dragX=null;renderer.domElement.addEventListener('pointerdown',e=>{dragX=e.clientX});renderer.domElement.addEventListener('pointermove',e=>{if(dragX!==null){const dx=e.clientX-dragX;dragX=e.clientX;heading-=dx*.004;if(!inCar)player.rotation.y=heading;else car.rotation.y=heading}});renderer.domElement.addEventListener('pointerup',()=>dragX=null);renderer.domElement.addEventListener('pointercancel',()=>dragX=null);
 function cameraFollow(target,offset,dt){const off=offset.clone().applyAxisAngle(new THREE.Vector3(0,1,0),target.rotation.y);desiredCamera.copy(target.position).add(off);camera.position.lerp(desiredCamera,1-Math.pow(.001,dt));followTarget.copy(target.position);followTarget.y+=1.15;camera.lookAt(followTarget)}
 function blocked(x,z){return obstacles.some(o=>x>o.minX&&x<o.maxX&&z>o.minZ&&z<o.maxZ)}
-function trafficBlocked(x,z){
+function updateDamage(dt){
+  damageCooldown=Math.max(0,damageCooldown-dt);
+  if(!inCar||damageCooldown>0)return;
+  const hit=trafficCars.some(v=>Math.hypot(v.mesh.position.x-car.position.x,v.mesh.position.z-car.position.z)<2.6);
+  if(hit){playerHealth=Math.max(0,playerHealth-12);damageCooldown=1.4;toast(`ضرر المركبة: ${100-playerHealth}%`);document.querySelector('#health').textContent=`سلامة المركبة ${playerHealth}%`;if(playerHealth===0){speed=0;toast('توقفت المركبة بسبب الضرر. أعد المحاولة بعد إعادة التشغيل.');}}
+}
+
   return trafficCars.some(v=>Math.hypot(v.mesh.position.x-x,v.mesh.position.z-z)<2.65);
 }
 function updateMission(dt){
@@ -120,7 +126,7 @@ function updateMission(dt){
   document.querySelector('#objective').textContent=`الهدف ${missionIndex+1}/${missionStops.length}: ${stop.name} · ${Math.round(distance)} م`;
   if(distance<9){missionIndex++;toast(missionIndex===missionStops.length?'أحسنت! أكملت الجولة التجريبية':'تم الوصول إلى النقطة التالية');}
 }
-function frame(dt){updateTraffic(dt);updatePolice(dt);const turn=(input.right?1:0)-(input.left?1:0);if(inCar){if(input.accelerate)speed=Math.min(25,speed+dt*9);else if(input.brake)speed=Math.max(-5,speed-dt*13);else speed*=Math.pow(.985,dt*60);heading-=turn*dt*(.72+Math.abs(speed)*.018);car.rotation.y=heading;const nx=car.position.x+Math.sin(heading)*speed*dt,nz=car.position.z+Math.cos(heading)*speed*dt;if(!blocked(nx,nz)&&!trafficBlocked(nx,nz)){car.position.x=nx;car.position.z=nz}else{if(Math.abs(speed)>4)toast('انتبه لحركة المرور');speed=0;}player.position.copy(car.position);cameraFollow(car,new THREE.Vector3(0,6.5,-12.5),dt)}else{const f=(input.forward?1:0)-(input.back?1:0),s=(input.right?1:0)-(input.left?1:0);if(f||s){const v=new THREE.Vector3(s,0,-f).normalize(),pace=input.run?8:4.5;v.applyAxisAngle(new THREE.Vector3(0,1,0),heading);const nx=player.position.x+v.x*pace*dt,nz=player.position.z+v.z*pace*dt;if(!blocked(nx,nz)){player.position.x=nx;player.position.z=nz}player.rotation.y=Math.atan2(v.x,-v.z)}if(input.jump&&jump===0){vertical=5.2;jump=1}vertical-=13*dt;player.position.y=Math.max(0,player.position.y+vertical*dt);if(player.position.y===0){vertical=0;jump=0}cameraFollow(player,new THREE.Vector3(0,5.3,8.8),dt)}
+function frame(dt){updateTraffic(dt);updatePolice(dt);updateDamage(dt);const turn=(input.right?1:0)-(input.left?1:0);if(inCar){if(input.accelerate)speed=Math.min(25,speed+dt*9);else if(input.brake)speed=Math.max(-5,speed-dt*13);else speed*=Math.pow(.985,dt*60);heading-=turn*dt*(.72+Math.abs(speed)*.018);car.rotation.y=heading;const nx=car.position.x+Math.sin(heading)*speed*dt,nz=car.position.z+Math.cos(heading)*speed*dt;if(!blocked(nx,nz)&&!trafficBlocked(nx,nz)){car.position.x=nx;car.position.z=nz}else{if(Math.abs(speed)>4)toast('انتبه لحركة المرور');speed=0;}player.position.copy(car.position);cameraFollow(car,new THREE.Vector3(0,6.5,-12.5),dt)}else{const f=(input.forward?1:0)-(input.back?1:0),s=(input.right?1:0)-(input.left?1:0);if(f||s){const v=new THREE.Vector3(s,0,-f).normalize(),pace=input.run?8:4.5;v.applyAxisAngle(new THREE.Vector3(0,1,0),heading);const nx=player.position.x+v.x*pace*dt,nz=player.position.z+v.z*pace*dt;if(!blocked(nx,nz)){player.position.x=nx;player.position.z=nz}player.rotation.y=Math.atan2(v.x,-v.z)}if(input.jump&&jump===0){vertical=5.2;jump=1}vertical-=13*dt;player.position.y=Math.max(0,player.position.y+vertical*dt);if(player.position.y===0){vertical=0;jump=0}cameraFollow(player,new THREE.Vector3(0,5.3,8.8),dt)}
 updateMission(dt);const near=player.position.distanceTo(car.position)<6;document.querySelector('#interact').textContent=inCar?'النزول من السيارة':near?'دخول السيارة':'اقترب من السيارة';document.querySelector('#speed').textContent=Math.round(Math.abs(speed)*3.6)+' km/h';document.querySelector('#mode-label').textContent=inCar?'قيادة حرة':'استكشف الموالح الجنوبية';document.querySelector('#hint').textContent=inCar?'استخدم الدعس والفرامل والتوجيه.':'تحرك واستكشف، واقترب من السيارة للدخول.'}
 document.querySelector('#interact').addEventListener('click',()=>{if(inCar){inCar=false;player.position.set(car.position.x+2.5,0,car.position.z);speed=0}else if(player.position.distanceTo(car.position)<6){inCar=true;heading=car.rotation.y}else toast('اقترب أكثر من السيارة للدخول')});
 document.querySelector('#day-night').addEventListener('click',()=>{night=!night;const c=night?0x111d2b:0x9db6c3;scene.background.setHex(c);scene.fog.color.setHex(c);sun.intensity=night ? 0.22 : 2.25;scene.children.find(o=>o.isHemisphereLight).intensity=night ? 0.35 : 1.45;document.querySelector('#day-night').textContent=night?'☾':'☼';toast(night?'الوضع الليلي':'الوضع النهاري')});
