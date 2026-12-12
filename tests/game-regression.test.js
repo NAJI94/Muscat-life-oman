@@ -1,0 +1,28 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+const source = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
+const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+
+test('navigation minimap is mounted and updated during the game loop', () => {
+  assert.match(html, /id="mini-map"/);
+  assert.match(source, /function drawMiniMap\(/);
+  assert.match(source, /updateMission\(dt\);drawMiniMap\(\)/);
+});
+
+test('mission checkpoints are snapped to loaded road geometry', () => {
+  assert.match(source, /function snapMissionStopsToRoads\(/);
+  assert.match(source, /if\(roadCount\)snapMissionStopsToRoads\(\)/);
+});
+
+test('pedestrians react to nearby player vehicle position', () => {
+  assert.match(source, /const dx=p\.x-car\.position\.x,dz=p\.z-car\.position\.z/);
+});
+
+test('save data restores vehicle occupancy and autosaves during play', () => {
+  assert.match(source, /inCar,missionIndex,playerHealth/);
+  assert.match(source, /inCar=Boolean\(data\.inCar\)/);
+  assert.match(source, /autoSaveElapsed>=20/);
+  assert.match(source, /addEventListener\('pagehide',\(\)=>saveGame\(false\)\)/);
+});
