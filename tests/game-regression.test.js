@@ -68,3 +68,13 @@ test('repair bay charges virtual credits and prevents unaffordable repairs', () 
   assert.match(source, /credits-=repairCost;playerHealth=100/);
   assert.match(source, /المركبة لا تحتاج إلى إصلاح/);
 });
+
+test('garage requires virtual credits to purchase unowned vehicles', () => {
+  assert.match(source, /const vehiclePrices=\[0,500,750,900,1000,850,1200\]/);
+  assert.match(source, /let ownedVehicles=\[0\]/);
+  assert.match(source, /if\(!ownedVehicles\.includes\(next\)\)/);
+  assert.match(source, /if\(credits<price\)/);
+  assert.match(source, /credits-=price;ownedVehicles\.push\(next\)/);
+  assert.match(source, /ownedVehicles,x:player\.position\.x/);
+  assert.match(source, /ownedVehicles=Array\.isArray\(data\.ownedVehicles\)/);
+});
