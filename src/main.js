@@ -115,6 +115,7 @@ function updateDamage(dt){
   if(hit){playerHealth=Math.max(0,playerHealth-12);damageCooldown=1.4;toast(`ضرر المركبة: ${100-playerHealth}%`);document.querySelector('#health').textContent=`سلامة المركبة ${playerHealth}%`;if(playerHealth===0){speed=0;toast('توقفت المركبة بسبب الضرر. أعد المحاولة بعد إعادة التشغيل.');}}
 }
 
+function trafficBlocked(x,z){
   return trafficCars.some(v=>Math.hypot(v.mesh.position.x-x,v.mesh.position.z-z)<2.65);
 }
 function updateMission(dt){
