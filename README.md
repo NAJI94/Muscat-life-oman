@@ -26,6 +26,7 @@ A mobile-first Three.js open-world driving prototype focused on South Al Mawaleh
 - Garage showroom UI displays all seven vehicle choices, current selection, ownership, and virtual prices; players can buy or select owned vehicles from the showroom
 - Completed three-stop exploration route can be replayed without resetting wallet or owned vehicles
 - Optional passenger delivery side mission with visible pickup and drop-off markers, a one-time 350-credit reward, and saved mission state
+- Nearby residents have contextual interaction prompts and short Arabic dialogue when approached on foot
 - Garage ownership and virtual-currency purchases: the starter SUV is owned; additional vehicle archetypes require credits and ownership persists in the local save
 - Basic collision damage and repair point
 - Local save/restore with periodic autosave, including vehicle occupancy
