@@ -13,7 +13,39 @@ scene.add(new THREE.HemisphereLight(0xeaf5ff,0x75634e,1.45));const sun=new THREE
 const mats={sand:new THREE.MeshStandardMaterial({color:0xc8b38d,roughness:1}),road:new THREE.MeshStandardMaterial({color:0x343a3d,roughness:.95}),line:new THREE.MeshStandardMaterial({color:0xe7e2d5}),wall:[0xe6dfd1,0xd9d0bf,0xf0e9dd,0xcfc4b2].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.92})),glass:new THREE.MeshStandardMaterial({color:0x294653,roughness:.22,metalness:.15}),roof:new THREE.MeshStandardMaterial({color:0xb9a78d}),green:new THREE.MeshStandardMaterial({color:0x536b4c}),trunk:new THREE.MeshStandardMaterial({color:0x806448})};
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(1500,1500),mats.sand);ground.rotation.x=-Math.PI/2;ground.position.y=-.16;ground.receiveShadow=true;scene.add(ground);
 const roads=new THREE.Group(),buildings=new THREE.Group(),props=new THREE.Group(),trafficGroup=new THREE.Group();scene.add(roads,buildings,props,trafficGroup);const obstacles=[],roadSegments=[],trafficCars=[];
-function addRoad(points,width){if(points.length<2)return;for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i],d=b.clone().sub(a),len=d.length();if(len<1)continue;roadSegments.push({a:a.clone(),b:b.clone(),length:len,width});const mesh=new THREE.Mesh(new THREE.BoxGeometry(len,.12,width),mats.road);mesh.position.copy(a).add(b).multiplyScalar(.5);mesh.position.y=.02;mesh.rotation.y=-Math.atan2(d.z,d.x);mesh.receiveShadow=true;roads.add(mesh);const sidewalk=new THREE.Mesh(new THREE.BoxGeometry(len,.18,width+2.8),new THREE.MeshStandardMaterial({color:0x9b9588,roughness:1}));sidewalk.position.copy(mesh.position);sidewalk.position.y=-.04;roads.add(sidewalk);const stripeCount=Math.floor(len/8);for(let k=0;k<stripeCount;k++){const mark=new THREE.Mesh(new THREE.BoxGeometry(2.8,.025,.16),mats.line);mark.position.set(a.x+d.x*(k+.5)/stripeCount,.095,a.z+d.z*(k+.5)/stripeCount);mark.rotation.y=mesh.rotation.y;roads.add(mark)}}}
+function addRoad(points,width){
+  if(points.length<2)return;
+  for(let i=1;i<points.length;i++){
+    const a=points[i-1],b=points[i],d=b.clone().sub(a),len=d.length();if(len<1)continue;
+    roadSegments.push({a:a.clone(),b:b.clone(),length:len,width});
+    const center=a.clone().add(b).multiplyScalar(.5),angle=-Math.atan2(d.z,d.x),side=new THREE.Vector3(-d.z/len,0,d.x/len);
+    const mesh=new THREE.Mesh(new THREE.BoxGeometry(len,.12,width),mats.road);
+    mesh.position.copy(center);mesh.position.y=.02;mesh.rotation.y=angle;mesh.receiveShadow=true;roads.add(mesh);
+    for(const sign of [-1,1]){
+      const walk=new THREE.Mesh(new THREE.BoxGeometry(len,.16,1.45),new THREE.MeshStandardMaterial({color:0xaaa395,roughness:1}));
+      walk.position.copy(center).addScaledVector(side,sign*(width/2+.72));walk.position.y=-.005;walk.rotation.y=angle;walk.receiveShadow=true;roads.add(walk);
+      const curb=new THREE.Mesh(new THREE.BoxGeometry(len,.22,.16),new THREE.MeshStandardMaterial({color:0xd0c8b8,roughness:.9}));
+      curb.position.copy(center).addScaledVector(side,sign*(width/2+.08));curb.position.y=.06;curb.rotation.y=angle;roads.add(curb);
+    }
+    const stripeCount=Math.floor(len/8);
+    for(let k=0;k<stripeCount;k++){
+      const mark=new THREE.Mesh(new THREE.BoxGeometry(2.8,.025,.16),mats.line);
+      mark.position.set(a.x+d.x*(k+.5)/stripeCount,.095,a.z+d.z*(k+.5)/stripeCount);mark.rotation.y=angle;roads.add(mark);
+    }
+    if(len>62){
+      const count=Math.min(3,Math.floor(len/65));
+      for(let j=0;j<count;j++){
+        const t=(j+1)/(count+1),p=a.clone().lerp(b,t),offset=side.clone().multiplyScalar((width/2)+2.3);
+        p.add(offset);const lamp=new THREE.Group();
+        const pole=new THREE.Mesh(new THREE.CylinderGeometry(.055,.085,5.4,8),new THREE.MeshStandardMaterial({color:0x59636a,metalness:.65,roughness:.42}));
+        pole.position.y=2.7;lamp.add(pole);
+        const arm=new THREE.Mesh(new THREE.BoxGeometry(.09,.09,1.15),pole.material);arm.position.set(.48,5.25,0);lamp.add(arm);
+        const head=new THREE.Mesh(new THREE.BoxGeometry(.38,.14,.3),new THREE.MeshStandardMaterial({color:0xf1d9a0,emissive:0xb58b48,emissiveIntensity:.35}));
+        head.position.set(.98,5.18,0);lamp.add(head);lamp.position.set(p.x,0,p.z);props.add(lamp);
+      }
+    }
+  }
+}
 function addBuilding(el){const pts=el.geometry?.map(p=>toWorld(p.lat,p.lon));if(!pts||pts.length<4)return;let minX=Infinity,maxX=-Infinity,minZ=Infinity,maxZ=-Infinity;for(const p of pts){minX=Math.min(minX,p.x);maxX=Math.max(maxX,p.x);minZ=Math.min(minZ,p.z);maxZ=Math.max(maxZ,p.z)}const w=maxX-minX,d=maxZ-minZ;if(w<3||d<3||w>100||d>100)return;const h=Math.max(3.2,Number(el.tags?.['building:levels']||0)*3||4.5+Math.random()*5);const g=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mats.wall[(el.id||0)%mats.wall.length]);body.position.set((minX+maxX)/2,h/2,(minZ+maxZ)/2);body.castShadow=true;body.receiveShadow=true;g.add(body);const roof=new THREE.Mesh(new THREE.BoxGeometry(w+.35,.22,d+.35),mats.roof);roof.position.set(body.position.x,h+.1,body.position.z);g.add(roof);obstacles.push({minX:minX-1.2,maxX:maxX+1.2,minZ:minZ-1.2,maxZ:maxZ+1.2});const facade=new THREE.Mesh(new THREE.BoxGeometry(w*.64,Math.min(1.6,h*.23),.08),mats.glass);facade.position.set(body.position.x,h*.58,body.position.z+d/2+.045);g.add(facade);buildings.add(g)}
 function palm(x,z){const g=new THREE.Group();const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.28,4.7,9),mats.trunk);trunk.position.y=2.35;g.add(trunk);for(let i=0;i<9;i++){const a=i*Math.PI*2/9;const leaf=new THREE.Mesh(new THREE.BoxGeometry(.18,.14,2.5),mats.green);leaf.position.set(Math.sin(a)*.9,4.65,Math.cos(a)*.9);leaf.rotation.y=a;leaf.rotation.x=-.18;g.add(leaf)}g.position.set(x,0,z);props.add(g)}
 function makePerson(){
