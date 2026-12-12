@@ -46,7 +46,38 @@ function addRoad(points,width){
     }
   }
 }
-function addBuilding(el){const pts=el.geometry?.map(p=>toWorld(p.lat,p.lon));if(!pts||pts.length<4)return;let minX=Infinity,maxX=-Infinity,minZ=Infinity,maxZ=-Infinity;for(const p of pts){minX=Math.min(minX,p.x);maxX=Math.max(maxX,p.x);minZ=Math.min(minZ,p.z);maxZ=Math.max(maxZ,p.z)}const w=maxX-minX,d=maxZ-minZ;if(w<3||d<3||w>100||d>100)return;const h=Math.max(3.2,Number(el.tags?.['building:levels']||0)*3||4.5+Math.random()*5);const g=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mats.wall[(el.id||0)%mats.wall.length]);body.position.set((minX+maxX)/2,h/2,(minZ+maxZ)/2);body.castShadow=true;body.receiveShadow=true;g.add(body);const roof=new THREE.Mesh(new THREE.BoxGeometry(w+.35,.22,d+.35),mats.roof);roof.position.set(body.position.x,h+.1,body.position.z);g.add(roof);obstacles.push({minX:minX-1.2,maxX:maxX+1.2,minZ:minZ-1.2,maxZ:maxZ+1.2});const facade=new THREE.Mesh(new THREE.BoxGeometry(w*.64,Math.min(1.6,h*.23),.08),mats.glass);facade.position.set(body.position.x,h*.58,body.position.z+d/2+.045);g.add(facade);buildings.add(g)}
+function addBuilding(el){
+  const pts=el.geometry?.map(p=>toWorld(p.lat,p.lon));if(!pts||pts.length<4)return;
+  let minX=Infinity,maxX=-Infinity,minZ=Infinity,maxZ=-Infinity;
+  for(const p of pts){minX=Math.min(minX,p.x);maxX=Math.max(maxX,p.x);minZ=Math.min(minZ,p.z);maxZ=Math.max(maxZ,p.z)}
+  const w=maxX-minX,d=maxZ-minZ;if(w<3||d<3||w>100||d>100)return;
+  const centerX=(minX+maxX)/2,centerZ=(minZ+maxZ)/2;
+  const footprint=pts.map(p=>new THREE.Vector2(p.x-centerX,-(p.z-centerZ)));
+  if(footprint.length>1&&footprint[0].distanceTo(footprint[footprint.length-1])<.01)footprint.pop();
+  if(footprint.length<3)return;
+  const shape=new THREE.Shape();shape.moveTo(footprint[0].x,footprint[0].y);
+  for(let i=1;i<footprint.length;i++)shape.lineTo(footprint[i].x,footprint[i].y);
+  shape.closePath();
+  const levels=Number(el.tags?.['building:levels']||0);
+  const h=THREE.MathUtils.clamp(levels?levels*3:4.5+((Number(el.id)||0)%4)*.8,3.2,24);
+  const g=new THREE.Group(),wallMat=mats.wall[(Number(el.id)||0)%mats.wall.length];
+  const shell=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:h,bevelEnabled:false,curveSegments:1}),wallMat);
+  shell.rotation.x=-Math.PI/2;shell.position.set(centerX,0,centerZ);shell.castShadow=true;shell.receiveShadow=true;g.add(shell);
+  const roofShape=new THREE.ShapeGeometry(shape);
+  const roof=new THREE.Mesh(roofShape,new THREE.MeshStandardMaterial({color:0xb9a78d,roughness:.95}));
+  roof.rotation.x=-Math.PI/2;roof.position.set(centerX,h+.035,centerZ);roof.receiveShadow=true;g.add(roof);
+  // Simple recessed-looking windows follow the front elevation without replacing the mapped footprint.
+  const facadeZ=maxZ+.055,windowMat=mats.glass;
+  const count=Math.max(1,Math.min(5,Math.floor(w/5)));
+  for(let i=0;i<count;i++){
+    const x=minX+(i+1)*w/(count+1);
+    for(let floor=0;floor<Math.min(4,Math.floor(h/3));floor++){
+      const pane=new THREE.Mesh(new THREE.BoxGeometry(Math.min(1.25,w/(count+1)*.55),.9,.07),windowMat);
+      pane.position.set(x,1.55+floor*2.65,facadeZ);g.add(pane);
+    }
+  }
+  obstacles.push({minX:minX-1.2,maxX:maxX+1.2,minZ:minZ-1.2,maxZ:maxZ+1.2});buildings.add(g);
+}
 function palm(x,z){const g=new THREE.Group();const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.28,4.7,9),mats.trunk);trunk.position.y=2.35;g.add(trunk);for(let i=0;i<9;i++){const a=i*Math.PI*2/9;const leaf=new THREE.Mesh(new THREE.BoxGeometry(.18,.14,2.5),mats.green);leaf.position.set(Math.sin(a)*.9,4.65,Math.cos(a)*.9);leaf.rotation.y=a;leaf.rotation.x=-.18;g.add(leaf)}g.position.set(x,0,z);props.add(g)}
 function makePerson(){
   const p=new THREE.Group(),cloth=new THREE.MeshStandardMaterial({color:0xf1eee5,roughness:.9}),skin=new THREE.MeshStandardMaterial({color:0x986b4c}),dark=new THREE.MeshStandardMaterial({color:0x55483e});
