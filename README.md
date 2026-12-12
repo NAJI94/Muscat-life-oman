@@ -16,6 +16,12 @@ A mobile-first Three.js open-world driving prototype focused on South Al Mawaleh
 - OpenStreetMap Overpass query for roads and building footprints in a bounded South Al Mawaleh area
 - Procedural blockout building, palm and vehicle stand-ins
 - Basic collision bounds around generated buildings
+- Live circular minimap showing nearby OSM roads, player/car position and current mission marker
+- Mission checkpoints snapped to the nearest loaded road segment
+- Pedestrian proximity response to the player's vehicle
+- Traffic signal phases with basic AI vehicle stopping behavior
+- Patrol vehicles, basic collision damage and repair point
+- Local save/restore with periodic autosave, including vehicle occupancy
 - OpenStreetMap attribution displayed in-game
 
 ## Important limitations — not a final release
@@ -24,9 +30,9 @@ This branch is a playable technical foundation, not a finished commercial-qualit
 - The white SUV is not an authentic Lexus NX 350 2024 model. Do not advertise it as one.
 - Requested branded vehicle models (G-Class, Range Rover Sport, Porsche 911, BMW M4, Nissan Patrol, Land Cruiser 300, AMG GT) have not been integrated.
 - Buildings are low-detail blockout volumes, not photorealistic architecture.
-- There is no full traffic AI, police, mission campaign, save/profile system, audio design, robust vehicle physics or damage system.
+- Traffic routing, signal handling, pedestrian behavior and police patrols remain simplified prototypes; there is no full traffic AI, police pursuit/wanted system, authored mission campaign, cloud profile, complete audio design or robust vehicle physics.
 - Runtime map loading depends on third-party Overpass availability and may fail or be rate-limited. A production deployment should use a properly attributed local OSM extract/tile strategy.
-- The project has passed the GitHub Actions production build, but has not yet been physically tested on iPhone Safari.
+- GitHub Actions runs regression smoke tests and a production build. The project has not yet been physically tested on iPhone Safari or profiled on target devices.
 
 ## Data and asset licensing
 - Map data © OpenStreetMap contributors, ODbL: https://www.openstreetmap.org/copyright
