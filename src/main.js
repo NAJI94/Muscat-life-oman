@@ -332,11 +332,29 @@ function spawnPolice(){
 }
 function updatePolice(dt){
   for(const unit of policeUnits){
-    unit.t+=unit.direction*unit.speed*dt/unit.segment.length;
-    if(unit.t>1)unit.t=0;if(unit.t<0)unit.t=1;
-    const p=unit.segment.a.clone().lerp(unit.segment.b,unit.t);
+    let segment=unit.segment;
+    unit.t+=unit.direction*unit.speed*dt/segment.length;
+    if(unit.t>1||unit.t<0){
+      const atEnd=unit.t>1,node=atEnd?segment.b:segment.a;
+      const oldDir=segment.b.clone().sub(segment.a).normalize().multiplyScalar(unit.direction);
+      let best=null,bestScore=-Infinity;
+      for(const next of roadSegments){
+        if(next===segment||next.length<12)continue;
+        const nearA=next.a.distanceTo(node)<4.5,nearB=next.b.distanceTo(node)<4.5;
+        if(!nearA&&!nearB)continue;
+        const direction=nearA?1:-1;
+        const travel=next.b.clone().sub(next.a).normalize().multiplyScalar(direction);
+        const score=oldDir.dot(travel);
+        if(score>bestScore){bestScore=score;best={segment:next,t:nearA?0:1,direction}}
+      }
+      if(best&&bestScore>-.15){unit.segment=best.segment;unit.t=best.t;unit.direction=best.direction;segment=unit.segment}
+      else{unit.t=atEnd?1:0;unit.direction=atEnd?-1:1}
+    }
+    const d=segment.b.clone().sub(segment.a),p=segment.a.clone().lerp(segment.b,unit.t);
+    const laneOffset=Math.min(1.55,segment.width*.2);
+    p.x+=(d.x/segment.length)*unit.direction*laneOffset;
+    p.z+=(-d.z/segment.length)*unit.direction*laneOffset;
     unit.mesh.position.set(p.x,0,p.z);
-    const d=unit.segment.b.clone().sub(unit.segment.a);
     unit.mesh.rotation.y=Math.atan2(d.x*unit.direction,d.z*unit.direction);
     const flash=(Math.floor(performance.now()/180)%2)===0;
     unit.mesh.children.forEach(child=>{if(child.material?.emissive)child.material.emissiveIntensity=flash?1.8:.12});
