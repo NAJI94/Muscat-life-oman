@@ -32,13 +32,36 @@ function makePerson(){
   }
   p.userData.limbs={arms,legs,phase:0};return p;
 }
-function animatePerson(dt,moving,pace=1){
-  const limbs=player.userData.limbs;if(!limbs)return;
+function animatePerson(dt,moving,pace=1,person=player){
+  const limbs=person.userData.limbs;if(!limbs)return;
   if(moving)limbs.phase+=dt*(pace>1.4?12:8);
   const swing=moving?Math.sin(limbs.phase)*.48:0;
   limbs.legs[0].rotation.x=swing;limbs.legs[1].rotation.x=-swing;
   limbs.arms[0].rotation.x=-swing*.72;limbs.arms[1].rotation.x=swing*.72;
-  player.position.y=Math.max(0,player.position.y);
+  person.position.y=Math.max(0,person.position.y);
+}
+const pedestriansGroup=new THREE.Group();scene.add(pedestriansGroup);const pedestrians=[];
+function spawnPedestrians(){
+  const paths=roadSegments.filter(r=>r.length>70&&r.length<330);
+  const count=Math.min(8,paths.length);
+  for(let i=0;i<count;i++){
+    const segment=paths[(i*5+2)%paths.length],direction=i%2? -1:1,side=i%3?1:-1;
+    const person=makePerson();person.scale.setScalar(.82);pedestriansGroup.add(person);
+    pedestrians.push({person,segment,direction,side,t:.16+(i*.137)% .66,speed:.65+(i%3)*.16});
+  }
+  return pedestrians.length;
+}
+function updatePedestrians(dt){
+  for(const npc of pedestrians){
+    npc.t+=npc.direction*npc.speed*dt/npc.segment.length;
+    if(npc.t>.94){npc.t=.94;npc.direction=-1}else if(npc.t<.06){npc.t=.06;npc.direction=1}
+    const d=npc.segment.b.clone().sub(npc.segment.a),len=Math.max(d.length(),.001);
+    const p=npc.segment.a.clone().lerp(npc.segment.b,npc.t);
+    const side=new THREE.Vector3(-d.z/len,0,d.x/len).multiplyScalar(npc.side*(npc.segment.width/2+2.2));
+    p.add(side);npc.person.position.set(p.x,0,p.z);
+    npc.person.rotation.y=Math.atan2(d.x*npc.direction,d.z*npc.direction);
+    animatePerson(dt,true,1,npc.person);
+  }
 }
 function makeSUV(){const g=new THREE.Group(),paint=new THREE.MeshPhysicalMaterial({color:0xe8edf0,metalness:.48,roughness:.24,clearcoat:1}),black=new THREE.MeshStandardMaterial({color:0x161d21,roughness:.55}),glass=new THREE.MeshPhysicalMaterial({color:0x243b46,metalness:.25,roughness:.16,transparent:true,opacity:.92});const base=new THREE.Mesh(new THREE.BoxGeometry(2.08,.72,4.55),paint);base.position.y=.9;base.castShadow=true;g.add(base);const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.78,.92,2.35),paint);cabin.position.set(0,1.68,-.25);cabin.castShadow=true;g.add(cabin);const windows=new THREE.Mesh(new THREE.BoxGeometry(1.8,.67,2.28),glass);windows.position.set(0,1.7,-.23);g.add(windows);const roof=new THREE.Mesh(new THREE.BoxGeometry(1.84,.12,2.42),paint);roof.position.set(0,2.16,-.25);g.add(roof);for(const x of [-1,1])for(const z of [-1.48,1.48]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.27,24),black);wheel.rotation.z=Math.PI/2;wheel.position.set(x*1.02,.48,z);wheel.castShadow=true;g.add(wheel)}return g}
 const player=makePerson();scene.add(player);const car=makeSUV();car.position.set(5,0,4);scene.add(car);
@@ -185,7 +208,7 @@ function updateMission(dt){
   document.querySelector('#objective').textContent=`الهدف ${missionIndex+1}/${missionStops.length}: ${stop.name} · ${Math.round(distance)} م`;
   if(distance<9){missionIndex++;saveGame(false);toast(missionIndex===missionStops.length?'أحسنت! أكملت الجولة التجريبية':'تم الوصول إلى النقطة التالية');}
 }
-function frame(dt){updateTraffic(dt);updatePolice(dt);updateDamage(dt);let characterMoving=false,characterPace=1;const turn=(input.right?1:0)-(input.left?1:0);if(inCar){if(input.accelerate)speed=Math.min(25,speed+dt*9);else if(input.brake)speed=Math.max(-5,speed-dt*13);else speed*=Math.pow(.985,dt*60);heading-=turn*dt*(.72+Math.abs(speed)*.018);car.rotation.y=heading;const nx=car.position.x+Math.sin(heading)*speed*dt,nz=car.position.z+Math.cos(heading)*speed*dt;if(!blocked(nx,nz)&&!trafficBlocked(nx,nz)){car.position.x=nx;car.position.z=nz}else{if(Math.abs(speed)>4)toast('انتبه لحركة المرور');speed=0;}player.position.copy(car.position);cameraFollow(car,new THREE.Vector3(0,6.5,-12.5),dt)}else{const f=(input.forward?1:0)-(input.back?1:0),s=(input.right?1:0)-(input.left?1:0);if(f||s){characterMoving=true;characterPace=input.run?2:1;const v=new THREE.Vector3(s,0,-f).normalize(),pace=input.run?8:4.5;v.applyAxisAngle(new THREE.Vector3(0,1,0),heading);const nx=player.position.x+v.x*pace*dt,nz=player.position.z+v.z*pace*dt;if(!blocked(nx,nz)){player.position.x=nx;player.position.z=nz}player.rotation.y=Math.atan2(v.x,-v.z)}if(input.jump&&jump===0){vertical=5.2;jump=1}vertical-=13*dt;player.position.y=Math.max(0,player.position.y+vertical*dt);if(player.position.y===0){vertical=0;jump=0}cameraFollow(player,new THREE.Vector3(0,5.3,8.8),dt)}
+function frame(dt){updateTraffic(dt);updatePolice(dt);updatePedestrians(dt);updateDamage(dt);let characterMoving=false,characterPace=1;const turn=(input.right?1:0)-(input.left?1:0);if(inCar){if(input.accelerate)speed=Math.min(25,speed+dt*9);else if(input.brake)speed=Math.max(-5,speed-dt*13);else speed*=Math.pow(.985,dt*60);heading-=turn*dt*(.72+Math.abs(speed)*.018);car.rotation.y=heading;const nx=car.position.x+Math.sin(heading)*speed*dt,nz=car.position.z+Math.cos(heading)*speed*dt;if(!blocked(nx,nz)&&!trafficBlocked(nx,nz)){car.position.x=nx;car.position.z=nz}else{if(Math.abs(speed)>4)toast('انتبه لحركة المرور');speed=0;}player.position.copy(car.position);cameraFollow(car,new THREE.Vector3(0,6.5,-12.5),dt)}else{const f=(input.forward?1:0)-(input.back?1:0),s=(input.right?1:0)-(input.left?1:0);if(f||s){characterMoving=true;characterPace=input.run?2:1;const v=new THREE.Vector3(s,0,-f).normalize(),pace=input.run?8:4.5;v.applyAxisAngle(new THREE.Vector3(0,1,0),heading);const nx=player.position.x+v.x*pace*dt,nz=player.position.z+v.z*pace*dt;if(!blocked(nx,nz)){player.position.x=nx;player.position.z=nz}player.rotation.y=Math.atan2(v.x,-v.z)}if(input.jump&&jump===0){vertical=5.2;jump=1}vertical-=13*dt;player.position.y=Math.max(0,player.position.y+vertical*dt);if(player.position.y===0){vertical=0;jump=0}cameraFollow(player,new THREE.Vector3(0,5.3,8.8),dt)}
 animatePerson(dt,characterMoving,characterPace);updateMission(dt);const near=player.position.distanceTo(car.position)<6;const atRepair=inCar&&car.position.distanceTo(repairPoint)<9;document.querySelector('#interact').textContent=atRepair?'إصلاح المركبة':inCar?'النزول من السيارة':near?'دخول السيارة':'اقترب من السيارة';document.querySelector('#speed').textContent=Math.round(Math.abs(speed)*3.6)+' km/h';document.querySelector('#mode-label').textContent=inCar?'قيادة حرة':'استكشف الموالح الجنوبية';document.querySelector('#hint').textContent=inCar?'استخدم الدعس والفرامل والتوجيه.':'تحرك واستكشف، واقترب من السيارة للدخول.'}
 document.querySelector('#save-game').addEventListener('click',()=>saveGame(true));
 document.querySelector('#interact').addEventListener('click',()=>{
@@ -200,4 +223,4 @@ document.querySelector('#day-night').addEventListener('click',()=>{night=!night;
 document.querySelectorAll('[data-control]').forEach(btn=>{const key=btn.dataset.control;const down=e=>{e.preventDefault();input[key]=true;btn.classList.add('held')},up=()=>{input[key]=false;btn.classList.remove('held')};btn.addEventListener('pointerdown',down);['pointerup','pointercancel','pointerleave'].forEach(ev=>btn.addEventListener(ev,up))});
 addEventListener('keydown',e=>{const map={ArrowUp:'forward',w:'forward',ArrowDown:'back',s:'back',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',Shift:'run',' ':'jump'};if(map[e.key])input[map[e.key]]=true;if(e.key.toLowerCase()==='e')document.querySelector('#interact').click()});addEventListener('keyup',e=>{const map={ArrowUp:'forward',w:'forward',ArrowDown:'back',s:'back',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',Shift:'run',' ':'jump'};if(map[e.key])input[map[e.key]]=false});
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);frame(dt);renderer.render(scene,camera)}animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-const restored=loadGame();if(restored)toast('تم استرجاع تقدمك السابق');addEventListener('pagehide',()=>saveGame(false));document.querySelector('#world-state').textContent='تحميل بيانات الطرق والمباني';loadOSM().then(({roadCount,buildingCount})=>{const trafficCount=roadCount?spawnTraffic():0;const policeCount=roadCount?spawnPolice():0;document.querySelector('#world-state').textContent=roadCount?`OSM · ${roadCount} طرق · ${buildingCount} مبانٍ · ${trafficCount} مركبات · ${policeCount} شرطة`:'مشهد احتياطي · OSM غير متاح';if(!roadCount)toast('تعذر تحميل خريطة OSM حالياً');document.querySelector('#loading').style.opacity=0;setTimeout(()=>document.querySelector('#loading')?.remove(),550)});
+const restored=loadGame();if(restored)toast('تم استرجاع تقدمك السابق');addEventListener('pagehide',()=>saveGame(false));document.querySelector('#world-state').textContent='تحميل بيانات الطرق والمباني';loadOSM().then(({roadCount,buildingCount})=>{const trafficCount=roadCount?spawnTraffic():0;const policeCount=roadCount?spawnPolice():0;const pedestrianCount=roadCount?spawnPedestrians():0;document.querySelector('#world-state').textContent=roadCount?`OSM · ${roadCount} طرق · ${buildingCount} مبانٍ · ${trafficCount} مركبات · ${policeCount} شرطة · ${pedestrianCount} مشاة`:'مشهد احتياطي · OSM غير متاح';if(!roadCount)toast('تعذر تحميل خريطة OSM حالياً');document.querySelector('#loading').style.opacity=0;setTimeout(()=>document.querySelector('#loading')?.remove(),550)});
