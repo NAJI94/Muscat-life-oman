@@ -108,3 +108,11 @@ test('passenger delivery mission has pickup, drop-off, one-time reward, and save
   assert.match(source, /deliveryState=\['idle','pickup','dropoff','completed'\]\.includes\(data\.deliveryState\)/);
   assert.match(source, /updateDeliveryMission\(dt\)/);
 });
+
+test('nearby residents can be approached and spoken to on foot', () => {
+  assert.match(source, /function nearestPedestrian\(\)/);
+  assert.match(source, /function updateInteractionHint\(\)/);
+  assert.match(source, /تحدث مع /);
+  assert.match(source, /npc\.talks\[Math\.floor\(Math\.random\(\)\*npc\.talks\.length\)\]/);
+  assert.match(source, /اقترب من أحد السكان للتحدث أو من السيارة للدخول/);
+});
