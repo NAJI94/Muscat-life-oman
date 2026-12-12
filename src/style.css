@@ -20,3 +20,5 @@
 .garage-panel{top:296px}
 @media(max-height:650px){#mini-map{top:132px;width:112px;height:112px;right:8px}.garage-panel{top:252px;max-width:160px}}
 @media(min-width:800px){#mini-map{top:152px;right:22px;width:160px;height:160px}.garage-panel{top:326px;right:22px}}
+
+.credits{display:block;margin-top:3px;color:#f0c98e!important;font-size:10px;font-weight:700;font-variant-numeric:tabular-nums}
