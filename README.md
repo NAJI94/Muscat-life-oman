@@ -1,4 +1,41 @@
-# MUSCAT LIFE — OMAN EDITION
+# MUSCAT LIFE — OMAN EDITION · 0.3.0
+
+Arabic, mobile-first 3D open-world game (Three.js r160, ES modules, no other runtime dependency).
+
+## Run
+`npm install` · `npm run dev` · `npm test` · `npm run build`. `index.html` also runs from any static server: an import map loads Three.js from jsDelivr.
+
+## What changed from 0.2.0
+- The game no longer waits for Overpass. A built-in district plan (`src/map.js`), **inspired by** South Al Mawaleh, replaces the runtime download. It is not a survey map.
+- 0.2.0 is kept untouched at `classic.html` + `src/classic/`, with its original regression tests. It still loads live OpenStreetMap roads.
+- Fixed in the new build: the `assetRegistry` start-up error, empty desert when OSM fails, overlapping phone controls, side-stepping lane offset, shortcuts that failed on an Arabic keyboard.
+
+## Modules
+| File | Role |
+|---|---|
+| `map.js` | roads, junction graph, landmarks, lots, routing, drivable navigation field |
+| `world.js` `buildings.js` `geo.js` | merged scenery, Omani architecture, lighting, sky, sea, collisions |
+| `vehicles.js` `physics.js` | 13 original vehicles, instanced drawing, handling model |
+| `people.js` | rigged characters, clothing, animation |
+| `ai.js` | traffic, signals, pedestrians, patrols |
+| `life.js` | health, fitness, shifts, income (pure functions) |
+| `missions.js` | story, jobs, shops, food, as data |
+| `audio.js` `fx.js` `post.js` | synthesised sound, particles, bloom and grade |
+| `main.js` | loop, player, camera, interface, saves |
+
+## Known limits
+- Not yet tested on a physical iPhone. Automatic quality lowers resolution, effects and shadows when the frame rate drops.
+- `npm run build` was not run for 0.3.0 (the npm registry was unreachable); the module graph was bundled with esbuild and `npm test` passes.
+- Vehicles are original and unbranded. Real makes need licensed models: see `ASSET_REGISTER.md`.
+- Saves live in the browser (`muscat-life-v3`). Settings has a save code for moving between devices. Shift times trust the device clock.
+
+## Release policy
+Do not merge into `main` before review.
+
+---
+
+# Notes carried over from 0.2.0 (now `classic.html`)
+
 
 A mobile-first Three.js open-world driving prototype focused on South Al Mawaleh, Muscat.
 
