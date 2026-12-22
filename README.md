@@ -1,3 +1,9 @@
+# 1.13.0 notes
+- Buildings: windows, doors and shopfronts are cut out of the walls with real depth, frames, sills and arches; glass balustrades; framed upper bays on modern villas; tall porches with lattice and lantern; rain pipes; finer plaster.
+- Night: lamps wash villas, boundary walls, mosques, flats and City Centre; shop light falls on the pavement.
+- Lorries: new cab and five bodies (water tanker, fire engine, recovery truck, box lorry, tipper) with their own steel wheels; box lorries, tippers and tankers now drive in traffic.
+- Fixed: white speckled patches on some roads (an invalid number in the reflection), and walls showing through the notch of L-shaped buildings.
+
 # 1.12.0 notes
 
 - Traffic with manners (`manners` in `src/ai.js`): cars overtake, flash and hoot at slow cars, swerve from a head-on car and slip past obstacles; impatient drivers in fast cars. Lamps glare at night.
