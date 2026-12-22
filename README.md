@@ -1,3 +1,10 @@
+# 1.16.0 notes
+- Every car is now a licensed real model: 23 models, 27 kinds. New: Corolla 2020, Civic RS 2025, Creta 2023, Audi A5, Mercedes E, FJ Cruiser, BMW X5, F-150 Raptor R 2024, Challenger, GT500, Supra, Skyline R34, AMG GT, Corvette C8, R8, Sprinter. Taxi, patrol, ambulance, road service and minibus wear their colours (`src/livery.js`) over the same models.
+- The workshop tunes all of them. Its parts are laid on the real body: the surface is sampled first (`skin` in `src/custom.js`), so splitter, skirts, wings, bull bar, rack and pipes follow each car.
+- Data in `src/cars.js`; `OLD` there moves garages, colours and tuning of earlier saves to the real cars. The invented cars rest in `legacy/`, unbundled.
+- Each session draws rare cars by lot, fewer on lighter quality levels (`setPool`).
+- Admin page renamed «إدارة لعبة حياة مسقط», lists every car by class with price, the player's current car and tuned cars.
+
 # 1.15.0 notes
 - Seven real cars from licensed 3D models: Porsche 911 (930) Turbo 1975, 911 Turbo S, Ferrari F40, Land Cruiser 300 GR, Mercedes G, Toyota Hilux, Toyota Camry. Loaded on demand; they make up most of the traffic, and can be bought. Everyone gets a Camry.
 - Map: one style at every zoom, whole map visible when zoomed out, names beside places, tap a place to pick it, double tap to zoom, smooth pinch and drag.

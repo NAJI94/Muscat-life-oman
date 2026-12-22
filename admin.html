@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>إدارة حياة مسقط</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>إدارة لعبة حياة مسقط</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Readex+Pro:wght@400;500;700&display=swap"><link rel="stylesheet" href="./src/admin.css"></head><body>
-<header><h1>إدارة حياة مسقط</h1><button id="out" hidden>خروج</button></header>
+<header><h1>إدارة لعبة حياة مسقط</h1><button id="out" hidden>خروج</button></header>
 <main><form id="in"><label>البريد<input id="mail" type="email" autocomplete="username" dir="ltr" required></label><label>كلمة السر<input id="pass" type="password" autocomplete="current-password" dir="ltr" required></label><button>دخول</button><p id="err" role="alert"></p></form>
 <section id="app" hidden><div id="sum"></div><div class="bar"><input id="q" type="search" placeholder="ابحث باسم اللاعب" aria-label="بحث"><select id="sort" aria-label="ترتيب"><option value="updated">آخر ظهور</option><option value="money">الأغنى</option><option value="story">الأكثر تقدمًا</option><option value="day">الأقدم لعبًا</option><option value="name">الاسم</option></select><button id="re">تحديث</button></div><div id="list"></div></section></main>
 <dialog id="ed"><form method="dialog" id="ef"></form></dialog><div id="msg" role="status"></div>

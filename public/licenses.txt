@@ -36,17 +36,49 @@ MakeHuman base mesh, CC0 1.0
 
 Cars (Creative Commons Attribution 4.0, https://creativecommons.org/licenses/by/4.0/), simplified, recoloured and given game plates.
 Maker names and badges belong to their owners; this free game is not connected with any car maker.
-"FREE 1975 Porsche 911 (930) Turbo" by Lionsharp Studios / Karol Miklas
+"FREE 1975 Porsche 911 (930) Turbo" by Lionsharp Studios / Karol Miklas  [cars/p930.bin]
   https://sketchfab.com/3d-models/free-1975-porsche-911-930-turbo-8568d9d14a994b9cae59499f0dbed21e
-"Porsche 911 Turbo S" by 3D Cars Studio
+"Porsche 911 Turbo S" by 3D Cars Studio  [cars/turbos.bin]
   https://sketchfab.com/3d-models/porsche-911-turbo-s-081cf9a708bb4b8b8f14d55b56ffdfe9
-"Ferrari f40" by Black Snow
+"Ferrari f40" by Black Snow  [cars/f40.bin]
   https://sketchfab.com/3d-models/ferrari-f40-52a66c41cfcd4f999fb1b1c49bf24d70
-"Toyota GR Land Cruiser" by Nieve5677
+"Toyota GR Land Cruiser" by Nieve5677  [cars/lcgr.bin]
   https://sketchfab.com/3d-models/toyota-gr-land-cruiser-5d311e17fee047989a1241f10e838a0a
-"Mercedes G-class 2018" by Burak Ozkan
+"Mercedes G-class 2018" by Burak Ozkan  [cars/gclass.bin]
   https://sketchfab.com/3d-models/mercedes-g-class-2018-d3ae2fdd64d143ecb0b6e92b5be682e6
-"Toyota Hilux Revo Prerunner 2021" by Asadawut.Kaewma
+"Toyota Hilux Revo Prerunner 2021" by Asadawut.Kaewma  [cars/hilux.bin]
   https://sketchfab.com/3d-models/toyota-hilux-revo-prerunner-2021-04ae6d8e07e84f55a9e1d7e3261be171
-"toyota camry v80" by s122
+"toyota camry v80" by s122  [cars/camry.bin]
   https://sketchfab.com (listed by its author under CC BY 4.0)
+"2025 Honda Civic RS e:HEV" by Palma123 JAAT  [cars/civic.bin]
+  https://sketchfab.com/3d-models/2025-honda-civic-rs-ehev-0dc6454d74a241e5a08fac82ce2826b2
+"2023 Hyundai Creta" by 007  [cars/creta.bin]
+  https://sketchfab.com/3d-models/2023-hyundai-creta-995cd59ae58b4527b079dc4bf8a36049
+"2019 BMW X5 X Drive30d" by 007  [cars/x5.bin]
+  https://sketchfab.com/3d-models/2019-bmw-x5-x-drive30d-421e392e1ad649c088aee958408c3cd7
+"Audi A5 Sportback S Line - 2021" by Unn Interativa  [cars/a5.bin]
+  https://sketchfab.com/3d-models/audi-a5-sportback-s-line-2021-aa9b8d495d324fa1adfe6eab519e21a9
+"Mercedes E Class W212" by Peter_D  [cars/eclass.bin]
+  https://sketchfab.com/3d-models/mercedes-e-class-w212-119c5e10733142b197aa53b86f6aeb04
+"Ford Mustang Shelby GT500" by Jiaxing  [cars/gt500.bin]
+  https://sketchfab.com/3d-models/ford-mustang-shelby-gt500-0eaa7a16796540f29461ddae05ecdeb3
+"2019 Chevrolet Corvette C8 Stingray" by Hari  [cars/c8.bin]
+  https://sketchfab.com/3d-models/2019-chevrolet-corvette-c8-stingray-790c40ccff6843eab0b7b4bd18421ff8
+"Mercedes-Benz AMG-GT 2015" by Márcio Meireles  [cars/amggt.bin]
+  https://sketchfab.com/3d-models/mercedes-benz-amg-gt-2015-4d9e0a8cf9a844149bf6630da83eb97b
+"Toyota Supra MK IV (1994)" by Martin Trafas  [cars/supra.bin]
+  https://sketchfab.com/3d-models/toyota-supra-mk-iv-1994-eb9bb1eb41db431cb078088ae1ce45f8
+"Nissan Skyline R34 GT-R" by Lexyc16  [cars/r34.bin]
+  https://sketchfab.com/3d-models/nissan-skyline-r34-gt-r-ff8fb2251dfa4bb9979e7022c5a6666c
+"Audi R8" by wallon  [cars/r8.bin]
+  https://sketchfab.com/3d-models/audi-r8-e17e438f076f4427a58d93aa779edaed
+"( FREE ) Dodge Challenger SRT" by SDC PERFORMANCE™️  [cars/chall.bin]
+  https://sketchfab.com/3d-models/free-dodge-challenger-srt-38a1fd572beb433fa2d26d8c1070c8fa
+"Mercedes Benz Sprinter 2006" by Max  [cars/sprinter.bin]
+  https://sketchfab.com/3d-models/mercedes-benz-sprinter-2006-f69de1315bb049c8946d57f6006acd73
+"2024 Ford F-150 Raptor R" by 007  [cars/raptor.bin]
+  https://sketchfab.com/3d-models/2024-ford-f-150-raptor-r-11b2d3c304ee474195f06fa8315d247b
+"Toyota FJ Cruiser (GSJ15W) HQinterior 2010" by Nieve5677  [cars/fj.bin]
+  https://sketchfab.com/3d-models/toyota-fj-cruiser-gsj15w-hqinterior-2010-393a83d4174a426aa086496985bd15ed
+"Toyota Corolla Sedan Regular 2020" by Nieve5677  [cars/corolla.bin]
+  https://sketchfab.com/3d-models/toyota-corolla-sedan-regular-2020-e595afd4ec5745a08f95cc5baeaa5ef0
