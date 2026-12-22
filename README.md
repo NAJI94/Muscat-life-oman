@@ -1,3 +1,9 @@
+# 1.11.0 notes
+
+- Tuning workshop (`src/shop.js`, `src/custom.js`, `src/looks.js`): paint with five finishes, stripes, carbon, five wheel designs in three sizes, calipers, body kits, wings, ride height, exhausts, tint, lamp colour, underglow, own number plate and engine stages, all shown live on a turntable. Saved with the player.
+- Roads: wheel tracks, oil line, sealed cracks and blown sand along the kerb. Crisper picture.
+- New front for the workshop building.
+
 # 1.10.0 notes
 
 - Everyday cars: cabin with seats, dashboard and wheel behind smoked glass, drivers in dishdasha or abaya, LED lamps, exhaust trims, air dams.
