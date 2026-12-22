@@ -1,4 +1,13 @@
-# MUSCAT LIFE — OMAN EDITION · 0.4.0
+# MUSCAT LIFE — OMAN EDITION · 0.5.0
+
+Play free in any browser: https://naji94.github.io/Muscat-life-oman/ (0.2.0 stays at `/classic.html`).
+
+## 0.5.0
+- Player registration: own name, man or woman, skin tone, clothing, trait. Up to six players per device, each with a separate save.
+- Sculpted faces, hands, cloth folds and rigged clothing in `people.js`; dialogue follows the player's gender (`{m|f}` and `{N}` markers in `missions.js`).
+- Saves are local to the browser. Cross-device accounts would need a backend; GitHub Pages cannot store player data.
+
+# 0.4.0 notes
 
 ## 0.4.0
 - `textures.js`: generated PBR surfaces (asphalt, plaster, paving, sand, rock, foliage) and parallax window interiors.
