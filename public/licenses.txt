@@ -153,3 +153,7 @@ Floors, walls and cloths: Poly Haven and ambientCG (https://ambientcg.com), both
 Foliage and bark photographs (src/assets/foliage.webp), recomposed for this game, CC BY 4.0:
 "More Realistic Trees Free!" by Nicholas-3D
   https://sketchfab.com/3d-models/more-realistic-trees-free-b5b506fc4f5d4af9b546283bdf0c6a15
+
+Story props, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), adapted
+[home/dhow.bin] Low Poly Ancient Dhow Ship by Nisa Nurul Azizah, https://sketchfab.com/3d-models/f25b4552dce24d379833160dd217db84
+[home/dallah.bin] Dallah - Arabian Coffee pot by CGDELUXE, https://sketchfab.com/3d-models/1aa080b38eb142688b14e49dc8701ae0

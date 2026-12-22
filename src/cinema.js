@@ -1,0 +1,49 @@
+// Story scenes: people who stand and talk, a camera that knows who is speaking, memories in warm colours, and the dhow «نسمة».
+import * as THREE from 'three';
+import {hyp,clamp,damp,angDiff} from './util.js';
+import {makePerson,LOOKS,SKIN} from './people.js';
+import {loadProp} from './furniture.js';
+import {wear} from './creatures.js';
+const L=(i,o={})=>({...LOOKS[i],...o});
+// who is who in the story
+export const FACES={'جدتي زهرة':{robe:'#4a2536',f:1,hat:'#8a4a2e',trim:'#c9a24e',skin:SKIN[2]},'خالة مريم':L(5),'أبو ناصر':L(2),'العم خميس':L(2),'الشيخ سعيد':L(2,{massar:'#1d4a63',stitch:'#1d4a63'}),'الكابتن ماجد':L(10),'راشد البرق':L(9),'صوت الوالد':L(3,{robe:'#efe7d4',massar:'#24568f',sash:1,skin:SKIN[1]}),'عم مسلّم اللبّان':L(2,{robe:'#dfe6df',massar:'#3a5a3a',stitch:'#3a5a3a',skin:SKIN[1]}),'بي أمينة':{robe:'#b5532a',f:1,hat:'#e0a83a',trim:'#1d6b63',skin:SKIN[3]}};
+export const KID={robe:'#f6f3ec',stitch:'#8a4a1e',hat:'kumma',skin:SKIN[0],face:'m0'};
+export function createDhow(){const g=new THREE.Group;g.visible=false;let q=null;const K=2.4;return{g,async load(){q??=loadProp('dhow').then(r=>{r.parts.forEach((p,i)=>{const m=p.mt.clone();m.side=THREE.DoubleSide;m.roughness=i===2?.95:.72;m.roughnessMap=null;m.metalnessMap=null;m.metalness=0;const o=new THREE.Mesh(p.g,m);o.castShadow=o.receiveShadow=true;o.scale.setScalar(K);o.rotation.y=.872;o.userData.rig=i===2||i===3;g.add(o)});g.updateMatrixWorld(true)});return q},
+  rig(on){for(const o of g.children)if(o.userData.rig)o.visible=on},
+  // floats when the ground is under water, leans a little when it rests on sand
+  sit(x,z,h,sea,t){const wet=clamp((sea+1)/5,0,1);g.position.set(x,(1-wet)*-.12-wet*.62+Math.sin(t*1.1)*.07*wet,z);g.rotation.set(Math.sin(t*.8)*.02*wet,h,Math.sin(t*.95+1)*.035*wet+(1-wet)*.07,'YXZ')}}}
+export function createCinema({scene,camera,G,P,W,col,spot,face,gen,me,fade}){
+  const pool=new Map,dhow=createDhow(),v=new THREE.Vector3,at=new THREE.Vector3;scene.add(dhow.g);let c=null,extra={};
+  const actor=(n,look,k=1)=>{let p=pool.get(n);if(p&&p.lk!==look&&JSON.stringify(p.lk)!==JSON.stringify(look)){scene.remove(p.root);p=null}if(!p){p=makePerson(look,k);p.key=n;p.lk=look;if(look.wear)wear(p,look.wear);pool.set(n,p)}scene.add(p.root);p.root.visible=true;p.pose='idle';p.v=0;return p};
+  // an open patch near a place: no walls, no road, dry; by the sea it is the shoreline
+  const dry=(x,z,r=2.6)=>{for(let a=0;a<8;a++)for(const d of[r*.5,r])if(col.height(x+Math.sin(a*.785)*d,z+Math.cos(a*.785)*d)>.3)return false;return col.height(x,z)<.3&&W.surf.at(x,z)!==1&&W.sea(x,z)<-2};
+  const slope=(x,z)=>{const e=6,gx=W.sea(x+e,z)-W.sea(x-e,z),gz=W.sea(x,z+e)-W.sea(x,z-e),l=hyp(gx,gz)||1;return[gx/l,gz/l]};
+  function stage(where){const s=typeof where==='string'?spot(where):where;let x=s.x,z=s.z,f=typeof where==='string'?face(where):s.h||0,sea=0;if(where==='beach'||where==='mouj'){for(let i=0;i<60;i++){const d=W.sea(x,z);if(d>-9&&d<-5)break;const g=slope(x,z),k=clamp(-7-d,-9,9);x+=g[0]*k;z+=g[1]*k}const g=slope(x,z);f=Math.atan2(g[0],g[1]);sea=1}
+    let b=null;for(let r=0;r<=26&&!b;r+=2.5)for(let i=0;i<(r?12:1);i++){const a=f+i*Math.PI/6,X=x+Math.sin(a)*r,Z=z+Math.cos(a)*r;if(dry(X,Z)&&!G.cars.some(q=>hyp(q.s.x-X,q.s.z-Z)<4.4)){b=[X,Z];break}}if(b)[x,z]=b;return{x,z,f,sea}}
+  const berth=S=>{let d=6;while(d<60&&W.sea(S.x+Math.sin(S.f)*d,S.z+Math.cos(S.f)*d)<4)d+=1;return d+4};
+  function open(o){W.ensure(o.S.x,o.S.z,420);W.ensure(o.S.x,o.S.z,260);document.body.classList.add('cine');document.body.classList.toggle('mem',!!o.mem);fade();
+    const hid=[];for(const p of[...G.walkers,...G.cast])if(p.root.visible&&(hyp(p.x-o.S.x,p.z-o.S.z)<7||o.names.includes(p.name))){p.root.visible=false;hid.push(p)}for(const n of o.names){const p=pool.get('m:'+n);if(p?.root.visible){p.root.visible=false;hid.push(p)}}
+    c={...o,hid,k:-1,t:0,back:{x:P.x,z:P.z,h:P.h,hour:G.hour,yaw:G.cam.yaw}};P.x=o.S.x;P.z=o.S.z;if(o.h!==undefined)G.hour=o.h;P.root.visible=false}
+  function close(){if(!c)return;const o=c;c=null;for(const p of o.A)p.root.visible=false;for(const p of o.hid)p.root.visible=true;document.body.classList.remove('cine','mem');fade();const b=o.back;P.pose='idle';P.x=b.x;P.z=b.z;P.h=b.h;if(o.mem)G.hour=b.hour;G.cam.yaw=b.yaw;P.root.scale.setScalar(1);W.ensure(b.x,b.z,260);G.cam.hold=0;if(!o.keep&&!o.boat)dhow.g.visible=false}
+  // lines: [[who, words]…]; every named speaker is brought on stage
+  function play(s,looks={}){const S=stage(s.at),names=[...new Set(s.lines.map(l=>l[0]))].filter(n=>n&&n!=='الكل'),mine=names.includes('{N}'),who=names.filter(n=>n!=='{N}'),dad=who.includes('صوت الوالد'),sn=Math.sin(S.f),cs=Math.cos(S.f),A=[];
+    const cast=s.with||who,n=cast.length,solo=dad||!mine&&s.mem;
+    cast.forEach((w,i)=>{const p=actor(w,looks[w]||FACES[w]||L((i*5+1)%5),w==='جدتي زهرة'||w==='بي أمينة'?.95:1),o=(i-(n-1)/2)*1.02,d=1.15+Math.abs(o)*-.22;p.x=S.x+sn*d+cs*o;p.z=S.z+cs*d-sn*o;p.h=solo?S.f+(i?.4:0):Math.atan2(S.x-sn*.6-p.x,S.z-cs*.6-p.z);A.push(p)});
+    if(dad){const k=actor('_kid',KID,.6);k.x=S.x+sn*.95+cs*(n*.5+.35);k.z=S.z+cs*.95-sn*(n*.5+.35);k.h=S.f;A.push(k)}
+    open({S,A,names,mem:s.mem,h:s.h,keep:s.keep,boat:s.boat,lines:s.lines,solo});P.x=S.x-sn*.75;P.z=S.z-cs*.75;P.h=S.f;c.me=!solo;P.pose='idle';
+    if(S.sea&&!s.boat){dhow.load().then(()=>{if(!c||c.S!==S)return;const half=s.half,d=half?7:berth(S),o=half?3.5:5;dhow.rig(!half);dhow.g.visible=true;c.bp=[S.x+sn*d+cs*o,S.z+cs*d-sn*o,S.f+(half?2.2:1.9)]}).catch(()=>{})}}
+  // a wide picture of something going on, without words
+  function show(o){const S=o.S||stage(o.at);open({S,A:[],names:[],h:o.h,keep:1,boat:o.boat,lines:[],wide:o.wide||12,look:o.look,free:1,far:o.far});c.me=o.me}
+  const free=(x,y,z)=>col.height(x,z)<y-.2;
+  function update(dt,line){if(!c)return;const S=c.S,sn=Math.sin(S.f),cs=Math.cos(S.f);if(line!==c.k){c.k=line;c.t=0}c.t+=dt;c.T=(c.T||0)+dt;
+    const w=c.lines[c.k]?.[0],n=w==='{N}',sp=n?(c.me?P:null):c.A.find(p=>p.key===w);
+    for(const p of c.A){p.pose=p===sp?'talk':'idle';const to=sp&&sp!==p&&!c.solo?sp:null;p.look=to?clamp(angDiff(Math.atan2(to.x-p.x,to.z-p.z),p.h),-.7,.7):0;p.y=W.surf.at(p.x,p.z)===2?.17:.03;p.animate(dt,0,G.time);p.sync()}
+    P.root.visible=!!c.me;if(c.me){P.y=W.surf.at(P.x,P.z)===2?.17:.03;P.pose=n?'talk':'idle';P.animate(dt,0,G.time);P.sync()}
+    if(c.bp)dhow.sit(...c.bp,W.sea(c.bp[0],c.bp[1]),G.time);
+    const port=camera.aspect<.8;let fov=port?56:38;
+    if(sp&&!(c.k%4===3)&&!c.free){const s=c.k%2?1:-1;let best=null;for(const a of[.55*s,-.55*s,.95*s,-.95*s,0]){const h=sp.h+a,d=(port?2.9:2.7)-Math.min(.5,c.t*.05),x=sp.x+Math.sin(h)*d,z=sp.z+Math.cos(h)*d;if(!free(x,1.9,z)||!free((x+sp.x)/2,1.9,(z+sp.z)/2))continue;if(![P,...c.A].some(q=>q!==sp&&(q!==P||c.me)&&hyp(q.x-x,q.z-z)<.55)){best=[x,z];break}best??=[x,z]}
+      if(best){const k=sp.root.scale.y||1,y=(sp.y||0)+1.5*k;camera.position.set(best[0],y+.1,best[1]);at.set(sp.x+Math.cos(sp.h)*.0,y-(port?.22:.12),sp.z)}else fov=0}else fov=0;
+    if(!fov){const R=c.wide||(port?9.5:7.6);let ok=null;for(const q of[1,-1])for(const b of[2.5,2.1,2.9,1.6,3.5]){const a=S.f+q*b+c.T*.02*q,x=S.x+Math.sin(a)*R,z=S.z+Math.cos(a)*R;if(free(x,2.4,z)&&free((x+S.x)/2,1.8,(z+S.z)/2)){ok=[x,z];break}ok??=[S.x+Math.sin(a)*R*.5,S.z+Math.cos(a)*R*.5]; if(q===-1&&b===3.5)break}
+      const lk=c.look?.()||[S.x+sn*1.2,1.25,S.z+cs*1.2];camera.position.set(ok[0],Math.max(c.far||2.3,W.deck(ok[0],ok[1],0)+1.6),ok[1]);at.set(...lk);fov=port?64:46}
+    camera.lookAt(at);if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix()}G.cam.x=camera.position.x;G.cam.y=camera.position.y;G.cam.z=camera.position.z}
+  return{play,show,close,update,stage,berth,actor,dhow,get on(){return!!c},get now(){return c},drop(n){const p=pool.get(n);if(p)p.root.visible=false},clear(){close();dhow.g.visible=false;for(const p of pool.values())p.root.visible=false}}}

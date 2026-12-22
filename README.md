@@ -1,3 +1,9 @@
+# 1.21.0 notes
+- Main story «رسالة من البحر»: `src/story.js` (ten chapters as data), run between the older jobs by `ORDER`; `progress(done)` finds the next piece, so old saves continue.
+- `src/cinema.js`: scenes (actors, camera, memories, dhow). New mission steps: cine, ask, walk, meet, have, find, pay, do, dhow, fire.
+- `src/family.js`: getting to know people, proposal, wedding, home life (rules only; adults, man and woman). `src/calls.js`: calls, messages, loans, neighbours.
+- Saves: `tale`, `fam`, `ev`, `loans`, `fund`, all checked in `readState`.
+
 # 1.20.0 notes
 - `src/engines.js`: engine sounds worked out from firing pulses per engine type; `traffic` places up to six cars in space with pitch bend.
 - Home: `src/decor.js` (data, saved room, pure), `src/furniture.js` (models and made pieces), `src/interior.js` (rooms, arranging, two shops). `S.room` holds the furniture.

@@ -129,3 +129,11 @@ Surfaces (`src/assets/tex`): Poly Haven (diagonal_parquet, herringbone_parquet, 
 | File | Source | Author | Licence |
 |---|---|---|---|
 | `src/assets/foliage.webp`, composed by `scripts/models/foliage.py` | More Realistic Trees Free! https://sketchfab.com/3d-models/more-realistic-trees-free-b5b506fc4f5d4af9b546283bdf0c6a15 | Nicholas-3D | CC BY 4.0 |
+
+## Story props (1.21.0) - `src/assets/home/`
+| Asset | Source | Author | Licence | Changes |
+|---|---|---|---|---|
+| Dhow «نسمة» (`dhow.bin`) | "Low Poly Ancient Dhow Ship", https://sketchfab.com/3d-models/f25b4552dce24d379833160dd217db84 (copy taken from github.com/Mohammed-Rashad/Rashad-3d-website, credited there as CC BY) | Nisa Nurul Azizah | CC BY 4.0 | Repacked, scaled and turned, both sides drawn |
+| Omani coffee pot (`dallah.bin`) | "Dallah - Arabian Coffee pot", https://sketchfab.com/3d-models/1aa080b38eb142688b14e49dc8701ae0 (same copy) | CGDELUXE | CC BY 4.0 | Repacked, scaled |
+| Scene music | Generated while playing (`src/audio.js`) | - | Original | - |
+| Story, dialogue, characters (`src/story.js`, `src/family.js`, `src/calls.js`) | Written for this game | - | Original | - |

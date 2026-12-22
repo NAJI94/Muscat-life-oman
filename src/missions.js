@@ -1,7 +1,8 @@
+import {CHAPTERS,ORDER} from './story.js';
 // Story and side work as plain data. Steps are executed by the runner in game.js.
 // where a car can pull up at each landmark (offsets from its centre)
 export const DOORS={market:[0,-10],garage:[14,0],showroom:[-26,0],home:[4,10.5],park:[0,28],hotel:[0,-23],cafe:[-8,2],police:[-21,2],fort:[0,-41],farm:[60,14],workshop:[0,14],clinic:[0,-17],rig:[29,0],college:[0,-20],airline:[-6,-15],engineer:[0,-14]};
-export const MISSIONS=[
+const JOBS0=[
  {id:'m1',title:'رجعة الحي',from:'home',giver:'أبو ناصر',pay:150,intro:'رديت الموالح بعد سنين. أبو ناصر يتريّاك في الكراج.',steps:[
    {t:'say',lines:[['أبو ناصر','(مكالمة) {N}! الحمد لله على السلامة.'],['أبو ناصر','موترك القديم واقف قدام بيتك. {تعال|تعالي} الكراج، عندي لك شغل.']]},
    {t:'car',text:'اركب موترك'},{t:'go',at:'garage',text:'سوق إلى كراج أبو ناصر'},
@@ -22,8 +23,11 @@ export const MISSIONS=[
  {id:'m7',title:'خنجر الجد',from:'mosque',giver:'الشيخ سعيد',pay:900,intro:'خنجر عمره مئة سنة، والحرامي على الدرب الحين.',steps:[
    {t:'say',lines:[['الشيخ سعيد','خنجر جدّي انسرق من المجلس. فضّة نزوى، وما له ثمن.'],['الشيخ سعيد','الولد طلع بموتر أسود. لا {تأذيه|تأذينه}، بس {وقّفه|وقّفيه}.']]},{t:'car',text:'اركب موتر سريع'},{t:'catch',type:'chall',color:'#15181c',time:170,text:'الحق الموتر الأسود وتم لاصق فيه'},{t:'say',lines:[['الحرامي','خلاص، خلاص! خذ الخنجر… والله ندمان.'],['{N}','رجّعه بنفسك للشيخ واعتذر. أنا أوصلك.']]},{t:'go',at:'mosque',text:'ارجع إلى الجامع',time:150},{t:'say',lines:[['الشيخ سعيد','رجع الخنجر، ورجع معه ولد تاب. هذا المكسب الحقيقي.']]}]},
  {id:'m8',title:'ليلة الحصن',from:'fort',giver:'أهل الحي',pay:2500,intro:'الحارة كلها تجتمع الليلة. ناقصهم الفرقة والحلوى… وأنت.',steps:[
-   {t:'say',lines:[['أبو ناصر','الليلة عرضة في الحصن، والكل جاي. بقي نجمع الناس.']]},{t:'car',text:'اركب موترك'},{t:'race',time:260,stop:1,text:'اجمع أهل الحي',pts:['cafe','halwa','farm'],say:['الكابتن ماجد: الطبل معي!','خالة مريم: الحلوى جاهزة.','العم خميس: وهذا التمر.']},{t:'go',at:'fort',text:'إلى الحصن!',time:150},{t:'party'},{t:'say',lines:[['أبو ناصر','{شفت|شفتي} يا {N}؟ الحارة ما تغيّرت. نحن اللي كنّا ناسيين.'],['{N}','هني البيت.'],['','انتهت القصة الأولى. المدينة لك: تكاسي، سباقات، محلات، ومباخر مخفية.']]}]}
+   {t:'say',lines:[['أبو ناصر','الليلة عرضة في الحصن، والكل جاي. بقي نجمع الناس.']]},{t:'car',text:'اركب موترك'},{t:'race',time:260,stop:1,text:'اجمع أهل الحي',pts:['cafe','halwa','farm'],say:['الكابتن ماجد: الطبل معي!','خالة مريم: الحلوى جاهزة.','العم خميس: وهذا التمر.']},{t:'go',at:'fort',text:'إلى الحصن!',time:150},{t:'party'},{t:'say',lines:[['أبو ناصر','{شفت|شفتي} يا {N}؟ الحارة ما تغيّرت. نحن اللي كنّا ناسيين.'],['{N}','هني البيت.']]}]}
 ];
+export const MISSIONS=ORDER.map(id=>CHAPTERS[id]||JOBS0.find(m=>m.id===id));
+// how far a player is: the first piece of the story not yet done
+export const progress=done=>{const i=MISSIONS.findIndex(m=>!done.includes(m.id));return i<0?MISSIONS.length:i};
 export {CARS_FOR_SALE} from './cars.js';
 export const SHOPS={grocery:{name:'بقالة النور',price:600,rate:9},barber:{name:'حلاق الموالح',price:800,rate:12},wash:{name:'مغسلة المواتر',price:1100,rate:17},cafe:{name:'كرك الوادي',price:1500,rate:24},grill:{name:'مشاكيك بو سالم',price:1900,rate:31},halwa:{name:'حلوى خالة مريم',price:2100,rate:35},swahili:{name:'مطبخ زنجبار',price:2300,rate:38},fish:{name:'مطعم البحر',price:2500,rate:41},garage:{name:'كراج أبو ناصر',price:2800,rate:46},fuel:{name:'شيشة البترول',price:4200,rate:72},workshop:{name:'مصنع اللبان',price:7000,rate:125}};
 // pay is per real hour on shift; fit = minimum fitness; tire = energy used per real hour
@@ -51,10 +55,11 @@ export const ITEMS={
  halwa:['حلوى عمانية بالزعفران',2.5,420,{food:14,energy:20,fat:1.9},2],halwas:['حلوى عمانية سودا',2,410,{food:14,energy:19,fat:1.9},2],
  dates:['تمر خلاص',.9,280,{food:15,energy:16,health:2},2],fruit:['فواكه مشكّلة',1.5,190,{food:18,water:16,energy:9,health:9,fat:-.6},2],nuts:['مكسرات',1.2,320,{food:14,energy:12,fat:.6},2],
  sandwich:['سندويتش فلافل',.6,390,{food:26,energy:9,fat:.9},0],chips:['بطاطس وبسكوت',.4,310,{food:10,energy:5,fat:1.4},2],
+ luban:['لبان حوجري',6,0,{},4],bukhoor:['بخور عماني',9,0,{},4],ward:['باقة ورد',5,0,{},4],itr:['عطر شرقي',22,0,{},4],
  petfood:['أكل كلاب وقطط',.8,0,{},3],barseem:['برسيم',.4,0,{},3],grain:['حب طيور ودجاج',.3,0,{},3],egg:['بيض بلدي',.2,140,{food:11,energy:6},0],
  burger:['برجر وبطاطس',2.8,980,{food:55,energy:14,fat:3.2},0],shawarma:['شاورما دجاج',.9,480,{food:30,energy:11,fat:1.2},0],buffet:['بوفيه مفتوح',11,1500,{food:100,water:55,energy:30,fat:3.2,health:6},0]};
 // who sells what
-export const FOOD={cafe:['karak','rakhal','regag','qahwa','water'],grill:['mlahm','mdajaj','mhabbar','mrubyan','khubz','laban','water'],fish:['samak','kingfish','sharba','salata','lemon','water'],swahili:['pilau','kuku','samaki','urojo','mohogo','ndizi','mandazi','vitumbua','sambusa','chaimasala','madafu'],halwa:['halwa','halwas','qahwa','dates'],market:['fruit','dates','nuts','salata','laban','water','barseem','grain'],pets:['petfood','barseem','grain','water'],omani:['shuwa','majboos','mishkak2','harees','arsia','laban','qahwa'],grocery:['sandwich','chips','laban','juice','dates','water','petfood'],mall:['burger','shawarma','juice','salata','water'],hotel:['buffet','juice','qahwa']};
+export const FOOD={cafe:['karak','rakhal','regag','qahwa','water'],grill:['mlahm','mdajaj','mhabbar','mrubyan','khubz','laban','water'],fish:['samak','kingfish','sharba','salata','lemon','water'],swahili:['pilau','kuku','samaki','urojo','mohogo','ndizi','mandazi','vitumbua','sambusa','chaimasala','madafu'],halwa:['halwa','halwas','qahwa','dates'],market:['fruit','dates','nuts','salata','laban','water','barseem','grain'],pets:['petfood','barseem','grain','water'],omani:['shuwa','majboos','mishkak2','harees','arsia','laban','qahwa'],grocery:['sandwich','chips','laban','juice','dates','water','petfood'],workshop:['luban','bukhoor'],mall:['ward','itr','burger','shawarma','juice','salata','water'],hotel:['buffet','juice','qahwa']};
 // animals for sale, and what each one is good for
 export const PETSHOP={cat:45,cato:45,catw:60,beagle:120,dog:170,saluki:380,hen:6,goat:75,goatw:75,sheep:85,donkey:260,camel:900,horse:1300};
 /* clothes: [name, price, look]. men wear a robe or a shirt and trousers; heads are chosen apart */
