@@ -51,7 +51,7 @@ export function makeCreature(k,scale=1){
       if(c.si>.02&&L.hind){z=lerp(z,L.C[2]+H*.3,c.si);y=lerp(y,L.C[1]*.55,c.si)}if(c.si>.02&&!L.hind)z=lerp(z,Az+(L.C[2]-L.A[2])*.9,c.si);if(c.li>.02){z=lerp(z,L.C[2]+(L.hind?.32:.42)*H,c.li);y=lerp(y,L.C[1]*.42,c.li)}
       const dy=Ay-y,dz=z-Az,d=clamp(Math.hypot(dy,dz),Math.abs(L.l1-L.l2)+.004,L.l1+L.l2-.002),base=Math.atan2(dz,dy),a1=Math.acos(clamp((L.l1*L.l1+d*d-L.l2*L.l2)/(2*L.l1*d),-1,1)),g=L.hind?1:-1,u=base+g*a1,ky=Ay-Math.cos(u)*L.l1,kz=Az+Math.sin(u)*L.l1,w=Math.atan2(z-kz,ky-y),W1=-(u-L.r1),W2=-(w-L.r2);s(L.a,W1-phi,0,0,42);s(L.b,W2-W1,0,0,42);s(L.d,-W2+fl+(c.li*(L.hind?-.9:-1.1))+(L.hind?-c.si*.75:0),0,0,42)});
     const cam=K.big,nk=c.ea*(cam?1.25:.95)-c.si*-.25+run*.12+Math.sin(c.ph*TAU*2)*.03*m;s(2,nk*.55,c.look*.3,0);s(18,nk*.45+c.si*.1,c.look*.3,0);s(3,c.ea*(.35+.12*Math.sin(t*9))-phi*.4-run*.1+Math.sin(t*1.1)*.02,c.look*.45+(m<.1&&!eat?Math.sin(t*.5+c.scale*9)*.3:0),c.pose==='beg'?.3:0);
-    const wg=c.wag||0;s(16,K.cat?-.95+.1*Math.sin(t*2)-run*-.4:wg>.3?-.5:0+run*-.5,Math.sin(t*(K.cat?1.7:13))*(K.cat?.25:.5*wg)+Math.sin(t*1.3)*.08);s(17,K.cat?-.5+.3*Math.sin(t*1.4):0,Math.sin(t*(K.cat?1.7:13)-.6)*(K.cat?.4:.45*wg));
+    const wg=c.wag||0;s(16,K.src==='horse'||K.src==='donkey'?-1.05+run*.85+.06*Math.sin(t*1.7):K.cat?-.95+.1*Math.sin(t*2)-run*-.4:wg>.3?-.5:0+run*-.5,Math.sin(t*(K.cat?1.7:13))*(K.cat?.25:.5*wg)+Math.sin(t*1.3)*.08);s(17,K.cat?-.5+.3*Math.sin(t*1.4):0,Math.sin(t*(K.cat?1.7:13)-.6)*(K.cat?.4:.45*wg));
     root.position.set(c.x,c.y,c.z);root.rotation.set(0,c.h,c.pose==='dead'?1.35:0)};
   c.free=()=>{root.parent?.remove(root);c.mesh?.skeleton.dispose()};return c}
 /* ---------- realistic people on the walking rig ---------- */

@@ -10,7 +10,7 @@ import {COSTS} from './missions.js';
 import {clamp,damp,hyp,angDiff,lerp,rng,TAU} from './util.js';
 const REAL={crew:['crew1','crew2'],medic:['medic'],fireman:['fireman'],hurt:['man2','man6']};
 const any=a=>a[Math.random()*a.length|0],DR=['arterial','street'];
-export const LIMIT={lamp:7.5,palm:10.5,tree:9,acacia:6,end:4.5}; // speed into it, m/s, that brings it down
+export const LIMIT={lamp:7.5,palm:10.5,tree:9,bin:5,acacia:6,end:4.5}; // speed into it, m/s, that brings it down
 
 export function createCity({G,scene,fx,audio,toast}){
   const W=G.world,M=W.map,cars=G.cars,near=()=>G.player.car?G.player.car.s:G.player;

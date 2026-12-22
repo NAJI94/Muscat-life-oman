@@ -1,3 +1,10 @@
+# 1.6.0 notes
+
+- Architecture: garden walls with pilasters and screens, arched relief on traditional villas, canopies and louvres on modern ones, timber screens over shops, missing shop signs fixed, windows on the distant skyline.
+- Streets: shade trees with branching crowns, municipal bins, steel and concrete highway rails (`src/rails.js`), darker layered mountains, gravel in the sand, wider lamp light at night.
+- People: natural shoulders, folds and creases in the cloth. Horses carry their tails naturally.
+- Map: any spot can be opened in Google Street View in a new tab. No Google imagery is stored in or copied into the game.
+
 # 1.5.0 notes
 
 - Animals (`src/pets.js`, `src/creatures.js`): cats, dogs, goats, camels, horses, hens and birds live where they belong on the map. Feed one until it trusts you, or buy one; name it, house it, feed and water it. It grows, guards you and the home from theft, finds hidden burners, carries you or gives eggs and milk, and dies if neglected.
