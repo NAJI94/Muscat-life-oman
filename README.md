@@ -1,3 +1,9 @@
+# 1.2.0 notes
+
+- Homes (`src/homes.js`): choose the family home anywhere on the map, then rent, buy or pay by instalments for any villa or flat. Prices follow 2026 asking prices in the area.
+- Phone (`src/phone.js`, Q / D-pad up): map, cars, homes, bank, messages, contacts, taxi rides, food orders, neighbourhood feed, camera.
+- Zoomable map (`src/mapview.js`) with street names and houses.
+
 # 1.1.0 notes
 
 - Realistic heads and hands (CC0), a detailed sports car and wheels (CC BY 4.0), see `ASSET_REGISTER.md`. Rebuild with `scripts/models/build.py`.
