@@ -4,10 +4,10 @@ import * as THREE from 'three';
 import {CARS} from './cars.js';
 let FILES=null;try{FILES=import.meta.glob('./assets/cars/*.bin',{eager:true,query:'?url',import:'default'})}catch{}
 const url=n=>FILES?FILES[`./assets/cars/${n}.bin`]:new URL(`./assets/cars/${n}.bin`,import.meta.url).href;
-const lin=new Float32Array(256);for(let i=0;i<256;i++){const c=i/255;lin[i]=c<=.04045?c/12.92:((c+.055)/1.055)**2.4}
+const lin=new Uint16Array(256);for(let i=0;i<256;i++){const c=i/255;lin[i]=(c<=.04045?c/12.92:((c+.055)/1.055)**2.4)*65535+.5}
 async function load(id){const r=await fetch(url(id));if(!r.ok)throw new Error(id);const b=await r.arrayBuffer(),n=new DataView(b).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),o=4+n,G={};
-  for(const k in h.g){const[nv,ni,p,q,c,i,big]=h.g[k],g=new THREE.BufferGeometry,P=new Int16Array(b,o+p,nv*3),N=new Int8Array(b,o+q,nv*3),C=new Uint8Array(b,o+c,nv*3),a=new Float32Array(nv*3),col=new Float32Array(nv*3);for(let j=0;j<nv*3;j++){a[j]=P[j]/32767*3.2;col[j]=lin[C[j]]}
-    g.setAttribute('position',new THREE.BufferAttribute(a,3));g.setAttribute('normal',new THREE.BufferAttribute(N.slice(),3,true));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setIndex(new THREE.BufferAttribute(big?new Uint32Array(b,o+i,ni).slice():new Uint16Array(b,o+i,ni).slice(),1));g.computeBoundingSphere();G[k]=g}
+  for(const k in h.g){const[nv,ni,p,q,c,i,big]=h.g[k],g=new THREE.BufferGeometry,P=new Int16Array(b,o+p,nv*3),N=new Int8Array(b,o+q,nv*3),C=new Uint8Array(b,o+c,nv*3),a=new Float32Array(nv*3),col=new Uint16Array(nv*4),nn=new Int8Array(nv*4);for(let j=0;j<nv*3;j++)a[j]=P[j]/32767*3.2;for(let j=0,q=0,w=0;j<nv;j++,q+=3,w+=4)for(let e=0;e<3;e++){col[w+e]=lin[C[q+e]];nn[w+e]=N[q+e]}
+    g.setAttribute('position',new THREE.BufferAttribute(a,3));g.setAttribute('normal',new THREE.BufferAttribute(nn,4,true));g.setAttribute('color',new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(col,4),3,0,true));g.setIndex(new THREE.BufferAttribute(big?new Uint32Array(b,o+i,ni).slice():new Uint16Array(b,o+i,ni).slice(),1));g.computeBoundingSphere();G[k]=g}
   return{h,G}}
 // one download per model, however many kinds of car wear it
 const files=new Map;export function loadCar(id){if(!files.has(id)){const p=load(id);p.catch(()=>files.delete(id));files.set(id,p)}return files.get(id)}

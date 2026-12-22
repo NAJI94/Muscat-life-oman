@@ -1,4 +1,5 @@
 // Builds one tuned car: its own paint with stripes and carbon, extra parts, chosen wheels, glass and lights.
+import {createMoto} from './moto.js';
 import * as THREE from 'three';
 import {Geo,smoothN} from './geo.js';
 import {TAU} from './util.js';
@@ -64,7 +65,7 @@ if(uFx.x>0.)diffuseColor.rgb*=1.+uFx.x*(h31(floor(o*320.))-.45);}`;
   const FIN=[[.3,.42,1,.045,1.25],[.72,.36,1,.04,1.35],[.15,.78,0,.5,.7],[.45,.32,1,.03,1.4],[1,.09,1,.02,1.5]];
   const shG=new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),glow=softTex(1);
   const key=l=>JSON.stringify([l.w,l.ws,l.sp,l.kt,l.ex,l.hd===2,l.pl]);
-  function make(type){const t0=TYPES[type],{h:HD,G}=MODELS.get(type),K=skin(type,G),g=new THREE.Group,D=new THREE.InstancedBufferAttribute(new Float32Array(4),4),dim=new THREE.InstancedBufferAttribute(new Float32Array([t0.L/2,t0.W/2]),2),I=new THREE.Matrix4,own=[],body=new THREE.Group,wheels=[];g.add(body);
+  const moto=createMoto({TYPES,MODELS,M:{paint:rPaint,det:rDet,chr:rChr,wheel:rWheel}});function make(type){if(TYPES[type].moto)return moto(type);const t0=TYPES[type],{h:HD,G}=MODELS.get(type),K=skin(type,G),g=new THREE.Group,D=new THREE.InstancedBufferAttribute(new Float32Array(4),4),dim=new THREE.InstancedBufferAttribute(new Float32Array([t0.L/2,t0.W/2]),2),I=new THREE.Matrix4,own=[],body=new THREE.Group,wheels=[];g.add(body);
     const U={uS:{value:new THREE.Vector4},uK:{value:new THREE.Vector4},uD:{value:new THREE.Vector4},uC2:{value:new THREE.Color},uFx:{value:new THREE.Vector3}},uT={value:.6};
     const pm=new THREE.MeshPhysicalMaterial().copy(rPaint);pm.side=THREE.DoubleSide;pm.shadowSide=THREE.FrontSide;pm.onBeforeCompile=h=>{Object.assign(h.uniforms,U);h.vertexShader=VS+h.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvO=position;vNO=normal;');h.fragmentShader=FS+h.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+PAINT).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.3,cK);').replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor=mix(metalnessFactor,.35,cK);').replace('#include <opaque_fragment>',OUT+'\n#include <opaque_fragment>')};dent(pm);if(t0.wear)wear(pm,t0);pm.customProgramCacheKey=()=>'tuned-paint'+!!t0.wear;
     const cab=!!t0.cab,gm=new THREE.MeshStandardMaterial().copy(cab?rCab:rGlass);gm.side=THREE.DoubleSide;gm.shadowSide=THREE.FrontSide;gm.onBeforeCompile=h=>{h.uniforms.uT=uT;h.fragmentShader='uniform float uT;\n'+h.fragmentShader.replace('#include <opaque_fragment>','{float l=dot(outgoingLight,vec3(.3,.59,.11));outgoingLight=mix(vec3(l),outgoingLight,.5)*(1.25-uT*.6);'+(cab?'float f=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),3.);diffuseColor.a=clamp(uT+f*.45+max(l-.7,0.),0.,1.);':'')+'}\n#include <opaque_fragment>')};dent(gm);gm.customProgramCacheKey=()=>'tuned-glass'+cab;

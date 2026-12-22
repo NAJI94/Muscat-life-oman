@@ -2,7 +2,7 @@
 import {BOUNDS,local} from './map.js';
 const KIND={highway:['#e8963a',9],arterial:['#f3c56a',7],round:['#f3c56a',7],link:['#f0b45a',6],street:['#ffffff',5],service:['#efe6d2',3]};
 export function createMapView(host,{M,base,x,z,k=.55,overlay,onTap,mark}){
-  host.innerHTML='<div class="mv"><canvas></canvas><div class="mvb"><button data-z="1" aria-label="كبّر الخريطة">+</button><button data-z="-1" aria-label="صغّر الخريطة">−</button><button data-z="0" aria-label="ارجع إلى موقعي">◎</button></div></div>';
+  host.innerHTML='<div class="mv"><canvas tabindex="0" aria-label="الخريطة"></canvas><i class="mvx"></i><div class="mvb"><button data-z="1" aria-label="كبّر الخريطة">+</button><button data-z="-1" aria-label="صغّر الخريطة">−</button><button data-z="0" aria-label="ارجع إلى موقعي">◎</button></div></div>';
   const ALL=M.edges;const cv=host.querySelector('canvas'),g=cv.getContext('2d'),V={x,z,k},home={x,z},MAX=7;let W=1,H=1,D=1,raf=0;
   const BW=BOUNDS.x1-BOUNDS.x0,BH=BOUNDS.z1-BOUNDS.z0,least=()=>Math.min(W/BW,H/BH)*.98;
   const clampV=()=>{V.k=Math.max(least(),Math.min(MAX,V.k));const hx=Math.min(BW/2,W/2/V.k),hz=Math.min(BH/2,H/2/V.k);V.x=Math.max(BOUNDS.x0+hx,Math.min(BOUNDS.x1-hx,V.x));V.z=Math.max(BOUNDS.z0+hz,Math.min(BOUNDS.z1-hz,V.z))};

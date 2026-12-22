@@ -25,6 +25,25 @@ export function createPad(){
     learn(step,done){learn={i:0,map:{},step,done};step(STEPS[0][1],0)},skip(){const p=pick();if(learn&&p)save(p,STEPS[learn.i][0],null)},cancel(){learn=null},reset(){const p=pick();if(p){delete maps[p.id];try{localStorage.setItem(KEY,JSON.stringify(maps))}catch{}}},idle(){st.active=false},
     rumble(k){const n=performance.now();if(n-shaken<90)return;shaken=n;const p=used&&pick(),a=p&&p.vibrationActuator;a?.playEffect?.('dual-rumble',{duration:90+k*260,strongMagnitude:Math.min(1,k*1.4),weakMagnitude:Math.min(1,k)})?.catch?.(()=>{})}};
 }
-// moves the highlighted control on menus: dir is [dx,dy]
-export function moveFocus(root,dir){const L=[...root.querySelectorAll('button,input,textarea,a[href]')].filter(e=>!e.disabled&&e.offsetParent!==null&&!e.closest('.osm'));if(!L.length)return;const cur=document.activeElement,R=e=>{const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};if(!L.includes(cur)){(L.find(e=>e.id==='play')||L[0]).focus();return}
-  const[x,y]=R(cur);let best=null,bd=1e9;for(const e of L){if(e===cur)continue;const[a,b]=R(e),u=(a-x)*dir[0]+(b-y)*dir[1],v=Math.abs((a-x)*dir[1])+Math.abs((b-y)*dir[0]);if(u<4)continue;const d=u+v*2.2;if(d<bd){bd=d;best=e}}if(best){best.focus();best.scrollIntoView({block:'nearest',inline:'nearest'})}}
+// ---- menus with a controller ----
+// everything that can be chosen on a page, in reading order
+export const choices=root=>[...root.querySelectorAll('button,input,textarea,select,a[href],.mv canvas')].filter(e=>!e.disabled&&e.type!=='color'&&e.offsetParent!==null&&!e.closest('.osm,.mvb'));
+const tag=e=>JSON.stringify([e.tagName,e.id,{...e.dataset},e.dataset&&Object.keys(e.dataset).length||e.id?'':e.textContent.slice(0,40)]),mem=new WeakMap;
+const show=e=>{e.focus({preventScroll:true});e.scrollIntoView({block:'nearest',inline:'nearest'})};
+// pages redraw themselves after a choice; the highlight goes back to the same control, or to what now stands in its place
+export function keepFocus(root){const cur=document.activeElement,L=choices(root);if(!L.length)return null;if(L.includes(cur)){const r=cur.getBoundingClientRect();mem.set(root,{t:tag(cur),x:r.left+r.width/2,y:r.top+r.height/2});return cur}
+  const m=mem.get(root);let e=null;if(m){e=L.find(q=>tag(q)===m.t);if(!e){let d=1e9;for(const q of L){const r=q.getBoundingClientRect(),v=Math.hypot(r.left+r.width/2-m.x,(r.top+r.height/2-m.y)*2);if(v<d){d=v;e=q}}}}e??=L.find(q=>q.id==='play')||L.find(q=>q.matches('.mv canvas'))||L.find(q=>q.getAttribute('aria-selected')==='true')||L[0];show(e);return e}
+export const forget=root=>mem.delete(root);
+// moves the highlight: dir is [dx,dy]. False when nothing lies that way
+export function moveFocus(root,dir){const L=choices(root);if(!L.length)return false;const cur=document.activeElement;if(!L.includes(cur)){keepFocus(root);return true}
+  const c=cur.getBoundingClientRect(),cx=c.left+c.width/2,cy=c.top+c.height/2;let best=null,bd=1e9;for(const e of L){if(e===cur)continue;const r=e.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;let u,v;
+    if(dir[0]){u=dir[0]>0?Math.max(r.left-c.right,(x-cx)*.3):Math.max(c.left-r.right,(cx-x)*.3);if((x-cx)*dir[0]<6)continue;v=Math.max(0,r.top-c.bottom,c.top-r.bottom);if(v>c.height*.9)continue;v+=Math.abs(y-cy)*.4}
+    else{u=dir[1]>0?Math.max(r.top-c.bottom,(y-cy)*.3):Math.max(c.top-r.bottom,(cy-y)*.3);if((y-cy)*dir[1]<6)continue;v=Math.max(0,r.left-c.right,c.left-r.right)+Math.abs(x-cx)*.25}
+    const d=u+v*1.6;if(d<bd){bd=d;best=e}}if(!best)return false;show(best);return true}
+// letters for a controller: opens over the page when a text box is chosen
+const SETS={ع:['ضصثقفغعهخحجد','شسيبلاتنمكطذ','ئءؤرىةوزظأإآ'],A:['QWERTYUIOP','ASDFGHJKL','ZXCVBNM'],a:['qwertyuiop','asdfghjkl','zxcvbnm'],'1':['1234567890','-_.@!?#+*','،؛:()/=&%']};
+export function createKeys(){const el=document.createElement('section');el.id='osk';el.hidden=true;document.body.append(el);let to=null,set='ع';
+  const draw=()=>{const v=to.type==='password'?'•'.repeat(to.value.length):to.value;el.innerHTML=`<div class="kb"><p dir="auto"></p>${SETS[set].map(r=>`<div>${[...r].map(c=>`<button data-c="${c==='&'?'&amp;':c}">${c}</button>`).join('')}</div>`).join('')}<div class="fn">${Object.keys(SETS).map(k=>`<button data-set="${k}" aria-pressed="${k===set}">${{ع:'عربي',A:'ABC',a:'abc','1':'123'}[k]}</button>`).join('')}<button data-c=" " class="sp">مسافة</button><button data-del="1">امسح</button><button data-ok="1" class="ok">تم</button></div></div>`;el.querySelector('p').textContent=v||to.placeholder||'اكتب هنا'};
+  const type=v=>{const m=to.maxLength;if(m>0&&v.length>m)return;to.value=v;to.dispatchEvent(new Event('input',{bubbles:true}));draw()},close=()=>{el.hidden=true;const t=to;to=null;t?.dispatchEvent(new Event('change',{bubbles:true}));t?.isConnected&&t.focus()};
+  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!to)return;const d=b.dataset;if(d.set){set=d.set;draw()}else if(d.del)type(to.value.slice(0,-1));else if(d.ok)close();else type(to.value+d.c)});
+  return{el,get on(){return!el.hidden},open(i){to=i;set=i.inputMode==='numeric'?'1':i.type==='password'||i.id==='plL'?'a':'ع';forget(el);el.hidden=false;draw()},close,del(){to&&type(to.value.slice(0,-1))}}}

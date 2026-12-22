@@ -1,7 +1,7 @@
 // Every car of the game as plain data: size, body lines and behaviour. The shapes are licensed real models (public/licenses.txt).
 // L,W,roof size; wr wheel radius; wb wheelbase; ax axle shift; A windscreen foot, B/C roof front and rear, D rear glass foot (z, nose +);
 // belt, hood, deck, sill heights; cab: the model has a cabin; off grip on sand; cls: s sport, u off-road, v van, f family
-const S={cls:'s',sport2:1,off:.5},U={cls:'u',boxy:1},F={cls:'f',off:.55};
+const S={cls:'s',sport2:1,off:.5},U={cls:'u',boxy:1},F={cls:'f',off:.55},B={cls:'m',moto:1};
 export const CARS={
   // everyday
   corolla:{...F,name:'تويوتا كورولا 2020',price:7900,L:4.63,W:1.78,wr:.32,wb:2.71,ax:.044,roof:1.44,A:1.28,B:.48,C:-1.32,D:-1.88,belt:.94,hood:.9,deck:1.08,sill:.21,vmax:53,acc:8.2,brake:15.5,grip:8.5,mass:1.4},
@@ -57,6 +57,9 @@ export const CARS={
   lfa:{...S,name:'لكزس LFA',price:165000,L:4.5,W:1.9,wr:.348,wb:2.632,ax:.012,roof:1.27,A:.87,B:.3,C:-1.15,D:-1.78,belt:.9,hood:.86,deck:.97,sill:.18,vmax:90,acc:17.2,brake:22.5,grip:11.8,off:.46,mass:1.5,lux:1},
   svj:{...S,name:'لمبرجيني أفينتادور SVJ',price:198000,L:4.94,W:2.1,wr:.355,wb:2.778,ax:-.13,roof:1.17,A:1.47,B:.58,C:-.6,D:-1.5,belt:.73,hood:.68,deck:.98,sill:.15,vmax:97,acc:19,brake:24,grip:12.4,off:.45,mass:1.6,cab:1,lux:1},
   zonda:{...S,name:'باجاني زوندا R',price:320000,L:4.44,W:1.9,wr:.311,wb:2.664,ax:-.028,roof:1.1,A:1.43,B:.53,C:-.42,D:-1.6,belt:.65,hood:.61,deck:.91,sill:.1,vmax:96,acc:19.6,brake:24.5,grip:12.8,off:.42,mass:1.2,lux:1},
+  // two wheels
+  panigale:{...B,name:'دوكاتي بانيجالي V4',price:14800,L:2.1,W:.77,wr:.285,wb:1.485,ax:.022,roof:1.13,A:.62,B:.3,C:-.2,D:-.5,belt:.83,hood:.98,deck:1.04,sill:.14,vmax:84,acc:17.5,brake:19,grip:11.4,off:.4,mass:.32,lux:1},
+  fatboy:{...B,name:'هارلي فات بوي',price:9400,L:2.3,W:.94,wr:.306,wb:1.68,ax:.05,roof:1.22,A:.6,B:.3,C:-.2,D:-.5,belt:.73,hood:1.05,deck:.78,sill:.18,vmax:51,acc:10.6,brake:14.5,grip:8.8,off:.5,mass:.42},
   // working cars wear their colours over the same real models
   van:{cls:'v',boxy:1,name:'مرسيدس سبرنتر',price:9500,L:5.9,W:1.99,wr:.361,wb:3.685,ax:.115,roof:2.6,A:2.03,B:1.2,C:-2.8,D:-2.9,belt:1.35,hood:1.33,deck:2.5,sill:.3,vmax:44,acc:6.4,brake:13.5,grip:7.2,off:.62,mass:2.6,cab:1,model:'sprinter'}
 };
@@ -75,4 +78,4 @@ export const OLD={saif:'civic',najma:'corolla',sadaf:'eclass',wadi:'creta',hisn:
 export const carId=k=>OLD[k]||k;
 // moves an old save's garage, colours and tuning over to the real cars
 export function moveCars(o){const ren=(m,bad)=>{const q={};if(m&&typeof m==='object')for(const k in m){const n=carId(k);if(!(n in q)||n===k)q[n]=m[k]}return q};if(Array.isArray(o.owned))o.owned=[...new Set(o.owned.map(carId))];for(const k of['looks','mods'])o[k]=ren(o[k]);if(o.cur&&typeof o.cur.type==='string')o.cur={...o.cur,type:carId(o.cur.type)};if(o.fix&&typeof o.fix.type==='string')o.fix={...o.fix,type:carId(o.fix.type)};return o}
-export const PAINTS={s:['#f4f3ef','#c8202f','#a51414','#f0a024','#d9a514','#1f3f8f','#15181c','#8d949a','#2f6b4a','#e2571e','#5b2a7a'],f:['#f4f3ef','#f4f3ef','#f4f3ef','#e9e7e0','#c9ccce','#8d949a','#2a2e33','#15181c','#d8d2c4','#5e1418','#1f3f66'],u:['#f4f3ef','#f4f3ef','#f4f3ef','#f4f3ef','#c9ccce','#2a2e33','#15181c','#d8d2c4','#c7b289','#5e1418'],v:['#f4f3ef','#f4f3ef','#c9ccce']};
+export const PAINTS={s:['#f4f3ef','#c8202f','#a51414','#f0a024','#d9a514','#1f3f8f','#15181c','#8d949a','#2f6b4a','#e2571e','#5b2a7a'],f:['#f4f3ef','#f4f3ef','#f4f3ef','#e9e7e0','#c9ccce','#8d949a','#2a2e33','#15181c','#d8d2c4','#5e1418','#1f3f66'],u:['#f4f3ef','#f4f3ef','#f4f3ef','#f4f3ef','#c9ccce','#2a2e33','#15181c','#d8d2c4','#c7b289','#5e1418'],v:['#f4f3ef','#f4f3ef','#c9ccce'],m:['#c8202f','#15181c','#f4f3ef','#1f3f8f','#f0a024']};

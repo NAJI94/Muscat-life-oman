@@ -141,6 +141,12 @@ Second set of cars (1.18.0), CC BY 4.0 unless noted:
 "Bmw M4 F82" by 3D Cars Studio  [cars/m4.bin]
   https://sketchfab.com/3d-models/bmw-m4-f82-5d392c37794441d19c65fb1a5acbb19e
 
+Motorcycles (1.19.0), CC BY 4.0:
+"Ducati Panigale V4" by ROY  [cars/panigale.bin]
+  https://sketchfab.com/3d-models/ducati-panigale-v4-47f87e3d70f644289e34cbff91255d0c
+"Motorcycle (Harley Davidson Fat Boy inspired)" by christianchristian  [cars/fatboy.bin]
+  https://sketchfab.com/3d-models/motorcycle-harley-davidson-fat-boy-inspired-4e7dc9622b3b457793fadeed4b5b2ff0
+
 Foliage and bark photographs (src/assets/foliage.webp), recomposed for this game, CC BY 4.0:
 "More Realistic Trees Free!" by Nicholas-3D
   https://sketchfab.com/3d-models/more-realistic-trees-free-b5b506fc4f5d4af9b546283bdf0c6a15

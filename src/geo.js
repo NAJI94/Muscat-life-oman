@@ -27,7 +27,25 @@ export class Geo{
   beam(a,b,w,col,k=1){const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],l=Math.hypot(...d)||1;d[0]/=l;d[1]/=l;d[2]/=l;let s=Math.abs(d[1])>.95?[1,0,0]:[-d[2],0,d[0]];const m=Math.hypot(...s);s=s.map(v=>v/m*w/2);let u=[s[1]*d[2]-s[2]*d[1],s[2]*d[0]-s[0]*d[2],s[0]*d[1]-s[1]*d[0]];const P=(q,i,j)=>[q[0]+s[0]*i+u[0]*j,q[1]+s[1]*i+u[1]*j,q[2]+s[2]*i+u[2]*j],K=[k,k,k,k];
     for(const[i,j,g,h]of[[-1,-1,1,-1],[1,-1,1,1],[1,1,-1,1],[-1,1,-1,-1]])this.quad(P(a,g,h),P(a,i,j),P(b,i,j),P(b,g,h),col,K,[.012,.006,.04,.03]);return this}
   get count(){return this.p.length/3}
+  get len(){return this.p.length}
   build(uv=false){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(this.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(this.n,3));g.setAttribute('color',new THREE.Float32BufferAttribute(this.c,3));if(uv)g.setAttribute('uv',new THREE.Float32BufferAttribute(this.u,2));g.computeBoundingSphere();return g}
 }
+// 16 bit colours on a four byte step: a fifth of the size of floats and no visible difference
+export const packColor=(c,n)=>{const d=new Uint16Array(n*4);for(let i=0,j=0,k=0;i<n;i++,j+=3,k+=4){d[k]=c[j]*65535+.5;d[k+1]=c[j+1]*65535+.5;d[k+2]=c[j+2]*65535+.5}return new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(d,4),3,0,true)};
+const free=function(){this.array=null},pool=[];
+// the same builder for the streamed city: writes straight into shared buffers, builds compact meshes and lets go of its copy once the graphics card has one
+export class CityGeo extends Geo{
+  constructor(uv=false){super();this.uv=uv;this.k=0;this.cap=0;this.top=1;this.p=this.n=this.c=this.u=null}
+  need(n){if(this.k+n<=this.cap)return;const old=this.b,c=Math.max(this.cap*2,6144);let i=pool.findIndex(b=>b.cap>=c);const b=i>=0?pool.splice(i,1)[0]:{cap:c,p:new Float32Array(c*3),n:new Float32Array(c*3),c:new Float32Array(c*3),u:new Float32Array(c*2)};if(old){const k=this.k;b.p.set(old.p.subarray(0,k*3));b.n.set(old.n.subarray(0,k*3));b.c.set(old.c.subarray(0,k*3));if(this.uv)b.u.set(old.u.subarray(0,k*2));this.give()}this.b=b;this.cap=b.cap;this.p=b.p;this.n=b.n;this.c=b.c;this.u=b.u}
+  give(){const b=this.b;if(b&&pool.length<14&&pool.reduce((a,q)=>a+q.cap,b.cap)<7e5)pool.push(b);this.b=null;this.cap=0}
+  get len(){return this.k*3}
+  get count(){return this.k}
+  v(x,y,z,nx,ny,nz,c,q=1,u=0,w=0){if(this.k>=this.cap)this.need(1);const{cs,sn,p,n,c:C,k}=this,j=k*3;p[j]=this.ox+x*cs+z*sn;p[j+1]=this.oy+y;p[j+2]=this.oz-x*sn+z*cs;n[j]=nx*cs+nz*sn;n[j+1]=ny;n[j+2]=nz*cs-nx*sn;const r=C[j]=c[0]*q,g=C[j+1]=c[1]*q,b=C[j+2]=c[2]*q;if(r>this.top||g>this.top||b>this.top)this.top=Math.max(r,g,b);if(this.uv){this.u[k*2]=u;this.u[k*2+1]=w}this.k=k+1}
+  quad(a,b,c,d,col,ks=ONE,uv=UNIT){col=rgb(col);const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=d[0]-a[0],vy=d[1]-a[1],vz=d[2]-a[2];let x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;const l=Math.sqrt(x*x+y*y+z*z)||1;x/=l;y/=l;z/=l;this.need(6);
+    this.v(a[0],a[1],a[2],x,y,z,col,ks[0],uv[0],uv[1]);this.v(b[0],b[1],b[2],x,y,z,col,ks[1],uv[2],uv[1]);this.v(c[0],c[1],c[2],x,y,z,col,ks[2],uv[2],uv[3]);this.v(a[0],a[1],a[2],x,y,z,col,ks[0],uv[0],uv[1]);this.v(c[0],c[1],c[2],x,y,z,col,ks[2],uv[2],uv[3]);this.v(d[0],d[1],d[2],x,y,z,col,ks[3],uv[0],uv[3]);return this}
+  build(){const g=new THREE.BufferGeometry,k=this.k,N=new Int8Array(k*4),n=this.n,P=new THREE.BufferAttribute(this.p.slice(0,k*3),3);for(let i=0,j=0,o=0;i<k;i++,j+=3,o+=4){N[o]=Math.round(n[j]*127);N[o+1]=Math.round(n[j+1]*127);N[o+2]=Math.round(n[j+2]*127)}
+    g.setAttribute('position',P);const na=new THREE.BufferAttribute(N,4,true).onUpload(free);g.setAttribute('normal',na);const col=this.top>1?new THREE.BufferAttribute(this.c.slice(0,k*3),3).onUpload(free):packColor(this.c,k);if(col.data)col.data.onUpload(free);g.setAttribute('color',col);if(this.uv)g.setAttribute('uv',new THREE.BufferAttribute(this.u.slice(0,k*2),2).onUpload(free));g.computeBoundingSphere();P.onUpload(free);this.give();return g}
+}
+const ONE=[1,1,1,1],UNIT=[0,0,1,1];
 // average normals between faces that meet at a shallow angle
 export function smoothN(G,cosMin){const m=new Map(),K=i=>`${Math.round(G.p[i]*500)},${Math.round(G.p[i+1]*500)},${Math.round(G.p[i+2]*500)}`,n0=G.n.slice();for(let i=0;i<G.p.length;i+=3){const k=K(i);let a=m.get(k);if(!a)m.set(k,a=[]);a.push(i)}for(const a of m.values())for(const i of a){let x=0,y=0,z=0;for(const j of a)if(n0[i]*n0[j]+n0[i+1]*n0[j+1]+n0[i+2]*n0[j+2]>cosMin){x+=n0[j];y+=n0[j+1];z+=n0[j+2]}const l=Math.hypot(x,y,z)||1;G.n[i]=x/l;G.n[i+1]=y/l;G.n[i+2]=z/l}}

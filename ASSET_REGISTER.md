@@ -113,6 +113,12 @@ Reviewed for 1.16.0 and not used: models under non-commercial licences, and mode
 | Subaru Impreza WRX STi 2004 Custom | MAC ULT ARTS | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/subaru-impreza-wrx-sti-2004-custom-08296bc950364621b6174a3078bb19e0 |
 | Bmw M4 F82 | 3D Cars Studio | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/bmw-m4-f82-5d392c37794441d19c65fb1a5acbb19e |
 
+## Motorcycles (1.19.0)
+| Model | Author | Licence | Source |
+|---|---|---|---|
+| Ducati Panigale V4 | ROY | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/ducati-panigale-v4-47f87e3d70f644289e34cbff91255d0c |
+| Motorcycle (Harley Davidson Fat Boy inspired) | christianchristian | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/motorcycle-harley-davidson-fat-boy-inspired-4e7dc9622b3b457793fadeed4b5b2ff0 |
+
 ## Foliage (1.17.0)
 | File | Source | Author | Licence |
 |---|---|---|---|

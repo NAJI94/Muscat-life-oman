@@ -21,7 +21,7 @@ k+=texture2D(r,u).rgb;k+=texture2D(b,u).rgb*.42+texture2D(c,u).rgb*.5;k=aces(k*e
 #include <colorspace_fragment>
 }`,{...D,t:{value:main.texture},b:{value:a.texture},c:{value:a2.texture},o:{value:ao2.texture},r:{value:ry.texture},e:{value:.8},night:{value:0},ti:{value:0},sv:{value:new THREE.Vector3},sc:{value:new THREE.Color},fc:{value:new THREE.Color},pv:{value:new THREE.Matrix4},mb:{value:new THREE.Vector2},sp:{value:new THREE.Vector2}}),old=new THREE.Matrix4;let seen=0;
   const draw=(m,to)=>{quad.material=m;renderer.setRenderTarget(to);renderer.render(sc,cam)},s=new THREE.Vector2,S=new THREE.Vector3;let W=0,H=0;
-  return{main,render(scene,camera,env){renderer.getDrawingBufferSize(s);if(s.x!==W||s.y!==H){W=s.x;H=s.y;main.setSize(W,H);for(const[r,k]of[[a,4],[b,4],[a2,12],[b2,12],[ao,2],[ao2,2],[ry,4]])r.setSize(Math.max(2,W/k|0),Math.max(2,H/k|0))}
+  return{main,setSamples(n){if(main.samples===n)return;main.dispose();main.samples=n},render(scene,camera,env){renderer.getDrawingBufferSize(s);if(s.x!==W||s.y!==H){W=s.x;H=s.y;main.setSize(W,H);for(const[r,k]of[[a,4],[b,4],[a2,12],[b2,12],[ao,2],[ao2,2],[ry,4]])r.setSize(Math.max(2,W/k|0),Math.max(2,H/k|0))}
       const tm=renderer.toneMapping;renderer.toneMapping=THREE.NoToneMapping;renderer.setRenderTarget(main);renderer.render(scene,camera);this.info={calls:renderer.info.render.calls,tris:renderer.info.render.triangles};
       const sh=renderer.shadowMap.autoUpdate;renderer.shadowMap.autoUpdate=false;const pe=camera.projectionMatrix.elements;D.nf.value.set(camera.near,camera.far);D.pr.value.set(1/pe[0],1/pe[5]);
       occ.uniforms.px.value.set(1/W,1/H);draw(occ,ao);soft.uniforms.p.value.set(2/W,2/H);draw(soft,ao2);

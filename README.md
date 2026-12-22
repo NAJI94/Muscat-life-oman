@@ -1,3 +1,10 @@
+# 1.19.0 notes
+- Memory: streamed cells are written by `CityGeo` (8 bit normals, 16 bit colours, no copy left in memory once uploaded); a broken lamp is patched through a short lived array (`poke` in `src/world.js`).
+- Devices: `weak` in `src/main.js` recognises small graphics chips; `AIM`, `PIX` set the frame target and pixel budget. A session closed by the device, or a lost graphics context, comes back one step lighter in the same place.
+- Controller: `keepFocus`/`moveFocus`/`createKeys` in `src/pad.js`; every menu page, the phone, the agency and text boxes work without mouse or keyboard.
+- Motorcycles: `src/moto.js` (model, lean, rider, helmet), converted by `scripts/models/moto.py`, riding pose from `scripts/models/moto_pose.py`.
+- People: `react` in `src/ai.js`.  Icon source: `scripts/icon`.
+
 # 1.18.0 notes
 - 28 more licensed real cars, 51 models in all; `scripts/models/cars.py` converts them, `scripts/models/cars_table.py` writes their lines in `src/cars.js`.
 - Car agency: a glass hall to walk into with cars on show, and a sales screen (`sale` in `src/shop.js`) with every car on the turntable, cheapest first, by class and colour.
