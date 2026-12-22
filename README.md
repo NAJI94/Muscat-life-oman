@@ -1,3 +1,11 @@
+# 1.5.0 notes
+
+- Animals (`src/pets.js`, `src/creatures.js`): cats, dogs, goats, camels, horses, hens and birds live where they belong on the map. Feed one until it trusts you, or buy one; name it, house it, feed and water it. It grows, guards you and the home from theft, finds hidden burners, carries you or gives eggs and milk, and dies if neglected.
+- Phone: animals app and life app (time, distance, money, things done).
+- Weather: cloud, rain, thunder, morning fog and dust.
+- Burj Al Sahwa rebuilt after photographs (`src/sahwa.js`); living grass (`src/grass.js`); trees and palms move with the wind.
+- Tapping the small map opens the large one with quick places.
+
 # 1.4.0 notes
 
 - Homes (`src/homes.js`): choose the family home anywhere on the map, then rent, buy or pay by instalments for any villa or flat. Prices follow 2026 asking prices in the area.

@@ -51,9 +51,12 @@ export const ITEMS={
  halwa:['حلوى عمانية بالزعفران',2.5,420,{food:14,energy:20,fat:1.9},2],halwas:['حلوى عمانية سودا',2,410,{food:14,energy:19,fat:1.9},2],
  dates:['تمر خلاص',.9,280,{food:15,energy:16,health:2},2],fruit:['فواكه مشكّلة',1.5,190,{food:18,water:16,energy:9,health:9,fat:-.6},2],nuts:['مكسرات',1.2,320,{food:14,energy:12,fat:.6},2],
  sandwich:['سندويتش فلافل',.6,390,{food:26,energy:9,fat:.9},0],chips:['بطاطس وبسكوت',.4,310,{food:10,energy:5,fat:1.4},2],
+ petfood:['أكل كلاب وقطط',.8,0,{},3],barseem:['برسيم',.4,0,{},3],grain:['حب طيور ودجاج',.3,0,{},3],egg:['بيض بلدي',.2,140,{food:11,energy:6},0],
  burger:['برجر وبطاطس',2.8,980,{food:55,energy:14,fat:3.2},0],shawarma:['شاورما دجاج',.9,480,{food:30,energy:11,fat:1.2},0],buffet:['بوفيه مفتوح',11,1500,{food:100,water:55,energy:30,fat:3.2,health:6},0]};
 // who sells what
-export const FOOD={cafe:['karak','rakhal','regag','qahwa','water'],grill:['mlahm','mdajaj','mhabbar','mrubyan','khubz','laban','water'],fish:['samak','kingfish','sharba','salata','lemon','water'],swahili:['pilau','kuku','samaki','urojo','mohogo','ndizi','mandazi','vitumbua','sambusa','chaimasala','madafu'],halwa:['halwa','halwas','qahwa','dates'],market:['fruit','dates','nuts','salata','laban','water'],omani:['shuwa','majboos','mishkak2','harees','arsia','laban','qahwa'],grocery:['sandwich','chips','laban','juice','dates','water'],mall:['burger','shawarma','juice','salata','water'],hotel:['buffet','juice','qahwa']};
+export const FOOD={cafe:['karak','rakhal','regag','qahwa','water'],grill:['mlahm','mdajaj','mhabbar','mrubyan','khubz','laban','water'],fish:['samak','kingfish','sharba','salata','lemon','water'],swahili:['pilau','kuku','samaki','urojo','mohogo','ndizi','mandazi','vitumbua','sambusa','chaimasala','madafu'],halwa:['halwa','halwas','qahwa','dates'],market:['fruit','dates','nuts','salata','laban','water','barseem','grain'],pets:['petfood','barseem','grain','water'],omani:['shuwa','majboos','mishkak2','harees','arsia','laban','qahwa'],grocery:['sandwich','chips','laban','juice','dates','water','petfood'],mall:['burger','shawarma','juice','salata','water'],hotel:['buffet','juice','qahwa']};
+// animals for sale, and what each one is good for
+export const PETSHOP={cat:45,cato:45,catw:60,beagle:120,dog:170,saluki:380,hen:6,goat:75,goatw:75,sheep:85,donkey:260,camel:900,horse:1300};
 /* clothes: [name, price, look]. men wear a robe or a shirt and trousers; heads are chosen apart */
 const D=(robe,stitch)=>({robe,stitch}),S=(robe,pants,o={})=>({robe,pants,hat:'none',...o});
 export const WEAR={m:{

@@ -17,7 +17,7 @@ export const gait=b=>{const weak=b.health<30||b.food<5||b.water<5,tired=b.energy
 export const hairStage=b=>b.hair>16?1:0;
 /* belongings: at most 12 things carried */
 export const BAG=12,bagCount=bag=>Object.values(bag).reduce((a,n)=>a+n,0);
-export function addItem(bag,id){if(bagCount(bag)>=BAG)return false;bag[id]=(bag[id]||0)+1;return true}
+export function addItem(bag,id,max=BAG){if(bagCount(bag)>=max)return false;bag[id]=(bag[id]||0)+1;return true}
 export function useItem(bag,id){if(!bag[id])return false;if(--bag[id]<=0)delete bag[id];return true}
 /* fines and debts to the city */
 export const debtTotal=d=>d.reduce((a,x)=>a+x.c,0);

@@ -81,18 +81,20 @@ const NB={};
 export function makePerson(look,scale=1,lod=1){
   const mesh=new THREE.SkinnedMesh(bodyFor(look,lod),mat),bones=J.map(()=>new THREE.Bone);J.forEach(([x,y,z,p],i)=>{const q=p<0?[0,0,0]:J[p];bones[i].position.set(x-q[0],y-q[1],z-q[2]);if(p>=0)bones[p].add(bones[i])});mesh.add(bones[0]);mesh.updateMatrixWorld(true);mesh.bind(new THREE.Skeleton(bones));mesh.castShadow=true;mesh.frustumCulled=false;const root=new THREE.Group;root.add(mesh);root.scale.setScalar(scale);
   const st={phase:Math.random(),seed:Math.random()*9,run:0,move:0};
-  const p={root,mesh,bones,x:0,z:0,y:0,h:0,pose:'idle',
+  const p={root,mesh,bones,x:0,z:0,y:0,h:0,pose:'idle',dim:{p:.94,h:.9,A:.41,C:.405,k:.085},
+    // take on a realistic body: same bones, that body's own joints
+    become(m){const Q=m.J;J.forEach(([,,,q],i)=>{const a=Q[i],b=q<0?[0,0,0]:Q[q];bones[i].position.set(a[0]-b[0],a[1]-b[1],a[2]-b[2]);mesh.skeleton.boneInverses[i].makeTranslation(-a[0],-a[1],-a[2])});mesh.geometry=m.geo;mesh.material=m.mat;const d=(a,b)=>Math.hypot(Q[a][1]-Q[b][1],Q[a][2]-Q[b][2]);p.dim={p:Q[0][1],h:Q[7][1],A:d(7,8),C:d(8,11),k:Q[11][1]};p.real=1},
     // The feet follow a real step path on the ground and the legs are solved from it, so nothing slides.
     // pose: idle | talk | fall | dance | work | wave | eat | stand; body = {slouch,heavy,limp} shapes the way of walking
     animate(dt,speed,time){const B=p.body||NB,w=clamp(speed/.9,0,1),r=smooth(2.7,4.6,speed);st.move=damp(st.move,w,8,dt);st.run=damp(st.run,r,6,dt);const m=st.move,R=st.run,v=Math.max(speed,.6),f=(.6+.26*v-.02*v*v)*(B.heavy?.9:1);
       const dh=angD(p.h,st.h??p.h)/Math.max(dt,.001);st.h=p.h;st.turn=damp(st.turn||0,clamp(dh,-4,4),6,dt);st.acc=damp(st.acc||0,clamp((speed-(st.v||0))/Math.max(dt,.001),-9,9),5,dt);st.v=speed;
       if(speed>.12)st.phase=(st.phase+dt*f)%1;else if(m>.02)st.phase=(st.phase+dt*.5*m)%1;
-      const set=(i,x,y=0,z=0,k=14)=>{const q=bones[i].rotation;q.x=damp(q.x,x,k,dt);q.y=damp(q.y,y,k,dt);q.z=damp(q.z,z,k,dt)},br=Math.sin(time*1.7+p.h)*.02,hy=(y,k=18)=>{bones[0].position.y=damp(bones[0].position.y,y,k,dt)};
+      const set=(i,x,y=0,z=0,k=14)=>{const q=bones[i].rotation;q.x=damp(q.x,x,k,dt);q.y=damp(q.y,y,k,dt);q.z=damp(q.z,z,k,dt)},br=Math.sin(time*1.7+p.h)*.02,B0=p.dim,hy=(y,k=18)=>{bones[0].position.y=damp(bones[0].position.y,y+B0.p-.94,k,dt)};
       if(p.pose==='fall'){set(0,-1.45,0,0,7);set(1,.1);set(2,.25);set(3,-.6,0,1);set(5,-.3,0,-1.1);set(7,-.35);set(8,.7);set(9,-.1);set(10,.3);set(11,.4);set(12,.4);hy(.2,8);return}
       const D=lerp(.62,.37,R),S=Math.min(v/f*D/2,lerp(.34,.46,R))*m*(B.heavy?.88:1)*(B.limp?.8:1),c2=Math.cos(st.phase*TAU*2),bob=m*(lerp(-.032,-.05,R)-c2*lerp(.016,-.035,R)),wide=B.heavy?.05:.012,idle=1-m,sh=Math.sin(time*.45+st.seed)*idle*.016;
-      const H=.9+bob-(B.slouch||0)*.02;bones[0].position.x=damp(bones[0].position.x,(Math.sin(st.phase*TAU)*(B.heavy?.045:.018)*(1-R*.6))*m+sh,14,dt);hy(.94+H-.9,30);
+      const H=B0.h+bob-(B.slouch||0)*.02;bones[0].position.x=damp(bones[0].position.x,(Math.sin(st.phase*TAU)*(B.heavy?.045:.018)*(1-R*.6))*m+sh,14,dt);hy(.94+H-B0.h,30);
       for(const L of[0,1]){const ph=(st.phase+(L?.5:0))%1,lim=B.limp&&L?.6:1;let z,y,pt;if(ph<D){const u=ph/D;z=S*lim*(1-2*u);const h=smooth(.62,1,u);y=.075*h*m;pt=lerp(-.34*m*(1-R*.6),0,smooth(0,.16,u))+.62*h*m}else{const u=(ph-D)/(1-D),e=u*u*(3-2*u);z=S*lim*(-1+2*e);const k=Math.sin(Math.PI*Math.pow(u,.8));y=(lerp(.085,.34,R)*k+.075*(1-smooth(0,.4,u)))*m*lim;pt=lerp(.62,-.34*(1-R*.6),smooth(0,.75,u))*m}
-        z-=.012;const A=.41,C=.405,dy=H-.085-y,d=Math.min(Math.hypot(z,dy),A+C-.004),a=Math.acos(clamp((A*A+d*d-C*C)/(2*A*d),-1,1)),k=Math.PI-Math.acos(clamp((A*A+C*C-d*d)/(2*A*C),-1,1)),hip=-(Math.atan2(z,dy)+a),i=L?9:7;set(i,hip,0,L?-wide:wide,40);set(i+1,k,0,0,40);set(L?12:11,-(hip+k)+pt,0,L?wide:-wide,40)}
+        z-=.012;const A=B0.A,C=B0.C,dy=H-B0.k-y,d=Math.min(Math.hypot(z,dy),A+C-.004),a=Math.acos(clamp((A*A+d*d-C*C)/(2*A*d),-1,1)),k=Math.PI-Math.acos(clamp((A*A+C*C-d*d)/(2*A*C),-1,1)),hip=-(Math.atan2(z,dy)+a),i=L?9:7;set(i,hip,0,L?-wide:wide,40);set(i+1,k,0,0,40);set(L?12:11,-(hip+k)+pt,0,L?wide:-wide,40)}
       const a=Math.sin(st.phase*TAU),q=Math.cos(st.phase*TAU),sl=B.slouch||0,lean=.03*m+R*.2+clamp(st.acc*.018,-.12,.14)+sl*.3;
       set(0,0,q*.1*m,a*.035*m*(B.heavy?1.8:1),30);set(1,lean+br,-q*(.17+.12*R)*m,clamp(-st.turn*.035,-.13,.13)*m-a*.03*m,24);set(2,-lean*.75+br*.5+(sl?.12:0),q*.09*m+(p.pose==='idle'&&m<.1?Math.sin(time*.4+p.h*3)*.35:0),0);
       if(p.pose==='talk'){set(3,-.55+Math.sin(time*2.6+p.h)*.22,0,.12);set(4,-.95+Math.sin(time*3.3)*.25);set(5,.05,0,-.09);set(6,-.2)}
@@ -101,6 +103,7 @@ export function makePerson(look,scale=1,lod=1){
       else if(p.pose==='hose'){set(3,-1.05,-.35,.1);set(4,-.55);set(5,-.8,.45,-.1);set(6,-.95);set(1,.12)}
       else if(p.pose==='dance'){const d=Math.sin(time*3.1+p.x);set(3,.05,0,.1);set(4,-.15);set(5,-2.2+d*.25,0,-.15);set(6,-.35);set(0,.06*d,.2*Math.sin(time*1.55),0);hy(.93+Math.abs(d)*.03)}
       else if(p.pose==='work'){const d=Math.sin(time*9);hy(.55,8);set(0,.55);set(1,.3);set(7,-1.5);set(8,1.9);set(9,-1.1);set(10,1.7);set(11,.1);set(12,.1);set(3,-.9+d*.12);set(4,-.6);set(5,-1+d*.2);set(6,-.5+d*.2)}
+      else if(p.pose==='ride'){for(const[i,q]of[[7,1],[9,-1]]){set(i,-.75,0,.52*q,20);set(i+1,1.0,0,0,20);set(i===7?11:12,-.25)}set(0,.04+Math.sin(time*7)*.04*Math.min(1,speed/4),0,0);set(1,.05+R*.12);set(3,-.62,0,.12);set(4,-.75);set(5,-.62,0,-.12);set(6,-.75)}
       else if(p.pose==='wave'){set(3,.05,0,.1);set(4,-.1);set(5,-2.5,0,-.25);set(6,-.4+Math.sin(time*7)*.35)}
       else{const am=lerp(.36,.78,R)*m*(1-sl*.5),el=lerp(.16,1.45,R),sw=B.heavy?.16:.055;set(3,q*am+.02-sl*.12,0,sw+R*.06,30);set(5,-q*am+.02-sl*.12,0,-sw-R*.06,30);set(4,-el-Math.max(0,-q)*.35*m-.08*idle,0,0,30);set(6,-el-Math.max(0,q)*.35*m-.08*idle,0,0,30)}
     },

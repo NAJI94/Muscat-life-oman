@@ -1,25 +1,10 @@
 // Real places drawn by hand: Burj Al Sahwa and its park, Al Hail beach, the marina, the bus stop and road gantries.
 // They follow published descriptions of the places, not drawings or models of them.
 import {signBoard} from './buildings.js';
+import {tower} from './sahwa.js';
 import {hyp,TAU,lerp} from './util.js';
 const W='#f3e9d6',C='#e6d3b1',GOLD='#d2a745',TEAL='#1f7f86',BLUE='#24568f',BRICK='#a8583a',STEEL='#8d9498',WOOD='#7a5433';
 const ring=(k,x,y,z,r,col,seg=36)=>{for(let i=0;i<seg;i++){const a=TAU*i/seg,b=TAU*(i+1)/seg;k.solid.tri([x,y,z],[x+Math.sin(a)*r,y,z+Math.cos(a)*r],[x+Math.sin(b)*r,y,z+Math.cos(b)*r],col)}};
-function tower(k){const G=k.solid,D=k.det;ring(k,0,.05,0,30,'#d8c9ab',48);for(let i=0;i<3;i++)G.box(0,.05+i*.22,0,21-i*1.5,.22,21-i*1.5,i%2?W:C);const base=.7;
-  // four leaning corner piers
-  for(const sx of[-1,1])for(const sz of[-1,1]){const N=11;for(let i=0;i<N;i++){const t=i/N,y=base+t*21.5,o=lerp(6.7,4.9,t),w=lerp(3.9,3,t);G.box(sx*o,y,sz*o,w,21.5/N+.02,w,W,{ao:i?0:.2,top:i===N-1})}
-    for(const[ax,az]of[[sx,0],[0,sz]])for(let i=0;i<7;i++){const y=2.6+i*2.05,o=lerp(6.7,4.9,(y-base)/21.5),hw=lerp(3.9,3,(y-base)/21.5)/2+.03,c=[TEAL,GOLD,BLUE,BRICK][i%4];const px=sx*o+ax*hw,pz=sz*o+az*hw;for(let u=-1;u<=1;u++)for(let v=0;v<2;v++){const cc=(u+v+i)%2?c:'#f0dfb8';ax?D.box(px,y+v*.62,pz+u*.72,.1,.54,.62,cc):D.box(px+u*.72,y+v*.62,pz,.62,.54,.1,cc)}}
-    k.rect(sx*6.7,sz*6.7,3.9,3.9,22)}
-  // pointed arches between the piers
-  for(let s=0;s<4;s++){k.frame(0,0,s*Math.PI/2);const z=6.1,hw=4.6,ar=u=>9.5+8.2*Math.pow(1-Math.abs(u)/hw,.62);for(let i=0;i<18;i++){const a=-hw+hw*2*i/18,b=-hw+hw*2*(i+1)/18,ya=ar(a),yb=ar(b);k.solid.quad([a,ya,z],[b,yb,z],[b,22.2,z],[a,22.2,z],W).quad([b,yb,z-1.6],[a,ya,z-1.6],[a,22.2,z-1.6],[b,22.2,z-1.6],C).quad([a,ya,z-1.6],[b,yb,z-1.6],[b,yb,z],[a,ya,z],C);k.det.beam([a,ya,z+.06],[b,yb,z+.06],.26,GOLD)}}
-  k.frame(0,0,0);G.beam([-4.6,17.4,0],[4.6,17.4,0],.4,WOOD);G.lathe(0,0,[[1.5,12.6],[1.42,12.9],[1.1,14],[.95,15.2],[.6,16.2],[.12,16.6]],18,'#b98f3c');G.cyl(0,12.1,0,.28,.28,.5,8,'#8a6a2c');
-  G.box(0,22.2,0,14.2,.9,14.2,C);G.box(0,23.1,0,13.2,1.1,13.2,W);for(let i=0;i<4;i++){k.frame(0,0,i*Math.PI/2);for(let u=-6;u<=6;u+=1.5)k.det.box(u,24.2,6.45,.7,.75,.3,W);for(let u=-5.6;u<=5.6;u+=.8)k.det.box(u,23.35,6.63,.46,.6,.08,Math.round(u/.8)%2?TEAL:GOLD)}
-  // shaft
-  k.frame(0,0,0);G.box(0,24.2,0,8.6,13.4,8.6,W);for(let i=0;i<4;i++){k.frame(0,0,i*Math.PI/2);for(const u of[-3.9,3.9])k.solid.box(u,24.2,4.35,.8,13.4,.5,C);k.solid.box(0,25,4.32,4.4,11.4,.14,C);k.lit.quad([-1.7,25.7,4.41],[1.7,25.7,4.41],[1.7,35.4,4.41],[-1.7,35.4,4.41],'#fff');for(let u=-1.6;u<=1.6;u+=.4)k.det.box(u,25.7,4.46,.09,9.7,.09,W);for(let y=26.2;y<35.4;y+=.8)k.det.box(0,y,4.46,3.4,.09,.09,W)}
-  // clock stage
-  k.frame(0,0,0);G.box(0,37.6,0,10.6,.7,10.6,C);G.box(0,38.3,0,9.6,6.9,9.6,W);G.box(0,45.2,0,10.8,.6,10.8,C);
-  for(let i=0;i<4;i++){k.frame(0,0,i*Math.PI/2);const cy=41.75,z=4.86,R=2.75,N=36;for(let j=0;j<N;j++){const a=TAU*j/N,b=TAU*(j+1)/N,p=(t,r,q)=>[Math.sin(t)*r,cy+Math.cos(t)*r,q];k.solid.tri([0,cy,z],p(b,R,z),p(a,R,z),'#fffdf4');k.lit.tri([0,cy,z-.02],p(b,R*.98,z-.02),p(a,R*.98,z-.02),'#fff');k.det.beam(p(a,R+.12,z+.05),p(b,R+.12,z+.05),.26,GOLD)}for(let j=0;j<12;j++){const a=TAU*j/12,l=j%3?.35:.7;k.det.beam([Math.sin(a)*(R-.2),cy+Math.cos(a)*(R-.2),z+.05],[Math.sin(a)*(R-.2-l),cy+Math.cos(a)*(R-.2-l),z+.05],j%3?.13:.22,'#1c2430')}k.det.beam([0,cy,z+.09],[Math.sin(-1.05)*1.45,cy+Math.cos(-1.05)*1.45,z+.09],.22,'#1c2430');k.det.beam([0,cy,z+.12],[Math.sin(1.05)*2.2,cy+Math.cos(1.05)*2.2,z+.12],.15,'#1c2430');for(const u of[-4.2,4.2])for(let y=38.7;y<44.8;y+=.9)k.det.box(u,y,4.83,.5,.6,.06,Math.round(y/.9)%2?BLUE:GOLD);for(let u=-4.8;u<=4.8;u+=1.6)k.det.box(u,45.8,5.1,.7,.7,.3,W)}
-  k.frame(0,0,0);G.cyl(0,45.8,0,3.6,3.5,1.2,8,W);G.onion(0,47,0,3.5,4.3,24,GOLD);G.cyl(0,51,0,.12,.04,2.4,6,GOLD);
-  for(let i=0;i<10;i++){const a=TAU*i/10;k.palm(Math.sin(a)*25,Math.cos(a)*25,1)}for(let i=0;i<16;i++){const a=TAU*(i+.5)/16;k.bougain(Math.sin(a)*20,Math.cos(a)*20,i%2)}for(let i=0;i<8;i++){const a=TAU*(i+.5)/8;k.lit.box(Math.sin(a)*13.5,.1,Math.cos(a)*13.5,.5,.4,.5,'#fff')}}
 function park(k){const G=k.solid,HD='#4f7034';ring(k,0,.05,0,34,'#dccbaa',48);
   // central square: tiered fountain
   G.cyl(0,.05,0,9,9,.7,32,W);G.cyl(0,.72,0,8.4,8.4,.03,32,'#3d9caa');G.cyl(0,.7,0,3,2.6,1.1,20,W);G.cyl(0,1.8,0,2.4,2.4,.03,20,'#3d9caa');G.cyl(0,1.8,0,.5,.35,2,12,W);G.cyl(0,3.7,0,1.4,1.1,.3,16,W);k.post(0,0,9);
@@ -34,8 +19,8 @@ function park(k){const G=k.solid,HD='#4f7034';ring(k,0,.05,0,34,'#dccbaa',48);
 function skiff(k,x,z,a,s=1,y=.1){k.frame(x,z,a);const G=k.solid,c=['#f4f2ea','#2f6f9c','#1f7f86','#c23b2e'][Math.abs(x|0)%4],P=[[0,3.6],[.75,2.2],[.95,0],[.9,-2.6]];for(const d of[1,-1])for(let i=0;i+1<P.length;i++){const[a0,b0]=P[i],[a1,b1]=P[i+1],q=[[d*a0*.6*s,y,b0*.94*s],[d*a1*.6*s,y,b1*s],[d*a1*s,y+.85*s,b1*s],[d*a0*s,y+(i?.85:1.15)*s,b0*s]];d>0?G.quad(q[1],q[0],q[3],q[2],i%2?c:'#f4f2ea'):G.quad(...q,i%2?c:'#f4f2ea')}G.box(0,y+.3,-2.6*s,1.7*s,.55*s,.08,c);G.box(0,y+.25,-.2,1.5*s,.08,3.6*s,'#b89a6c');G.box(0,y+.45,-.6*s,1.7*s,.1,.35,WOOD);G.box(0,y+.4,-2.85*s,.45,.9,.4,'#26282b')}
 function yacht(k,x,z,a,s=1){k.frame(x,z,a);const G=k.solid,P=[[0,6.5],[1.3,3.6],[1.75,0],[1.6,-5]];for(const d of[1,-1])for(let i=0;i+1<P.length;i++){const[a0,b0]=P[i],[a1,b1]=P[i+1],q=[[d*a0*.7*s,0,b0*.93*s],[d*a1*.7*s,0,b1*s],[d*a1*s,1.5*s,b1*s],[d*a0*s,(i?1.5:1.8)*s,b0*s]];d>0?G.quad(q[1],q[0],q[3],q[2],'#f7f6f2'):G.quad(...q,'#f7f6f2')}G.box(0,1.4*s,-.6*s,3*s,.12,8.4*s,'#c9a878');G.box(0,1.5*s,-.2*s,2.2*s,1.3*s,4.2*s,'#f7f6f2');k.glass.quad([-1.05*s,1.75*s,1.93*s],[1.05*s,1.75*s,1.93*s],[1.05*s,2.6*s,1.93*s],[-1.05*s,2.6*s,1.93*s],'#fff');G.box(0,2.8*s,-.5*s,2.4*s,.1,3.6*s,'#e9e6dc');G.box(0,0,-5*s,3.1*s,1.5*s,.1,'#f7f6f2')}
 export function sights(M){const o=[],sea=M.sea.at,S=id=>M.sights.find(q=>q.id===id);
-  Object.assign(S('sahwa'),{r:36});Object.assign(S('sahwapark'),{});
-  o.push({x:4773,z:2594,draw:tower,far:3600},{x:4499,z:2157,draw:park,far:900});M.sights.push({id:'_t',x:4773,z:2594,r:38,hide:1},{id:'_p',x:4499,z:2157,r:98,hide:1});
+  M.hard=[[4773,2594,25],[4499,2157,35]];for(let g=0;g<6;g++){const a=TAU*g/6+.3;M.hard.push([4499+Math.sin(a)*62,2157+Math.cos(a)*62,19.5])}Object.assign(S('sahwa'),{r:36});Object.assign(S('sahwapark'),{});
+  o.push({x:4773,z:2594,draw:tower,far:3600},{x:4499,z:2157,draw:park,far:900});M.sights.push({id:'_t',x:4773,z:2594,r:61,hide:1},{id:'_p',x:4499,z:2157,r:98,hide:1});
   // the beach, in stretches of about 260 m along the real shoreline
   const shore=x=>{let z=-6300;while(z<3000&&sea(x,z)>0)z+=6;return z};
   for(let x0=700;x0<5600;x0+=260){const z0=shore(x0+130);if(z0<-6290)continue;o.push({x:x0+130,z:z0+20,far:0,draw:k=>{const R=k.R,G=k.solid;for(let x=x0,i=0;x<x0+260;x+=13,i++){const zs=shore(x),dz=(shore(x+8)-shore(x-8))/16,a=Math.atan2(-dz,1),P=d=>[x-x0-130-dz*d*.6,zs+d-z0-20];const[px,pz]=P(15),[bx,bz]=P(7);k.frame(0,0,0);

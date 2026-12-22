@@ -5,15 +5,17 @@ import {roadPath,nearestRoad,local,topOf,heightOn,toEdge} from './map.js';
 import {TYPES} from './vehicles.js';
 import {makeCar} from './ai.js';
 import {makePerson,CREW,MEDIC,FIREMAN,POLICE,LOOKS} from './people.js';
+import {wear} from './creatures.js';
 import {COSTS} from './missions.js';
 import {clamp,damp,hyp,angDiff,lerp,rng,TAU} from './util.js';
+const REAL={crew:['crew1','crew2'],medic:['medic'],fireman:['fireman'],hurt:['man2','man6']};
 const any=a=>a[Math.random()*a.length|0],DR=['arterial','street'];
 export const LIMIT={lamp:7.5,palm:10.5,tree:9,acacia:6,end:4.5}; // speed into it, m/s, that brings it down
 
 export function createCity({G,scene,fx,audio,toast}){
   const W=G.world,M=W.map,cars=G.cars,near=()=>G.player.car?G.player.car.s:G.player;
   /* ---------- actors ---------- */
-  const pool=new Map(),actor=(k,look)=>{let l=pool.get(k);if(!l)pool.set(k,l=[]);let a=l.find(x=>!x.used);if(!a){a=makePerson(look,1,1);scene.add(a.root);l.push(a)}a.used=true;a.pose='idle';a.v=0;a.body=null;a.root.visible=true;return a},free=a=>{if(!a)return;a.used=false;a.root.visible=false};
+  const pool=new Map(),actor=(k,look)=>{let l=pool.get(k);if(!l)pool.set(k,l=[]);let a=l.find(x=>!x.used);if(!a){a=makePerson(look,1,1);scene.add(a.root);l.push(a);const r=REAL[k];if(r)wear(a,r[(l.length-1)%r.length])}a.used=true;a.pose='idle';a.v=0;a.body=null;a.root.visible=true;return a},free=a=>{if(!a)return;a.used=false;a.root.visible=false};
   const ground=a=>{a.y=W.surf.at(a.x,a.z)===2?.17:.04},go=(a,x,z,dt,sp=2.6)=>{const dx=x-a.x,dz=z-a.z,d=hyp(dx,dz);if(d<.25){a.v=damp(a.v,0,12,dt);a.animate(dt,0,G.time);ground(a);a.sync();return true}a.v=damp(a.v,Math.min(sp,d*2.5+.5),8,dt);a.h+=angDiff(Math.atan2(dx,dz),a.h)*Math.min(1,dt*9);const k=Math.min(d,a.v*dt)/d;a.x+=dx*k;a.z+=dz*k;ground(a);a.animate(dt,a.v,G.time);a.sync();return false},hold=(a,pose,x,z,dt)=>{a.pose=pose;a.v=0;a.h+=angDiff(Math.atan2(x-a.x,z-a.z),a.h)*Math.min(1,dt*8);a.animate(dt,0,G.time);ground(a);a.sync()};
   /* ---------- cones ---------- */
   const cg=(()=>{const P=[[0,0],[.21,0],[.21,.035],[.13,.04],[.03,.62],[0,.63]].map(p=>new THREE.Vector2(...p)),g=new THREE.LatheGeometry(P,14),n=g.attributes.position,c=new Float32Array(n.count*3),A=new THREE.Color('#e4571b'),B=new THREE.Color('#f4f1ea');for(let i=0;i<n.count;i++){const y=n.getY(i),q=y>.3&&y<.5?B:A;c.set([q.r,q.g,q.b],i*3)}g.setAttribute('color',new THREE.BufferAttribute(c,3));return g})(),cones=new THREE.InstancedMesh(cg,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.6}),60);cones.count=0;cones.castShadow=true;cones.frustumCulled=false;scene.add(cones);
