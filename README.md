@@ -1,3 +1,10 @@
+# 1.12.0 notes
+
+- Traffic with manners (`manners` in `src/ai.js`): cars overtake, flash and hoot at slow cars, swerve from a head-on car and slip past obstacles; impatient drivers in fast cars. Lamps glare at night.
+- Seven more cars of this game's own design: V8 coupe, rear engine turbo, sport saloon, super SUV, boxy luxury 4x4, hot hatch, electric saloon.
+- The player's car waits beside the road, never on it.
+- People: rounded shoulders, relaxed hands, warmer skin, blinking, cloth in the wind, gestures while standing. Dressed stone on cladding.
+
 # 1.11.0 notes
 
 - Tuning workshop (`src/shop.js`, `src/custom.js`, `src/looks.js`): paint with five finishes, stripes, carbon, five wheel designs in three sizes, calipers, body kits, wings, ride height, exhausts, tint, lamp colour, underglow, own number plate and engine stages, all shown live on a turntable. Saved with the player.
