@@ -1,3 +1,7 @@
+# 1.7.0 notes
+
+- Real places (`src/realplaces.js`): 180 named places of the area from OpenStreetMap (stations, clinics, mosques, schools, hotels, malls, parks) are destinations with name boards on the road, a searchable list sorted by distance, services and a visit count.
+
 # 1.6.0 notes
 
 - Architecture: garden walls with pilasters and screens, arched relief on traditional villas, canopies and louvres on modern ones, timber screens over shops, missing shop signs fixed, windows on the distant skyline.
