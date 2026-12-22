@@ -16,7 +16,7 @@ export const share=g=>{const n=new THREE.BufferGeometry;for(const k in g.attribu
 // which models have arrived; the street only uses those, so nobody sees a car change shape
 export const MODELS=new Map,READY=new Set,ASK={now:()=>{}};
 // how often each is met; a session draws a few of the rare ones by lot so slower devices carry fewer models
-const COMMON={camry:5,corolla:5,lcgr:5,hilux:4,creta:3,taxi:2.4,fj:2,hafila:1.6},RARE={civic:3,x5:3,gclass:2.4,eclass:2.4,a5:2,raptor:1.6,van:1.4,chall:1,gt500:1,supra:.8,r34:.8,turbos:.9,c8:.8,amggt:.8,r8:.7,p930:.6,f40:.4};
+const COMMON={camry:5,corolla:5,lcgr:5,hilux:4,creta:3,taxi:2.4,fj:2,hafila:1.6},RARE={civic:3,x5:3,gclass:2.4,eclass:2.4,a5:2,raptor:1.6,van:1.4,chall:1,gt500:1,supra:.8,r34:.8,turbos:.9,c8:.8,amggt:.8,r8:.7,p930:.6,f40:.4,legacy:1.2,celica:.8,sti:1,m3e46:1,evo:1,haval:2.2,g70:1.8,zeekrx:1,rx7:.7,model3:2.2,cayman:1,s90:1.4,m4:1.2,hellcat:.9,c63:1,a7:1.8,zeekr7x:1.2,nsx:.6,eqe:1.2,e63:.9,taycan:1.1,db11:.7,gtr:.7,huracan:.8,mc720:.6,lfa:.4,svj:.5,zonda:.25};
 let pool=[],sum=0;export function setPool(n){const r=Object.keys(RARE).map(k=>[k,RARE[k]*(.35+Math.random())]).sort((a,b)=>b[1]-a[1]).slice(0,n).map(q=>q[0]);pool=[...Object.entries(COMMON),...r.map(k=>[k,RARE[k]])];sum=pool.reduce((s,q)=>s+q[1],0)}setPool(9);
 const draw=()=>{let v=Math.random()*sum;for(const[k,w]of pool)if((v-=w)<0)return k;return pool[0][0]};
 export function realPick(ok){for(let i=0;i<8;i++){const k=draw();if(ok&&!ok(CARS[k]))continue;if(READY.has(k))return k;ASK.now(k)}const r=[...READY].filter(k=>CARS[k].price!==undefined&&(!ok||ok(CARS[k])));return r.length?r[Math.random()*r.length|0]:null}

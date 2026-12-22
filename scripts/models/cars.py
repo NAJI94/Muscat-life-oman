@@ -29,6 +29,22 @@ CARS={
 'chall':dict(yaw=0,len=5.02,W=1.96,py=(.5,.84),tyre='^Tire',rules=R(('Carosserie','paint'),('Material.001','glass'),('Glace|Material.015','-'),('visse|plaquette|Material.009|RIMS|Tire|^Material$|Material.012','wheel'),('Material.003|Light_RED','front'),('Material.006|Material.004','rear'),('Miror|Chrom','chr'),('.','det'))),
 'sprinter':dict(cyl=1,yaw=0,len=5.9,W=1.99,py=(.62,.9),tyre='^material$',rules=R(('Carrosserie','paint'),('Vitre','glass'),('Phare','front'),('^material$','wheel'),('Interr','int'),('Porte_2','-'),('.','det'))),
 }
+# the ItaStudio set carries the part in the material name; nose at -x
+for _k,_L,_W,_o in [('a7',4.97,1.91,{}),('model3',4.69,1.85,{}),('taycan',4.96,1.97,{}),('eqe',4.96,1.91,{}),('zeekr-7x',4.83,1.93,{}),('zeekr-x',4.45,1.84,{}),('haval-dog',4.70,1.95,{}),('g70',4.69,1.85,{}),('e63-wagon',5.0,1.91,{}),('cayman',4.37,1.8,{}),('s90',4.96,1.88,{}),('db11',4.75,1.95,{}),('mclaren-720s',4.54,1.93,{}),('huracan',4.46,1.92,{}),('amg',4.55,2.0,{}),('evo',4.49,1.77,{}),('rx7',4.29,1.76,dict(tyre='__wheel')),('nsx',4.43,1.81,{}),('celica',4.42,1.75,{}),('legacy-bl',4.70,1.73,{})]:
+    if _k in('s90','taycan','haval-dog'):_o['red']=1
+    CARS['i_'+_k]=dict(tyre=_o.pop('tyre','^rubber|tyre|TIREEE|toyo|Tyres'),cyl=1,yaw=90,len=_L,W=_W,rules=R(('^paint','paint'),('^glass','glass'),('^lens','-'),('^rear|^red','rear'),('^light','front'),('^rubber|^rim|^brake|__wheel','wheel'),('nterie|seat|leather|dash|steer|siege|cloth|carpet|alcantara|nappa|neishi|INT_|Int[A-Z]|headliner|DoorPanel|salon','int'),('^chrome','chr'),('chepai|plate|plaq','-'),('.','det')),**_o)
+CARS.update({
+'r_amg_c63':dict(cyl=1,yaw=-90,len=4.73,W=1.8,tyre='^tyre',rules=R(('^paint$|^material_0|matte_colors','paint'),('^Glass','glass'),('tail_lamp|Material.005|Material.007','rear'),('reflector|head_lamp','front'),('tyre|alloy','wheel'),('interior|Material.008|Material.003|Material.012','int'),('chrome','chr'),('.','det'))),
+'r_aventador_svj':dict(cyl=1,yaw=-90,len=4.94,W=2.1,tyre='Tyre rubber',rules=R(('CARROSS','paint'),('^GLASS','glass'),('tail_lamp','rear'),('head_lamp|LightEmissive','front'),('GlassWhite|GlassOrange','-'),('Tyre|alloy|barrel|Brake','wheel'),('^int','int'),('Chrome|Aluminum','chr'),('.','det'))),
+'r_bmw_m3_e46':dict(cyl=1,yaw=-90,len=4.49,W=1.78,tyre='tire-low',rules=R(('paint_body','paint'),('Glass_ext','glass'),('tail_lamp','rear'),('head_lamp$|Headlamp','front'),('Glass_','-'),('tire|Brake|Calipers|BrushedElongate','wheel'),('Leather|Momo|Black_-_Rough','int'),('Alu_ext|Chrome','chr'),('.','det'))),
+'r_hellcat':dict(cyl=1,yaw=-90,len=5.03,W=1.97,tyre='^Tire',rules=R(('^Body','paint'),('^Window','glass'),('^Clear','-'),('tail_lamp|emissionRed','rear'),('head_lamp','front'),('Tire|^Wheel|Material.032|1_car_paint|Material.004|Material.003','wheel'),('Chrome|DODGE','chr'),('.','det'))),
+'r_pagani_zonda':dict(cyl=1,yaw=-90,len=4.44,W=1.9,tyre='^Tire',rules=R(('Glossy_Carbon','paint'),('Glossy_Black','glass'),('tail_lamp','rear'),('head_lamp|White','front'),('Tire|Disk|Caliper|Shiny','wheel'),('.','det'))),
+'r_lexus_lfa':dict(cyl=1,yaw=-90,len=4.5,W=1.9,tyre='tire_rubber',rules=R(('paint_body','paint'),('window_glass','glass'),('lens_clear|license|mask','-'),('tail_lamp|lens_red|rear_refl','rear'),('head_lamp|headlights_mir','front'),('orange|revers','det'),('tire|rims|brake|logo_wheels','wheel'),('Chrome','chr'),('','det'))),
+'r_subaru_sti':dict(cyl=1,yaw=-90,len=4.47,W=1.74,tyre='^Tire',rules=R(('Car_Paint','paint'),('^Window','glass'),('^Clear|Turn','-'),('tail_lamp','rear'),('head_lamp','front'),('Tire|material_20','wheel'),('Chrome|Exhaust','chr'),('.','det'))),
+'r_twin_turbo_i6':dict(cyl=1,yaw=-90,len=4.67,W=1.87,tyre='gum_017',rules=R(('paint_body','paint'),('d_glass','glass'),('o_glass|glass_001','-'),('tail_lamp|010.004','rear'),('head_lamp','front'),('gum_001|gum_017|gum_018|gum_019|silver_00[23]|black_m_003|gold','wheel'),('Material.007','chr'),('gum_005|chrome_010$|black_m_005','int'),('.','det'))),
+})
+for _k,_v in {'i_a7': (0.42, 0.52), 'i_model3': (0.42, 0.82), 'i_taycan': (0.4, 0.55), 'i_eqe': (0.42, 0.55), 'i_zeekr-7x': (0.5, 0.62), 'i_zeekr-x': (0.48, 0.66), 'i_haval-dog': (0.58, 0.82), 'i_g70': (0.42, 0.62), 'i_e63-wagon': (0.42, 0.72), 'i_cayman': (0.4, 0.52), 'i_s90': (0.42, 0.72), 'i_db11': (0.4, 0.5), 'i_mclaren-720s': (0.32, 0.5), 'i_huracan': (0.32, 0.48), 'i_amg': (0.4, 0.5), 'i_evo': (0.4, 0.72), 'i_rx7': (0.38, 0.5), 'i_nsx': (0.36, 0.5), 'i_celica': (0.4, 0.55), 'i_legacy-bl': (0.4, 0.75), 'r_amg_c63': (0.4, 0.72), 'r_aventador_svj': (0.3, 0.45), 'r_bmw_m3_e46': (0.4, 0.68), 'r_hellcat': (0.45, 0.62), 'r_pagani_zonda': (0.26, 0.42), 'r_lexus_lfa': (0.38, 0.48), 'r_subaru_sti': (0.42, 0.75), 'r_twin_turbo_i6': (0.4, 0.62)}.items():CARS[_k].setdefault('py',_v)
+NAME={'i_zeekr-7x':'zeekr7x','i_zeekr-x':'zeekrx','i_haval-dog':'haval','i_e63-wagon':'e63','i_mclaren-720s':'mc720','i_amg':'gtr','i_legacy-bl':'legacy','r_amg_c63':'c63','r_aventador_svj':'svj','r_bmw_m3_e46':'m3e46','r_hellcat':'hellcat','r_pagani_zonda':'zonda','r_lexus_lfa':'lfa','r_subaru_sti':'sti','r_twin_turbo_i6':'m4',**{'i_'+q:q for q in('a7','model3','taycan','eqe','g70','cayman','s90','db11','huracan','evo','rx7','nsx','celica')}}
 def load(k):
     j=json.load(open(D+k+'/i.json'));o=[]
     for e in j['list']:
@@ -103,6 +119,10 @@ def make(k):
                     if mm.any():G.setdefault(rr,[]).append(dict(v=o['v'],c=o['c'],t=tt[mm]))
             else:G.setdefault(role,[]).append(dict(v=o['v'],c=o['c'],t=tt,ty=bool(re.search(S['tyre'],o['m']))))
     for p in G['wheel']:p['v']=(p['v']-np.array([(xo+xi)/2,wr,zf],np.float32))
+    if k in NAME:
+        for p in G['wheel']:
+            if p['ty']:p['c']=np.minimum(p['c'],np.array([40,41,44],np.uint8))
+            elif np.median(p['c'])>190:p['c']=(p['c']*.6).astype(np.uint8)
     if S.get('front'):
         for p in G['front']:p['c']=np.maximum(p['c'],np.array([176,184,190],np.uint8))
     if S.get('red'):
@@ -127,7 +147,7 @@ def make(k):
     for r,q in out.items():
         n=len(q['p']);assert np.abs(q['p']).max()<3.2,(r,np.abs(q['p']).max(0));i=q['t'].astype(np.uint32 if n>65535 else np.uint16)
         head['g'][r]=[n,int(q['t'].size),put(np.round(q['p']/3.2*32767).astype(np.int16)),put(np.round(q['n']*127).astype(np.int8)),put(q['c']),put(i),int(n>65535)]
-    h=json.dumps(head,separators=(',',':')).encode();h+=b' '*(-len(h)%4);os.makedirs('/home/claude/game/src/assets/cars',exist_ok=True);open(f'/home/claude/game/src/assets/cars/{k}.bin','wb').write(struct.pack('<I',len(h))+h+bytes(raw))
+    h=json.dumps(head,separators=(',',':')).encode();h+=b' '*(-len(h)%4);os.makedirs('/home/claude/game/src/assets/cars',exist_ok=True);open(f'/home/claude/game/src/assets/cars/{NAME.get(k,k)}.bin','wb').write(struct.pack('<I',len(h))+h+bytes(raw))
     print(k,{a:head[a] for a in('W','wr','wx','dx')},stat,(len(raw)>>10),'KB',flush=True)
 if __name__=='__main__':
     for k in sys.argv[1:] or CARS:make(k)

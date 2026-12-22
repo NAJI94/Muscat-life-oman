@@ -1,3 +1,7 @@
+# 1.18.0 notes
+- 28 more licensed real cars, 51 models in all; `scripts/models/cars.py` converts them, `scripts/models/cars_table.py` writes their lines in `src/cars.js`.
+- Car agency: a glass hall to walk into with cars on show, and a sales screen (`sale` in `src/shop.js`) with every car on the turntable, cheapest first, by class and colour.
+
 # 1.17.0 notes
 - Installable app (`src/app.js`, `public/sw.js`): install from the first screen, keep all files on the device, start offline. `vite.config.js` writes `version.json` with every build; running copies see it, download only what changed and offer the new version. Put what is new in `public/news.json` and raise the version in `package.json`.
 - First screen: rules and how to play, settings with a device check that draws real frames at each quality level, install, full screen.

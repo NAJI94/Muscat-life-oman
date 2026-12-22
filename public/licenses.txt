@@ -83,6 +83,64 @@ Maker names and badges belong to their owners; this free game is not connected w
 "Toyota Corolla Sedan Regular 2020" by Nieve5677  [cars/corolla.bin]
   https://sketchfab.com/3d-models/toyota-corolla-sedan-regular-2020-e595afd4ec5745a08f95cc5baeaa5ef0
 
+Second set of cars (1.18.0), CC BY 4.0 unless noted:
+"Audi A7 Sportback 2018 55 TFSI" by daelus  [cars/a7.bin]
+  https://sketchfab.com/3d-models/audi-a7-sportback-2018-55-tfsi-8a045bc6d5744992828026d7ff78c735
+"Tesla Model 3" by David_Holiday  [cars/model3.bin]
+  https://sketchfab.com/3d-models/tesla-model-3-bcecd9bf5ffe43d7bac744332fc12d82
+"2019 porsche taycan" by David_Holiday  [cars/taycan.bin]
+  https://sketchfab.com/3d-models/2019-porsche-taycan-010308f940c342ae919abc776dac13e9
+"Mercedes Benz EQE AMG" by Casacade Models  [cars/eqe.bin]
+  https://sketchfab.com/3d-models/mercedes-benz-eqe-amg-1f1dfa0adfc943039d3870a5b958f069
+"Zeekr 7X 2025" by ItsDiyor  [cars/zeekr7x.bin]
+  https://sketchfab.com/3d-models/zeekr-7x-2025-665a30d4c74048e4aec4749411844062
+"Zeekr X 2025" by ItsDiyor  [cars/zeekrx.bin]
+  https://sketchfab.com/3d-models/zeekr-x-2025-3be1c6c3848e4148995b9b7cc22cd480
+"Haval II Big Dog 2024" by ItsDiyor  [cars/haval.bin]
+  https://sketchfab.com/3d-models/haval-ii-big-dog-2024-e147e86ccad6405dbb3b1a6ed67889cf
+"Genesis G70" by Lucas.Karlsmoen  [cars/g70.bin]
+  https://sketchfab.com/3d-models/genesis-g70-ded2c8428fb9499ebd2bfc69c5592b02
+"2018 Mercedes Benz E63 AMG S Wagon" by SINNIK  [cars/e63.bin]
+  https://sketchfab.com/3d-models/2018-mercedes-benz-e63-amg-s-wagon-da7dc289aeee4c8590762a1218b1bc6d
+"Porsche Cayman S" by David_Holiday  [cars/cayman.bin]
+  https://sketchfab.com/3d-models/porsche-cayman-s-37406df07eba477e898806606ccfeb5e
+"Volvo S90 Recharge" by lazercar  [cars/s90.bin]
+  https://sketchfab.com/3d-models/volvo-s90-recharge-free-9462b07c10244fd4a28d86846dc9e3a9
+"2017 Aston Martin DB11 [5.2L Twin-Turbo V12]" by Hari  [cars/db11.bin]
+  https://sketchfab.com/3d-models/2017-aston-martin-db11-52l-twin-turbo-v12-936854ba7dde46f09a47d355d433808c
+"Mclaren 720s" by Andrew Deltoro  [cars/mc720.bin]
+  https://sketchfab.com/3d-models/mclaren-720s-ac20678eb5fc451a98de7ae6b42e66c7
+"Lamborghini Huracan 3D Model" by AshotHovsepyan  [cars/huracan.bin]
+  https://sketchfab.com/3d-models/lamborghini-huracan-3d-model-01d282a83a864974b8798b833e6fedc1
+"Mercedes-Benz AMG GT-R (2017)" by SimonStrikesBack  [cars/gtr.bin]
+  https://sketchfab.com/3d-models/mercedes-benz-amg-gt-r-2017-2c21b97ff3dc4fc3b1ef9e4bb0164318
+"Mitsubishi Lancer Evolution IX" by Benit Kibabu  [cars/evo.bin]
+  https://sketchfab.com/3d-models/mitsubishi-lancer-evolution-ix-ee88ad9414884bdabaf0658943ac339b
+"Mazda RX-7" by wallon  [cars/rx7.bin]
+  https://sketchfab.com/3d-models/mazda-rx-7-45cb02e634ed477a9a04bb19813443f2
+"Honda NSX 1990" by Lexyc16  [cars/nsx.bin]
+  https://sketchfab.com/3d-models/honda-nsx-1990-1cc15628a00a4739a6b6c01128927c8d
+"Toyota Celica ST205 GT4" by Rtag63  [cars/celica.bin]
+  https://sketchfab.com/3d-models/toyota-celica-st205-gt4-af4fec1626f047339857d98b4f0f7273
+"Subaru legacy 2.5 GT" by caydomonster2  [cars/legacy.bin]
+  https://sketchfab.com/3d-models/subaru-legacy-25-gt-af6ca49f8e244b78a1c26781d4e82a5d
+"[ FREE ] Mercedes Benz C63 AMG" by Aaditya1149  [cars/c63.bin]
+  https://sketchfab.com/3d-models/free-mercedes-benz-c63-amg-8d93ea44119b42efa616619a62bc20e3
+"Lamborghini Aventador SVJ SDC ( FREE )" by SDC PERFORMANCE™️  [cars/svj.bin]
+  https://sketchfab.com/3d-models/lamborghini-aventador-svj-sdc-free-784e4656aca649cca55d6b18740a19b2
+"BMW M3 E46" by MMC Works  [cars/m3e46.bin]
+  https://sketchfab.com/3d-models/bmw-m3-e46-f1b00ff37d504629b10031da32bc7497
+"Dodge Challenger SRT Hellcat 2015" by preslav.petkov0606  [cars/hellcat.bin]
+  https://sketchfab.com/3d-models/dodge-challenger-srt-hellcat-2015-94208b77d32a4934afd88f52615fd4b8
+"Pagani Zonda R" by Govind B Raj  [cars/zonda.bin]
+  https://sketchfab.com/3d-models/pagani-zonda-r-6cf8c75a54794fdf895c2d005cbde426
+"Lexus LFA" by ctdabomb  (CC BY 3.0)  [cars/lfa.bin]
+  https://blendswap.com/blend/11265
+"Subaru Impreza WRX STi 2004 Custom" by MAC ULT ARTS  [cars/sti.bin]
+  https://sketchfab.com/3d-models/subaru-impreza-wrx-sti-2004-custom-08296bc950364621b6174a3078bb19e0
+"Bmw M4 F82" by 3D Cars Studio  [cars/m4.bin]
+  https://sketchfab.com/3d-models/bmw-m4-f82-5d392c37794441d19c65fb1a5acbb19e
+
 Foliage and bark photographs (src/assets/foliage.webp), recomposed for this game, CC BY 4.0:
 "More Realistic Trees Free!" by Nicholas-3D
   https://sketchfab.com/3d-models/more-realistic-trees-free-b5b506fc4f5d4af9b546283bdf0c6a15

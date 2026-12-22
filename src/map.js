@@ -66,7 +66,7 @@ export const floorH=b=>[3.35,3.3,3.25,2.9,4.2,3.4,4,5.2][b.ty];
 // height of the garden wall, the same for what is drawn and what is climbed
 export const fenceH=b=>1.9+((b.seed>>>4)%6)*.09;
 export const topOf=b=>b.ty===4?6.5:b.ty===5?9:b.ty===1?4.1+(b.fl-1)*3.3:.45+b.fl*floorH(b);
-const META={fort:['حصن الموالح',116,92,2],farm:['مزرعة النخيل',150,66,2],rig:['موقع الحفر',84,84,1],hotel:['فندق الموالح',86,62,2],market:['سوق الموالح',96,70,0],workshop:['مصنع اللبان',90,56,2],police:['مركز الشرطة',66,56,-1],showroom:['معرض المركبات',68,46,-1],garage:['كراج أبو ناصر',66,44,1],clinic:['المستشفى',60,50,2],college:['كلية مسقط',90,60,2],airline:['مركز الطيران',62,48,2],engineer:['مكتب الهندسة',58,44,2],park:['حديقة الموالح',150,66,2],cafe:['كرك الوادي',44,42,2],home:['بيتك',30,30,1]};
+const META={fort:['حصن الموالح',116,92,2],farm:['مزرعة النخيل',150,66,2],rig:['موقع الحفر',84,84,1],hotel:['فندق الموالح',86,62,2],market:['سوق الموالح',96,70,0],workshop:['مصنع اللبان',90,56,2],police:['مركز الشرطة',66,56,-1],showroom:['وكالة ومعرض السيارات',68,46,-1],garage:['كراج أبو ناصر',66,44,1],clinic:['المستشفى',60,50,2],college:['كلية مسقط',90,60,2],airline:['مركز الطيران',62,48,2],engineer:['مكتب الهندسة',58,44,2],park:['حديقة الموالح',150,66,2],cafe:['كرك الوادي',44,42,2],home:['بيتك',30,30,1]};
 export const pois=PLACES.filter(p=>META[p[0]]).map(([id,x,z,rot])=>{const[name,w,d,front]=META[id];return{id,name,x,z,rot,w,d,front}});
 export const local=(p,a,b)=>{const c=Math.cos(p.rot),s=Math.sin(p.rot);return[p.x+a*c+b*s,p.z-a*s+b*c]};
 const byArea=(ty,x,z)=>buildings.filter(b=>b.ty===ty&&!b.biz).sort((a,b)=>hyp(a.x-x,a.z-z)-hyp(b.x-x,b.z-z))[0];
