@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <title>Muscat Life</title>
 <meta name="claude:search" content="Muscat Life (حياة مسقط) is a playable 3D open-world driving game in Arabic, set in a coastal Omani district inspired by South Al Mawaleh. The player walks, drives, takes story missions, runs taxi fares, buys cars and shops, and shakes off police patrols, with touch controls on phones and keyboard on laptops. Sunny white villas, palms, sea and brown mountains, with a day and night cycle.">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#2a1530"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#2a1530"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="حياة مسقط"><link rel="apple-touch-icon" href="/icon-192.png"><link rel="manifest" href="/manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Readex+Pro:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="./src/style.css">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
@@ -17,13 +17,13 @@
   <div id="acts"><button id="act2" hidden></button><button id="act" hidden></button></div>
   <div id="dialog" hidden role="status"><b></b><p></p><small>اضغط للمتابعة</small></div>
   <div id="touch"><div id="stick"><i></i></div>
-    <div id="pads"><button data-k="gas" class="big">بنزين</button><button data-k="brake" class="big alt">فرامل</button><button data-k="hand">هاند</button><button id="horn">بوق</button><button data-k="jump">قفز</button><button data-k="run" class="big">ركض</button></div></div>
+    <div id="pads"><button data-k="gas" class="big">دووس</button><button data-k="brake" class="big alt">بريك</button><button data-k="hand">هاند</button><button id="horn">هرن</button><button data-k="jump">نقز</button><button data-k="run" class="big">اربع</button></div></div>
 </div>
-<section id="shift" hidden><div><p id="shRole"></p><h1 id="shTime">00:00:00</h1><p id="shPay"></p><i id="shBar"><i></i></i><p>تقدر تغلق اللعبة وتشوف أشغالك. الدوام مستمر، وراتبك محفوظ لين ترجع.</p><button id="shOut"></button></div></section>
+<section id="shift" hidden><div><p id="shRole"></p><h1 id="shTime">00:00:00</h1><p id="shPay"></p><i id="shBar"><i></i></i><p>تقدر تغلق اللعبة وتشوف أشغالك. الدوام ماشي، وراتبك محفوظ لين ترد.</p><button id="shOut"></button></div></section>
 <div id="toast" role="status"></div><div id="flash"></div>
-<section id="start"><div><h1>حياة مسقط</h1><p class="en" lang="en" dir="ltr">Muscat Life · Oman Edition</p><p id="lead">رجعت إلى الموالح بعد سنين. سيارة قديمة، وحي كامل يعرف اسمك.</p>
+<section id="start"><div><h1>حياة مسقط</h1><p class="en" lang="en" dir="ltr">Muscat Life · Oman Edition</p><p id="lead">رديت الموالح بعد سنين. موتر قديم، وحارة كاملة تعرف اسمك.</p>
   <div id="heroes" role="group" aria-label="اختر شخصيتك"></div>
-  <div class="row"><button id="play" disabled>جاري بناء الحي…</button><button id="fresh" class="ghost" hidden>لعبة جديدة</button><claude-share></claude-share></div><p class="tip" id="tip"></p><p class="tip osm">خريطة الموالح © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">مساهمو OpenStreetMap</a></p></div></section>
+  <div class="row"><button id="play" disabled>نجهّز الحارة…</button><button id="fresh" class="ghost" hidden>لعبة جديدة</button><button id="full" class="ghost">شاشة كاملة</button><claude-share></claude-share></div><p class="tip" id="tip"></p><p class="tip osm">خريطة الموالح © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">مساهمو OpenStreetMap</a> · نموذج السيارة: <a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept" target="_blank" rel="noopener">Car Concept</a>، Eric Chadwick / DGG، <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>، معدّل</p></div></section>
 <section id="menu" hidden aria-label="القائمة"><div class="sheet"><nav id="tabs"></nav><div id="pane"></div></div></section>
 <noscript>اللعبة تحتاج JavaScript.</noscript>
 <script type="module" src="./src/main.js"></script>

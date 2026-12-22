@@ -48,11 +48,26 @@ export const local=(p,a,b)=>{const c=Math.cos(p.rot),s=Math.sin(p.rot);return[p.
 const byArea=(ty,x,z)=>buildings.filter(b=>b.ty===ty&&!b.biz).sort((a,b)=>hyp(a.x-x,a.z-z)-hyp(b.x-x,b.z-z))[0];
 const frontOf=(b,g=3)=>local(b,0,b.d/2+g);
 const real=(id,name,b)=>{const[x,z]=frontOf(b,6);b.biz=id;return{id,name,x,z,rot:b.rot,w:b.w,d:b.d,real:b}};
-const BIZ=[['grocery','بقالة النور',150,-260],['barber','حلاق الموالح',60,-330],['grill','مشاكيك بو سالم',-60,-500],['wash','مغسلة السيارات',250,-350],['gym','نادي اللياقة',-300,-540],['tailor','خياط دشاديش',-150,-530],['courier','مكتب التوصيل',0,-520]];
+const BIZ=[['grocery','بقالة النور',150,-260],['barber','حلاق الموالح',60,-330],['grill','مشاكيك بو سالم',-60,-500],['wash','مغسلة المواتر',250,-350],['gym','نادي اللياقة',-300,-540],['tailor','خياط دشاديش',-150,-530],['courier','مكتب التوصيل',0,-520]];
+// the survey has a few footprints that touch a street or a neighbour: nudge and trim those so nothing overlaps
+const corners=(b,g=0)=>b.pts.map(p=>{const l=hyp(p[0],p[1])||1;return local(b,p[0]+p[0]/l*g,p[1]+p[1]/l*g)}),shrink=(b,k)=>{b.pts=b.pts.map(p=>[p[0]*k,p[1]*k]);b.w*=k;b.d*=k;b.area*=k*k};
+const inside=(P,x,z)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if(a[1]>z!==b[1]>z&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
+const edgePts=P=>{const o=[];P.forEach((a,i)=>{const b=P[(i+1)%P.length],n=Math.max(1,Math.ceil(hyp(b[0]-a[0],b[1]-a[1])/2));for(let k=0;k<n;k++)o.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n])});return o};
+function tidy(g){const K=['highway','arterial','street','round','link'];
+  const hit=b=>{let m=0,v=null;for(const[x,z]of edgePts(corners(b))){const r=nearestRoad(g,x,z,K);if(!r)continue;const o=r.e.w/2+.5-r.d;if(o>m){m=o;const l=hyp(b.x-r.x,b.z-r.z)||1;v=[(b.x-r.x)/l,(b.z-r.z)/l]}}return m?[m,v]:null};
+  for(const b of buildings){if(b.ty===5||b.ty===7)continue;let h=hit(b);if(!h)continue;for(let i=0;i<4&&h;i++){const s=Math.min(4,h[0]);b.x+=h[1][0]*s;b.z+=h[1][1]*s;h=hit(b)}for(let i=0;i<9&&h;i++){shrink(b,.9);h=hit(b)}}
+  const cell=new Map(),key=(x,z)=>Math.floor(x/70)*1000+Math.floor(z/70);for(const b of buildings){const k=key(b.x,b.z);cell.has(k)?cell.get(k).push(b):cell.set(k,[b])}
+  const near=b=>{const o=[];for(const i of[-1,0,1])for(const j of[-1,0,1])for(const q of cell.get(key(b.x+i*70,b.z+j*70))||[])if(q!==b&&hyp(q.x-b.x,q.z-b.z)<(hyp(q.w,q.d)+hyp(b.w,b.d))/2)o.push(q);return o};
+  for(const b of buildings){if(b.ty===7)continue;for(const q of near(b)){if(q.ty===7||q.id<b.id)continue;const s=b.area<q.area?b:q,l=s===b?q:b;for(let i=0;i<10;i++){const S=corners(s),L=corners(l);if(!edgePts(S).some(p=>inside(L,...p))&&!edgePts(L).some(p=>inside(S,...p)))break;shrink(s,.93)}}}
+  // garden walls stop short of streets and neighbours
+  for(const b of buildings){if(!b.fenced)continue;const N=near(b).filter(q=>q.ty!==7).map(q=>corners(q)),bad=()=>{const L0=-b.w/2-b.y[2],L1=b.w/2+b.y[3],D0=-b.d/2-b.y[1],D1=b.d/2+b.y[0],o=new Set,t=(a,c,s)=>{const[x,z]=local(b,a,c),r=nearestRoad(g,x,z,K);if(r&&r.d<r.e.w/2+1.2||N.some(P=>inside(P,x,z)))s.forEach(i=>o.add(i))};for(let k=0;k<=8;k++){const u=k/8,x=L0+(L1-L0)*u,z=D0+(D1-D0)*u;t(x,D1,[0]);t(x,D0,[1]);t(L0,z,[2]);t(L1,z,[3])}return o};
+    for(let i=0;i<8;i++){const o=bad();if(!o.size)break;for(const s of o)b.y[s]=Math.max(0,b.y[s]-Math.max(.5,b.y[s]*.25))}
+    b.fenced=b.y[0]>1.2&&b.y[2]+b.y[3]>1;const L0=-b.w/2-b.y[2],L1=b.w/2+b.y[3];b.gate=L1-L0<7?0:(b.seed&1?L0+3.4:L1-3.4)}
+}
 let cache;
-export function buildMap(){if(cache)return cache;const g=graph();index(g);
+export function buildMap(){if(cache)return cache;const g=graph();index(g);tidy(g);
   // real places used by the story and jobs
-  const mos=byArea(4,470,-346),fuel=byArea(7,845,-355),st=buildings.filter(b=>b.ty===5)[0],spots=[real('mosque','جامع السيدة ميزون',mos),real('fuel','محطة الوقود',fuel),{...real('pitch','مجمع السيب الرياضي',st)}];
+  const mos=byArea(4,470,-346),fuel=byArea(7,845,-355),st=buildings.filter(b=>b.ty===5)[0],spots=[real('mosque','جامع السيدة ميزون',mos),real('fuel','شيشة البترول',fuel),{...real('pitch','مجمع السيب الرياضي',st)}];
   const biz=BIZ.map(([id,name,x,z])=>{const b=byArea(1,x,z);b.biz=id;const[X,Z]=frontOf(b,2.6);return{id,name,x:X,z:Z,rot:b.rot}});
   return cache={...g,buildings,pois,biz,spots,wadi:WADI,areas:AREAS,poi:id=>pois.find(p=>p.id===id)||spots.find(p=>p.id===id)}}
 

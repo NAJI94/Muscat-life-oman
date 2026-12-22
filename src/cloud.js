@@ -1,5 +1,6 @@
 // Accounts and cloud saves over Firebase's REST API (no SDK). Everything is optional: with an empty config the game stays local.
 import cfg from './cloud-config.js';
+import {nameProblem} from './names.js';
 export const enabled=!!(cfg.apiKey&&cfg.projectId);
 const ID='https://identitytoolkit.googleapis.com/v1/accounts:',TK='https://securetoken.googleapis.com/v1/token',DB=()=>`https://firestore.googleapis.com/v1/projects/${cfg.projectId}/databases/(default)/documents`;
 const MSG={OPERATION_NOT_ALLOWED:'التسجيل غير مفعّل في الخادم بعد',CONFIGURATION_NOT_FOUND:'التسجيل غير مفعّل في الخادم بعد',PERMISSION_DENIED:'الخادم رفض الوصول إلى الحساب',EMAIL_EXISTS:'الاسم مستخدم. اختر اسمًا آخر أو ادخل بحسابك',EMAIL_NOT_FOUND:'لا يوجد لاعب بهذا الاسم',INVALID_PASSWORD:'كلمة السر غير صحيحة',INVALID_LOGIN_CREDENTIALS:'الاسم أو كلمة السر غير صحيحة',WEAK_PASSWORD:'كلمة السر قصيرة. اكتب 6 أحرف أو أكثر',TOO_MANY_ATTEMPTS_TRY_LATER:'محاولات كثيرة. انتظر قليلًا ثم جرّب',USER_DISABLED:'هذا الحساب موقوف',TOKEN_EXPIRED:'انتهت الجلسة. ادخل من جديد',INVALID_REFRESH_TOKEN:'انتهت الجلسة. ادخل من جديد'};
@@ -35,4 +36,4 @@ export function applyEdit(S,raw,lists){let e;try{e=JSON.parse(raw)}catch{return 
   if(Array.isArray(v.owned)){const o=v.owned.filter(k=>lists.cars.includes(k));S.owned=o.length?o:['saif'];if(!S.owned.includes(S.cur.type))S.cur={type:S.owned[0],color:'#f4f3ef'}}
   if(Array.isArray(v.degs))S.degs=v.degs.filter(k=>lists.degs.includes(k));if(v.shops&&typeof v.shops==='object'){S.shops={};for(const k in v.shops)if(lists.shops.includes(k)&&v.shops[k]>=1)S.shops[k]=Math.min(3,v.shops[k]|0)}
   if(v.hours&&typeof v.hours==='object')for(const k in v.hours)if(lists.jobs.includes(k)&&v.hours[k]>=0)S.hours[k]=Math.min(1e5,+v.hours[k]);
-  S.ack=e.id;return{msg:typeof e.msg==='string'?e.msg.slice(0,200):''}}
+  S.ack=e.id;return{name:typeof v.name==='string'&&!nameProblem(v.name)?v.name.trim().slice(0,14):'',msg:typeof e.msg==='string'?e.msg.slice(0,200):''}}

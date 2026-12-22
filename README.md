@@ -1,3 +1,10 @@
+# 1.1.0 notes
+
+- Realistic heads and hands (CC0), a detailed sports car and wheels (CC BY 4.0), see `ASSET_REGISTER.md`. Rebuild with `scripts/models/build.py`.
+- Controllers (`src/pad.js`): Xbox, PlayStation and generic pads, with a button setup wizard. Mouse look, full screen (G), installable as an app.
+- Quality levels low / mid / high / ultra. Laptops start at ultra, tablets at high; a speed check steps down when needed.
+- Omani wording, player-name filter (`src/names.js`), footprints no longer overlap streets or neighbours.
+
 # MUSCAT LIFE — OMAN EDITION · 1.0.0
 
 ## 1.0.0
