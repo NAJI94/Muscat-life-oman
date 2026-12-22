@@ -10,13 +10,27 @@ function nearSeg(p,a,b){const dx=b[0]-a[0],dz=b[1]-a[1],t=clamp(((p[0]-a[0])*dx+
 function graph(){
   const nodes=NODES.map((n,id)=>({id,x:n[0]/10,z:n[1]/10,edges:[],r:0,signal:null,core:!!n[2]}));
   const edges=EDGES.map((e,id)=>{const a=nodes[e[0]],b=nodes[e[1]],pts=[[a.x,a.z]];for(let i=6;i<e.length;i+=2)pts.push([e[i]/10,e[i+1]/10]);pts.push([b.x,b.z]);const cum=[0];for(let m=1;m<pts.length;m++)cum.push(cum[m-1]+Math.max(.01,hyp(pts[m][0]-pts[m-1][0],pts[m][1]-pts[m-1][1])));const o={id,a,b,pts,cum,len:cum[cum.length-1],kind:KINDS[e[2]],w:e[3]/10,oneway:!!(e[4]&1),bridge:e[4]>>1===1,name:NAMES[e[5]]};if(RAISED[id])o.h=RAISED[id].map(v=>v/10);a.edges.push(o);if(b!==a)b.edges.push(o);return o});
+  jamea(nodes,edges);
   for(const n of nodes){const m=n.edges.filter(e=>e.kind!=='service');n.r=n.edges.length<3?.6:Math.max(...(m.length?m:n.edges).map(e=>e.w))/2+1.6;const big=m.filter(e=>e.kind==='arterial').length;
-    if(big>=3&&!m.some(e=>e.kind==='round'||e.kind==='link'||e.kind==='highway')){const d=edgeDir(m[0],n);n.signal={ax:d[0],az:d[1],off:(Math.abs(n.x*7+n.z*3))%24}}}
-  return{nodes,edges}}
+    if(big>=3&&!m.some(e=>e.kind==='round'||e.kind==='link'||e.kind==='highway')){const d=edgeDir(m[0],n);n.signal={ax:d[0],az:d[1],off:(Math.abs(n.x*7+n.z*3))%24}}if(n.jam!==undefined)n.signal={ax:0,az:1,off:0,k:n.jam}}
+  return{nodes:nodes.filter(n=>n.edges.length),edges:edges.filter(e=>!e.gone)}}
+// Al Jamea roundabout, by Jami' Al Sayyida Mazoon, drawn as the four-way signalled junction it is being turned into
+export const JAMEA={x:952,z:-479};
+function jamea(nodes,edges){const R=edges.filter(e=>e.kind==='round'&&hyp(e.a.x-JAMEA.x,e.a.z-JAMEA.z)<60&&hyp(e.b.x-JAMEA.x,e.b.z-JAMEA.z)<60);if(R.length!==8)return;const S=new Set(R),N=[...new Set(R.flatMap(e=>[e.a,e.b]))],arms=[];
+  const cx=N.reduce((s,n)=>s+n.x,0)/N.length,cz=N.reduce((s,n)=>s+n.z,0)/N.length;JAMEA.x=cx;JAMEA.z=cz;
+  for(const n of N)n.edges.filter(f=>!S.has(f)).forEach((e,i)=>{let v=n;if(i){v={id:nodes.length,x:n.x,z:n.z,edges:[e],r:0,signal:null,core:n.core};nodes.push(v);n.edges=n.edges.filter(f=>f!==e);if(e.b===n)e.b=v;else e.a=v}arms.push({n:v,e,in:e.b===v,a:Math.atan2(n.x-cx,n.z-cz)})});
+  for(const e of R){e.gone=1;for(const n of[e.a,e.b])n.edges=n.edges.filter(f=>f!==e)}
+  // pair the two carriageways of every street: the one leaving is next to the one arriving
+  const d=(a,b)=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b))),far=q=>{const P=q.in?[...q.e.pts].reverse():q.e.pts;return P.find(p=>hyp(p[0]-cx,p[1]-cz)>85)||P[P.length-1]},ins=arms.filter(q=>q.in),outs=arms.filter(q=>!q.in),fa=q=>{const p=far(q);return Math.atan2(p[0]-cx,p[1]-cz)},used=new Set,W=[];
+  for(const q of ins){const o=outs.filter(v=>!used.has(v)).sort((u,v)=>d(fa(u),fa(q))-d(fa(v),fa(q)))[0];used.add(o);const f=far(q),g=far(o),m=Math.atan2((f[0]+g[0])/2-cx,(f[1]+g[1])/2-cz),dx=Math.sin(m),dz=Math.cos(m);
+    for(const v of[q,o]){const p=v===q?1:-1,X=cx+dx*25+dz*p*7,Z=cz+dz*25-dx*p*7;let P=v.in?v.e.pts:[...v.e.pts].reverse();P=P.filter(w=>hyp(w[0]-cx,w[1]-cz)>62);if(!P.length)P=[v.in?v.e.pts[0]:v.e.pts[v.e.pts.length-1]];P.push([X,Z]);if(!v.in)P.reverse();v.n.x=X;v.n.z=Z;setPts(v.e,P);v.dx=dx;v.dz=dz}W.push({q,o,m})}
+  W.sort((a,b)=>a.m-b.m);W.forEach((w,i)=>w.q.n.jam=i);
+  for(const a of W)for(const b of W){if(a===b)continue;const A=a.q.n,B=b.o.n,L=hyp(A.x-B.x,A.z-B.z)*.42,P=[],n=10;for(let i=0;i<=n;i++){const t=i/n,u=1-t,c0=u*u*u,c1=3*u*u*t,c2=3*u*t*t,c3=t*t*t;P.push([c0*A.x+c1*(A.x-a.q.dx*L)+c2*(B.x-b.o.dx*L)+c3*B.x,c0*A.z+c1*(A.z-a.q.dz*L)+c2*(B.z-b.o.dz*L)+c3*B.z])}const e={id:edges.length,a:A,b:B,kind:'link',w:8.6,oneway:true,bridge:false,name:'تقاطع الجامع',x:1};setPts(e,P);edges.push(e);A.edges.push(e);B.edges.push(e)}}
+function setPts(e,P){e.pts=P;e.cum=[0];for(let i=1;i<P.length;i++)e.cum.push(e.cum[i-1]+Math.max(.01,hyp(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1])));e.len=e.cum[e.cum.length-1]}
 // unit direction of travel leaving node n along edge e
 export function edgeDir(e,n){const p=e.a===n?[e.pts[0],e.pts[1]]:[e.pts[e.pts.length-1],e.pts[e.pts.length-2]],l=hyp(p[1][0]-p[0][0],p[1][1]-p[0][1]);return[(p[1][0]-p[0][0])/l,(p[1][1]-p[0][1])/l]}
 // 'g' | 'y' | 'r' for traffic arriving at node n along edge e
-export function signalState(n,e,t){if(!n.signal)return'g';const d=edgeDir(e,n),same=Math.abs(d[0]*n.signal.ax+d[1]*n.signal.az)>.7,p=(t+n.signal.off+(same?0:12))%24;return p<9?'g':p<11?'y':'r'}
+export function signalState(n,e,t){if(!n.signal)return'g';if(n.signal.k!==undefined){if(e.x)return'g';const p=(t+n.signal.k*9)%36;return p<6.5?'g':p<8?'y':'r'}const d=edgeDir(e,n),same=Math.abs(d[0]*n.signal.ax+d[1]*n.signal.az)>.7,p=(t+n.signal.off+(same?0:12))%24;return p<9?'g':p<11?'y':'r'}
 
 // A* over the street graph with a small binary heap
 export function route(graph,from,to,avoidOneway=true){
@@ -46,6 +60,7 @@ export function roadPath(g,p,q,oneway=true,trace){const pa=trace?trace(p):[],pb=
 const HAND=[[4773,2594,48],[4499,2157,92]];
 const buildings=BUILD.map((b,id)=>{const w=b[4]/10,d=b[5]/10,p=[];if(b.length>11)for(let i=11;i<b.length;i+=2)p.push([b[i]/10,b[i+1]/10]);else p.push([-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]);let A=0;p.forEach((q,i)=>{const r=p[(i+1)%p.length];A+=q[0]*r[1]-r[0]*q[1]});if(A<0)p.reverse();
   return{id,ty:b[0],x:b[1]/10,z:b[2]/10,rot:b[3]/1000,w,d,fl:b[6],y:b.slice(7,11).map(v=>v/2),pts:p,area:Math.abs(A)/2,seed:Math.imul(id+11,2654435761)>>>0,gate:0}}).filter(b=>!HAND.some(h=>hyp(b.x-h[0],b.z-h[1])<h[2])&&!(b.ty===8&&Math.abs(b.x-4380)<75&&b.z>1125&&b.z<1190));
+{const b=buildings.find(b=>b.ty===6&&hyp(b.x-2052,b.z-2276)<12);if(b)b.ty=1}
 for(const b of buildings){b.fenced=b.ty===0&&b.y[0]>1.2&&b.y[2]+b.y[3]>1;const L0=-b.w/2-b.y[2],L1=b.w/2+b.y[3];b.gate=L1-L0<7?0:(b.seed&1?L0+3.4:L1-3.4)}
 export const floorH=b=>[3.35,3.3,3.25,2.9,4.2,3.4,4,5.2][b.ty];
 // height of the garden wall, the same for what is drawn and what is climbed
@@ -58,18 +73,18 @@ const byArea=(ty,x,z)=>buildings.filter(b=>b.ty===ty&&!b.biz).sort((a,b)=>hyp(a.
 const frontOf=(b,g=3)=>local(b,0,b.d/2+g);
 // the main door of a big building is on its longest wall facing the front
 const mainDoor=(b,out)=>{let m=[-1e9,0,0];const P=b.pts;let A=0;P.forEach((p,i)=>{const q=P[(i+1)%P.length];A+=p[0]*q[1]-q[0]*p[1]});const g=A>0?1:-1;P.forEach((p,i)=>{const q=P[(i+1)%P.length],l=hyp(q[0]-p[0],q[1]-p[1])||1,nx=(q[1]-p[1])/l*g,nz=-(q[0]-p[0])/l*g,x=(p[0]+q[0])/2,z=(p[1]+q[1])/2,v=nz>.7?l+z*.6:-99;if(v>m[0])m=[v,x+nx*out,z+nz*out]});return local(b,m[1],m[2])};
-const real=(id,name,b)=>{const[x,z]=id==='mall'?mainDoor(b,9):frontOf(b,6);b.biz=id;return{id,name,x,z,rot:b.rot,w:b.w,d:b.d,real:b}};
+const real=(id,name,b)=>{const[x,z]=id==='mall'?mainDoor(b,9):frontOf(b,6);b.biz=id;if(id==='mall')b.fl=3;return{id,name,x,z,rot:b.rot,w:b.w,d:b.d,real:b}};
 const BIZ=[['grocery','بقالة النور',150,-260],['barber','حلاق الموالح',60,-330],['grill','مشاكيك بو سالم',-60,-500],['wash','مغسلة المواتر',250,-350],['gym','نادي اللياقة',-300,-540],['tailor','خياط دشاديش',-150,-530],['courier','مكتب التوصيل',0,-520],['halwa','حلوى خالة مريم',120,-300],['swahili','مطبخ زنجبار',-30,-440],['fish','مطعم البحر',200,-300],['omani','المطبخ العماني',-210,-560],['pets','بيت الأليف',300,-380]];
 let cache;
 export function buildMap(){if(cache)return cache;const g=graph();index(g);
   // real places used by the story and jobs
   const mos=byArea(4,470,-346),fuel=byArea(7,845,-355),st=buildings.filter(b=>b.ty===5)[0],nearB=(x,z,min)=>buildings.filter(b=>b.area>min&&hyp(b.x-x,b.z-z)<260).sort((a,b)=>b.area-a.area)[0],spots=[real('mall','سيتي سنتر',nearB(4415,1236,3000)),real('mosque','جامع السيدة ميزون',mos),real('fuel','شيشة البترول',fuel),{...real('pitch','مجمع السيب الرياضي',st)}];
   const biz=BIZ.map(([id,name,x,z])=>{const b=byArea(1,x,z);b.biz=id;const[X,Z]=frontOf(b,2.6);return{id,name,x:X,z:Z,rot:b.rot}});
-  const m={...g,buildings,pois,biz,spots,sights:SIGHTS,wadi:WADI,areas:[...AREAS].sort((a,b)=>ORD.indexOf(a[0])-ORD.indexOf(b[0])),piers:PIERS,labels:LABELS,poi:id=>pois.find(p=>p.id===id)||spots.find(p=>p.id===id)||SIGHTS.find(p=>p.id===id)};
+  const m={...g,buildings,pois,biz,spots,sights:SIGHTS,wadi:WADI,areas:[...AREAS].sort((a,b)=>ORD.indexOf(a[0])-ORD.indexOf(b[0])),piers:PIERS,labels:[...LABELS,['tower','تقاطع الجامع',JAMEA.x,JAMEA.z]],poi:id=>pois.find(p=>p.id===id)||spots.find(p=>p.id===id)||SIGHTS.find(p=>p.id===id)};
   m.near=index2(m);m.sea=seaField();m.deck=decks(m);return cache=m}
 const ORD=[9,3,7,6,4,8];
 // real places worth a visit; x,z is where a visitor arrives
-export const SIGHTS=[{id:'sahwa',name:'برج الصحوة',x:4738,z:2560},{id:'sahwapark',name:'منتزه الصحوة',x:4405,z:2160},{id:'central',name:'السوق المركزي',x:2003,z:2200},{id:'beach',name:'شاطئ الحيل',x:3210,z:-4184},{id:'mouj',name:'مرسى الموج',x:6428,z:-2378},{id:'busstop',name:'مواقف الباصات',x:4456,z:2484}];
+export const SIGHTS=[{id:'sahwa',name:'برج الصحوة',x:4738,z:2560},{id:'sahwapark',name:'منتزه الصحوة',x:4405,z:2160},{id:'central',name:'سوق الموالح المركزي',x:2064,z:2194,rot:0},{id:'beach',name:'شاطئ الحيل',x:3210,z:-4184},{id:'mouj',name:'مرسى الموج',x:6428,z:-2378},{id:'busstop',name:'مواقف الباصات',x:4456,z:2484}];
 /* ---------- streaming cells ---------- */
 export const CELL=128,ckey=(i,j)=>(i+512)*2048+j+512;
 // what touches each 128 m cell
@@ -95,16 +110,18 @@ export const AREA8=1;
 export function raster(m){const N=CELL,T=new Map();
   function make(i,j){const d=new Uint8Array(N*N),X0=i*N,Z0=j*N,c=m.near.get(i,j);
     const poly=(P,v)=>{let lo=1e9,hi=-1e9;for(const p of P){lo=Math.min(lo,p[1]);hi=Math.max(hi,p[1])}for(let z=Math.max(Z0,Math.floor(lo));z<Math.min(Z0+N,hi);z++){const X=[];for(let q=0;q<P.length;q++){const a=P[q],b=P[(q+1)%P.length],y=z+.5;if(a[1]>y!==b[1]>y)X.push(a[0]+(b[0]-a[0])*(y-a[1])/(b[1]-a[1]))}X.sort((a,b)=>a-b);for(let q=0;q+1<X.length;q+=2)for(let x=Math.max(X0,Math.round(X[q]));x<Math.min(X0+N,Math.round(X[q+1]));x++)d[(z-Z0)*N+x-X0]=v}};
-    const line=(pts,R,v)=>{for(let q=0;q+1<pts.length;q++){const a=pts[q],b=pts[q+1],x0=Math.max(X0,Math.floor(Math.min(a[0],b[0])-R)),x1=Math.min(X0+N-1,Math.max(a[0],b[0])+R),z0=Math.max(Z0,Math.floor(Math.min(a[1],b[1])-R)),z1=Math.min(Z0+N-1,Math.max(a[1],b[1])+R);if(x0>x1||z0>z1)continue;const dx=b[0]-a[0],dz=b[1]-a[1],l2=dx*dx+dz*dz||1,R2=R*R;for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){const px=x+.5-a[0],pz=z+.5-a[1],t=clamp((px*dx+pz*dz)/l2,0,1),ex=px-dx*t,ez=pz-dz*t;if(ex*ex+ez*ez<R2)d[(z-Z0)*N+x-X0]=v}}};
+    const line=(pts,R,v,on)=>{for(let q=0;q+1<pts.length;q++){const a=pts[q],b=pts[q+1],x0=Math.max(X0,Math.floor(Math.min(a[0],b[0])-R)),x1=Math.min(X0+N-1,Math.max(a[0],b[0])+R),z0=Math.max(Z0,Math.floor(Math.min(a[1],b[1])-R)),z1=Math.min(Z0+N-1,Math.max(a[1],b[1])+R);if(x0>x1||z0>z1)continue;const dx=b[0]-a[0],dz=b[1]-a[1],l2=dx*dx+dz*dz||1,R2=R*R;for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){const px=x+.5-a[0],pz=z+.5-a[1],t=clamp((px*dx+pz*dz)/l2,0,1),ex=px-dx*t,ez=pz-dz*t;if(ex*ex+ez*ez<R2&&(on===undefined||d[(z-Z0)*N+x-X0]===on))d[(z-Z0)*N+x-X0]=v}}};
     const pairs=a=>{const o=[];for(let q=0;q<a.length;q+=2)o.push([a[q],a[q+1]]);return o};
     if(c){for(const w of c.w)line(pairs(w),8.5,5);for(const a of c.a)poly(pairs(a.slice(1)),a[0]===4?8:a[0])}
     for(const p of m.pois){const R=hyp(p.w,p.d)/2;if(p.x+R<X0||p.x-R>X0+N||p.z+R<Z0||p.z-R>Z0+N)continue;poly([[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>local(p,a*p.w/2,b*p.d/2)),p.id==='park'||p.id==='farm'?3:p.id==='rig'?0:4)}
     for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(const q of m.near.get(i+a,j+b)?.b||[])if(q.ty===6&&q.pts.length>5)poly(q.pts.map(p=>{const l=hyp(p[0],p[1])||1;return local(q,p[0]*(1+7/l),p[1]*(1+7/l))}),4);else if(q.ty===1||q.ty===2||q.ty===6||q.ty>=7)poly([[-q.w/2-1,-q.d/2-1],[q.w/2+1,-q.d/2-1],[q.w/2+1,q.d/2+5],[-q.w/2-1,q.d/2+5]].map(v=>local(q,...v)),q.ty===8?8:4);
+    if(c)for(const e of c.e)if(VERGE[e.kind]&&!e.x)line(e.pts,e.w/2+WALK(e)+VERGE[e.kind],3,0);
     if(m.sea.at(X0+N/2,Z0+N/2)>-100)for(let z=0;z<N;z++)for(let x=0;x<N;x++){const v=m.sea.at(X0+x+.5,Z0+z+.5);if(v>.5)d[z*N+x]=10}
     if(c){for(const e of c.e)if(e.kind!=='service')line(e.pts,e.w/2+WALK(e),2);for(const e of c.e)line(e.pts,e.w/2,1)}
     return d}
   let li=1e9,lj=0,ld=null;const tile=(i,j)=>{const k=ckey(i,j);let t=T.get(k);if(!t){t=make(i,j);if(T.size>900)T.delete(T.keys().next().value);T.set(k,t)}return t};
   return{tile,at:(x,z)=>{if(x<BOUNDS.x0-90||x>BOUNDS.x1+90||z<BOUNDS.z0-90||z>BOUNDS.z1+90)return 0;const i=Math.floor(x/N),j=Math.floor(z/N);if(i!==li||j!==lj){ld=tile(i,j);li=i;lj=j}return ld[(Math.floor(z)-j*N)*N+Math.floor(x)-i*N]}}}
-export const WALK=e=>e.kind==='street'?1.7:e.kind==='service'?0:2.3;
+const VERGE={highway:5.5,arterial:3.4,link:3.4};
+export const WALK=e=>e.x?0:e.kind==='street'?1.7:e.kind==='service'?0:2.3;
 // drivable way from any point to the nearest street, found by a small local flood
 export function buildNav(surf,blocked){const S=2.5,R=110,W=R*2+1;return p=>{const seen=new Int32Array(W*W).fill(-1),Q=[R*W+R];seen[Q[0]]=-2;const X=c=>p.x+(c%W-R)*S,Z=c=>p.z+((c/W|0)-R)*S;for(let k=0;k<Q.length&&k<26000;k++){const c=Q[k];if(surf.at(X(c),Z(c))===1&&k){const o=[];let q=c,n=0;while(q>=0&&seen[q]!==-2){if(n++%4===0)o.unshift([X(q),Z(q)]);q=seen[q]}return o}const i=c%W,j=c/W|0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const x=i+a,y=j+b,t=y*W+x;if(x<0||y<0||x>=W||y>=W||seen[t]!==-1||blocked(p.x+(x-R)*S,p.z+(y-R)*S))continue;seen[t]=c;Q.push(t)}}return[]}}

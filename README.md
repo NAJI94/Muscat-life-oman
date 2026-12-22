@@ -1,3 +1,10 @@
+# 1.9.0 notes
+
+- Picture: calmer film grade, softer shadows, distance haze, puddles instead of an even wet film, glass and paint that mirror a skyline, lamp and headlight pools that light the surface under them.
+- Roads: green verges, clipped hedges, seasonal flower beds and denser date palms with real bark and fruit; bilingual direction signs; lamps in car parks.
+- Cars: number plates, light bar, twin pipes, diffuser and wing on the sports cars, round tyres, contact shadow and a complete sun shadow.
+- City Centre redrawn after a published photograph of its long front (own drawing, no logo). Al Mawaleh central market (`src/souq.js`): shade hall, shops, lorries with imported goods, containers, forklifts. Al Jamea roundabout is now the four-way signalled junction the municipality is building (`jamea` in `src/map.js`).
+
 # 1.8.0 notes
 
 - Moving over things (`src/parkour.js`): vault rails, climb and balance along garden walls, get onto low roofs, kick off a wall, land and roll. Reach depends on fitness, strength, weight and breath; hard landings hurt.
