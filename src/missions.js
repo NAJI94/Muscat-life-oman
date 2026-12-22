@@ -1,6 +1,6 @@
 // Story and side work as plain data. Steps are executed by the runner in game.js.
 // where a car can pull up at each landmark (offsets from its centre)
-export const DOORS={mall:[0,30],market:[0,-10],garage:[14,0],showroom:[-26,0],home:[4,10.5],park:[0,28],hotel:[0,-23],cafe:[-8,2],police:[-21,2],fort:[0,-41],farm:[60,14],workshop:[0,14],clinic:[0,-17],rig:[29,0],college:[0,-20],airline:[-6,-15],engineer:[0,-14]};
+export const DOORS={market:[0,-10],garage:[14,0],showroom:[-26,0],home:[4,10.5],park:[0,28],hotel:[0,-23],cafe:[-8,2],police:[-21,2],fort:[0,-41],farm:[60,14],workshop:[0,14],clinic:[0,-17],rig:[29,0],college:[0,-20],airline:[-6,-15],engineer:[0,-14]};
 export const MISSIONS=[
  {id:'m1',title:'رجعة الحي',from:'home',giver:'أبو ناصر',pay:150,intro:'رديت الموالح بعد سنين. أبو ناصر يتريّاك في الكراج.',steps:[
    {t:'say',lines:[['أبو ناصر','(مكالمة) {N}! الحمد لله على السلامة.'],['أبو ناصر','موترك القديم واقف قدام بيتك. {تعال|تعالي} الكراج، عندي لك شغل.']]},

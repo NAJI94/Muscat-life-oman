@@ -1,4 +1,4 @@
-# 1.2.0 notes
+# 1.3.0 notes
 
 - Homes (`src/homes.js`): choose the family home anywhere on the map, then rent, buy or pay by instalments for any villa or flat. Prices follow 2026 asking prices in the area.
 - Phone (`src/phone.js`, Q / D-pad up): map, cars, homes, bank, messages, contacts, taxi rides, food orders, neighbourhood feed, camera.
@@ -14,7 +14,7 @@
 # MUSCAT LIFE — OMAN EDITION · 1.0.0
 
 ## 1.0.0
-- **Real district**: 3 km x 2.3 km of South Al Mawaleh from OpenStreetMap: 3,877 building footprints, 115 km of streets with their names. `python3 scripts/build-map.py map.osm` regenerates `src/mawaleh.js`. Facades are designed by the game, and some landmarks (fort, drilling site, college, hotel and others) are fictional and stand only on empty ground, never on the cemetery.
+- **Real city, 9 km x 10 km**: South and North Al Mawaleh, South and North Al Hail, Al Khoud, Al Mouj and the Al Sahwa junction from OpenStreetMap: about 28,000 buildings, 1,226 km of streets, 22 real flyover carriageways, the coast. `python3 scripts/build-map.py a.osm b.osm && node scripts/tidy-map.mjs` regenerates `src/mawaleh.js`. The city streams in 128 m cells. Burj Al Sahwa, its park, Al Hail beach, the marina and City Centre stand on their real positions but are drawn by the game from descriptions. The edge of the map is closed by visible barriers. Some landmarks (fort, drilling site, college, hotel and others) are fictional and stand only on empty ground.
 - Cells of the city are built around the player a few milliseconds per frame and released behind them.
 - Careers: study at the college, then engineer, drilling engineer, doctor, pilot, lecturer or manager, each with five ranks.
 - **Accounts (optional)**: name + password over Firebase's free plan, progress continues on any device. `admin.html` lists players and edits money, cars, shops, diplomas, hours and more.

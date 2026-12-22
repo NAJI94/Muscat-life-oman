@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {buildMap} from '../src/map.js';import * as H from '../src/homes.js';
 const M=buildMap(),L=M.buildings.filter(H.isHome),S=()=>({money:0,props:{},home:'',family:''});
-test('prices sit in the real range and every home is reachable by its key',()=>{assert.ok(L.length>2500);const p=L.filter(b=>b.ty===0).map(H.price).sort((a,b)=>a-b),mid=p[p.length>>1];assert.ok(mid>110000&&mid<190000,mid);for(let i=0;i<L.length;i+=97)assert.equal(H.find(M,H.keyOf(L[i])),L[i])});
+test('prices sit in the real range and every home is reachable by its key',()=>{assert.ok(L.length>2500);const p=L.filter(b=>b.ty===0).map(H.price).sort((a,b)=>a-b),mid=p[p.length>>1];assert.ok(mid>95000&&mid<190000,mid);for(let i=0;i<L.length;i+=97)assert.equal(H.find(M,H.keyOf(L[i])),L[i])});
 test('buy, instalments, rent, eviction and sale',()=>{const b=L.find(b=>b.ty===0),k=H.keyOf(b);let s=S();assert.equal(H.take(s,b,'own'),false);s.money=H.price(b);assert.ok(H.take(s,b,'own'));assert.equal(s.money,0);assert.equal(s.home,k);assert.equal(H.release(s,b),Math.round(H.price(b)*H.SELL));assert.equal(s.home,'');
   s=S();s.money=H.quote(b,'plan')+H.instalment(b)*H.PLAN_DAYS+5;assert.ok(H.take(s,b,'plan'));for(let i=0;i<H.PLAN_DAYS;i++)H.newDay(M,s);assert.equal(s.props[k].how,'own');assert.ok(s.money>=0);
   s=S();s.family='1,1';s.money=H.quote(b,'rent');assert.ok(H.take(s,b,'rent'));for(let i=0;i<3;i++)H.newDay(M,s);assert.equal(s.home,'1,1');assert.equal(s.props[k],undefined)});

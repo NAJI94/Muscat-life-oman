@@ -1,12 +1,12 @@
 // Traffic, pedestrians and police. Cars follow lane routes built from the road graph.
 import {clamp,damp,hyp,angDiff,lerp} from './util.js';
-import {signalState,roadPath,nearestRoad,edgeDir} from './map.js';
+import {signalState,roadPath,nearestRoad,edgeDir,heightOn} from './map.js';
 import {newCar,stepCar} from './physics.js';
 import {TYPES,PAINT} from './vehicles.js';
 const rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
 export function edgeAt(e,s,off){s=clamp(s,0,e.len);let i=0;while(i<e.cum.length-2&&e.cum[i+1]<s)i++;const a=e.pts[i],b=e.pts[i+1],l=e.cum[i+1]-e.cum[i],t=(s-e.cum[i])/l,dx=(b[0]-a[0])/l,dz=(b[1]-a[1])/l;return[a[0]+(b[0]-a[0])*t-dz*off,a[1]+(b[1]-a[1])*t+dx*off,dx,dz]}
 const LANES={highway:[-2.3,2.3],round:[.8],street:[1.75],service:[1.2],link:[0]},SPEED={highway:22,arterial:14,street:8.5,round:8,service:5,link:12};
-const lanes=e=>LANES[e.kind]?(e.oneway&&e.kind!=='highway'&&e.kind!=='round'?[0]:LANES[e.kind]):e.oneway?[0]:[2.55];
+const lanes=e=>e.kind==='highway'&&e.w>11?[-4,0,4]:LANES[e.kind]?(e.oneway&&e.kind!=='highway'&&e.kind!=='round'?[0]:LANES[e.kind]):e.oneway?[0]:[2.55];
 // sampled lane of edge e leaving node n
 export function lane(e,n,k=0){const L=lanes(e),off=L[k%L.length],rev=e.a!==n,a=n.r,b=(rev?e.a:e.b).r,o=[],len=Math.max(e.len-a-b,2),N=Math.max(1,Math.ceil(len/7));for(let i=0;i<=N;i++){const d=Math.min(a,e.len*.4)+len*i/N,p=edgeAt(e,rev?e.len-d:d,rev?-off:off);o.push([p[0],p[1],SPEED[e.kind]])}return o}
 export function nextEdge(n,e){const ok=n.edges.filter(x=>x!==e&&!(x.oneway&&x.a!==n));if(!ok.length)return e.oneway?null:e;const d=edgeDir(e,n),w=ok.map(x=>{const q=edgeDir(x,n),c=-(d[0]*q[0]+d[1]*q[1]);return(c>.7?2.2:c<-.6?.05:1)*(x.kind==='service'?.04:1)*(x.kind==='highway'?1.6:1)*((x.a===n?x.b:x.a).edges.length<2?.05:1)});let t=rnd(w.reduce((a,b)=>a+b));for(let i=0;i<ok.length;i++){t-=w[i];if(t<=0)return ok[i]}return ok[0]}
@@ -25,14 +25,14 @@ export function makeCar(type,x,z,h,color){const t=TYPES[type];return{t,s:newCar(
 
 export function createAI(G){
   const{map:M,col,surf}=G.world,cars=G.cars;
-  const roads=M.edges.filter(e=>e.len>30&&e.kind!=='round'&&e.kind!=='service'&&e.a.core&&e.b.core);let pool=[],poolT=-9,px=0,pz=0;const around=n=>{if(G.time-poolT>1||hyp(px-n.x,pz-n.z)>40){poolT=G.time;px=n.x;pz=n.z;pool=roads.filter(e=>{const p=e.pts[e.pts.length>>1];return hyp(p[0]-n.x,p[1]-n.z)<330})}return pool.length?pool:roads};
+  const roads=M.edges.filter(e=>e.len>30&&e.kind!=='round'&&e.kind!=='service'&&e.a.core&&e.b.core);let pool=[],poolT=-9,px=0,pz=0;const around=n=>{if(G.time-poolT>1||hyp(px-n.x,pz-n.z)>40){poolT=G.time;px=n.x;pz=n.z;pool=roads.filter(e=>{const p=e.pts[e.pts.length>>1];return Math.abs(p[0]-n.x)<330&&Math.abs(p[1]-n.z)<330})}return pool.length?pool:roads};
   function spawnTraffic(near,min,max,type,view){for(let i=0;i<24;i++){const e=pick(around(near)),n=e.oneway||Math.random()<.5?e.a:e.b,r=new Route(e,n,rnd(e.len*.8)),p=r.at(r.s),d=hyp(p[0]-near.x,p[1]-near.z);if(d<min||d>max)continue;if(view&&d<170){const a=Math.atan2(p[0]-near.x,p[1]-near.z);if(Math.abs(angDiff(a,view))<1)continue}if(cars.some(c=>hyp(c.s.x-p[0],c.s.z-p[1])<13))continue;
-      const q=r.at(r.s+1.5),c=makeCar(type||pick(['saif','saif','najma','wadi','wadi','jabal','jabal','sahra','taxi','taxi','hafila','sadaf','barq','sultana',Math.random()<.4?'sarookh':'saif']),p[0],p[1],Math.atan2(q[0]-p[0],q[1]-p[1]));c.mode='route';c.parked=false;c.route=r;c.v=p[2]*.7;c.eager=rnd(.85,1.12);c.auto=true;cars.push(c);return c}return null}
+      const q=r.at(r.s+1.5),c=makeCar(type||pick(['saif','saif','najma','wadi','wadi','jabal','jabal','sahra','taxi','taxi','hafila','sadaf','barq','sultana',Math.random()<.4?'sarookh':'saif']),p[0],p[1],Math.atan2(q[0]-p[0],q[1]-p[1]));c.mode='route';c.parked=false;c.route=r;c.v=p[2]*.7;c.eager=rnd(.85,1.12);c.auto=true;c.y=heightOn(e,e.a===n?r.s+n.r:e.len-r.s-n.r);cars.push(c);return c}return null}
   function follow(c,dt){
     const r=c.route,s=c.s,sn=Math.sin(s.h),cs=Math.cos(s.h);let a=r.at(r.s+2),lim=Math.min(a[2],r.at(r.s+4+c.v*1.1)[2]+1.5)*c.eager*(c.flee||1),near=99;
     if(!c.flee)for(const t of r.stops){const d=t.s-r.s-c.t.L/2;if(d<-1||d>c.v*c.v/9+7)continue;const g=signalState(t.n,t.e,G.time);if(g==='r'||g==='y'&&d>c.v*.9)lim=Math.min(lim,Math.sqrt(Math.max(0,d-.6)*8))}
-    const scan=(x,z,R,car)=>{const dx=x-s.x,dz=z-s.z;if(dx*dx+dz*dz>1600)return;const f=dx*sn+dz*cs,l=Math.abs(-dx*cs+dz*sn);if(f>0&&l<1.15+R&&f<7+c.v*1.5){const gap=f-c.t.L/2-(car?2.6:.8)-1.4;if(car&&c.ghost>0&&car!==G.player.car)return;near=Math.min(near,gap);lim=Math.min(lim,Math.max(0,gap*(c.flee?2.2:.95)))}};
-    for(const o of cars)if(o!==c)scan(o.s.x,o.s.z,.95,o);if(!G.player.car)scan(G.player.x,G.player.z,.5);if(!c.flee)for(const p of G.peds)if(p.pose!=='fall')scan(p.x,p.z,.4);
+    const scan=(x,z,R,car,y=0)=>{const dx=x-s.x,dz=z-s.z;if(dx*dx+dz*dz>1600||Math.abs(y-(c.y||0))>3)return;const f=dx*sn+dz*cs,l=Math.abs(-dx*cs+dz*sn);if(f>0&&l<1.15+R&&f<7+c.v*1.5){const gap=f-c.t.L/2-(car?2.6:.8)-1.4;if(car&&c.ghost>0&&car!==G.player.car)return;near=Math.min(near,gap);lim=Math.min(lim,Math.max(0,gap*(c.flee?2.2:.95)))}};
+    for(const o of cars)if(o!==c)scan(o.s.x,o.s.z,.95,o,o.y||0);if(!G.player.car)scan(G.player.x,G.player.z,.5,null,G.player.y);if(!c.flee)for(const p of G.peds)if(p.pose!=='fall')scan(p.x,p.z,.4);
     if(r.end&&r.s>r.len-6){c.gone=true;c.auto=true;c.v=0;return}
     const was=c.v;c.v=c.v<lim?Math.min(lim,c.v+dt*(c.flee?7:3.4)):Math.max(lim,c.v-dt*(near<4?16:8));if(c.v<.15&&lim<.2)c.v=0;c.braking=lim<was-.4||c.v<.1;
     if(c.v<.4&&near<4){c.stuck+=dt;if(c.stuck>5){c.ghost=3;c.stuck=0;if(G.player.car&&hyp(G.player.x-s.x,G.player.z-s.z)<14)G.audio?.horn(.25,s)}}else c.stuck=Math.max(0,c.stuck-dt);c.ghost=Math.max(0,c.ghost-dt);
@@ -54,7 +54,7 @@ export function createAI(G){
       if((tT-=dt)<0){tT=.35;for(let i=cars.length-1;i>=0;i--){const c=cars[i];if(c===P.car||c.keep)continue;const d=hyp(c.s.x-near.x,c.s.z-near.z);if(c.auto&&(d>330||c.gone&&(d>60||c.route?.end))||c.left&&d>250)cars.splice(i,1)}
         const n=cars.filter(c=>c.mode==='route'&&c.auto).length;if(n<cap){const cop=G.wanted<1&&!cars.some(c=>c.t.police)&&Math.random()<.3;spawnTraffic(near,75,250,cop?'police':null,G.cam.yaw)}
         // neighbours' cars outside their houses
-        if(cars.filter(c=>c.curb).length<cap*.8)for(let i=0;i<5;i++){const L=pool.filter(e=>e.kind==='street');if(!L.length)break;const e=pick(L),s=rnd(e.a.r+6,Math.max(e.a.r+7,e.len-e.b.r-6)),sd=Math.random()<.5?1:-1,q=edgeAt(e,s,sd*(e.w/2+2.9)),d=hyp(q[0]-near.x,q[1]-near.z);if(d<70||d>230||surf.at(q[0],q[1])===1||cars.some(c=>hyp(c.s.x-q[0],c.s.z-q[1])<7)||[-1.8,0,1.8].some(k=>col.resolve({x:q[0]+q[2]*k,z:q[1]+q[3]*k},1.05)))continue;const c=makeCar(pick(['saif','wadi','najma','jabal','sahra','hafila','sadaf']),q[0],q[1],Math.atan2(q[2],q[3])+(sd>0?0:Math.PI));c.curb=true;c.left=true;cars.push(c)}
+        if(cars.filter(c=>c.curb).length<cap*.8)for(let i=0;i<5;i++){const L=pool.filter(e=>e.kind==='street'&&!e.h);if(!L.length)break;const e=pick(L),s=rnd(e.a.r+6,Math.max(e.a.r+7,e.len-e.b.r-6)),sd=Math.random()<.5?1:-1,q=edgeAt(e,s,sd*(e.w/2+2.9)),d=hyp(q[0]-near.x,q[1]-near.z);if(d<70||d>230||surf.at(q[0],q[1])===1||cars.some(c=>hyp(c.s.x-q[0],c.s.z-q[1])<7)||[-1.8,0,1.8].some(k=>col.resolve({x:q[0]+q[2]*k,z:q[1]+q[3]*k},1.05)))continue;const c=makeCar(pick(['saif','wadi','najma','jabal','sahra','hafila','sadaf']),q[0],q[1],Math.atan2(q[2],q[3])+(sd>0?0:Math.PI));c.curb=true;c.left=true;cars.push(c)}
         const w=Math.floor(G.wanted),ps=police();if(w>0){for(const c of cars)if(c.t.police&&c.mode==='route'){c.mode='chase';c.siren=true;c.auto=true;c.path=null}if(ps.length<Math.min(5,w+(w>2?1:0))&&(pT-=.35)<0){pT=2.6;const c=spawnTraffic(near,85,190,'police',G.cam.yaw);if(c){c.mode='chase';c.siren=true;c.s.vx=Math.sin(c.s.h)*12;c.s.vz=Math.cos(c.s.h)*12}}}else for(const c of ps){c.siren=false;rejoin(c)}}
     }};
 }
@@ -62,7 +62,7 @@ export function createAI(G){
 /* ---------- pedestrians ---------- */
 const LINES=['حياك الله، نوّرت الموالح.','السلام عليكم! موه علومك؟','الجو اليوم زين، صح؟','كرك الوادي أحسن كرك في مسقط.','حاسب الرادار في شارع مزون.','سمعت أبو ناصر يدوّر دريول.','الحصن وقت المغرب منظره غير.','زحمة عند الدوّار اليوم.','لا تنسى تمر على سوق الموالح، التمر طازج.','سوق شوي شوي، الدووس ما ينفعك.','تعرف تدخّل الموتر الرمل؟ جرّب الجبل فور ويل.','يا أخي وين الواحد يحصّل باركن هني!'];
 export const NAMES=['سالم','ناصر','حمد','سعيد','خميس','مريم','شيخة','عائشة','كومار','ياسر','سيف','أيمن'];
-let pe=[],pt=0,pxx=1e9,pzz=0;function nearEdges(M,n){if(pt--<0||hyp(pxx-n.x,pzz-n.z)>45){pt=90;pxx=n.x;pzz=n.z;pe=M.edges.filter(e=>(e.kind==='arterial'||e.kind==='street')&&e.len>36&&hyp(e.pts[e.pts.length>>1][0]-n.x,e.pts[e.pts.length>>1][1]-n.z)<210)}return pe}
+let pe=[],pt=0,pxx=1e9,pzz=0;function nearEdges(M,n){if(pt--<0||hyp(pxx-n.x,pzz-n.z)>45){pt=90;pxx=n.x;pzz=n.z;pe=M.edges.filter(e=>(e.kind==='arterial'||e.kind==='street')&&e.len>36&&!e.h&&hyp(e.pts[e.pts.length>>1][0]-n.x,e.pts[e.pts.length>>1][1]-n.z)<210)}return pe}
 export function updatePeds(G,dt){
   const{map:M,col}=G.world,P=G.player,near=P.car?P.car.s:P,E=nearEdges(M,near);
   const place=p=>{for(let i=0;i<14&&E.length;i++){const e=pick(E),sd=Math.random()<.5?1:-1,s=rnd(e.a.r+4,e.len-e.b.r-4),q=edgeAt(e,s,sd*(e.w/2+.95)),d=hyp(q[0]-near.x,q[1]-near.z);if(d<(p.fresh?12:38)||d>125)continue;Object.assign(p,{x:q[0],z:q[1],e,sd,s,dir:Math.random()<.5?1:-1,to:null,pose:'idle',v:0,down:0,fresh:0,wait:0,walk:rnd(1.05,1.6),y:0});p.h=Math.atan2(q[2]*p.dir,q[3]*p.dir);return true}return false};
