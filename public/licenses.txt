@@ -147,6 +147,9 @@ Motorcycles (1.19.0), CC BY 4.0:
 "Motorcycle (Harley Davidson Fat Boy inspired)" by christianchristian  [cars/fatboy.bin]
   https://sketchfab.com/3d-models/motorcycle-harley-davidson-fat-boy-inspired-4e7dc9622b3b457793fadeed4b5b2ff0
 
+Furniture and home decoration (1.20.0): models by Poly Haven (https://polyhaven.com), CC0 1.0. 108 models, reduced and repacked; files in assets/home.
+Floors, walls and cloths: Poly Haven and ambientCG (https://ambientcg.com), both CC0 1.0; files in assets/tex.
+
 Foliage and bark photographs (src/assets/foliage.webp), recomposed for this game, CC BY 4.0:
 "More Realistic Trees Free!" by Nicholas-3D
   https://sketchfab.com/3d-models/more-realistic-trees-free-b5b506fc4f5d4af9b546283bdf0c6a15

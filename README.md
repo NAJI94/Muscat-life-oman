@@ -1,3 +1,7 @@
+# 1.20.0 notes
+- `src/engines.js`: engine sounds worked out from firing pulses per engine type; `traffic` places up to six cars in space with pitch bend.
+- Home: `src/decor.js` (data, saved room, pure), `src/furniture.js` (models and made pieces), `src/interior.js` (rooms, arranging, two shops). `S.room` holds the furniture.
+
 # 1.19.0 notes
 - Memory: streamed cells are written by `CityGeo` (8 bit normals, 16 bit colours, no copy left in memory once uploaded); a broken lamp is patched through a short lived array (`poke` in `src/world.js`).
 - Devices: `weak` in `src/main.js` recognises small graphics chips; `AIM`, `PIX` set the frame target and pixel budget. A session closed by the device, or a lost graphics context, comes back one step lighter in the same place.
