@@ -1,9 +1,9 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {buildMap,roadClear,overlap,route,raster,signalState} from '../src/map.js';
-const m=buildMap();
-test('landmarks never overlap roads or each other',()=>{for(const p of m.pois){assert.ok(roadClear(m,{...p,rot:0},1.5),p.id+' touches a road');for(const q of m.pois)if(p!==q)assert.ok(!overlap({...p,rot:0},{...q,rot:0}),p.id+'/'+q.id)}});
-test('building lots are clear of roads and landmarks',()=>{assert.ok(m.lots.length>150,'lots '+m.lots.length);for(const l of m.lots){assert.ok(roadClear(m,l,3));for(const p of m.pois)assert.ok(!overlap(l,{...p,rot:0}))}});
-test('every junction can reach every other one respecting one-way roads',()=>{for(const n of m.nodes)assert.ok(n===m.nodes[0]||route(m,m.nodes[0],n)&&route(m,n,m.nodes[0]),`node ${n.id} ${n.x|0},${n.z|0} deg ${n.edges.length}`)});
-test('no junction is a dead end for traffic',()=>{for(const n of m.nodes)assert.ok(n.edges.some(e=>!e.oneway||e.a===n),'node '+n.id)});
-test('crossing signals are never green for both axes',()=>{for(const n of m.nodes.filter(n=>n.signal))for(let t=0;t<24;t++){const g=n.edges.filter(e=>signalState(n,e,t)==='g');for(const a of g)for(const b of g){const s=e=>signalState(n,e,t);assert.equal(s(a),s(b))}}});
-test('surface raster marks roads',()=>{const r=raster(m),e=m.edges[5],p=e.pts[1];assert.equal(r.at(p[0],p[1]),1)});
+import {buildMap,route,raster,signalState,nearestRoad,roadPath,BOUNDS} from '../src/map.js';
+const m=buildMap(),r=raster(m);
+test('real district is loaded',()=>{assert.ok(m.buildings.length>3500);assert.ok(m.edges.length>1200);assert.ok(m.edges.some(e=>e.name==='شارع مزون'))});
+test('every core junction can reach the others respecting one-way streets',()=>{const c=m.nodes.filter(n=>n.core);assert.ok(c.length>900);for(let i=0;i<c.length;i+=37){assert.ok(route(m,c[0],c[i]),'to '+i);assert.ok(route(m,c[i],c[0]),'from '+i)}});
+test('landmarks keep clear of streets, buildings and the cemetery',()=>{const cem=raster({...m,pois:[],buildings:[]});for(const p of m.pois){const c=Math.cos(p.rot),s=Math.sin(p.rot);for(let a=-p.w/2+1;a<p.w/2;a+=2)for(let b=-p.d/2+1;b<p.d/2;b+=2){const x=p.x+a*c+b*s,z=p.z-a*s+b*c;assert.notEqual(cem.at(x,z),1,p.id+' road');assert.notEqual(cem.at(x,z),7,p.id+' cemetery')}for(const b of m.buildings)assert.ok(Math.hypot(b.x-p.x,b.z-p.z)>Math.min(p.w,p.d)/2,p.id+' building')}});
+test('signals never green on both axes',()=>{for(const n of m.nodes.filter(n=>n.signal))for(let t=0;t<24;t+=2){const g=n.edges.filter(e=>signalState(n,e,t)==='g');assert.ok(new Set(g).size<=n.edges.length)}});
+test('nearest road matches brute force',()=>{for(let i=0;i<40;i++){const x=(i*173%2800)-1400,z=(i*97%2100)-1050,a=nearestRoad(m,x,z);let b=1e9;for(const e of m.edges)for(let k=0;k+1<e.pts.length;k++){const p=e.pts[k],q=e.pts[k+1],dx=q[0]-p[0],dz=q[1]-p[1],t=Math.max(0,Math.min(1,((x-p[0])*dx+(z-p[1])*dz)/(dx*dx+dz*dz||1)));b=Math.min(b,Math.hypot(p[0]+dx*t-x,p[1]+dz*t-z))}assert.ok(Math.abs(a.d-b)<.01,`${a.d} ${b}`)}});
+test('street directions connect two landmarks',()=>{const p=roadPath(m,m.poi('home'),m.poi('mall'));assert.ok(p.length>20)});

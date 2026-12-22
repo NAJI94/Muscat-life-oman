@@ -1,8 +1,6 @@
 // Story and side work as plain data. Steps are executed by the runner in game.js.
-import {warp} from './map.js';
-const W=(x,z)=>warp(x,z);
 // where a car can pull up at each landmark (offsets from its centre)
-export const DOORS={mall:[0,30],market:[0,-10],fuel:[-12,0],garage:[14,0],showroom:[-26,0],mosque:[-6,25],police:[-21,2],home:[-9,12],park:[0,28],cafe:[-4,3],hotel:[0,-23],fort:[0,-41],farm:[60,14],pitch:[0,-29],workshop:[0,14],clinic:[0,-17],rig:[29,0]};
+export const DOORS={mall:[0,30],market:[0,-10],garage:[14,0],showroom:[-26,0],home:[4,10.5],park:[0,28],hotel:[0,-23],cafe:[-8,2],police:[-21,2],fort:[0,-41],farm:[60,14],workshop:[0,14],clinic:[0,-17],rig:[29,0],college:[0,-20],airline:[-6,-15],engineer:[0,-14]};
 export const MISSIONS=[
  {id:'m1',title:'رجعة الحي',from:'home',giver:'أبو ناصر',pay:150,intro:'رجعت الموالح بعد سنين. أبو ناصر ينتظرك في الكراج.',steps:[
    {t:'say',lines:[['أبو ناصر','(مكالمة) {N}! الحمد لله على السلامة.'],['أبو ناصر','سيارتك القديمة واقفة قدام بيتك. {تعال|تعالي} الكراج، عندي لك شغل.']]},
@@ -10,13 +8,13 @@ export const MISSIONS=[
    {t:'say',lines:[['أبو ناصر','ما شاء الله، بعدها تمشي! هالسيارة تعيش أكثر منّا.'],['أبو ناصر','الحي تغيّر، والكل يحتاج {سوّاق أمين|سوّاقة أمينة}. من اليوم {أنت|أنتِ} معنا.'],['{N}','على بركة الله. من وين نبدأ؟']]}]},
  {id:'m2',title:'حلوى قبل العصر',from:'market',giver:'خالة مريم',pay:260,intro:'ثلاث طلبيات حلوى لازم توصل وهي حارة.',steps:[
    {t:'say',lines:[['خالة مريم','يا {ولدي|بنتي}، الحلوى طلعت من المرجل الحين. ثلاث بيوت ينتظرون!'],['خالة مريم','{وصّلها|وصّليها} قبل ما تبرد، ولا {تكسر|تكسرين} الصحون.']]},{t:'car',text:'اركب أي سيارة'},
-   {t:'race',time:135,text:'وصّل الطلبيات',pts:[W(-240,20),W(-360,170),W(-120,200)],stop:1},{t:'say',lines:[['خالة مريم','(مكالمة) كلهم مدحوك. حصّتك محفوظة، حارة بالزعفران.']]}]},
+   {t:'race',time:135,text:'وصّل الطلبيات',houses:3,stop:1},{t:'say',lines:[['خالة مريم','(مكالمة) كلهم مدحوك. حصّتك محفوظة، حارة بالزعفران.']]}]},
  {id:'m3',title:'مشوار الكابتن',from:'cafe',giver:'الكابتن ماجد',pay:340,intro:'نوخذة قديم يحتاج يوصل قبل فوات الموعد.',steps:[
    {t:'say',lines:[['الكابتن ماجد','عندي موعد مع تاجر اللبان، وبعده لازم أرجع لصاحبي في الفندق.'],['الكابتن ماجد','وأنا راكب معك، لا أشوف خدش واحد!']]},{t:'car',text:'اركب سيارة للكابتن'},
-   {t:'go',at:'workshop',text:'وصّل الكابتن إلى مصنع اللبان',time:75,care:55},{t:'say',lines:[['الكابتن ماجد','تشم؟ لبان حوجري. ريحة البلاد كلها في حصاة.']]},{t:'go',at:'hotel',text:'رجّع الكابتن إلى فندق البحر',time:95,care:55},{t:'say',lines:[['الكابتن ماجد','يدك ثابتة على السكان. لو كنت أصغر، {خذتك|خذتش} معي السفينة.']]}]},
- {id:'m4',title:'سباق الكورنيش',from:'park',giver:'راشد البرق',pay:600,intro:'راشد يقول محد يسبقه من الكورنيش إلى الجبل.',steps:[
-   {t:'say',lines:[['راشد البرق','{أنت|أنتِ} {N}؟ يقولون {سوّاق|سوّاقة}. خلّنا نشوف.'],['راشد البرق','مسار كامل: كورنيش، نخيل، جبل، ورجعة. سيارتي لك، وأنا أحسب الوقت.']]},{t:'spawn',type:'barq',color:'#7d1f22',near:'park',text:'اركب البرق الحمراء'},
-   {t:'race',time:150,text:'اعبر كل النقاط',pts:[W(130,-470),W(300,-470),W(480,-400),W(480,-190),W(480,0),W(480,200),W(400,260),W(200,260),W(120,160),W(120,0),W(60,-60),W(0,-160),W(0,-400)]},{t:'say',lines:[['راشد البرق','لا لا… الساعة غلطانة أكيد!'],['راشد البرق','خلاص، كلمتي كلمة. الجائزة لك.']]}]},
+   {t:'go',at:'workshop',text:'وصّل الكابتن إلى مصنع اللبان',time:75,care:55},{t:'say',lines:[['الكابتن ماجد','تشم؟ لبان حوجري. ريحة البلاد كلها في حصاة.']]},{t:'go',at:'hotel',text:'رجّع الكابتن إلى فندق الموالح',time:95,care:55},{t:'say',lines:[['الكابتن ماجد','يدك ثابتة على السكان. لو كنت أصغر، {خذتك|خذتش} معي السفينة.']]}]},
+ {id:'m4',title:'سباق شارع مزون',from:'showroom',giver:'راشد البرق',pay:600,intro:'راشد يقول محد يسبقه على شارع مزون.',steps:[
+   {t:'say',lines:[['راشد البرق','{أنت|أنتِ} {N}؟ يقولون {سوّاق|سوّاقة}. خلّنا نشوف.'],['راشد البرق','مسار كامل: شارع مزون، الدوّارات، ورجعة للمعرض. سيارتي لك، وأنا أحسب الوقت.']]},{t:'spawn',type:'barq',color:'#7d1f22',near:'showroom',text:'اركب البرق الحمراء'},
+   {t:'race',time:150,text:'اعبر كل النقاط',via:['fuel','mall','market','showroom']},{t:'say',lines:[['راشد البرق','لا لا… الساعة غلطانة أكيد!'],['راشد البرق','خلاص، كلمتي كلمة. الجائزة لك.']]}]},
  {id:'m5',title:'صهريج المزرعة',from:'farm',giver:'العم خميس',pay:480,intro:'الفلج ضعيف والنخيل عطشان. لازم صهريج ماء.',steps:[
    {t:'say',lines:[['العم خميس','النخل ما يصبر يا {ولدي|بنتي}. الصهريج واقف عند محطة الوقود.'],['العم خميس','{سوقه|سوقيه} بهدوء، تراه ثقيل وفرامله ما ترحم.']]},{t:'spawn',type:'tanker',near:'fuel',text:'استلم صهريج الماء من محطة الوقود'},{t:'go',at:'farm',text:'وصّل الماء إلى المزرعة بدون أضرار',time:190,care:50},{t:'say',lines:[['العم خميس','تسمع صوت الماي؟ هذا أحلى صوت. {خذ|خذي} معك قلّة تمر.']]}]},
  {id:'m6',title:'سيارة العريس',from:'garage',giver:'أبو ناصر',pay:700,intro:'سيارة عرس اختفت، وبلاغ غلط يخلّي الدوريات تلاحقك.',steps:[
@@ -27,9 +25,19 @@ export const MISSIONS=[
    {t:'say',lines:[['أبو ناصر','الليلة عرضة في الحصن، والكل جاي. بقي نجمع الناس.']]},{t:'car',text:'اركب سيارتك'},{t:'race',time:260,stop:1,text:'اجمع أهل الحي',pts:['cafe','market','farm'],say:['الكابتن ماجد: الطبل معي!','خالة مريم: الحلوى جاهزة.','العم خميس: وهذا التمر.']},{t:'go',at:'fort',text:'إلى الحصن!',time:150},{t:'party'},{t:'say',lines:[['أبو ناصر','{شفت|شفتي} يا {N}؟ الحي ما تغيّر. احنا اللي كنّا ناسين.'],['{N}','هني البيت.'],['','انتهت القصة الأولى. المدينة لك: تكاسي، سباقات، محلات، ومباخر مخفية.']]}]}
 ];
 export const CARS_FOR_SALE=['taxi','wadi','sahra','jabal','barq','sultana'];
-export const SHOPS={grocery:{name:'بقالة النور',price:600,rate:9},barber:{name:'حلاق الموالح',price:800,rate:12},wash:{name:'مغسلة السيارات',price:1100,rate:17},cafe:{name:'كرك الكورنيش',price:1500,rate:24},grill:{name:'مشاكيك بو سالم',price:1900,rate:31},garage:{name:'كراج أبو ناصر',price:2800,rate:46},fuel:{name:'محطة الوقود',price:4200,rate:72},workshop:{name:'مصنع اللبان',price:7000,rate:125}};
+export const SHOPS={grocery:{name:'بقالة النور',price:600,rate:9},barber:{name:'حلاق الموالح',price:800,rate:12},wash:{name:'مغسلة السيارات',price:1100,rate:17},cafe:{name:'كرك الوادي',price:1500,rate:24},grill:{name:'مشاكيك بو سالم',price:1900,rate:31},garage:{name:'كراج أبو ناصر',price:2800,rate:46},fuel:{name:'محطة الوقود',price:4200,rate:72},workshop:{name:'مصنع اللبان',price:7000,rate:125}};
 // pay is per real hour on shift; fit = minimum fitness; tire = energy used per real hour
-export const JOBS={mall:{role:'بائع في المول',pay:210,fit:0},farm:{role:'عامل مزرعة',pay:190,fit:0,sport:1},workshop:{role:'فني في مصنع اللبان',pay:230,fit:0},hotel:{role:'موظف استقبال',pay:250,fit:0},garage:{role:'ميكانيكي',pay:275,fit:15},clinic:{role:'مسعف',pay:310,fit:25},police:{role:'رجل شرطة',pay:350,fit:45,sport:1},rig:{role:'فني حفر نفط',pay:430,fit:35,sport:1}};
+// pay is per real hour on shift. fit = minimum fitness, deg = diploma, xp = hours needed in another job
+export const JOBS={
+ seller:{at:'mall',role:'بائع في المول',pay:210},cashier:{at:'market',role:'محاسب في السوق',pay:200},farmer:{at:'farm',role:'عامل مزرعة',pay:190,sport:1},luban:{at:'workshop',role:'فني في مصنع اللبان',pay:230},hotel:{at:'hotel',role:'موظف استقبال',pay:250},mechanic:{at:'garage',role:'ميكانيكي',pay:275,fit:15},
+ medic:{at:'clinic',role:'مسعف',pay:310,fit:25},police:{at:'police',role:'رجل شرطة',pay:350,fit:45,sport:1},rig:{at:'rig',role:'فني حفر نفط',pay:430,fit:35,sport:1,ranks:['عامل حفر','مساعد حفّار','حفّار','مشرف حفر','مدير موقع']},
+ teacher:{at:'college',role:'محاضر في الكلية',pay:400,deg:'biz',alt:1,ranks:['معيد','محاضر','أستاذ مساعد','أستاذ','عميد']},
+ engineer:{at:'engineer',role:'مهندس',pay:560,deg:'eng',ranks:['مهندس متدرب','مهندس','مهندس أول','مدير مشروع','مدير هندسي']},
+ drilling:{at:'rig',role:'مهندس حفر',pay:690,deg:'eng',fit:30,xp:['rig',2],ranks:['مهندس حفر متدرب','مهندس حفر','مهندس حفر أول','مشرف آبار','مدير عمليات الحفر']},
+ doctor:{at:'clinic',role:'طبيب',pay:640,deg:'med',ranks:['طبيب امتياز','طبيب عام','أخصائي','استشاري','كبير الاستشاريين']},
+ pilot:{at:'airline',role:'طيار',pay:740,deg:'avi',fit:35,ranks:['طيار متدرب','مساعد طيار','مساعد طيار أول','كابتن','كبير الطيارين']},
+ manager:{at:'mall',role:'مدير أعمال',pay:520,deg:'biz',ranks:['منسق','مسؤول','مدير قسم','مدير فرع','رئيس تنفيذي']}};
 export const RANKS=[[0,'متدرب',1],[1,'موظف',1.15],[6,'موظف أول',1.35],[20,'مشرف',1.6],[50,'مدير',2]];
+// study runs on the same real clock as work: hours needed and fee per hour
+export const DEGREES={biz:{name:'دبلوم إدارة الأعمال',h:2,fee:40},eng:{name:'بكالوريوس الهندسة',h:3,fee:60},avi:{name:'رخصة الطيران',h:4,fee:90},med:{name:'بكالوريوس الطب',h:5,fee:80}};
 export const FOOD={cafe:[['كرك وخبز رخال',1.2,{food:14,water:16,energy:14,fat:1.5}],['ماء بارد',.3,{water:40}],['قهوة عمانية وتمر',1.5,{food:10,water:8,energy:22,fat:.6}]],grill:[['مشاكيك لحم',3.5,{food:42,fat:2.2,energy:6}],['مشاكيك سمك وسلطة',4.2,{food:46,fat:-.6,energy:8,health:8}],['لبن',.5,{water:28,food:6}]],market:[['شوا وأرز',4.5,{food:62,fat:3,energy:8}],['فواكه طازجة',2,{food:22,water:18,fat:-.8,health:10}],['حلوى عمانية',2.5,{food:18,energy:18,fat:3}]],grocery:[['سندويتش',1,{food:22,fat:1.2}],['ماء ولبن',.7,{water:48,food:5}],['تمر',.9,{food:16,energy:12}]],mall:[['وجبة عائلية',6,{food:80,water:25,fat:4}],['عصير طازج',1.8,{water:36,energy:10}]],hotel:[['بوفيه البحر',12,{food:100,water:60,energy:20,fat:3.5,health:15}]]};
-export const RELICS=[[-545,-470],[-235,-520],[545,-455],[-140,-430],[295,-250],[-535,-150],[540,80],[-60,180],[-420,320],[70,560],[340,412],[-545,555],[540,545],[-190,-150],[250,150]].map(p=>W(...p));

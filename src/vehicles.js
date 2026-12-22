@@ -48,7 +48,7 @@ function shape(t){
   const loft=(G,a,b,j0,j1,o,c)=>{const A=gs(a,o),B=gs(b,o),m=p=>[-p[0],p[1],p[2]];for(let j=j0;j<j1;j++){G.quad(B[j],A[j],A[j+1],B[j+1],c);G.quad(m(A[j]),m(B[j]),m(B[j+1]),m(A[j+1]),c)}};
   for(let i=0;i+1<gz.length;i++)loft(glass,gz[i],gz[i+1],0,4,0,'#fff');smoothN(glass,.4);
   const roof=new Geo;for(let i=0;i+1<gz.length;i++){const a=gz[i],b=gz[i+1];if(a>=t.C-.02&&b<=t.B+.02)loft(roof,a,b,1,4,.018,'#fff')}smoothN(roof,.3);for(const k of['p','n','c','u'])paint[k].push(...roof[k]);
-  const P=(z,y,o=.02)=>[wAt(y)+o,y,z],pill=(z0,y0,z1,y1,w)=>{for(const s of[1,-1]){const a=P(z0,y0),b=P(z1,y1);a[0]*=s;b[0]*=s;paint.beam(a,b,w,'#fff')}};
+  const P=(z,y,o=.004)=>[wAt(y)*.968+o,y,z],pill=(z0,y0,z1,y1,w)=>{for(const s of[1,-1]){const a=P(z0,y0),b=P(z1,y1);a[0]*=s;b[0]*=s;paint.beam(a,b,w,'#fff')}};
   const ry=t.roof-.01,pt=(a,b,k)=>[lerp(a,b,k),lerp(t.belt-.02,ry,k)];pill(...pt(t.A,t.B,.09),t.B,ry,.07);pill(...pt(t.D,t.C,t.boxy?.05:.1),t.C,ry,t.boxy?.12:.11);const mid=t.sport?null:lerp(t.B,t.C,t.bed?.5:.47);if(mid!=null)pill(mid,t.belt-.02,mid,ry,.085);if(!t.sport&&!t.bed&&!t.boxy)pill(lerp(t.C,t.D,.15),t.belt,t.C+.12,ry,.1);
   /* details */
   // thin panel that follows the plan curve of the nose or tail
@@ -84,7 +84,7 @@ function wheelGeo(){const G=new Geo,n=30,ring=(r0,x0,r1,x1,c)=>{for(let i=0;i<n;
   for(let k=0;k<7;k++){const a=Math.PI*2*k/7;for(const d of[-.11,.11])G.beam([.3,Math.sin(a)*.08,Math.cos(a)*.08],[.31,Math.sin(a+d)*.7,Math.cos(a+d)*.7],.075,'#e6eaec')}G.lathe(0,0,[],3,'#fff');for(let i=0;i<8;i++){const a=Math.PI*2*i/8,b=Math.PI*2*(i+1)/8;G.tri([.33,0,0],[.33,Math.sin(a)*.13,Math.cos(a)*.13],[.33,Math.sin(b)*.13,Math.cos(b)*.13],'#dfe3e5')}ring(.92,-.34,0,-.3,'#111214');return G}
 
 const DUST=new THREE.Color('#b39468');
-export function createFleet(scene,max=48){
+export function createFleet(scene,max=72){
   const paintM=new THREE.MeshPhysicalMaterial({roughness:.42,metalness:.3,clearcoat:1,clearcoatRoughness:.045,envMapIntensity:1.25}),glassM=new THREE.MeshStandardMaterial({color:'#141c21',roughness:.06,metalness:.75,envMapIntensity:1.2}),detM=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.5,metalness:.25}),lampM=new THREE.MeshBasicMaterial({toneMapped:false}),dbl=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.55,metalness:.3,side:THREE.DoubleSide});
   const sets={},proto={};
   const inst=(g,m,n,shadow,tint)=>{const o=new THREE.InstancedMesh(g,m,n);o.frustumCulled=false;o.castShadow=!!shadow;o.count=0;if(tint)o.setColorAt(0,new THREE.Color(1,1,1));scene.add(o);return o};

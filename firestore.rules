@@ -1,0 +1,21 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function admin() { return request.auth != null && request.auth.token.email == 'ADMIN_EMAIL_HERE'; }
+    function own(uid) { return request.auth != null && request.auth.uid == uid; }
+    function fair() {
+      return request.resource.data.keys().hasOnly(['name','sex','skin','trait','money','day','story','rep','job','updated','save','ack','edit','ban'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 20
+        && request.resource.data.save is string && request.resource.data.save.size() < 60000;
+    }
+    match /players/{uid} {
+      allow get: if own(uid) || admin();
+      allow list: if admin();
+      allow create: if own(uid) && fair() && !request.resource.data.keys().hasAny(['edit', 'ban']);
+      allow update: if admin()
+        || (own(uid) && fair() && resource.data.get('ban', false) != true
+            && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['edit', 'ban']));
+      allow delete: if admin();
+    }
+  }
+}

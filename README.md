@@ -1,4 +1,20 @@
-# MUSCAT LIFE — OMAN EDITION · 0.5.0
+# MUSCAT LIFE — OMAN EDITION · 1.0.0
+
+## 1.0.0
+- **Real district**: 3 km x 2.3 km of South Al Mawaleh from OpenStreetMap: 3,877 building footprints, 115 km of streets with their names. `python3 scripts/build-map.py map.osm` regenerates `src/mawaleh.js`. Facades are designed by the game, and some landmarks (fort, drilling site, college, hotel and others) are fictional and stand only on empty ground, never on the cemetery.
+- Cells of the city are built around the player a few milliseconds per frame and released behind them.
+- Careers: study at the college, then engineer, drilling engineer, doctor, pilot, lecturer or manager, each with five ranks.
+- **Accounts (optional)**: name + password over Firebase's free plan, progress continues on any device. `admin.html` lists players and edits money, cars, shops, diplomas, hours and more.
+
+### Switching accounts on
+1. Create a free Firebase project (Spark plan, no card). Enable Authentication > Email/Password, and create Firestore.
+2. Add yourself in Authentication > Users with your e-mail and a strong password, **before** publishing.
+3. Paste `firestore.rules` into Firestore > Rules, with your e-mail in place of `ADMIN_EMAIL_HERE`.
+4. Put the web API key and project id in `src/cloud-config.js`.
+
+The client was tested against an in-memory stand-in for Firebase, not yet against a live project.
+
+# 0.5.0 notes
 
 Play free in any browser: https://naji94.github.io/Muscat-life-oman/ (0.2.0 stays at `/classic.html`).
 

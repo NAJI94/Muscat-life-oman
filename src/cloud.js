@@ -1,0 +1,38 @@
+// Accounts and cloud saves over Firebase's REST API (no SDK). Everything is optional: with an empty config the game stays local.
+import cfg from './cloud-config.js';
+export const enabled=!!(cfg.apiKey&&cfg.projectId);
+const ID='https://identitytoolkit.googleapis.com/v1/accounts:',TK='https://securetoken.googleapis.com/v1/token',DB=()=>`https://firestore.googleapis.com/v1/projects/${cfg.projectId}/databases/(default)/documents`;
+const MSG={EMAIL_EXISTS:'الاسم مستخدم. اختر اسمًا آخر أو ادخل بحسابك',EMAIL_NOT_FOUND:'لا يوجد لاعب بهذا الاسم',INVALID_PASSWORD:'كلمة السر غير صحيحة',INVALID_LOGIN_CREDENTIALS:'الاسم أو كلمة السر غير صحيحة',WEAK_PASSWORD:'كلمة السر قصيرة. اكتب 6 أحرف أو أكثر',TOO_MANY_ATTEMPTS_TRY_LATER:'محاولات كثيرة. انتظر قليلًا ثم جرّب',USER_DISABLED:'هذا الحساب موقوف',TOKEN_EXPIRED:'انتهت الجلسة. ادخل من جديد',INVALID_REFRESH_TOKEN:'انتهت الجلسة. ادخل من جديد'};
+export class CloudError extends Error{constructor(code){super(MSG[code]||'تعذّر الاتصال بالخادم. جرّب بعد قليل');this.code=code}}
+async function call(url,opt){let r,j;try{r=await fetch(url,opt);j=r.status===204?{}:await r.json()}catch{throw new CloudError('NETWORK')}if(!r.ok){const m=url.startsWith('https://firestore')?String(j?.error?.status||r.status):String(j?.error?.message||r.status).split(' ')[0];throw new CloudError(r.status===403?'PERMISSION_DENIED':m)}return j}
+const post=(url,b)=>call(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+// player names may be Arabic; sign-in ids must be ASCII
+export const nameKey=n=>n.trim().replace(/\s+/g,' ').normalize('NFC').toLowerCase();
+export const idFor=n=>'u'+[...new TextEncoder().encode(nameKey(n))].map(b=>b.toString(16).padStart(2,'0')).join('')+'@players.muscat-life.example';
+export const enc=o=>({fields:Object.fromEntries(Object.entries(o).map(([k,v])=>[k,typeof v==='string'?{stringValue:v}:typeof v==='boolean'?{booleanValue:v}:{doubleValue:v}]))});
+export const dec=d=>{const o={};for(const k in d?.fields||{}){const v=d.fields[k];o[k]=v.stringValue??v.booleanValue??Number(v.doubleValue??v.integerValue)}if(d?.updateTime)Object.defineProperty(o,'ut',{value:d.updateTime});return o};
+export function createCloud(session,onSession){
+  let s=session||null;const set=v=>{s=v;onSession?.(v&&{uid:v.uid,refresh:v.refresh})};
+  const fromAuth=j=>set({uid:j.localId||j.user_id,refresh:j.refreshToken||j.refresh_token,token:j.idToken||j.id_token,exp:Date.now()+(+(j.expiresIn||j.expires_in||3600)-120)*1000});
+  async function token(){if(!s)throw new CloudError('TOKEN_EXPIRED');if(!s.token||Date.now()>s.exp)fromAuth(await call(`${TK}?key=${cfg.apiKey}`,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:`grant_type=refresh_token&refresh_token=${encodeURIComponent(s.refresh)}`}));return s.token}
+  const auth=async(path,opt={})=>call(DB()+path,{...opt,headers:{Authorization:'Bearer '+await token(),'Content-Type':'application/json'}});
+  return{get signedIn(){return!!s},get uid(){return s?.uid},
+    async register(name,pass){fromAuth(await post(`${ID}signUp?key=${cfg.apiKey}`,{email:idFor(name),password:pass,returnSecureToken:true}))},
+    async login(name,pass){fromAuth(await post(`${ID}signInWithPassword?key=${cfg.apiKey}`,{email:name.includes('@')?name:idFor(name),password:pass,returnSecureToken:true}))},
+    logout(){set(null)},
+    async pull(){try{return dec(await auth('/players/'+s.uid))}catch(e){if(e.code==='NOT_FOUND'||e.code==='404')return null;throw e}},
+    // only the listed fields are written, so an admin's pending edit is never overwritten; the reply carries it back
+    // ut = version last seen; the write is refused if anyone else wrote since
+    async push(f,ut,keep){return dec(await auth(`/players/${s.uid}?${ut?'currentDocument.updateTime='+encodeURIComponent(ut)+'&':'currentDocument.exists=false&'}`+Object.keys(f).map(k=>'updateMask.fieldPaths='+k).join('&'),{method:'PATCH',body:JSON.stringify(enc(f)),keepalive:!!keep}))},
+    // admin side
+    async list(){const out=[];let t='';do{const j=await auth(`/players?pageSize=200${t?'&pageToken='+encodeURIComponent(t):''}`);for(const d of j.documents||[])out.push({uid:d.name.split('/').pop(),...dec(d)});t=j.nextPageToken}while(t&&out.length<5000);return out},
+    async patch(uid,f){return dec(await auth(`/players/${uid}?currentDocument.exists=true&`+Object.keys(f).map(k=>'updateMask.fieldPaths='+k).join('&'),{method:'PATCH',body:JSON.stringify(enc(f))}))},
+    async remove(uid){await auth('/players/'+uid,{method:'DELETE'})}};
+}
+// an admin edit is {id,set:{...},msg}; only known fields and sane values are applied
+export function applyEdit(S,raw,lists){let e;try{e=JSON.parse(raw)}catch{return null}if(!e||typeof e.id!=='string'||e.id===S.ack)return null;const v=e.set||{},num=(k,lo,hi,o=S)=>{if(Number.isFinite(v[k]))o[k]=Math.min(hi,Math.max(lo,v[k]))};
+  num('money',0,1e9);num('rep',0,1e6);num('story',0,lists.missions);if(Number.isFinite(v.story))S.done=lists.ids.slice(0,S.story);for(const k of['health','food','water','energy','fit','fat'])num(k,0,100,S.body);num('day',1,1e5,S.body);
+  if(Array.isArray(v.owned)){const o=v.owned.filter(k=>lists.cars.includes(k));S.owned=o.length?o:['saif'];if(!S.owned.includes(S.cur.type))S.cur={type:S.owned[0],color:'#f4f3ef'}}
+  if(Array.isArray(v.degs))S.degs=v.degs.filter(k=>lists.degs.includes(k));if(v.shops&&typeof v.shops==='object'){S.shops={};for(const k in v.shops)if(lists.shops.includes(k)&&v.shops[k]>=1)S.shops[k]=Math.min(3,v.shops[k]|0)}
+  if(v.hours&&typeof v.hours==='object')for(const k in v.hours)if(lists.jobs.includes(k)&&v.hours[k]>=0)S.hours[k]=Math.min(1e5,+v.hours[k]);
+  S.ack=e.id;return{msg:typeof e.msg==='string'?e.msg.slice(0,200):''}}
