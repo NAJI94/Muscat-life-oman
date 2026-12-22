@@ -29,11 +29,11 @@ function body(o){
     else if(hat==='cap'){G.lathe(0,0,[[.106,1.74],[.108,1.79],[.08,1.85],[0,1.865]],14,'#c9ced1');G.box(0,1.745,.13,.15,.014,.09,'#c9ced1')}
     else if(hat==='hair'){G.lathe(0,-.008,[[.104,1.68],[.108,1.75],[.094,1.815],[.05,1.85],[0,1.856]],14,'#17100c',{sz:1.1})}
     else{// kumma: embroidered cap
-      const n=20,rows=[[.1045,1.74],[.107,1.765],[.108,1.79],[.107,1.815],[.103,1.842]];for(let r=0;r<4;r++)for(let i=0;i<n;i++){const a=TAU*i/n,b=TAU*(i+1)/n,P=(q,t)=>[Math.sin(t)*q[0],q[1],Math.cos(t)*q[0]*1.12],e=r===0||r===3?((i%2)?'#f3ecdc':o.stitch):((i+r)%3===0||(i+r)%5===0?o.stitch:'#f3ecdc');G.quad(P(rows[r],a),P(rows[r],b),P(rows[r+1],b),P(rows[r+1],a),e)}G.lathe(0,0,[[.103,1.842],[.06,1.857],[0,1.86]],n,'#f3ecdc',{sz:1.12});G.lathe(0,-.012,[[.101,1.65],[.104,1.74]],14,'#17100c',{sz:1.08})}});
+      const n=44,rows=[[.1045,1.74],[.107,1.765],[.108,1.79],[.107,1.815],[.103,1.842]];for(let r=0;r<4;r++)for(let i=0;i<n;i++){const a=TAU*i/n,b=TAU*(i+1)/n,P=(q,t)=>[Math.sin(t)*q[0],q[1],Math.cos(t)*q[0]*1.12],e=r===0||r===3?((i%2)?'#f3ecdc':o.stitch):((i+(r===1?0:3))%6<2||i%6===4&&r===1?o.stitch:'#f3ecdc');G.quad(P(rows[r],a),P(rows[r],b),P(rows[r+1],b),P(rows[r+1],a),e)}G.lathe(0,0,[[.103,1.842],[.06,1.857],[0,1.86]],n,'#f3ecdc',{sz:1.12});G.lathe(0,-.012,[[.101,1.65],[.104,1.74]],14,'#17100c',{sz:1.08})}});
   smoothN(G,.5);const g=G.build();g.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(si,4));g.setAttribute('skinWeight',new THREE.Float32BufferAttribute(sw,4));cache.set(key,g);return g;
 }
 export const bodyFor=look=>body({skin:SKIN[0],...look});
-const mat=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
+const mat=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,color:'#dcdcdc'});
 export const LOOKS=[{robe:'#f6f3ec',beard:'#1d130d',stitch:'#8a4a1e'},{robe:'#f6f3ec',beard:'#1d130d',stitch:'#1d6b63',skin:SKIN[1]},{robe:'#e9dfc8',beard:'#d9d5cc',stitch:'#7d2b3a',massar:'#7d2b3a',sash:1,skin:SKIN[3]},{robe:'#cfd8de',beard:'#1d130d',stitch:'#2f4a7a',skin:SKIN[2]},{robe:'#f6f3ec',stitch:'#5b3a8a',skin:SKIN[4]},{robe:'#1b1a1f',f:1,hat:'#1b1a1f',skin:SKIN[2]},{robe:'#2b2230',f:1,hat:'#6b3d57',skin:SKIN[4]},{robe:'#24303a',f:1,hat:'#c9b79a',skin:SKIN[0]},{robe:'#3b6ea0',pants:'#2b2e33',hat:'cap',skin:SKIN[3],vest:'#e36f1e'},{robe:'#c94f3d',pants:'#3a4656',hat:'hair',skin:SKIN[1]},{robe:'#8b7b5c',beard:'#1d130d',stitch:'#8a4a1e',massar:'#1d6b63',skin:SKIN[1]},{robe:'#7f95a3',pants:'#c7b795',hat:'hair',beard:'#1d130d',skin:SKIN[0]}].map(l=>({skin:SKIN[0],...l}));
 export const POLICE={robe:'#8f7f5e',pants:'#6f6248',hat:'cap',beard:'#1d130d',skin:SKIN[1]};
 export function makePerson(look,scale=1){

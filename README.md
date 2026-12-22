@@ -1,4 +1,12 @@
-# MUSCAT LIFE — OMAN EDITION · 0.3.0
+# MUSCAT LIFE — OMAN EDITION · 0.4.0
+
+## 0.4.0
+- `textures.js`: generated PBR surfaces (asphalt, plaster, paving, sand, rock, foliage) and parallax window interiors.
+- `mirror.js`: planar street reflections. `post.js`: ambient occlusion, sun shafts, aerial haze, bloom, grade.
+- Rain cycle with wet roads, eroded mountains, clear-coat paint, shaped lamps, street lights.
+- Two playable characters with separate saves (`muscat-life-v3`, `muscat-life-v3-hamad`).
+
+# Notes for 0.3.0
 
 Arabic, mobile-first 3D open-world game (Three.js r160, ES modules, no other runtime dependency).
 
