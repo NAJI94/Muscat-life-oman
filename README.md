@@ -9,7 +9,7 @@
 ### Switching accounts on
 1. Create a free Firebase project (Spark plan, no card). Enable Authentication > Email/Password, and create Firestore.
 2. Add yourself in Authentication > Users with your e-mail and a strong password, **before** publishing.
-3. Paste `firestore.rules` into Firestore > Rules, with your e-mail in place of `ADMIN_EMAIL_HERE`.
+3. Paste `firestore.rules` into Firestore > Rules, with your own User UID (Authentication > Users) in `admin()`.
 4. Put the web API key and project id in `src/cloud-config.js`.
 
 The client was tested against an in-memory stand-in for Firebase, not yet against a live project.
