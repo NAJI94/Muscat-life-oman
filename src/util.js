@@ -11,3 +11,6 @@ export function rng(seed){let s=seed>>>0;return()=>{s=s+0x6D2B79F5|0;let t=Math.
 const hash=(x,y)=>{let h=Math.imul(x,374761393)+Math.imul(y,668265263)|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
 export function noise(x,y){const i=Math.floor(x),j=Math.floor(y),f=x-i,g=y-j,u=f*f*(3-2*f),v=g*g*(3-2*g);return lerp(lerp(hash(i,j),hash(i+1,j),u),lerp(hash(i,j+1),hash(i+1,j+1),u),v)}
 export function fbm(x,y,o=4){let a=.5,s=0,n=0;for(let i=0;i<o;i++){s+=a*noise(x,y);n+=a;a*=.5;x=x*2.03+17;y=y*2.03+9}return s/n}
+
+// somebody knocked off his feet flies, bounces once and slides to a stop
+export function thrown(p,dt){if(p.av===undefined||p.av===null)return;p.av-=13*dt;p.ay=(p.ay||0)+p.av*dt;if(p.ay<=0){p.ay=0;if(p.av<-3){p.av*=-.28;p.sp=(p.sp||5)*.5;p.kx*=.7;p.kz*=.7}else p.av=null}}

@@ -48,6 +48,8 @@ const buildings=BUILD.map((b,id)=>{const w=b[4]/10,d=b[5]/10,p=[];if(b.length>11
   return{id,ty:b[0],x:b[1]/10,z:b[2]/10,rot:b[3]/1000,w,d,fl:b[6],y:b.slice(7,11).map(v=>v/2),pts:p,area:Math.abs(A)/2,seed:Math.imul(id+11,2654435761)>>>0,gate:0}}).filter(b=>!HAND.some(h=>hyp(b.x-h[0],b.z-h[1])<h[2])&&!(b.ty===8&&Math.abs(b.x-4380)<75&&b.z>1125&&b.z<1190));
 for(const b of buildings){b.fenced=b.ty===0&&b.y[0]>1.2&&b.y[2]+b.y[3]>1;const L0=-b.w/2-b.y[2],L1=b.w/2+b.y[3];b.gate=L1-L0<7?0:(b.seed&1?L0+3.4:L1-3.4)}
 export const floorH=b=>[3.35,3.3,3.25,2.9,4.2,3.4,4,5.2][b.ty];
+// height of the garden wall, the same for what is drawn and what is climbed
+export const fenceH=b=>1.9+((b.seed>>>4)%6)*.09;
 export const topOf=b=>b.ty===4?6.5:b.ty===5?9:b.ty===1?4.1+(b.fl-1)*3.3:.45+b.fl*floorH(b);
 const META={fort:['حصن الموالح',116,92,2],farm:['مزرعة النخيل',150,66,2],rig:['موقع الحفر',84,84,1],hotel:['فندق الموالح',86,62,2],market:['سوق الموالح',96,70,0],workshop:['مصنع اللبان',90,56,2],police:['مركز الشرطة',66,56,-1],showroom:['معرض المركبات',68,46,-1],garage:['كراج أبو ناصر',66,44,1],clinic:['المستشفى',60,50,2],college:['كلية مسقط',90,60,2],airline:['مركز الطيران',62,48,2],engineer:['مكتب الهندسة',58,44,2],park:['حديقة الموالح',150,66,2],cafe:['كرك الوادي',44,42,2],home:['بيتك',30,30,1]};
 export const pois=PLACES.filter(p=>META[p[0]]).map(([id,x,z,rot])=>{const[name,w,d,front]=META[id];return{id,name,x,z,rot,w,d,front}});

@@ -1,5 +1,5 @@
 // Traffic, pedestrians and police. Cars follow lane routes built from the road graph.
-import {clamp,damp,hyp,angDiff,lerp} from './util.js';
+import {clamp,damp,hyp,angDiff,lerp,thrown} from './util.js';
 import {signalState,roadPath,nearestRoad,edgeDir,heightOn} from './map.js';
 import {newCar,stepCar} from './physics.js';
 import {TYPES,PAINT} from './vehicles.js';
@@ -69,7 +69,7 @@ export function updatePeds(G,dt){
   for(const p of G.peds){
     if(p.fixed){p.v=0}
     else{const d=hyp(p.x-near.x,p.z-near.z);if(!p.e||d>140){if(!place(p)){p.root.visible=false;continue}p.root.visible=true}}
-    if(p.down>0){p.down-=dt;p.kx*=Math.exp(-3*dt);p.kz*=Math.exp(-3*dt);p.x+=p.kx*dt;p.z+=p.kz*dt;col.resolve(p,.35);p.pose=p.down>.4?'fall':'idle';p.animate(dt,0,G.time);p.sync();continue}
+    if(p.down>0){thrown(p,dt);p.down-=dt;p.kx*=Math.exp(-3*dt);p.kz*=Math.exp(-3*dt);p.x+=p.kx*dt;p.z+=p.kz*dt;col.resolve(p,.35);p.pose=p.down>.4?'fall':'idle';p.animate(dt,0,G.time);p.sync();continue}
     // danger check
     let dodge=null;for(const c of G.cars){const v=hyp(c.s.vx,c.s.vz);if(v<3)continue;const dx=p.x-c.s.x,dz=p.z-c.s.z,d=hyp(dx,dz);if(d>13)continue;const f=(dx*c.s.vx+dz*c.s.vz)/v,l=(-dx*c.s.vz+dz*c.s.vx)/v;if(f>-1&&f<v*1.1+3&&Math.abs(l)<2.4)dodge=[(l>0?-1:1)*c.s.vz/v,(l>0?1:-1)*c.s.vx/v]}
     if(dodge&&!p.fixed){p.v=damp(p.v,5,8,dt);p.x+=dodge[0]*p.v*dt;p.z+=dodge[1]*p.v*dt;p.h+=angDiff(Math.atan2(dodge[0],dodge[1]),p.h)*Math.min(1,dt*10);col.resolve(p,.35);p.scare=1.5;p.pose='idle';p.animate(dt,p.v,G.time);p.sync();continue}

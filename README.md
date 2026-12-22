@@ -1,3 +1,9 @@
+# 1.8.0 notes
+
+- Moving over things (`src/parkour.js`): vault rails, climb and balance along garden walls, get onto low roofs, kick off a wall, land and roll. Reach depends on fitness, strength, weight and breath; hard landings hurt.
+- Landmarks after what is published about them: Al Seeb Stadium (after its photograph on Wikimedia Commons), Jami' Al Sayyida Mazoon (one dome, two minarets, two storeys, arches; details are this game's own), Al Sahwa Park (six gardens, dancing fountain, hedge maze, playground, coffee shop).
+- Driving: gearbox, wet roads, one budget of grip shared by braking, pulling and turning, wheelspin, flight over crests with suspension on landing. People who are knocked down fly, bounce and slide.
+
 # 1.7.0 notes
 
 - Real places (`src/realplaces.js`): 180 named places of the area from OpenStreetMap (stations, clinics, mosques, schools, hotels, malls, parks) are destinations with name boards on the road, a searchable list sorted by distance, services and a visit count.
