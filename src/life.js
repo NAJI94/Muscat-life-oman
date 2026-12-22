@@ -1,17 +1,33 @@
 // Body, needs, shifts and income. Pure state functions: no rendering, no DOM.
 import {clamp} from './util.js';
 import {RANKS,JOBS,SHOPS,DEGREES} from './missions.js';
-export const BODY0={health:100,food:78,water:74,energy:85,fit:22,fat:42,beard:2,day:1};
+export const BODY0={health:100,food:78,water:74,energy:85,fit:22,fat:42,beard:2,day:1,str:18,hair:2,clean:80};
 const c=v=>clamp(v,0,100);
 // h = game hours elapsed, effort = 0 rest, 1 walk, 2 run
-export function live(b,h,effort){b.food=c(b.food-h*(2.3+effort*.9));b.water=c(b.water-h*(3+effort*1.6));b.energy=c(b.energy-h*(2.2+effort*1.5));b.beard+=h/24;
+export function live(b,h,effort){b.food=c(b.food-h*(2.3+effort*.9));b.water=c(b.water-h*(3+effort*1.6));b.energy=c(b.energy-h*(2.2+effort*1.5));b.beard+=h/24;b.hair+=h/24;b.clean=c(b.clean-h*(.9+effort*1.3));
   b.fit=c(b.fit+(effort>1?h*2.6:effort?h*.35:-h*.07));b.fat=c(b.fat-(effort>1?h*1.5:effort*h*.22)-(b.food<15?h*.4:0));
   const bad=(b.food<=0?1:0)+(b.water<=0?1.6:0);b.health=c(b.health+(bad?-bad*h*7:b.food>35&&b.water>35?h*5:0));return b}
 export function consume(b,e){for(const k in e)b[k]=c(b[k]+e[k]);return b}
 export const runSpeed=b=>(4.7+b.fit*.022-Math.max(0,b.fat-55)*.012)*(b.energy<12?.72:1);
 export const stamina=b=>5+b.fit*.16;
+// how the body looks and moves: fatness from -1 (very thin) to 1, muscle, and the way of walking
+export const shape=b=>({fat:Math.round(clamp((b.fat-42)/(b.fat>42?46:34)-(b.food<12?.3:0),-1,1)*4)/4,mus:Math.round(clamp((b.str-25)/65,0,1)*3)/3});
+export const worn=b=>b.health<35||b.clean<18||b.energy<9||b.food<6||b.water<6;
+export const gait=b=>{const weak=b.health<30||b.food<5||b.water<5,tired=b.energy<14;return{slouch:weak?1:tired?.7:b.clean<10?.35:0,heavy:b.fat>78?1:0,limp:b.health<22?1:0,k:(weak?.62:tired?.78:1)*(b.fat>78?.85:1)*(b.fat<8?.88:1)}};
+export const hairStage=b=>b.hair>16?1:0;
+/* belongings: at most 12 things carried */
+export const BAG=12,bagCount=bag=>Object.values(bag).reduce((a,n)=>a+n,0);
+export function addItem(bag,id){if(bagCount(bag)>=BAG)return false;bag[id]=(bag[id]||0)+1;return true}
+export function useItem(bag,id){if(!bag[id])return false;if(--bag[id]<=0)delete bag[id];return true}
+/* fines and debts to the city */
+export const debtTotal=d=>d.reduce((a,x)=>a+x.c,0);
+export function addDebt(S,w,cost){const o=S.debts.find(x=>x.w===w&&x.d===S.body.day);if(o){o.c+=cost;o.n++}else S.debts.unshift({w,c:cost,n:1,d:S.body.day});S.debts=S.debts.slice(0,20)}
+// unpaid for more than three days: a tenth is added once, and the police start asking
+export function ageDebts(S){let late=0;for(const x of S.debts)if(S.body.day-x.d>3&&!x.l){x.l=1;x.c=Math.round(x.c*1.1);late++}return late}
+/* tuning: level 0-3 of each part */
+export const tuned=(t,m={})=>({...t,vmax:t.vmax*(1+.05*(m.eng||0)),acc:t.acc*(1+.1*(m.eng||0)),brake:t.brake*(1+.09*(m.brk||0)),grip:t.grip*(1+.06*(m.tyre||0)),off:Math.min(1.2,t.off*(1+.05*(m.tyre||0)))});
 export const girth=b=>.93+b.fat*.0026+b.fit*.0004;
-export const beardStage=b=>b.beard<1.2?0:b.beard<7?1:2;
+export const beardStage=b=>b.beard<1.2?0:b.beard<7?1:b.beard<18?2:3;
 export const rank=h=>{let r=0;RANKS.forEach((x,i)=>{if(h>=x[0])r=i});return r};
 // shifts use the wall clock, so they keep running while the game is closed
 export const SHIFTS=[[10,'10 دقائق'],[60,'ساعة'],[240,'4 ساعات'],[480,'8 ساعات']];

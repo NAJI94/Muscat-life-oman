@@ -21,7 +21,7 @@ export function createAudio(){
       const m={0:0,2:1,3:2,5:3,6:4,8:5,9:6,11:7}[s];if(m!==undefined&&(radio===1||m%2===0||Math.random()<.4)&&Math.random()<.9){const n=ph[m];pluck(root*Math.pow(2,HIJAZ[n]/12)*(radio===2&&Math.random()<.2?2:1),t+Math.random()*.008)}step++;next+=T}}
   return{init,get ready(){return!!A},get radio(){return radio},setOn(v){on=v;if(A)out.gain.setTargetAtTime(v?vol:0,A.currentTime,.05)},get on(){return on},
     setRadio(r){radio=r;if(A)mus.gain.setTargetAtTime(r?.5:0,A.currentTime,.1)},
-    update(o){if(!A||A.state!=='running')return;const t=A.currentTime,s=(p,v,k=.06)=>p.setTargetAtTime(v,t,k);const v=o.speed;
+    update(o){if(!A||A.state!=='running')return;const t=A.currentTime,s=(p,v,k=.06)=>p.setTargetAtTime(Number.isFinite(v)?v:0,t,k);const v=o.speed;
       if(o.car){const gear=[9,18,28,39,99].findIndex(x=>v<x),lo=[0,8,16,26,36][gear],hi=[10,20,30,41,75][gear],r=clamp((v-lo)/(hi-lo),0,1),f=lerp(42,112,r)*(o.sport?1.3:o.truck?.7:1)+(o.gas?8:0);for(const[q,m]of eng.os)s(q.frequency,f*m);s(eng.f.frequency,300+r*900+(o.gas?700:0));s(eng.v,.055+(o.gas?.075:0)+r*.03)}else s(eng.v,0);
       s(skid.v,o.car?clamp((o.slip-2.6)*.055,0,.24):0,.04);s(wind.v,clamp((v-14)*.0035,0,.12));s(sea.v,o.sea*.16*(.7+.3*Math.sin(t*.7)),.3);
       s(siren.v,clamp(1-o.cop/110,0,1)*.07,.1);siren.o.frequency.setTargetAtTime(760+320*Math.sin(t*(Math.floor(t/4)%2?3.2:11)),t,.02);if(radio&&o.car)music();mus.gain.setTargetAtTime(radio&&o.car?.5:0,t,.12)},

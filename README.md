@@ -1,4 +1,4 @@
-# 1.3.0 notes
+# 1.4.0 notes
 
 - Homes (`src/homes.js`): choose the family home anywhere on the map, then rent, buy or pay by instalments for any villa or flat. Prices follow 2026 asking prices in the area.
 - Phone (`src/phone.js`, Q / D-pad up): map, cars, homes, bank, messages, contacts, taxi rides, food orders, neighbourhood feed, camera.
@@ -14,6 +14,9 @@
 # MUSCAT LIFE — OMAN EDITION · 1.0.0
 
 ## 1.0.0
+- **Living city (`src/city.js`)**: lamps, palms, trees and barriers break and fall by speed, walls crack; each costs a public-property fine, paid at once or kept as a debt in the bank app (10% more after three days, then the police look for you). A road crew closes the spot with cones and repairs it. People who are hit get an ambulance. Accidents, house fires, police stops and lamp repairs happen around the player. A dead car needs a flatbed to the garage or a dearer repair on the spot.
+- **Own look**: clothes, headwear, hair and beard are bought and chosen apart; hair and beard grow; food, training, sleep and washing change the body, face and way of walking. Meals show energy and calories and can be carried in the phone.
+- **Vehicles (`src/carbody.js`)**: 2- and 4-door off-roaders, pickups, tuned versions and service vehicles, all unbranded designs of the game; they dent where they are hit, float on springs and can be tuned.
 - **Real city, 9 km x 10 km**: South and North Al Mawaleh, South and North Al Hail, Al Khoud, Al Mouj and the Al Sahwa junction from OpenStreetMap: about 28,000 buildings, 1,226 km of streets, 22 real flyover carriageways, the coast. `python3 scripts/build-map.py a.osm b.osm && node scripts/tidy-map.mjs` regenerates `src/mawaleh.js`. The city streams in 128 m cells. Burj Al Sahwa, its park, Al Hail beach, the marina and City Centre stand on their real positions but are drawn by the game from descriptions. The edge of the map is closed by visible barriers. Some landmarks (fort, drilling site, college, hotel and others) are fictional and stand only on empty ground.
 - Cells of the city are built around the player a few milliseconds per frame and released behind them.
 - Careers: study at the college, then engineer, drilling engineer, doctor, pilot, lecturer or manager, each with five ranks.

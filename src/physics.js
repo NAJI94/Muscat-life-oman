@@ -20,6 +20,6 @@ export function stepCar(s,c,inp,dt,surface=1){
   const wx=f*sn-l*cs,wz=f*cs+l*sn,keep=Math.exp(-grip*1.15*dt);let F=wx*n+wz*m,L=(-wx*m+wz*n)*keep;const tot=hyp(f,l),now=hyp(F,L);if(now>1e-4&&!inp.hand){const k=Math.min(1.04,tot/now);F*=k}
   s.vx=F*n-L*m;s.vz=F*m+L*n;s.x+=s.vx*dt;s.z+=s.vz*dt;
   s.fwd=F;s.lat=L;s.slip=Math.abs(L);s.acc=damp(s.acc,(F-old)/Math.max(dt,1e-3),8,dt);s.spin+=F*dt;
-  s.pitch=damp(s.pitch,clamp(-s.acc*.0055,-.05,.06),7,dt);s.roll=damp(s.roll,clamp(s.yaw*F*.0062,-.085,.085),7,dt);return s;
+  s.pitch=damp(s.pitch,clamp(-s.acc*(c.boxy?.0085:.0062),-.075,.085),7,dt);s.roll=damp(s.roll,clamp(s.yaw*F*(c.boxy?.0092:.0066),-.12,.12),7,dt);return s;
 }
 export const kmh=v=>Math.round(Math.abs(v)*3.6);
