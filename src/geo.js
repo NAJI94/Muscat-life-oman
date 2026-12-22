@@ -25,7 +25,7 @@ export class Geo{
   onion(x,y,z,r,h,seg,col,o){return this.lathe(x,z,[[.86,0],[.98,.12],[1,.26],[.93,.42],[.74,.6],[.46,.76],[.2,.88],[.07,.95],[0,1]].map(([a,b])=>[a*r,y+b*h]),seg,col,o)}
   // thin beam between two points
   beam(a,b,w,col,k=1){const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],l=Math.hypot(...d)||1;d[0]/=l;d[1]/=l;d[2]/=l;let s=Math.abs(d[1])>.95?[1,0,0]:[-d[2],0,d[0]];const m=Math.hypot(...s);s=s.map(v=>v/m*w/2);let u=[s[1]*d[2]-s[2]*d[1],s[2]*d[0]-s[0]*d[2],s[0]*d[1]-s[1]*d[0]];const P=(q,i,j)=>[q[0]+s[0]*i+u[0]*j,q[1]+s[1]*i+u[1]*j,q[2]+s[2]*i+u[2]*j],K=[k,k,k,k];
-    for(const[i,j,g,h]of[[-1,-1,1,-1],[1,-1,1,1],[1,1,-1,1],[-1,1,-1,-1]])this.quad(P(a,g,h),P(a,i,j),P(b,i,j),P(b,g,h),col,K);return this}
+    for(const[i,j,g,h]of[[-1,-1,1,-1],[1,-1,1,1],[1,1,-1,1],[-1,1,-1,-1]])this.quad(P(a,g,h),P(a,i,j),P(b,i,j),P(b,g,h),col,K,[.012,.006,.04,.03]);return this}
   get count(){return this.p.length/3}
   build(uv=false){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(this.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(this.n,3));g.setAttribute('color',new THREE.Float32BufferAttribute(this.c,3));if(uv)g.setAttribute('uv',new THREE.Float32BufferAttribute(this.u,2));g.computeBoundingSphere();return g}
 }

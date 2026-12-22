@@ -1,3 +1,9 @@
+# 1.10.0 notes
+
+- Everyday cars: cabin with seats, dashboard and wheel behind smoked glass, drivers in dishdasha or abaya, LED lamps, exhaust trims, air dams.
+- Open ground (`src/open.js`): houses under construction, walled plots, ghaf trees and wheel ruts where a cell has room.
+- Lighter: distant cars drop their fittings, view distance trimmed where the haze already hides it.
+
 # 1.9.0 notes
 
 - Picture: calmer film grade, softer shadows, distance haze, puddles instead of an even wet film, glass and paint that mirror a skyline, lamp and headlight pools that light the surface under them.
