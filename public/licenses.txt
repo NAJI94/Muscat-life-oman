@@ -32,3 +32,21 @@ Map data (c) OpenStreetMap contributors, ODbL 1.0
 https://www.openstreetmap.org/copyright
 
 MakeHuman base mesh, CC0 1.0
+
+
+Cars (Creative Commons Attribution 4.0, https://creativecommons.org/licenses/by/4.0/), simplified, recoloured and given game plates.
+Maker names and badges belong to their owners; this free game is not connected with any car maker.
+"FREE 1975 Porsche 911 (930) Turbo" by Lionsharp Studios / Karol Miklas
+  https://sketchfab.com/3d-models/free-1975-porsche-911-930-turbo-8568d9d14a994b9cae59499f0dbed21e
+"Porsche 911 Turbo S" by 3D Cars Studio
+  https://sketchfab.com/3d-models/porsche-911-turbo-s-081cf9a708bb4b8b8f14d55b56ffdfe9
+"Ferrari f40" by Black Snow
+  https://sketchfab.com/3d-models/ferrari-f40-52a66c41cfcd4f999fb1b1c49bf24d70
+"Toyota GR Land Cruiser" by Nieve5677
+  https://sketchfab.com/3d-models/toyota-gr-land-cruiser-5d311e17fee047989a1241f10e838a0a
+"Mercedes G-class 2018" by Burak Ozkan
+  https://sketchfab.com/3d-models/mercedes-g-class-2018-d3ae2fdd64d143ecb0b6e92b5be682e6
+"Toyota Hilux Revo Prerunner 2021" by Asadawut.Kaewma
+  https://sketchfab.com/3d-models/toyota-hilux-revo-prerunner-2021-04ae6d8e07e84f55a9e1d7e3261be171
+"toyota camry v80" by s122
+  https://sketchfab.com (listed by its author under CC BY 4.0)

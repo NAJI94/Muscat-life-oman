@@ -1,3 +1,8 @@
+# 1.15.0 notes
+- Seven real cars from licensed 3D models: Porsche 911 (930) Turbo 1975, 911 Turbo S, Ferrari F40, Land Cruiser 300 GR, Mercedes G, Toyota Hilux, Toyota Camry. Loaded on demand; they make up most of the traffic, and can be bought. Everyone gets a Camry.
+- Map: one style at every zoom, whole map visible when zoomed out, names beside places, tap a place to pick it, double tap to zoom, smooth pinch and drag.
+- Wording: running is now «اركض» everywhere.
+
 # 1.14.0 notes
 - Every car body rebuilt as a continuous, curved surface (`src/body.js`): real shoulder lines, flared arches, modern lamps with LED lines, grilles, light bars, diffusers, tinted glass. About 25,000 triangles near the camera and a lighter copy further away.
 - برق and سلطانة now have their own bodies. Drivers are no longer visible behind the tinted glass.
