@@ -1,3 +1,8 @@
+# 1.14.0 notes
+- Every car body rebuilt as a continuous, curved surface (`src/body.js`): real shoulder lines, flared arches, modern lamps with LED lines, grilles, light bars, diffusers, tinted glass. About 25,000 triangles near the camera and a lighter copy further away.
+- برق and سلطانة now have their own bodies. Drivers are no longer visible behind the tinted glass.
+- Smoother asphalt.
+
 # 1.13.0 notes
 - Buildings: windows, doors and shopfronts are cut out of the walls with real depth, frames, sills and arches; glass balustrades; framed upper bays on modern villas; tall porches with lattice and lantern; rain pipes; finer plaster.
 - Night: lamps wash villas, boundary walls, mosques, flats and City Centre; shop light falls on the pavement.
