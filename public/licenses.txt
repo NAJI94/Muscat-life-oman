@@ -82,3 +82,7 @@ Maker names and badges belong to their owners; this free game is not connected w
   https://sketchfab.com/3d-models/toyota-fj-cruiser-gsj15w-hqinterior-2010-393a83d4174a426aa086496985bd15ed
 "Toyota Corolla Sedan Regular 2020" by Nieve5677  [cars/corolla.bin]
   https://sketchfab.com/3d-models/toyota-corolla-sedan-regular-2020-e595afd4ec5745a08f95cc5baeaa5ef0
+
+Foliage and bark photographs (src/assets/foliage.webp), recomposed for this game, CC BY 4.0:
+"More Realistic Trees Free!" by Nicholas-3D
+  https://sketchfab.com/3d-models/more-realistic-trees-free-b5b506fc4f5d4af9b546283bdf0c6a15

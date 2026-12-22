@@ -22,7 +22,9 @@ export function makeTextures(){
   // sand and gravel: r tone, g height, b dry scrub mask
   TEX.sand=pack((i,x,y)=>{const rip=Math.sin((y/N*14+mid[i]*2.2)*TAU)*.5+.5;return[.5+(mid[i]-.5)*.55+(grit[i]-.5)*.28+(rip-.5)*.07,.45+(rip-.5)*.18+(grit[i]-.5)*.5+(fine[i]-.5)*.3,low[i],1]});
   TEX.rock=pack(i=>[.5+(rg[i]-.5)*.9+(fine[i]-.5)*.3,mid[i],rg[i]*.8+fine[i]*.2,1]);
-  TEX.leaf=leafAtlas();return TEX}
+  TEX.leaf=leafAtlas();photoLeaves(TEX.leaf);return TEX}
+// the drawn atlas serves until the photographed one (same layout, twice the size) has arrived
+function photoLeaves(t){const i=new Image;i.decoding='async';i.onload=()=>(i.decode?.()||Promise.resolve()).catch(()=>{}).then(()=>{t.dispose();t.image=i;t.anisotropy=8;t.needsUpdate=true});i.src=new URL('./assets/foliage.webp',import.meta.url).href}
 function leafAtlas(){const c=document.createElement('canvas');c.width=c.height=1024;const g=c.getContext('2d'),R=rng(12);g.fillStyle='#fff';g.fillRect(0,984,60,40);
   g.fillStyle='#8d8378';g.fillRect(0,0,92,970);for(let y=-20;y<975;y+=27)for(let x=-24;x<110;x+=31){const o=((y+20)/27|0)%2*15.5,X=x+o,v=120+R()*70|0;g.fillStyle=`rgb(${v},${v*.9|0},${v*.78|0})`;g.beginPath();g.moveTo(X,y+4);g.lineTo(X+15,y+20);g.lineTo(X,y+33);g.lineTo(X-15,y+20);g.fill();g.fillStyle='rgba(30,22,16,.75)';g.beginPath();g.moveTo(X-15,y+20);g.lineTo(X,y+33);g.lineTo(X+15,y+20);g.lineTo(X,y+27);g.fill()}g.clearRect(92,0,60,970);
   // frond: x 100..500, tip at the top

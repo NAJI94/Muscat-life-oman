@@ -1,3 +1,9 @@
+# 1.17.0 notes
+- Installable app (`src/app.js`, `public/sw.js`): install from the first screen, keep all files on the device, start offline. `vite.config.js` writes `version.json` with every build; running copies see it, download only what changed and offer the new version. Put what is new in `public/news.json` and raise the version in `package.json`.
+- First screen: rules and how to play, settings with a device check that draws real frames at each quality level, install, full screen.
+- The game saves every 15 seconds and on leaving, and starts again where the player stood (`S.pos`).
+- Leaves, fronds and bark from photographs; hedges no longer stretched. Showroom list from cheapest to dearest.
+
 # 1.16.0 notes
 - Every car is now a licensed real model: 23 models, 27 kinds. New: Corolla 2020, Civic RS 2025, Creta 2023, Audi A5, Mercedes E, FJ Cruiser, BMW X5, F-150 Raptor R 2024, Challenger, GT500, Supra, Skyline R34, AMG GT, Corvette C8, R8, Sprinter. Taxi, patrol, ambulance, road service and minibus wear their colours (`src/livery.js`) over the same models.
 - The workshop tunes all of them. Its parts are laid on the real body: the surface is sampled first (`skin` in `src/custom.js`), so splitter, skirts, wings, bull bar, rack and pipes follow each car.

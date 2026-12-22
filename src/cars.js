@@ -39,7 +39,8 @@ Object.assign(CARS,{
   siyana:{...CARS.hilux,name:'صيانة الطرق',model:'hilux',svc:1,price:undefined,wear:'siyana',bar:['#ffa21a','#ffa21a'],barZ:.35}
 });
 for(const k in CARS){CARS[k].real=1;if(CARS[k].cab)CARS[k].seat=[.38,CARS[k].roof-(k==='van'||CARS[k].model==='sprinter'?1.42:.93),(CARS[k].B+CARS[k].A)/2-(CARS[k].boxy?.5:.62),1.18]}
-export const CARS_FOR_SALE=['corolla','taxi','creta','van','civic','camry','hafila','hilux','fj','p930','eclass','a5','chall','supra','r34','x5','gt500','lcgr','raptor','c8','amggt','r8','gclass','turbos','f40'];
+// the showroom list, always from the cheapest to the dearest
+export const CARS_FOR_SALE=Object.keys(CARS).filter(k=>CARS[k].price!==undefined).sort((a,b)=>CARS[a].price-CARS[b].price);
 // designs of earlier versions and the real car that took the place of each; saved games keep working through this list
 export const OLD={saif:'civic',najma:'corolla',sadaf:'eclass',wadi:'creta',hisn:'lcgr',jabal:'fj',rimal:'fj',rimal4:'fj',sahra:'hilux',barq:'supra',sultana:'amggt',sarookh:'r8',asifa:'r34',faras:'chall',waseet:'turbos',saqr:'a5',nimr:'x5',layth:'gclass',shihab:'civic',amwaj:'a5',saif_m:'civic',najma_m:'corolla',sahra_m:'raptor',rimal_m:'raptor'};
 export const carId=k=>OLD[k]||k;
