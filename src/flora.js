@@ -2,10 +2,10 @@
 // Every plant in sight is one instance of its kind, drawn in three grades by distance.
 import * as THREE from 'three';
 import {hyp} from './util.js';
-let F=null;try{F=import.meta.glob('./assets/{palm,samr,sidr,bush,rock}*.{bin,webp}',{eager:true,query:'?url',import:'default'})}catch{}
+let F=null;try{F=import.meta.glob('./assets/{palm,samr,sidr,bush,rock,boug,peri}*.{bin,webp}',{eager:true,query:'?url',import:'default'})}catch{}
 const url=(k,x)=>F?F[`./assets/${k}${x}`]:import.meta.url.replace(/[^/]*$/,'')+`assets/${k}${x}`;
 // size of the model per unit of the game's own measure, how many may stand close / in the middle / far, how far its grades reach
-const KIND={palm:{k:1.42,n:[70,700,6000],r:1,tall:.13},samr:{k:.8,n:[40,300,2500],r:1,tall:.1},sidr:{k:.9,n:[40,300,3000],r:1,tall:.1},bush:{k:.8,n:[120,500,2500],r:.55,tall:.25},rock:{k:1,n:[60,300,2500],r:.5,tall:.35}};
+const KIND={palm:{k:1.42,n:[70,700,6000],r:1,tall:.13},samr:{k:.8,n:[40,300,2500],r:1,tall:.1},sidr:{k:.9,n:[40,300,3000],r:1,tall:.1},bush:{k:.8,n:[120,500,2500],r:.55,tall:.25},rock:{k:1,n:[60,300,2500],r:.5,tall:.35},boug:{k:1,n:[40,250,1500],r:.8,tall:.2},peri:{k:1.25,n:[90,400,600],r:.4,tall:.2}};
 export function createFlora(scene,{wind,time,night}){
   const tl=new THREE.TextureLoader,tex=(u,rep)=>{const t=tl.load(u);t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;return t};
   // leaves breathe with the wind; light also shines through them from behind
@@ -22,9 +22,9 @@ export function createFlora(scene,{wind,time,night}){
     D[id]={G,wm,lm,m:[[make(G.t0,wm,N[0],true),make(G.l0,lm,N[0],true)],[make(G.t1,wm,N[1],true),make(G.l1,lm,N[1],true)],[make(g,mat(tex(url(id,'far.webp')),1,1,id),N[2],false)]],c:[0,0,0],A:[]};want=true};
   const load=Promise.all(Object.keys(KIND).map(k=>one(k).catch(e=>console.warn('flora',e.message))));
   const at=v=>{const K=KIND[v.k],z=v.s*K.k,t=v.k==='palm'?1:v.k==='rock'?4:.4;return M.compose(p.set(v.x,v.y||0,v.z),q.setFromEuler(e.set(v.l*.05*t,v.a,v.l*.04*t)),s.set(z,z*(1-K.tall*.45+v.l*K.tall),z))},put=(d,g,v)=>{const n=d.c[g]++;at(v);for(const o of d.m[g])o.setMatrixAt(n,M)};
-  return{load,lists,touch(){want=true},reach(n,m){near=n;mid=m;want=true},get ready(){return Object.keys(D).length===5},
+  return{load,lists,touch(){want=true},reach(n,m){near=n;mid=m;want=true},get ready(){return Object.keys(D).length===7},
     // one plant on its own, for when a car has knocked it over
     single(v){const g=new THREE.Group,d=D[v.k];if(d)for(const[k,m]of[['t0',d.wm],['l0',d.lm]])if(d.G[k]){const o=new THREE.InstancedMesh(d.G[k],m,1);o.setMatrixAt(0,at({...v,x:v.x,y:0,z:v.z}));o.castShadow=true;o.frustumCulled=false;g.add(o)}return g},
     update(dt,cam,view){tm-=dt;if(tm>0&&!want)return;if(!want&&hyp(cam.x-lx,cam.z-lz)<5){tm=.25;return}tm=.4;want=false;lx=cam.x;lz=cam.z;for(const k in D){D[k].c.fill(0);D[k].A.length=0}
-      for(const L of lists){if(!L.on())continue;for(const v of L.p){const S=D[v.k];if(!S||v.prop?.broken)continue;const K=KIND[v.k],d=hyp(v.x-cam.x,v.z-cam.z);if(d>view*(v.k==='bush'||v.k==='rock'?.6:1.35))continue;if(d<near*K.r)S.A.push([d,v]);else if(d<mid*K.r&&S.c[1]<K.n[1]-10)put(S,1,v);else if(S.c[2]<K.n[2])put(S,2,v)}}
+      for(const L of lists){if(!L.on())continue;for(const v of L.p){const S=D[v.k];if(!S||v.prop?.broken)continue;const K=KIND[v.k],d=hyp(v.x-cam.x,v.z-cam.z);if(d>view*(v.k==='bush'||v.k==='rock'?.6:v.k==='peri'?.16:1.35))continue;if(d<near*K.r)S.A.push([d,v]);else if(d<mid*K.r&&S.c[1]<K.n[1]-10)put(S,1,v);else if(S.c[2]<K.n[2])put(S,2,v)}}
       for(const k in D){const S=D[k],N=KIND[k].n;S.A.sort((a,b)=>a[0]-b[0]);for(const[,v]of S.A){if(S.c[0]<N[0])put(S,0,v);else if(S.c[1]<N[1])put(S,1,v)}S.m.forEach((L,g)=>{for(const o of L){const n=S.c[g];o.count=n;o.visible=n>0;const b=o.instanceMatrix;b.clearUpdateRanges();b.addUpdateRange(0,n*16);b.needsUpdate=true}})}},stat:()=>Object.fromEntries(Object.entries(D).map(([k,v])=>[k,[...v.c]]))}}

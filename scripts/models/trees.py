@@ -68,21 +68,26 @@ def show(R,f):
         q=np.where(r['far'][...,3:]>100,r['far'][...,:3],150).astype(np.uint8);l=np.where(r['leaf'][...,3:]>100,r['leaf'][...,:3],150).astype(np.uint8);rows.append([soft.view(pa,.0,r['span']/2,r['span'],440,440),soft.view(pa,1.4,r['span']/2,r['span'],440,440),cv2.resize(q,(440,440)),cv2.resize(l,(880,440))]);print(r['id'],'wood',[len(w[3]) for w in r['wood']],'cards',len(r['cards'][3]),'span',round(r['span'],2))
     soft.sheet(rows,f)
 if __name__=='__main__':
-    R=[build('samr','n-5/tree_small_02/1k','tree_small_02_trunk',['tree_small_02_leaves'],[],[('tree_small_02_trunk',700),('tree_small_02_branches',500)],150,3,1.12,H=5.2),
+    if len(sys.argv)>1:
+        def pink(a):
+            f=a.astype(np.float32);h,w=a.shape[:2];n=cv2.GaussianBlur(rng.random((h,w)).astype(np.float32),(0,0),7);n=(n-n.mean())/n.std();l=f[...,:3].max(-1)/255;m=(np.clip((n+.75)*2.2,0,1)*(cv2.GaussianBlur(f[...,1]-f[...,0]*.97,(0,0),1.5)>0))[...,None];c=np.stack([l*1.75,l*.28,l*1.05],-1).clip(0,1)*255;f[...,:3]=f[...,:3]*(1-m)+c*m;return f.clip(0,255).astype(np.uint8)
+        r=build('boug','n-2/island_tree_01/1k','island_tree_01',['island_tree_01_leaves'],[],[('island_tree_01',300),('island_tree_01_branches',260)],95,3,1.3,H=2.6);r['leaf']=pink(r['leaf']);r['far']=pink(r['far']);R=[r]
+    else:
+        R=[build('samr','n-5/tree_small_02/1k','tree_small_02_trunk',['tree_small_02_leaves'],[],[('tree_small_02_trunk',700),('tree_small_02_branches',500)],150,3,1.12,H=5.2),
        build('sidr','n-2/island_tree_01/1k','island_tree_01',['island_tree_01_leaves'],[],[('island_tree_01',650),('island_tree_01_branches',700)],150,3,1.15,H=5.6),
        build('bush','n-5/searsia_lucida/1k','searsia_lucida',['searsia_lucida_leaves'],[],[('searsia_lucida',220)],34,3,1.2,only='searsia_lucida_c_LOD0',H=1.6)]
     show(R,'/home/claude/t/trs.jpg')
     for r in R:
-        lift=lambda a,k:np.dstack([np.clip(a[...,:3].astype(np.float32)*k,0,255),a[...,3:]]).astype(np.uint8);id=r['id'];G={'samr':(1.45,1.25,1.0),'sidr':(1.15,1.3,1.35),'bush':(1.1,1.12,1.0)}[id]
+        lift=lambda a,k:np.dstack([np.clip(a[...,:3].astype(np.float32)*k,0,255),a[...,3:]]).astype(np.uint8);id=r['id'];G={'samr':(1.45,1.25,1.0),'sidr':(1.15,1.3,1.35),'bush':(1.1,1.12,1.0),'boug':(1.05,1.1,1.1)}[id]
         Image.fromarray(lift(r['leaf'],np.array(G))).save(OUT+id+'leaf.webp',quality=82,method=6,exact=True);Image.fromarray(lift(r['far'],np.array(G)*1.12)).save(OUT+id+'far.webp',quality=82,method=6,exact=True)
-        n=len(r['wood']);S=512 if id!='bush' else 256;W=Image.new('RGB',(S*n,S));tv,tn,tu,ti,o=[],[],[],[],0;mv=[]
+        n=len(r['wood']);S=512 if id not in('bush','boug') else 256;W=Image.new('RGB',(S*n,S));tv,tn,tu,ti,o=[],[],[],[],0;mv=[]
         for j,(v,nn,uv,ix,m) in enumerate(r['wood']):
             im=Image.fromarray(r['T'][m][...,:3]);im=im.crop((im.size[0]*2//3,0,im.size[0],im.size[1])) if id=='bush' else im;W.paste(im.resize((S,S),Image.LANCZOS),(j*S,0));f=uv[ix];f=f-np.floor(f.min(1,keepdims=True)+1e-3);f=np.clip(f,.004,.996)
             if id=='bush':f[...,0]=np.clip((f[...,0]-2/3)*3,.01,.99)
             f[...,0]=(f[...,0]+j)/n;k=len(ix)*3;tv.append(v[ix].reshape(-1,3));tn.append(nn[ix].reshape(-1,3));tu.append(f.reshape(-1,2));ti.append(np.arange(k).reshape(-1,3)+o);o+=k
         W.save(OUT+id+'wood.webp',quality=80,method=6);w=[np.concatenate(x) for x in(tv,tn,tu,ti)];q=np.c_[np.round(w[0]*1e4),np.round(w[2]*4096),np.round(w[1]*30)].astype(int);_,a,b=np.unique(q,axis=0,return_index=True,return_inverse=True);w=[w[0][a],w[1][a],w[2][a],b.ravel()[w[3]]]
         c=r['cards'];V,Nn,U,I=c;Q=len(V)//4;one=np.arange(0,Q,3);vi=(one[:,None]*4+np.arange(4)).ravel();V1=V[vi].reshape(-1,4,3);V1=(V1-V1.mean(1,keepdims=True))*1.3+V1.mean(1,keepdims=True);I1=(np.arange(len(one))[:,None,None]*4+np.array([[0,1,2],[0,2,3]])).reshape(-1,3)
-        parts=dict(t0=w,l0=c,t1=fu2.simp(*w,260 if id!='bush' else 60),l1=(V1.reshape(-1,3),Nn[vi],U[vi],I1));raw=bytearray();h={}
+        parts=dict(t0=w,l0=c,t1=fu2.simp(*w,260 if id not in('bush','boug') else 60),l1=(V1.reshape(-1,3),Nn[vi],U[vi],I1));raw=bytearray();h={}
         for k,(v,n,uv,i) in parts.items():
             u,i=np.unique(i,return_inverse=True);v,n,uv=v[u].astype(np.float32),n[u],uv[u].astype(np.float32);e=dict(n=len(v),i=int(i.size),o=[])
             for b in(v.tobytes(),np.c_[np.round(np.clip(n,-1,1)*127),np.zeros(len(n))].astype('i1').tobytes(),uv.tobytes(),i.ravel().astype('<u2').tobytes()):

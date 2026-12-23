@@ -151,3 +151,4 @@ Surfaces (`src/assets/tex`): Poly Haven (diagonal_parquet, herringbone_parquet, 
 | Asphalt, sand, paving (`src/assets/g_*.webp`) | Poly Haven asphalt_02, coast_sand_01, pavement_02 | Poly Haven | CC0 1.0 | Packed colour detail and relief |
 | Samr, sidr, bush, boulder (`src/assets/samr*, sidr*, bush*, rock*`, 1.24.0) | Poly Haven tree_small_02, island_tree_01, searsia_lucida, boulder_01 | Poly Haven | CC0 1.0 | Reduced; leaves baked to cards |
 | Motion capture (`src/assets/folk/motion.bin`, 1.26.0) | https://github.com/microsoft/Microsoft-Rocketbox `Assets/Animations` | Microsoft | MIT | 81 clips resampled to the game rig |
+| Render coat, sandstone, dark wood (`g_plaster, g_tiles, g_wood`), periwinkle, bougainvillea (1.27.0) | Poly Haven beige_wall_002, floor_tiles_04, dark_wood, periwinkle_plant, island_tree_01 | Poly Haven | CC0 1.0 | Packed; leaves baked to cards and recoloured |

@@ -27,7 +27,7 @@ export function tower(k){const G=k.solid,D=k.det,PI=Math.PI;
     k.wall(-24.8,24.8,24.8,24.8);
     // flag, hedges, shrubs, floodlights
     G.cyl(-9.5,11.4,20.6,.13,.09,13,8,'#d9dcde');k.solid.box(-8.9,21.4,20.6,.7,2.4,.05,'#c8202f');['#1f7a3d','#c8202f','#f7f5f0'].forEach((c,i)=>k.solid.box(-6.9,21.4+i*.8,20.6,3.3,.8,.05,c));
-    for(const[u,w]of[[-16,13],[0,15],[16,13]]){k.solid.box(u,0,28.6,w,.75,1,HED,{ao:.3});for(let q=-w/2+.6;q<w/2;q+=1.5)k.bush(u+q,28.6,.1)}for(const u of[-24,24])k.solid.box(u,0,31,1,.7,6,HED,{ao:.3});
+    for(const[u,w]of[[-16,13],[0,15],[16,13]]){k.hedge(u,28.6,w,1,.75);for(let q=-w/2+.6;q<w/2;q+=1.5)k.bush(u+q,28.6,.1)}for(const u of[-24,24])k.hedge(u,31,1,6,.7);
     for(const u of[-10.5,10.5]){for(let j=0;j<5;j++)k.bush(u+Math.sin(j*1.3)*.7,31.4+Math.cos(j*1.3)*.7,.8)}for(let u=-20;u<=20;u+=1.25)k.flower(u,33.6,Math.floor(u/5)&1);for(const u of[-7,0,7])k.lit.box(u,.05,26.2,1.4,.35,.4,'#fff');for(const u of[-33,33]){k.palm(u,38,1.05);k.palm(u*.72,43,.95)}}
   k.frame(0,0,0);k.wall(-24.8,24.8,-24.8,-24.8);k.wall(24.8,24.8,24.8,-24.8)}
 

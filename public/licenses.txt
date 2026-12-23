@@ -165,3 +165,5 @@ Ground photographs (1.23.0): asphalt_02, coast_sand_01, pavement_02 by Poly Have
 Trees, bush and boulder (1.24.0): tree_small_02, island_tree_01, searsia_lucida, boulder_01 by Poly Haven (https://polyhaven.com), CC0 1.0
 
 Motion capture of the people (1.26.0): Microsoft Rocketbox animations, (c) Microsoft Corporation, MIT License
+
+Walls and flowers (1.27.0): beige_wall_002, floor_tiles_04, dark_wood, periwinkle_plant, island_tree_01 by Poly Haven (https://polyhaven.com), CC0 1.0
