@@ -36,4 +36,14 @@ def logan():
 def van():
     f=cv2.imread(V+'frvan/textures/body_baseColor.png')[...,:3].astype(np.float32)/255;n=cv2.imread(V+'frvan/textures/body_normal.png')[...,:3].astype(np.float32)/127.5-1;l=f.mean(-1);s=f.max(-1)-f.min(-1);a=np.clip((l-.3)/.1,0,1)*np.clip((.12-s)/.04,0,1)
     w=np.clip(l*1.33*(1+n[...,1]*.55+n[...,2]*.2),0,1);out=f*(1-a[...,None])+w[...,None]*a[...,None];r=lambda q:cv2.resize(q,(1024,1024),interpolation=cv2.INTER_AREA);save(r(out),r(a),'frvan')
-bus();mazda();van();logan()
+
+def hued(src,name,hue,size,smin=.35,vmin=.12,cut=(),blank=()):
+    # panels are found by their own colour; what is left of light and dirt stays in them, so any other colour can be laid over
+    f=cv2.resize(cv2.imread(src)[...,:3],(size,size),interpolation=cv2.INTER_AREA).astype(np.float32)/255;h=cv2.cvtColor(f,cv2.COLOR_BGR2HSV);d=np.abs((h[...,0]-hue+180)%360-180);m=((d<17)&(h[...,1]>smin)&(h[...,2]>vmin)).astype(np.uint8);m=cv2.morphologyEx(cv2.morphologyEx(m,cv2.MORPH_CLOSE,el(5)),cv2.MORPH_OPEN,el(5))
+    for x0,y0,x1,y1 in cut:m[int(y0*size):int(y1*size),int(x0*size):int(x1*size)]=0
+    a=cv2.GaussianBlur(m.astype(np.float32),(0,0),.8);l=h[...,2]
+    for x0,y0,x1,y1 in blank:f[int(y0*size):int(y1*size),int(x0*size):int(x1*size)]=.75
+    med=np.median(l[m>0]);w=np.clip(.92*(l/med)**.8,.3,1);save(np.clip(f*1.05,0,1)*(1-a[...,None])+w[...,None]*a[...,None],a,name);print(name,m.mean())
+if sys.argv[3:]==['7']:
+    hued(V+'05f2a2/textures/surfaceShader9SG_baseColor.jpeg','must65',215,2048,.5,.25);hued(V+'9e8f92/textures/Taxi_old_bodycolour_baseColor.png','taxi58',41,1024,.5,.45);hued(V+'56f462/textures/MatMetal_baseColor.png','zuk',41,1024,.45,.28,blank=((.067,.14,.165,.18),(.69,.46,.735,.57)))
+else:bus();mazda();van();logan()

@@ -1,3 +1,6 @@
+# 1.43.0 notes
+- 20 vehicles (seventh batch). `cars.py` learned `flip`, `vol` and `pw`; `skins.py … 7` makes the pictures of this batch (`hued` finds the paint by its hue).
+
 # 1.42.0 notes
 - Verge beds are leaf cards plus `peri` flora; the farm shows the lawn surface with earth banks; `seaMat` has four long swells and a normal that calms with distance.
 

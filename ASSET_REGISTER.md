@@ -185,6 +185,26 @@ Reviewed for 1.16.0 and not used: models under non-commercial licences, and mode
 | '90 Light Commercial Truck - Low poly model | Daniel Zhabotinsky | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/90-light-commercial-truck-low-poly-model-663a0953c038434a918cb85725c88ffa |
 | City Bus - rigged / РоАЗ-5236 | Yo.Ri | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/city-bus-rigged-5236-36646fcf41da498ca24a02f4b6fb1d95 |
 | Exhaust pipe responses | engine-sim, Ange Yaghi | MIT | https://github.com/ange-yaghi/engine-sim | src/assets/snd/pipes.bin |
+| 2005 Jaguar XJ6 TDVi (X350) | Fishboe | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/2005-jaguar-xj6-tdvi-x350-030d2d750085459aa169e6a187d4c37a |
+| Honda Odessey | MattDoesBlender | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/honda-odessey-175ce6fbbb11469ab068965ce4854554 |
+| 2014 Toyota Corolla E180 EU (with interior) | Armored Wave | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/2014-toyota-corolla-e180-eu-with-interior-36f95efb0585464cae43a25a3b3392e8 |
+| Lada 2107 | Aslan | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/lada-2107-55bd23c141284e758e4eacc01df14037 |
+| 2023 Toyota Corolla Hybrid | tonielpro520 | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/2023-toyota-corolla-hybrid-cd2f6b34664442ad906a40bd00136881 |
+| 2005-2007 FIAT DOBLO MK1 (UK-I4GAS) | M GARAGE LTD. | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/2005-2007-fiat-doblo-mk1-uk-i4gas-5405e055f9b64b2b9c5438bbbec8e430 |
+| Jaguar F-type | Munawar-Khan | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/jaguar-f-type-548f9180774c4bc6852adbfd409f0796 |
+| BMW E36 M3 | Martin Trafas | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/bmw-e36-m3-762b90efd3dc413cb61c3e3c8097b8ac |
+| 2025 Honda CR-V 1.5 VTEC Turbo CVT | Palma123 JAAT | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/2025-honda-cr-v-15-vtec-turbo-cvt-91c6673859444597bf006a0ef8570005 |
+| Skoda Octavia | barking_dogo | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/skoda-octavia-af57731baf6647f2a58364c1b3dbccba |
+| 1985 Chevrolet Camaro IROC-Z | Tony | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/1985-chevrolet-camaro-iroc-z-c6d20cc339f64cbfbde07f66f36ca8d0 |
+| Mazda Titan 92 Lowpoly | kekis69 | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/mazda-titan-92-lowpoly-d1496fb911e749f89f07ec1e9e7e2445 |
+| 1965 Ford Mustang Convertible | Kristian LaGrange | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/1965-ford-mustang-convertible-05f2a294087541ab82f681136d134344 |
+| Compact Pickup '78 - Low poly model | Daniel Zhabotinsky | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/compact-pickup-78-low-poly-model-30700a84311c4bea9ef722f0773ce92a |
+| Old Taxicab - Low poly model | Daniel Zhabotinsky | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/old-taxicab-low-poly-model-9e8f92a215784f3d8aaaaeab1bef54c4 |
+| Just a truck | Shonan | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/just-a-truck-56f462ac530840999e3f17a0163fbcac |
+| 2023 BYD Seagull | Nazh Design ✔ | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/2023-byd-seagull-33660cc157df4e2485ae37e8235041b7 |
+| 2023 Toyota RAV4 GR-S | Nazh Design ✔ | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/2023-toyota-rav4-gr-s-5d2b87c956a74a1cb9cd53f434e5f1ce |
+| 2015 Honda CR-V | ImperialBlue | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/2015-honda-cr-v-8d478eeb3681481596a32126c3ac6906 |
+| Toyota Corolla Levin AE92 GT APEX Kouki | Nix_Dektara | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/toyota-corolla-levin-ae92-gt-apex-kouki-66dcbaf822ae47468655a604a83af703 |
 | Bmw M4 F82 | 3D Cars Studio | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/bmw-m4-f82-5d392c37794441d19c65fb1a5acbb19e |
 
 ## Motorcycles (1.19.0)

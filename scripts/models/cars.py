@@ -115,8 +115,30 @@ _a('citybus',180,12.3,2.5,'BusWheel',(.62,.9),('Mirrors','chr'),('BusWheel','whe
 _a('mazda6',90,4.75,1.84,'^Scene',(.42,.76),('^Scene','paint'),gd=0,img=1,wh=(1.43,-1.34,.335,.66,.89),set={1:'wheel',2:'wheel',3:'wheel',4:'wheel'})
 _a('logan',0,4.25,1.74,'Kuzov1',(.45,.8),('Kuzov1','paint'),('^glass','glass'),('Salon','int'),gd=0,img=1,wh=(2.695,-2.115,.575,1.2,1.6),drop=[14,15,18,22,40],dark=[41],set={41:'wheel',42:'wheel',16:'wheel'})
 _a('frvan',90,4.4,2.0,'^tire',(.5,.75),('Material_362|^void','-'),('^body','paint'),('^glass','glass'),('^light','front'),('chrome','chr'),('rims|tire','wheel'),gd=0,img=1,rw=1,wh=(39.6,-58.5,12.77,28,36.3),drop=[8,9,12,13])
+# seventh batch (1.43.0)
+_a('030d2d',0,5.09,1.86,'^Tire$',(.42,.8),('^Paint$','paint'),('^Window$|WindowDark','glass'),('^Plate|RearEmboss','-'),('^Lights$','rear'),('^Lens$','-'),('LightInt','front'),('^Tire|^Brakes|^material$','wheel'),('Chrome|Badging','chr'),gd=0)
+_a('175ce6',0,5.21,1.99,'^ban_',(.5,.8),('^Body$','paint'),('kaca','glass'),('glassLamp|exhaust','-'),('^lamp','lamp'),('^ban_','wheel'),('chrome','chr'),gd=0,red=0,front=0,hub=.6)
+_a('36f95e',0,4.62,1.78,'tyre_side|Material.011',(.42,.78),('main_paint','paint'),('Material.004','glass'),('Material.010|Material.008','-'),('klosz','lens'),('Material.005','rear'),('Material.011|Material.013|tyre','wheel'),('miror','chr'),('fabric|leather|seat|dash|grainy|belts|carpet|Steer|screen','int'),gd=0)
+_a('55bd23',-90,4.13,1.62,'KAMA',(.46,.7),('^Material$|^Body$','paint'),('^Glass$','glass'),('F_Glass|Rep_Signal_2|Rear_Refl|Rear_Lig','-'),('F_Reflector|F_Lights','front'),('Rear_Glass','rear'),('KAMA|^Disc|^Brakes|^Lock$','wheel'),('Mirror|Bumper_1|Grill|Logo|Glass_2','chr'),('INTER|Door_P|Material.039|Black_Mat','int'),gd=0)
+_a('cd2f6b',0,4.63,1.78,'Carro_Pneu',(.42,.8),('Pintura','paint'),('Vidros$','glass'),('Vidros_Verm|Vermelho','rear'),('Refletor|Laranja','lamp'),('Pneu|Roda|Freio','wheel'),('Interno','int'),('Cromado|Espelho','chr'),gd=1.0)
+_a('5405e0',0,4.25,1.72,'RUBBER',(.5,.85),('BLUE_PRIMARY','paint'),('GLASS','glass'),('HEADL','front'),('RED_STOP','rear'),('BADGE','-'),('RUBBER|CAR_AND','wheel'),('MIRRORS|REVERSE','chr'),gd=0,hub=.6)
+_a('548f91',0,4.47,1.92,'^Tyre',(.4,.72),('Surface38','paint'),('Wind_Shield','glass'),('Surface35|Surface30','-'),('breakl','rear'),('^Light$|Default_M','front'),('^Disk|^Tyre|^material$','wheel'),('Chrome|Emblem','chr'),gd=0,rw=1)
+_a('762b90',0,4.43,1.71,'^Tire',(.42,.8),('^Scene|^HeadLights|Licence','-'),('CarPaint','paint'),('Windows','glass'),('^Light$','front'),('RearL','rear'),('Tire|Seconad|MainC|Textures','wheel'),('Mirror|Exhaust','chr'),gd=0,dim=.62)
+_a('91c667',0,4.7,1.87,'^Tyre.001',(.46,.9),('paintBlue','paint'),('GlassClear|winsh','glass'),('license|_paint|paintBlack|^blue','-'),('redLamp','rear'),('^chromeLamp$','det'),('chromeLamp|^material$','front'),('Tyre|Rim','wheel'),('chromeG','chr'),gd=1.12,sink=('^redLamp',-.02))
+_a('af5773',0,4.51,1.73,'RubberTire',(.42,.75),('Car_paint','paint'),('^Window','glass'),('LightGlass|Rubber.001|Void','-'),('BackL','rear'),('Light_ME|^Light$','lamp'),('RubberTire|^Wheel|^Metal$|Metal3','wheel'),('MetalLogo|Mirror|Logo','chr'),gd=0)
+_a('c6d20c',0,4.88,1.85,'Material.02[78]|Material.031|Material.034',(.4,.72),('^PAINT','paint'),('^GLASS','glass'),('^BRAKE','rear'),('CLEAR|IROCZ|CHEVY|Material.045|Material$|Material.03[67]|Material.04|Material.05|CARB','-'),('METAL','lamp'),('HEADL|Material.003','front'),('Material.02[5-9]|Material.03[014]|Material.00[124]','wheel'),('Material.02','chr'),gd=0,flip=[0,54])
+_a('d1496f',0,4.75,1.7,'^Rubber',(.6,.62),('^Main','paint'),('^Glass','glass'),('Front_l|White_l','front'),('Red_l','rear'),('Red_Logo','-'),('Orange','det'),('^Rubber','wheel'),('Metal|Mirror','chr'),vol='^Main',big=1.2,sp=3.6,whole=1,gd=0)
+_a('crv',-90,4.6,1.85,'^tyre',(.46,.85),('body_color','paint'),('glass_window','glass'),('glass_lamp2','-'),('red_|rear1','rear'),('light1','front'),('tyre|rims|steel|Color_A07','wheel'),('interior','int'),('chrome2|chrome_sm|alum','chr'),gd=0)
+_a('rx7fd',0,4.29,1.76,'Material.011',(.38,.66),('Material.007','paint'),('Material.003','glass'),('Material.008|Material.016|Material.017','-'),('Material.002','front'),('Material.019','rear'),('Material.01[145]','wheel'),('Material.009','chr'),gd=0)
+_a('ae92',0,4.27,1.66,'^Tyre',(.4,.72),('^body','paint'),('WindowGlass','glass'),('HeadlightGlass|number|None','-'),('Taill','rear'),('LightR','lamp'),('Tyre|wheel','wheel'),('^int|INT','int'),('mekki|mirror|Ext1','chr'),gd=0)
+_a('05f2a2',0,4.61,1.73,'Shader9',(.42,.7),('Shader10','det'),('Shader9','paint'),('Shader11','glass'),('Shader12','front'),gd=0,img=1,pw=1,wh=(30.12,-20.79,5.85,12.0,16.4))
+_a('30700a',90,5.0,1.85,'RIMSTOCK',(.45,.6),('Bodycolour','paint'),('GLASS_CLEAN','glass'),('BADGES','-'),('LIGHT_G','lamp'),('RIMSTOCK','wheel'),('interior','int'),gd=0)
+_a('9e8f92',90,5.1,1.95,'RIMSTOCK',(.45,.75),('bodycolour','paint'),('GLASS_CLEAN','glass'),('LIGHT_G','lamp'),('RIMSTOCK','wheel'),('interior','int'),gd=0,img=1)
+_a('56f462',0,4.74,1.92,'TireMat',(.62,.75),('MatMetal','paint'),('Glass','glass'),('Coffee','-'),('Tire','wheel'),big=1.2,sp=3.6,whole=1,gd=0,img=1)
+_a('byd33',0,3.78,1.71,'^black',(.45,.8),('paint','paint'),('glass','glass'),('red','rear'),('lamp','front'),('white','chr'),gd=0,wh=(1.2329,-1.275,.31,.625,.83))
+_a('rav23',0,4.6,1.86,'^black',(.5,.85),('paint','paint'),('glass','glass'),('red','rear'),('lamp','front'),('white','chr'),gd=0,wh=(1.3833,-1.3328,.36,.64,.885))
 for _k,_v in {'i_a7': (0.42, 0.52), 'i_model3': (0.42, 0.82), 'i_taycan': (0.4, 0.55), 'i_eqe': (0.42, 0.55), 'i_zeekr-7x': (0.5, 0.62), 'i_zeekr-x': (0.48, 0.66), 'i_haval-dog': (0.58, 0.82), 'i_g70': (0.42, 0.62), 'i_e63-wagon': (0.42, 0.72), 'i_cayman': (0.4, 0.52), 'i_s90': (0.42, 0.72), 'i_db11': (0.4, 0.5), 'i_mclaren-720s': (0.32, 0.5), 'i_huracan': (0.32, 0.48), 'i_amg': (0.4, 0.5), 'i_evo': (0.4, 0.72), 'i_rx7': (0.38, 0.5), 'i_nsx': (0.36, 0.5), 'i_celica': (0.4, 0.55), 'i_legacy-bl': (0.4, 0.75), 'r_amg_c63': (0.4, 0.72), 'r_aventador_svj': (0.3, 0.45), 'r_bmw_m3_e46': (0.4, 0.68), 'r_hellcat': (0.45, 0.62), 'r_pagani_zonda': (0.26, 0.42), 'r_lexus_lfa': (0.38, 0.48), 'r_subaru_sti': (0.42, 0.75), 'r_twin_turbo_i6': (0.4, 0.62)}.items():CARS[_k].setdefault('py',_v)
-NAME={'a4l':'a4n','m5cs2':'m5cs','i_zeekr-7x':'zeekr7x','i_zeekr-x':'zeekrx','i_haval-dog':'haval','i_e63-wagon':'e63','i_mclaren-720s':'mc720','i_amg':'gtr','i_legacy-bl':'legacy','r_amg_c63':'c63','r_aventador_svj':'svj','r_bmw_m3_e46':'m3e46','r_hellcat':'hellcat','r_pagani_zonda':'zonda','r_lexus_lfa':'lfa','r_subaru_sti':'sti','r_twin_turbo_i6':'m4',**{'i_'+q:q for q in('a7','model3','taycan','eqe','g70','cayman','s90','db11','huracan','evo','rx7','nsx','celica')}}
+NAME={'030d2d':'xj350','175ce6':'odyssey','36f95e':'cor14','55bd23':'lada07','cd2f6b':'corhyb','5405e0':'doblo','548f91':'ftype','762b90':'e36','91c667':'crv25','af5773':'octa1','c6d20c':'iroc','d1496f':'titan','crv':'crv17','rx7fd':'rx7fd','05f2a2':'must65','30700a':'pick78','9e8f92':'taxi58','byd33':'seagull','rav23':'rav4','56f462':'zuk','a4l':'a4n','m5cs2':'m5cs','i_zeekr-7x':'zeekr7x','i_zeekr-x':'zeekrx','i_haval-dog':'haval','i_e63-wagon':'e63','i_mclaren-720s':'mc720','i_amg':'gtr','i_legacy-bl':'legacy','r_amg_c63':'c63','r_aventador_svj':'svj','r_bmw_m3_e46':'m3e46','r_hellcat':'hellcat','r_pagani_zonda':'zonda','r_lexus_lfa':'lfa','r_subaru_sti':'sti','r_twin_turbo_i6':'m4',**{'i_'+q:q for q in('a7','model3','taycan','eqe','g70','cayman','s90','db11','huracan','evo','rx7','nsx','celica')}}
 def load(k):
     j=json.load(open(D+k+'/i.json'));o=[]
     for e in j['list']:
@@ -164,6 +186,10 @@ def sheet(P,target,cos=.72):
 def make(k):
     S=CARS[k];O=[o for o in load(k) if o['i'] not in S.get('drop',[])];a=np.radians(S['yaw']);M=np.array([[np.cos(a),0,np.sin(a)],[0,1,0],[-np.sin(a),0,np.cos(a)]])
     for o in O:
+        if o['i'] in S.get('flip',[]):o['t']=o['t'][:,::-1].copy()
+        if S.get('vol') and re.search(S['vol'],o['m']):
+            q=(o['v']-o['v'].mean(0))[o['t']]
+            if np.einsum('ij,ij->',q[:,0],np.cross(q[:,1],q[:,2]))<0:o['t']=o['t'][:,::-1].copy()
         if S.get('zup'):o['v']=(o['v'][:,[0,2,1]]*np.array([1,1,-1],np.float32))
         o['v']=o['v']@M.T
         if S.get('sink') and re.search(S['sink'][0],o['m']):  # an inner shell that touches the painted one
@@ -191,7 +217,7 @@ def make(k):
         if r=='-':continue
         cen=o['v'][o['t']].mean(1);pth='heel' in o['path'].split('/')[-2] if '/' in o['path'] else False
         box=(np.abs(cen[:,0])<ph[0]+.24)&(cen[:,1]<ph[1]+.3)&(cen[:,2]<ph[2]+.16)&(cen[:,2]>pl[2]-.2);wm=np.zeros(len(cen),int)
-        if r in('wheel','lamp') or pth or ((S.get('cyl') or S.get('big')) and r in(('chr',) if S.get('big') else ('det','chr','int'))):
+        if r in('wheel','lamp') or pth or S.get('pw') and r=='paint' or ((S.get('cyl') or S.get('big')) and r in(('chr',) if S.get('big') else ('det','chr','int'))):
             for i,z in enumerate((zf,zr)+((z3,) if S.get('ax3') is not None else ())):
                 d=np.hypot(cen[:,1]-wr,cen[:,2]-z)<wr*(1.06 if r=='wheel' or pth else 1.0)
                 for s in(1,-1):wm[d&(cen[:,0]*s>xi-(.12 if r=='wheel' or pth else .02))&(cen[:,0]*s<xo+.06)]=(i*2+1)*s

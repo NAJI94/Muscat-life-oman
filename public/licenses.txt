@@ -337,3 +337,45 @@ Exhaust pipe responses (1.37.0), MIT licence, trimmed and resampled  [snd/pipes.
 "engine-sim" sound library, Copyright 2022 AngeTheGreat (Ange Yaghi)
   https://github.com/ange-yaghi/engine-sim
   Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED.
+
+Vehicles (1.43.0), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), adapted
+"2005 Jaguar XJ6 TDVi (X350)" by Fishboe  [cars/xj350.bin]
+  https://sketchfab.com/3d-models/2005-jaguar-xj6-tdvi-x350-030d2d750085459aa169e6a187d4c37a
+"Honda Odessey" by MattDoesBlender  [cars/odyssey.bin]
+  https://sketchfab.com/3d-models/honda-odessey-175ce6fbbb11469ab068965ce4854554
+"2014 Toyota Corolla E180 EU (with interior)" by Armored Wave  [cars/cor14.bin]
+  https://sketchfab.com/3d-models/2014-toyota-corolla-e180-eu-with-interior-36f95efb0585464cae43a25a3b3392e8
+"Lada 2107" by Aslan  [cars/lada07.bin]
+  https://sketchfab.com/3d-models/lada-2107-55bd23c141284e758e4eacc01df14037
+"2023 Toyota Corolla Hybrid" by tonielpro520  [cars/corhyb.bin]
+  https://sketchfab.com/3d-models/2023-toyota-corolla-hybrid-cd2f6b34664442ad906a40bd00136881
+"2005-2007 FIAT DOBLO MK1 (UK-I4GAS)" by M GARAGE LTD.  [cars/doblo.bin]
+  https://sketchfab.com/3d-models/2005-2007-fiat-doblo-mk1-uk-i4gas-5405e055f9b64b2b9c5438bbbec8e430
+"Jaguar F-type" by Munawar-Khan  [cars/ftype.bin]
+  https://sketchfab.com/3d-models/jaguar-f-type-548f9180774c4bc6852adbfd409f0796
+"BMW E36 M3" by Martin Trafas  [cars/e36.bin]
+  https://sketchfab.com/3d-models/bmw-e36-m3-762b90efd3dc413cb61c3e3c8097b8ac
+"2025 Honda CR-V 1.5 VTEC Turbo CVT" by Palma123 JAAT  [cars/crv25.bin]
+  https://sketchfab.com/3d-models/2025-honda-cr-v-15-vtec-turbo-cvt-91c6673859444597bf006a0ef8570005
+"Skoda Octavia" by barking_dogo  [cars/octa1.bin]
+  https://sketchfab.com/3d-models/skoda-octavia-af57731baf6647f2a58364c1b3dbccba
+"1985 Chevrolet Camaro IROC-Z" by Tony  [cars/iroc.bin]
+  https://sketchfab.com/3d-models/1985-chevrolet-camaro-iroc-z-c6d20cc339f64cbfbde07f66f36ca8d0
+"Mazda Titan 92 Lowpoly" by kekis69  [cars/titan.bin]
+  https://sketchfab.com/3d-models/mazda-titan-92-lowpoly-d1496fb911e749f89f07ec1e9e7e2445
+"1965 Ford Mustang Convertible" by Kristian LaGrange  [cars/must65.bin]
+  https://sketchfab.com/3d-models/1965-ford-mustang-convertible-05f2a294087541ab82f681136d134344
+"Compact Pickup '78 - Low poly model" by Daniel Zhabotinsky  [cars/pick78.bin]
+  https://sketchfab.com/3d-models/compact-pickup-78-low-poly-model-30700a84311c4bea9ef722f0773ce92a
+"Old Taxicab - Low poly model" by Daniel Zhabotinsky  [cars/taxi58.bin]
+  https://sketchfab.com/3d-models/old-taxicab-low-poly-model-9e8f92a215784f3d8aaaaeab1bef54c4
+"Just a truck" by Shonan  [cars/zuk.bin]
+  https://sketchfab.com/3d-models/just-a-truck-56f462ac530840999e3f17a0163fbcac
+"2023 BYD Seagull" by Nazh Design ✔  [cars/seagull.bin]
+  https://sketchfab.com/3d-models/2023-byd-seagull-33660cc157df4e2485ae37e8235041b7
+"2023 Toyota RAV4 GR-S" by Nazh Design ✔  [cars/rav4.bin]
+  https://sketchfab.com/3d-models/2023-toyota-rav4-gr-s-5d2b87c956a74a1cb9cd53f434e5f1ce
+"2015 Honda CR-V" by ImperialBlue  [cars/crv17.bin]
+  https://sketchfab.com/3d-models/2015-honda-cr-v-8d478eeb3681481596a32126c3ac6906
+"Toyota Corolla Levin AE92 GT APEX Kouki" by Nix_Dektara  [cars/ae92.bin]
+  https://sketchfab.com/3d-models/toyota-corolla-levin-ae92-gt-apex-kouki-66dcbaf822ae47468655a604a83af703
