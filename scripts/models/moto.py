@@ -66,6 +66,40 @@ def fatboy(o,c,n,df,dr,add):
     elif m=='M_Structure':
         cc=o['c'][o['t']].mean(1);tank=(z>-.02)&(z<.62)&(y>.6)&(y<.93)&(ax<.2)&(cc.max(1)<60);fe=((df>.318)&(df<.43)&(z>.5)&(y>.2)&(ax<.115)|(np.abs(dr-.38)<.07)&(z<-.8))&(cc.max(1)<95);l=(z>.72)&(y>.86)&(y<1.1)&(ax<.11)&(n[:,2]>.75);add('front',l,'#ffffff');p=(tank|fe)&~l;add('paint',p);br=cc.max(1)>105;add('chr',br&~p&~l);add('det',~br&~p&~l)
     else:add('det',A)
+
+# bikes whose parts have clear material names: tyre centres are measured, everything near them that turns goes to the wheels
+SPIN=dict(
+ cb750=dict(yaw=0,L=2.14,tyre='^tire',wheel='tire|brakedisc|^material$|tex_chrome',paint='boby|hondaside$|^front_wing$',front='headlights',rear='brakelight',chr='chrome|mirrors|aluminium|front_wing_d',skip='hondaside|hondabac|lines|hondaseat',rim=.075),
+ hd72=dict(yaw=0,L=2.35,tyre='^tire',wheel='tire|brakedisc|^chrome|black_chrome',paint='body_color|wingblack',front='^headlight',rear='brakelight|reflectors',chr='chrome|Mirror|aluminium',skip='spdglass',rim=.08),
+ pcx=dict(yaw=-90,L=1.92,tyre='borracha.001',wheel='borracha.001|disco|aluminio|preto_metalico$|^Metal$|preto_fosco',paint='^Body',front='FarolPCX|^Material$',rear='LanternaPCX|parte_escura',glass='bolha',chr='aluminio|^Metal$|motor.003',skip='Placa|logo|PCX_AZUL|Chrome|tranparente|Material.005|^lanterna|Material.009',rim=.085),
+ crf=dict(yaw=0,L=2.18,tyre='^TIRE',wheel='TIRE|RIMS|brakes|METAL',paint='FENDERS|SHROUDS|Honda_Red|FORKGUARD',front='NUMBERPLATES',rear='zz',chr='METAL|FORK_LOW|EXHAUST',skip='zz',rim=.06),
+ cb500=dict(yaw=-90,L=2.1,tyre='rezina',wheel='rezina|Black_disk|TormozDisk|Krepezh',paint='Benzobak',front='Prozrach|FonarR',rear='zz',chr='Glysh|Dvigatel_ser|Tormoz_kr|phong',skip='zz',rim=.09),
+ zx6=dict(yaw=0,L=2.03,tyre='zz',wheel='Mesh',paint='zz',front='zz',rear='zz',chr='zz',skip='zz',rim=.1,hue=('Panels|Decal',1),ax=((.70,.30),(-.70,.315))))
+def spin(k):
+    import re
+    S=SPIN[k];O=load(k);a=np.radians(S['yaw']);M=np.array([[np.cos(a),0,np.sin(a)],[0,1,0],[-np.sin(a),0,np.cos(a)]]);m=lambda r,o:re.search(r,o['m'])
+    use=[o for o in O if not m(S['skip'],o)];V=np.concatenate([o['v'][np.unique(o['t'])]@M.T for o in use]);lo,hi=V.min(0),V.max(0);sc=S['L']/(hi[2]-lo[2])
+    T=[o['v'][np.unique(o['t'])]@M.T for o in use if m(S['tyre'],o)];T=np.concatenate(T) if T else V;mz=(T[:,2].min()+T[:,2].max())/2;g=T[:,1].min();mx=(np.percentile(T[:,0],1)+np.percentile(T[:,0],99))/2
+    if S.get('ax'):ax=S['ax']
+    else:
+        ax=[]
+        for s in(1,-1):q=T[(T[:,2]-mz)*s>0];q=q[(q[:,1]-g)*sc<.8];r=(q[:,1].max()-g)/2;zc=(q[:,2].max()-r) if s>0 else (q[:,2].min()+r);ax.append((round(float((zc-mz)*sc),3),round(float(r*sc),3)))
+    for o in use:o['v']=((o['v']-np.array([mx,g,mz])@M)*sc).astype(np.float32)
+    def split(o,c,n,df,dr,add):
+        x=np.abs(c[:,0]);A=np.ones(len(c),bool);w=np.zeros(len(c),bool)
+        if m(S['wheel'],o):
+            for role,d,q in(('wheel',df,ax[0]),('wheelr',dr,ax[1])):t=(d<q[1]*1.02)&(x<S['rim'])&~w;add(role,t,'#17181a' if m(S['tyre'],o) else None);w|=t
+        A&=~w
+        if S.get('hue') and m(S['hue'][0],o):f=o['c'][o['t']].mean(1)[...];q=A&(f[:,S['hue'][1]]>90)&(f[:,S['hue'][1]]>1.5*f[:,0]);add('paint',q);A&=~q
+        for role,cl in(('paint',None),('front','#ffffff'),('rear','#d8201a'),('glass',None),('chr',None)):
+            if role in S and m(S[role],o):return add(role,A,cl)
+        add('det',A)
+    import conv;keep=conv.load;globals()['load']=lambda _:use
+    build(k,k,S['yaw'],ax[0],ax[1],split,[.55,-ax[0][0]-.2]);globals()['load']=keep
 if __name__=='__main__':
+    import sys
+    if len(sys.argv)>1:
+        for q in sys.argv[1:]:spin(q)
+        sys.exit()
     build('panigale','r_panigale_v4',-90,(.765,.285),(-.72,.33),panigale,[.72,-.99])
     build('fatboy','r_vtwin_cruiser',90,(.89,.306),(-.79,.311),fatboy,[.44,-1.13])

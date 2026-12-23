@@ -124,6 +124,48 @@ Reviewed for 1.16.0 and not used: models under non-commercial licences, and mode
 | Mercedes-Benz Maybach 2022 | Mpgs Studios | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/mercedes-benz-maybach-2022-979f37a878f04b2a8d888b62ea6027e9 |
 | Rolls Royce Ghost | Jagguz_wrld | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/rolls-royce-ghost-a45a10b1225644739475f8dd541f8875 |
 | 2022 Rolls-Royce Phantom Extended Series II | ig.ghazigfx | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/2022-rolls-royce-phantom-extended-series-ii-1923bdcbc32f442e97dd49201aa2c928 |
+| Hyundai Accent (TaGAZ) 2004 | panderlaike_design | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/hyundai-accent-tagaz-2004-b00b5faebc314e54aef423e46230e963 |
+| European Delivery Van | Evan Hiltz | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/european-delivery-van-0b2f1ad95a79419f9a092420024d329c |
+| Honda s800 | Alexios Apokaukos | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/honda-s800-fa6c6113f1e34d9baaff80b5b586a25d |
+| Mazda Miata MX-5 NA | Lexyc16 | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/mazda-miata-mx-5-na-d51fcd44b74f4daf8012c41e0400c041 |
+| Mercedes Benz E-Class W211 | BadKarma™ | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/mercedes-benz-e-class-w211-f9cb5a20c3204d5f8597add9f8ac1758 |
+| Honda Integra (DB8) Type-R | Myedsu | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/honda-integra-db8-type-r-06f0eba84e9745e9aec41a985ccac915 |
+| Mazda RX-7 FC | Lexyc16 | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/mazda-rx-7-fc-8ac0df459f514950ab83ac37109a06ab |
+| 2022 Suzuki Swift | tonielpro520 | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/2022-suzuki-swift-ee9bcbc912e6455cbe10a63ff89edd0a |
+| Mazda RX8 | yoshipicture | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/mazda-rx8-6c4dec575a814b1a87f484527b0ec1f1 |
+| NISSAN_VAN | sherif shawky | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/nissan-van-bfddc35e8b40441cbaa291ef0b120935 |
+| Chevrolet Malibu Premier 2022 | Type_S | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/chevrolet-malibu-premier-2022-55aa80115ee04aa79c802f3baf454326 |
+| Nissan Navara 2021 Calibre E | Asadawut.Kaewma | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/nissan-navara-2021-calibre-e-2a877fdf866b4dbb8b0aa4dd9ef2319d |
+| 1999 Nissan Silvia S15 | GT500Kicks! | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/1999-nissan-silvia-s15-69c9228e8eed43cd8fdb24c3341b47bf |
+| Willy Jeep | Ranger_08 | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/willy-jeep-b635f6d5a7a045cf9bae3cc71952cd23 |
+| audi a4 L40 tfsi | ItsDiyor | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/audi-a4-l40-tfsi-2643e170ef3749e0ad25d6b72287f4fa |
+| 2025 Chevrolet Traverse LT | twr422 | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/2025-chevrolet-traverse-lt-da39e686a2994a6ab6b914c87e12271a |
+| Chevrolet Camaro SS 2009 | andikapratamaw | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/chevrolet-camaro-ss-2009-e0dc72a58f01413b8b9ba67e2bd09344 |
+| Ford Mustang 2015 EDITION | WarEntertainment™ | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/ford-mustang-2015-edition-4b1a593df06042e29dce6049b466f932 |
+| Mercedes-Benz AMG CLS | RADEONGAMER | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/mercedes-benz-amg-cls-4ef108f906e84bcaa3e66bed9b4cef9f |
+| Nissan Z Proto | Lexyc16 | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/nissan-z-proto-db9a5f7ae9d84a0fb01cac96afe3e69c |
+| Chevrolet Corvette (C7) | Martin Trafas | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/chevrolet-corvette-c7-2b509d1bce104224b147c81757f6f43a |
+| 2020 BMW X5 M Competition | David_Holiday | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/2020-bmw-x5-m-competition-9b211d525797457e988c903f67d0b753 |
+| BMW M5 CS | thelightning | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/bmw-m5-cs-f28407cda1044fd28d82855be8af3e75 |
+| FREE 1938 Vairogs V8 Woody Wagon (Ford Based) | Libau Media | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/free-1938-vairogs-v8-woody-wagon-ford-based-6922a82fe9724af99c4293c513624ff6 |
+| Mercedes-Benz BRABUS G900 | DAS AUTO | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/mercedes-benz-brabus-g900-aad90805a0a84381bbee50f569e45d50 |
+| 1989 Lamborghini Countach | SINNIK | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/1989-lamborghini-countach-525b7214f99247758f6532e4e8f79605 |
+| Mercedes-Benz 300 SL Gullwing | Lexyc16 | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/mercedes-benz-300-sl-gullwing-505241c829c540a4921533000736904e |
+| Ferrari Testarossa | Flamestroke | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/ferrari-testarossa-f7b89f61ad934fa68f29e834bf355e44 |
+| Ferrari 288 GTO | Randomness | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/ferrari-288-gto-e83da098149746b5a3ba6f1661645b09 |
+| Ford GT | Sohan3D | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/ford-gt-63f820a4927d45ecb29795b8cde09c6f |
+| Lamborghini Aventador | BlackCube | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/lamborghini-aventador-2263b49846d840618046538012720c59 |
+| Free Lamborghini Revuelto | ALIEEEN | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/free-lamborghini-revuelto-cf52245eb68f48daa909c7ad2a8deaa3 |
+| Free Bugatti Chiron | ALIEEEN | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/free-bugatti-chiron-374890e62c5a44e9a739ca638b6e0a18 |
+| Dump Truck | ElectroNick | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/dump-truck-781c616da8f44982a59cb3fc3fa67f98 |
+| GARBAGE TRUCK | liebherr996litronic | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/garbage-truck-9aee01b569f043b290cd7dc1abf38b71 |
+| Indonesia_ecolin_bus | Jean-llace cars™ | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/indonesia-ecolin-bus-6f97f2a3d69446858debe7b234d2fc35 |
+| firetruck | Niclas | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/firetruck-cb0c3a0c2dcb4b68a8de4ffb3265157d |
+| Honda CB 750 F Super Sport 1970 | Alex.Ka. | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/honda-cb-750-f-super-sport-1970-f121301624174b179ca4d50158797b03 |
+| Harley-Davidson Seventy-Two HD FXT 2015 | Alex.Ka. | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/harley-davidson-seventy-two-hd-fxt-2015-15e67a3076494bb99ba7504c9913ceb5 |
+| Honda PCX | DevanirGrau | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/honda-pcx-cb4b2c153e204b88bd3848af1157eb47 |
+| Honda CB500f Scrambler (Custom) | DenisM | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/honda-cb500f-scrambler-custom-a50d882468854f05bd559fe878914d54 |
+| Kawasaki ninja ZX-6R | valvetin | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/kawasaki-ninja-zx-6r-4af2b6840b8045a5af5e8df8a85f04fa |
 | Bmw M4 F82 | 3D Cars Studio | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/bmw-m4-f82-5d392c37794441d19c65fb1a5acbb19e |
 
 ## Motorcycles (1.19.0)

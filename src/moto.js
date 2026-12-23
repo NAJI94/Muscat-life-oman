@@ -4,7 +4,7 @@ import {clamp,damp,angDiff} from './util.js';
 import {makePerson,SKIN} from './people.js';
 import {hatOff} from './folk.js';
 // where the rider sits and how arms and legs reach the bars and the pegs (solved by scripts/models/moto_pose.py)
-export const SIT={panigale:{hip:0.98,z:-0.25,h:0.52,s:0.42,a:[-1.285,-0.409,0.348,-0.357],l:[-1.311,0.083,0.359,1.79],f:-0.999},fatboy:{hip:0.88,z:-0.3,h:0.02,s:0.1,a:[-0.989,0.102,0.372,-0.2],l:[-1.563,0.262,0.422,1.207],f:0.336}};
+export const SIT={panigale:{hip:0.98,z:-0.25,h:0.52,s:0.42,a:[-1.285,-0.409,0.348,-0.357],l:[-1.311,0.083,0.359,1.79],f:-0.999},fatboy:{hip:0.88,z:-0.3,h:0.02,s:0.1,a:[-0.989,0.102,0.372,-0.2],l:[-1.563,0.262,0.422,1.207],f:0.336},cb750:{hip:0.99,z:-0.35,h:0.12,s:0.16,a:[-0.637,0.103,0.375,-0.632],l:[-1.241,-0.003,0.31,1.428],f:-0.307},hd72:{hip:0.9,z:-0.38,h:0.0,s:0.1,a:[-0.876,-0.047,0.409,-0.492],l:[-1.319,0.284,0.317,0.744],f:0.575},pcx:{hip:0.89,z:-0.28,h:0.02,s:0.08,a:[-0.904,0.109,0.233,-0.124],l:[-1.414,0.088,0.202,1.265],f:0.129},cb500:{hip:1.02,z:-0.3,h:0.34,s:0.3,a:[-1.185,0.168,0.407,-0.068],l:[-1.237,-0.016,0.339,1.559],f:-0.661},zx6:{hip:0.97,z:-0.28,h:0.5,s:0.42,a:[-1.651,0.239,0.175,-0.001],l:[-1.311,0.031,0.371,1.857],f:-1.046}};
 // one bike, drawn on its own; answers the same calls as a tuned car
 export function createMoto({TYPES,MODELS,M}){return id=>{const t=TYPES[id],{h,G}=MODELS.get(id),g=new THREE.Group,body=new THREE.Group,I=new THREE.Matrix4,S=[];g.add(body);
   const pm=new THREE.MeshPhysicalMaterial().copy(M.paint);pm.vertexColors=false;pm.side=THREE.DoubleSide;pm.shadowSide=THREE.FrontSide;const gl=new THREE.MeshStandardMaterial({color:'#8d9599',roughness:.05,metalness:.2,transparent:true,opacity:.35,depthWrite:false,side:THREE.DoubleSide}),lm=()=>new THREE.MeshBasicMaterial({vertexColors:true,toneMapped:false,side:THREE.DoubleSide}),fm=lm(),rm=lm(),mats={paint:pm,det:M.det,chr:M.chr,glass:gl,front:fm,rear:rm};
@@ -13,7 +13,7 @@ export function createMoto({TYPES,MODELS,M}){return id=>{const t=TYPES[id],{h,G}
   return{g,type:id,drop:0,set(l,c){pm.color.set(l?.c||c||'#c8202f').multiplyScalar(.8)},lamps(F,R){fm.color.copy(F);rm.color.copy(R)},dents(){},dirt(D,c,k){if(k)pm.color.set(this.col||c).lerp(D,k*.5).multiplyScalar(.8)},far(v){S[0].visible=!v;S[1].visible=v},
     place(B,_,spin,steer){g.matrixAutoUpdate=false;g.matrix.copy(B);g.matrixWorldNeedsUpdate=true;for(const o of wheels)o.rotation.set(spin/o.userData.r,o.userData.f?-clamp(steer,-.35,.35)*.6:0,0)},
     dispose(){g.parent?.remove(g);for(const m of[pm,gl,fm,rm])m.dispose()}}}}
-const LIE={panigale:.82,fatboy:.56};
+const LIE={panigale:.82,fatboy:.56,cb750:.64,hd72:.56,pcx:.6,cb500:.62,zx6:.82};
 // how far it lies over: the angle that balances speed and bend, or the stand when nobody rides
 export function leanOf(c,time,ridden){const s=c.s,dt=clamp(time-(c.lt??time),0,.1),yr=dt>0?angDiff(s.h,c.lh??s.h)/dt:c.yr||0;c.lt=time;c.lh=s.h;c.yr=damp(c.yr||0,clamp(yr,-3,3),9,dt);const want=ridden?-clamp(Math.atan(s.fwd*c.yr/9.8),-LIE[c.t.id],LIE[c.t.id]):.14;c.lean=c.lean===undefined?want:damp(c.lean,want,ridden?7:5,dt);return c.lean}
 function helmet(col){const g=new THREE.Group,sh=new THREE.MeshPhysicalMaterial({color:col,roughness:.25,metalness:.1,clearcoat:1,clearcoatRoughness:.08,side:THREE.DoubleSide}),vz=new THREE.MeshPhysicalMaterial({color:'#0b0d10',roughness:.05,metalness:.6,clearcoat:1}),bk=new THREE.MeshStandardMaterial({color:'#141517',roughness:.7});

@@ -1,3 +1,9 @@
+# 1.29.0 notes
+- Fourth batch: 36 licensed cars and lorries and five motorcycles. The fire engine and the tipper now use licensed models; their own-design entries left `TYPES` (the shapes stay in `src/truck.js`).
+- `zr2` on a type gives a third axle; `rw[k].per` counts wheels per vehicle. `barY` sets the height of the light bar.
+- `scripts/models/moto.py <name>` converts bikes listed in `SPIN`; rider poses come from `moto_pose.py`.
+- Models that any copy on the net marks as non-commercial were left out.
+
 # 1.28.0 notes
 - Thirteen more licensed vehicles (third batch in `src/cars.js`), 64 car models and two motorcycles in all. New class `t` for lorries with its own tab in the showroom.
 - `scripts/models/cars.py` learned: `gd`/`gx` drop clear covers over lamps, `wh` gives wheel positions when a model has no separate tyres, `hub` turns a steel rim, `big` stores vehicles taller than 3.2 m (scale `s` in the file header).
