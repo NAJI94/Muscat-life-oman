@@ -1,3 +1,7 @@
+# 1.44.0 notes
+- Beard shells (`furMat`) are blended, inner to outer, instead of cut out; far away each shell becomes a soft layer. `beardAt` and the painted beard in `head` share the neck line and the slope of the moustache: change both.
+- `skiff`, `trap` (gargoor) and `net` in `src/sights.js`; `k.rock` in the world kit.
+
 # 1.43.0 notes
 - 20 vehicles (seventh batch). `cars.py` learned `flip`, `vol` and `pw`; `skins.py … 7` makes the pictures of this batch (`hued` finds the paint by its hue).
 
