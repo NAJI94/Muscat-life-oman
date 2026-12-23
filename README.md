@@ -1,3 +1,7 @@
+# 1.38.0 notes
+- `src/ai.js`: routes are smooth curves through their points (`bend`, Hermite in `at`) and carry a comfortable speed for each bend; `idm` sets the acceleration from the road and the car ahead; `nature` gives each driver his own habits; `along` measures obstacles along the road.
+- Lane changes are a damped swing (`po`, `pv`); the body rides on springs; `c.sig` (-1 left, 1 right, 2 both) lights the indicators in `vehicles.js`.
+
 # 1.37.0 notes
 - `src/exhaust.js` works out engine loops: firing pulses, header reflections, then recorded pipe responses (`pipes.bin`, from engine-sim, MIT; built by `scripts/sound/pipes.py`). `exhaust.worker.js` runs it off the main thread.
 - `src/engines.js`: two loops a voice (low and high revs), limiter, pops on the overrun, valve, blow-off. Look keys: `xs`, `hh`, `pp`, `lc`.
