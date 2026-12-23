@@ -1,3 +1,9 @@
+# 1.26.0 notes
+- `src/motion.js` moves the realistic people. `motion.bin` holds 81 motion-capture clips (Microsoft Rocketbox, MIT) read by `scripts/models/mocap.py` and packed by `mobake.py`. Walking and running blend by speed, changes of clip melt into each other, and `legacy` in `src/people.js` still handles climbing, riding and dancing.
+- The rig grew from 13 to 24 bones: chest, head, hands, jaw, eyes, lids, mouth corners, brows and the hem of a robe (bone 21, a spring).
+- `pose='fall'` runs a small ragdoll; the body follows it and then stands up.
+- `folk.js` read vertex normals two bytes off when a model had an odd number of points; they are now read from the end of the file.
+
 # 1.25.0 notes
 - Eight more people in `src/assets/folk` (`folk.py more`): heads talal, yusuf, hamdan, khalfan, amin, zain, and the girl (`girl` body, `h_reem`). `own` in a look keeps the face's own beard; `own` in a head file means child-sized already.
 

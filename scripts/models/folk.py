@@ -4,7 +4,7 @@ from PIL import Image,ImageDraw,ImageFilter
 from see import ld,T
 from comp import comps
 import soft
-rng=np.random.default_rng(7)
+rng=np.random.default_rng(7);ARM=[3,4,5,6,14,15];X2='/home/claude/dl/pp/x2/'
 sm=lambda a,b,v:(lambda t:t*t*(3-2*t))(np.clip((v-a)/(b-a),0,1))
 def tex(m,s=1024,k='color'):return np.array(Image.open(T+m+'_'+k+'.png').convert('RGB').resize((s,s),Image.LANCZOS)).astype(np.float32)/255
 class Part:
@@ -22,7 +22,7 @@ from scipy.spatial import cKDTree
 def nrm(a,seam=None):
     n=soft.normals(a.p,a.t)
     if seam is not None:
-        i=np.where(seam(a.p)&(a.w([3,4,5,6])<.3))[0];T=cKDTree(a.p[i]);q=T.query_ball_point(a.p[i],.05);m=n.copy()
+        i=np.where(seam(a.p)&(a.w(ARM)<.3))[0];T=cKDTree(a.p[i]);q=T.query_ball_point(a.p[i],.05);m=n.copy()
         for j,k in zip(i,q):
             k=i[k];k=k[(n[k]*n[j]).sum(1)>.2];v=n[k].sum(0);m[j]=v/max(np.linalg.norm(v),1e-6)
         n=m
@@ -58,7 +58,21 @@ def skinOf(a,img,hand):
         if e is None:e=np.median(a.p[a.p[:,2]>np.percentile(a.p[:,2],97)][:,1])+.02
         m=mk&(x<.05)&(x>.02)&(np.abs(y-(e-.035))<.012)&(z>.03)
     c=img[...,:3][m];c=c[(c.max(1)-c.min(1))>.06];return np.median(c,0).round(3).tolist() if len(c)>20 else [.6,.45,.35]
+def heads():
+    d={k:v[0] for k,v in HEAD.items()};d.update(FF);d.update(mazin='Male_Child_01',bader='Male_Child_02',reem='Female_Child_02');return d
+def top4(si,sw):
+    i=np.argsort(-sw,1)[:,:4];w=np.take_along_axis(sw,i,1);return np.take_along_axis(si,i,1),w/np.maximum(w.sum(1,keepdims=True),1e-6)
+# the face bones move only the face; the skirt of a robe hangs partly on its own bone, so it swings and lags behind the legs
+def rig(name,a,extra):
+    si,sw=a.si.astype(int).copy(),a.sw.astype(float).copy()
+    if name[:2]!='h_':si[np.isin(si,[16,17,18,19,22,23])]=13
+    if name in('dish','dress','abaya'):
+        y=a.p[:,1];foot=(sw*np.isin(si,[11,12])).sum(1);arm=(sw*np.isin(si,ARM)).sum(1);h=(1-sm(.42,.86,y))*(.2 if name=='dish' else .42)*(foot<.45)*(arm<.2)
+        si=np.c_[si,np.full(len(si),21)];sw=np.c_[sw*(1-h)[:,None],h];si,sw=top4(si,sw)
+    a.si,a.sw=si,sw
+    return {**extra,'Jh':np.load(X2+heads()[name[2:]]+'.npz')['J'].round(4).tolist()} if name[:2]=='h_' else extra
 def save(name,a,img,nor=None,q=84,extra={}):
+    extra=rig(name,a,extra)
     if 'J' in extra or name[:2]=='h_':extra={**extra,'sk':skinOf(a,img,'J' in extra)};print(extra['sk'],end=' ')
 
     S=float(np.abs(a.p).max())*1.0001;n=len(a.p);h=dict(n=n,t=int(a.t.size),s=S,**extra);assert n<65536
@@ -68,14 +82,14 @@ def save(name,a,img,nor=None,q=84,extra={}):
     open(OUT+name+'.bin','wb').write(b);Image.fromarray(png(img)).save(OUT+name+'.webp',quality=q,method=6,alpha_quality=80,exact=True)
     if nor is not None:Image.fromarray(png(nor)).save(OUT+name+'_n.webp',quality=78,method=6)
     print(name,n,a.t.size//3,os.path.getsize(OUT+name+'.bin')>>10,os.path.getsize(OUT+name+'.webp')>>10,'KB',flush=True)
-J=np.load('/home/claude/dl/pp/x/Male_Adult_15.npz')['J'];JF=np.load('/home/claude/dl/pp/x/Female_Adult_10.npz')['J']
+J=np.load('/home/claude/dl/pp/x2/Male_Adult_15.npz')['J'];JF=np.load('/home/claude/dl/pp/x2/Female_Adult_10.npz')['J']
 def rowkeep(a,m):return a.keep(m[a.t].all(1))
 # ---- dishdasha: chest and sleeves of one robe, the long skirt of another
 def dish():
-    A,ma=P('Male_Adult_15','body');B,mb=P('Male_Adult_21','body');arm=A.w([3,4,5,6])>.4;foot=(A.p[:,1]<.13)
-    up=A.keep(((A.p[:,1]>.93)|arm)[A.t].all(1));ft=A.keep((foot&~arm)[A.t].all(1));lo=B.keep(((B.p[:,1]<1.03)&(B.w([3,4,5,6])<.4)&(B.p[:,1]>.06)&(B.w([11,12])<.6))[B.t].all(1))
-    ring=up.p[(up.p[:,1]<1.06)&(up.w([3,4,5,6])<.3)];ang=np.arctan2(ring[:,0],ring[:,2]);rad=np.hypot(ring[:,0],ring[:,2]);bins=np.linspace(-np.pi,np.pi,49);ref=np.array([np.median(np.r_[rad[np.abs(np.angle(np.exp(1j*(ang-b))))<.17],np.nan][:-1]) if (np.abs(np.angle(np.exp(1j*(ang-b))))<.17).any() else np.nan for b in bins]);ok=~np.isnan(ref);ref=np.interp(bins,bins[ok],ref[ok])
-    a=np.arctan2(lo.p[:,0],lo.p[:,2]);r=np.hypot(lo.p[:,0],lo.p[:,2]);tg=np.interp(a,bins,ref)-.009*sm(.99,1.03,lo.p[:,1]);k=sm(.74,.92,lo.p[:,1]);nr=r*(1-k)+tg*k;ua=np.arctan2(up.p[:,0],up.p[:,2]);ur=np.hypot(up.p[:,0],up.p[:,2]);uk=(1-sm(.95,1.05,up.p[:,1]))*(up.w([3,4,5,6])<.3);un=ur*(1-uk)+(np.interp(ua,bins,ref)-.009*sm(.985,.95,up.p[:,1]))*uk;up.p[:,0]*=un/np.maximum(ur,1e-6);up.p[:,2]*=un/np.maximum(ur,1e-6);lo.p[:,0]*=nr/np.maximum(r,1e-6);lo.p[:,2]*=nr/np.maximum(r,1e-6)
+    A,ma=P('Male_Adult_15','body');B,mb=P('Male_Adult_21','body');arm=A.w(ARM)>.4;foot=(A.p[:,1]<.13)
+    up=A.keep(((A.p[:,1]>.93)|arm)[A.t].all(1));ft=A.keep((foot&~arm)[A.t].all(1));lo=B.keep(((B.p[:,1]<1.03)&(B.w(ARM)<.4)&(B.p[:,1]>.06)&(B.w([11,12])<.6))[B.t].all(1))
+    ring=up.p[(up.p[:,1]<1.06)&(up.w(ARM)<.3)];ang=np.arctan2(ring[:,0],ring[:,2]);rad=np.hypot(ring[:,0],ring[:,2]);bins=np.linspace(-np.pi,np.pi,49);ref=np.array([np.median(np.r_[rad[np.abs(np.angle(np.exp(1j*(ang-b))))<.17],np.nan][:-1]) if (np.abs(np.angle(np.exp(1j*(ang-b))))<.17).any() else np.nan for b in bins]);ok=~np.isnan(ref);ref=np.interp(bins,bins[ok],ref[ok])
+    a=np.arctan2(lo.p[:,0],lo.p[:,2]);r=np.hypot(lo.p[:,0],lo.p[:,2]);tg=np.interp(a,bins,ref)-.009*sm(.99,1.03,lo.p[:,1]);k=sm(.74,.92,lo.p[:,1]);nr=r*(1-k)+tg*k;ua=np.arctan2(up.p[:,0],up.p[:,2]);ur=np.hypot(up.p[:,0],up.p[:,2]);uk=(1-sm(.95,1.05,up.p[:,1]))*(up.w(ARM)<.3);un=ur*(1-uk)+(np.interp(ua,bins,ref)-.009*sm(.985,.95,up.p[:,1]))*uk;up.p[:,0]*=un/np.maximum(ur,1e-6);up.p[:,2]*=un/np.maximum(ur,1e-6);lo.p[:,0]*=nr/np.maximum(r,1e-6);lo.p[:,2]*=nr/np.maximum(r,1e-6)
     ia,ib=tex(ma),tex(mb);
     def cloth(im,a,ref):
         pm,mk=posmap(a,1024,1024);c=(1-sm(.13,.24,sat(im)))*sm(.18,.4,lum(im))*(pm[...,1]>.14)|0 if 0 else (1-sm(.13,.24,sat(im)))*sm(.18,.42,lum(im));c=c*mk*(pm[...,1]>(.12 if ref==0 else 0));L=lum(im);med=np.median(L[c>.9]);det=np.clip(L/med,0,1.25);g=np.clip(.86*det,0,1);fl=(np.exp(-((pm[...,1]-.95)/.07)**2)*(np.abs(pm[...,0])<.19))*mk;g=g*(1-fl)+.84*fl;out=im*(1-c[...,None])+g[...,None]*np.array([1,.995,.985],np.float32)*c[...,None];return pad(out,mk),grow(c,mk),pm,mk
@@ -86,7 +100,11 @@ def dish():
     N=np.zeros((1024,1536,3),np.float32)+[.5,.5,1];N[:,:1024]=tex(ma,k='normal');N[:512,1024:]=tex(mb,512,'normal')
     for q in(up,ft):q.uv[:,0]*=2/3
     lo.uv[:,0]=2/3+lo.uv[:,0]/3;lo.uv[:,1]=.5+lo.uv[:,1]*.5
-    b=join([up,ft,lo]);b.n=nrm(b,lambda p:(p[:,1]>.84)&(p[:,1]<1.02)&(np.abs(p[:,0])<.2));return b,W,cv2.resize(N,(768,512),interpolation=cv2.INTER_AREA)
+    # shins, so a foot that steps out from under the hem belongs to a leg
+    hand=join([up,ft]);m=(hand.w([14,15])>.95)&(hand.p[:,1]<.84)&(hand.p[:,1]>.78);su=np.median(hand.uv[m&(hand.p[:,0]>0)],0);legs=[]
+    for k,b in((1,8),(-1,10)):
+        yy=np.array([.075,.12,.2,.3,.4,.48]);rr=np.array([.037,.036,.043,.053,.055,.05]);q=bind(sweep([(k*.092,y,-.012+.004*np.sin(y*6)) for y in yy],rr,12),b);q.uv=np.tile(su,(len(q.p),1))+np.c_[q.uv[:,0]-.5,q.uv[:,1]-.5]*.006;q.uv=q.uv.astype(np.float32);legs.append(q)
+    b=join([up,ft,lo,*legs]);b.n=nrm(b,lambda p:(p[:,1]>.84)&(p[:,1]<1.02)&(np.abs(p[:,0])<.2));return b,W,cv2.resize(N,(768,512),interpolation=cv2.INTER_AREA)
 
 # ---- heads: skull, ears and face; the caps are taken off. Alpha marks where a beard grows
 HEAD=dict(sami=('Police_Male_01',340),omar=('Male_Adult_17','cap'),nabil=('Business_Male_05',0),faris=('Business_Male_06',0),jaber=('Male_Adult_12',0),saif=('Male_Adult_15','kumma'),hadi=('Wood_Male_01','cap'),talal=('Male_Adult_07',0),yusuf=('Male_Adult_20',0),hamdan=('Gardener_Male_01',0),khalfan=('Medical_Male_01',0),amin=('Business_Male_02',0))
@@ -121,7 +139,7 @@ def kumma():
     lo=1.7+.022*np.cos(th)
     for j,(v,o) in enumerate(prof):
         y=lo*(1-min(v,1))+(1.813+.004*np.cos(th))*min(v,1)+max(0,v-1)*.12;b=ENV(th.astype(np.float32),np.clip(y,1.752-.03*(1-np.cos(th))/2,1.758).astype(np.float32)).ravel()*(1-.03*min(v,1));r=np.maximum(b+o,0);X[j]=np.c_[np.sin(th)*r,y,np.cos(th)*r+CZ];U[j]=(th+np.pi)/(2*np.pi)*3;V[j]=min(.86,min(v,1)*.76+max(0,-(o if v>1 else 0))*1.6)
-    a=grid(X,U,V);a.uv[:,0]/=3;return bind(a,2)
+    a=grid(X,U,V);a.uv[:,0]/=3;return bind(a,13)
 def massar(turn=1):
     W,H=73,30;th=np.linspace(-np.pi,np.pi,W);vv=np.linspace(0,1,H);X=np.zeros((H,W,3));U=np.zeros((H,W));V=np.zeros((H,W))
     for j,v in enumerate(vv):
@@ -134,7 +152,7 @@ def massar(turn=1):
         q=v*4.2+.55*np.sin(t+.35)*turn+.18*np.sin(2*t+1.1);fr=q%1;lift=.0085*np.minimum(1,fr*3.2)*(1-fr*.55)+.0022*np.sin(q*2*np.pi*3+t*2)
         q2=v*5.1-.9*np.sin(t-.5)*turn;cross=sm(.2,.9,np.cos(t-.25*turn))*sm(.05,.2,v)*(1-sm(.5,.7,v));fr2=q2%1;lift=lift*(1-cross)+cross*(.010*np.minimum(1,fr2*3)*(1-fr2*.5)+.002)
         r=np.maximum(b+bul+lift*sm(0,.06,v)*(1-sm(.85,1,v)),0);X[j]=np.c_[np.sin(t)*r,y,np.cos(t)*r+CZ];U[j]=(t+np.pi)/(2*np.pi);V[j]=v
-    return bind(grid(X,U,V),2)
+    return bind(grid(X,U,V),13)
 S=3
 def cv(w,h):return Image.new('RGB',(w*S,h*S),(255,0,0))
 def boteh(d,x,y,r,a,cols,flip=1):
@@ -194,7 +212,7 @@ def sweep(C,R,n=14,flat=1.,up=(0,0,1),cap=True,v0=0,v1=1):
     U,V=np.meshgrid(np.linspace(0,1,n+1),np.linspace(v0,v1,m));a=grid(X,U,V);a.t=a.t[:,::-1].copy();return a
 def place(a,u0,v0,u1,v1):a.uv=np.c_[u0+a.uv[:,0]*(u1-u0),v0+a.uv[:,1]*(v1-v0)].astype(np.float32);return a
 def khanjar(b):
-    ring=b.p[(np.abs(b.p[:,1]-1.0)<.035)&(b.w([3,4,5,6])<.3)];a=np.arctan2(ring[:,0],ring[:,2]);r=np.hypot(ring[:,0],ring[:,2]);n=49;th=np.linspace(-np.pi,np.pi,n);R=np.array([np.percentile(r[np.abs(np.angle(np.exp(1j*(a-t))))<.2],85) if (np.abs(np.angle(np.exp(1j*(a-t))))<.2).any() else .17 for t in th]);R=np.convolve(np.r_[R[-4:-1],R,R[1:4]],np.ones(5)/5,'same')[3:-3]
+    ring=b.p[(np.abs(b.p[:,1]-1.0)<.035)&(b.w(ARM)<.3)];a=np.arctan2(ring[:,0],ring[:,2]);r=np.hypot(ring[:,0],ring[:,2]);n=49;th=np.linspace(-np.pi,np.pi,n);R=np.array([np.percentile(r[np.abs(np.angle(np.exp(1j*(a-t))))<.2],85) if (np.abs(np.angle(np.exp(1j*(a-t))))<.2).any() else .17 for t in th]);R=np.convolve(np.r_[R[-4:-1],R,R[1:4]],np.ones(5)/5,'same')[3:-3]
     H=np.array([[.0,-.024],[.007,-.024],[.009,-.012],[.009,.012],[.007,.024],[0,.024]]);X=np.zeros((6,n,3))
     for j,(o,y) in enumerate(H):X[j]=np.c_[np.sin(th)*(R+o),1.0+y-.012*np.cos(th)*0+0*th,np.cos(th)*(R+o)]
     U,V=np.meshgrid(np.linspace(0,1,n),np.linspace(0,1,6));belt=place(grid(X,U*1,V),0,.0,1,.25);z=np.interp(0,th,R)+.022
@@ -230,10 +248,10 @@ def khanjarTex():
         for i in range(0,w*2,34):dot(i+(k%2)*17,y+14,6,G if k%2 else (236,234,230))
     a=np.array(im.resize((w,h),Image.LANCZOS)).astype(np.float32)/255;n=cv2.GaussianBlur(rng.random((h,w)).astype(np.float32),(0,0),1.2);return a*(.9+.35*(n-.5))[...,None]
 def stick():
-    x0=-.262;t=np.linspace(0,1,10);c=[(x0,.0,.03)]+[(x0,.0+.86*k,.03+.02*k) for k in t[1:]]+[(x0,.86+.035*np.sin(a),.05+.035-.035*np.cos(a)) for a in np.linspace(.5,3.0,8)];return bind(place(sweep(c,[.009]*10+[.0115]*7+[.009],9,up=(1,0,0)),0,0,1,1),6)
+    x0=-.262;t=np.linspace(0,1,10);c=[(x0,.0,.03)]+[(x0,.0+.86*k,.03+.02*k) for k in t[1:]]+[(x0,.86+.035*np.sin(a),.05+.035-.035*np.cos(a)) for a in np.linspace(.5,3.0,8)];return bind(place(sweep(c,[.009]*10+[.0115]*7+[.009],9,up=(1,0,0)),0,0,1,1),15)
 def tassel(b):
-    q=b.p[(b.p[:,2]>.0)&(b.w([3,4,5,6])<.3)&(np.abs(b.p[:,0])<.09)];T=cKDTree(q[:,:2]);z=lambda y:float((lambda d,k:np.average(q[k,2],weights=1/(d+.004)))(*T.query([.028,min(y,1.475)],4)))+.007
-    ys=np.array([1.487,1.47,1.44,1.40,1.37,1.362,1.355,1.345,1.32,1.29,1.285]);r=np.array([.0022,.0025,.0025,.0025,.003,.0062,.0065,.004,.0068,.0082,.001]);return bind(place(sweep([(.028+.004*np.sin(i),y,float(z(y))+rr*.6) for i,(y,rr) in enumerate(zip(ys,r))],r,8),0,0,1,1),1)
+    q=b.p[(b.p[:,2]>.0)&(b.w(ARM)<.3)&(np.abs(b.p[:,0])<.09)];T=cKDTree(q[:,:2]);z=lambda y:float((lambda d,k:np.average(q[k,2],weights=1/(d+.004)))(*T.query([.028,min(y,1.475)],4)))+.007
+    ys=np.array([1.487,1.47,1.44,1.40,1.37,1.362,1.355,1.345,1.32,1.29,1.285]);r=np.array([.0022,.0025,.0025,.0025,.003,.0062,.0065,.004,.0068,.0082,.001]);return bind(place(sweep([(.028+.004*np.sin(i),y,float(z(y))+rr*.6) for i,(y,rr) in enumerate(zip(ys,r))],r,8),0,0,1,1),20)
 
 # ---- working clothes and everyday clothes: the cloth that takes a colour is marked in alpha
 def outfit(n,kind):
@@ -283,9 +301,9 @@ def abaya():
     a,m=P('Female_Adult_10','body');o,c,pm=clothmap(tex(m),a,lambda im,p:((sat(im)<.09)&(lum(im)<.35)&(p[...,1]>.085)).astype(np.float32),.6);return a,enc(o,c,gold(pm[...,0],pm[...,1],pm[...,2],'abaya')),tex(m,512,'normal')
 def dress():
     a,m=P('Female_Adult_06','body');h,mh=P('Female_Adult_06','head');f,_,_=fhead('noor');T_=cKDTree(f.p[f.t].mean(1));sc=h.keep(T_.query(h.p[h.t].mean(1))[0]>1e-4);eye=comps(sc.p,sc.t);sc=sc.keep(~np.isin(eye,[u for u in np.unique(eye) if (eye==u).sum()<130]))
-    s,ms=P('Male_Adult_21','body');s.p=s.p*np.float32([.93,.956,.93]);F,mf=P('Female_Adult_10','body');fc=comps(F.p,F.t);ft=F.keep(np.isin(fc,[u for u in np.unique(fc) if (fc==u).sum()==170]));arm=a.w([3,4,5,6])>.4
-    up=a.keep(((a.p[:,1]>.80)|arm)[a.t].all(1));lo=s.keep(((s.p[:,1]<.99)&(s.w([3,4,5,6])<.35)&(s.p[:,1]>.05)&(s.w([11,12])<.6))[s.t].all(1))
-    ang=lambda p:np.arctan2(p[:,0],p[:,2]);ring=up.p[(up.p[:,1]<.92)&(up.w([3,4,5,6])<.3)];ra=np.hypot(ring[:,0],ring[:,2]);bins=np.linspace(-np.pi,np.pi,49);A=ang(ring);ref=np.array([np.percentile(ra[np.abs(np.angle(np.exp(1j*(A-b))))<.25],80) if (np.abs(np.angle(np.exp(1j*(A-b))))<.25).any() else np.nan for b in bins]);ok=~np.isnan(ref);ref=np.interp(bins,bins[ok],ref[ok])
+    s,ms=P('Male_Adult_21','body');s.p=s.p*np.float32([.93,.956,.93]);F,mf=P('Female_Adult_10','body');fc=comps(F.p,F.t);ft=F.keep(np.isin(fc,[u for u in np.unique(fc) if (fc==u).sum()==170]));arm=a.w(ARM)>.4
+    up=a.keep(((a.p[:,1]>.80)|arm)[a.t].all(1));lo=s.keep(((s.p[:,1]<.99)&(s.w(ARM)<.35)&(s.p[:,1]>.05)&(s.w([11,12])<.6))[s.t].all(1))
+    ang=lambda p:np.arctan2(p[:,0],p[:,2]);ring=up.p[(up.p[:,1]<.92)&(up.w(ARM)<.3)];ra=np.hypot(ring[:,0],ring[:,2]);bins=np.linspace(-np.pi,np.pi,49);A=ang(ring);ref=np.array([np.percentile(ra[np.abs(np.angle(np.exp(1j*(A-b))))<.25],80) if (np.abs(np.angle(np.exp(1j*(A-b))))<.25).any() else np.nan for b in bins]);ok=~np.isnan(ref);ref=np.interp(bins,bins[ok],ref[ok])
     aa=ang(lo.p);r=np.hypot(lo.p[:,0],lo.p[:,2]);k=sm(.5,.8,lo.p[:,1]);nr=r*(1-k)+(np.interp(aa,bins,ref)-.002-.012*sm(.86,.95,lo.p[:,1]))*k;nr=nr*(1+.10*sm(.6,.1,lo.p[:,1]));lo.p[:,0]*=nr/r;lo.p[:,2]*=nr/r
     o,c,pm=clothmap(tex(m),up,lambda im,p:((cv2.cvtColor(im,cv2.COLOR_RGB2HSV)[...,0]>40)&(p[...,1]>.1)).astype(np.float32),.66);A1=enc(o,c,gold(pm[...,0],pm[...,1],pm[...,2],'dress'))
     o,c,pl=clothmap(tex(ms),lo,lambda im,p:np.ones(im.shape[:2],np.float32),.66);A2=enc(o,c,gold(pl[...,0],pl[...,1],pl[...,2],'dress'))
@@ -303,7 +321,7 @@ def child_fit(h):
     A=head('sami')[0];ta=np.percentile(A.p[:,1],99.7);qa=A.p[(A.p[:,1]>ta-.09)&(A.p[:,1]<ta-.05)];wa=np.percentile(np.abs(qa[:,0]),97);sx=wx/wa*1.03;zc=(np.percentile(q[:,2],98)+np.percentile(q[:,2],2))/2;za=(np.percentile(qa[:,2],98)+np.percentile(qa[:,2],2))/2
     return [round(float(sx),4),round(float(top-ta*sx),4),round(float(zc-za*sx),4)]
 def girl():
-    b,mb=P('Female_Child_02','body');h,mh=P('Female_Child_02','head');JG=np.load('/home/claude/dl/pp/x/Female_Child_02.npz')['J']
+    b,mb=P('Female_Child_02','body');h,mh=P('Female_Child_02','head');JG=np.load('/home/claude/dl/pp/x2/Female_Child_02.npz')['J']
     def green(im,p):q=cv2.cvtColor(im,cv2.COLOR_RGB2HSV);return ((q[...,0]>70)&(q[...,0]<190)&(p[...,1]>.09)).astype(np.float32)
     def red(im,p):q=cv2.cvtColor(im,cv2.COLOR_RGB2HSV);return (((q[...,0]>320)|(q[...,0]<3))&(q[...,1]>.45)).astype(np.float32)
     k=.76;o,c,p=clothmap(tex(mb),b,green,.66);save('girl',b,enc(o,c,gold(p[...,0]/k,p[...,1]/k,p[...,2]/k,'dress')),tex(mb,512,'normal'),86,dict(b=.66,J=JG.round(4).tolist(),f=1))
@@ -330,7 +348,12 @@ def build():
     for k in('mazin','bader'):
         h,im,m=kid(k);save('h_'+k,h,im,tex(m,512,'normal'),84,dict(kid=1,hat=child_fit(h)))
 if __name__=='__main__':
-    if len(sys.argv)>1:more() if sys.argv[1]=='more' else build();sys.exit()
+    if len(sys.argv)>1 and sys.argv[1]=='robes':
+        b,W,N=dish();save('dish',b,W,N,86,dict(b=.86,J=J.round(4).tolist()));a,W,N=abaya();save('abaya',a,W,N,88,dict(b=.6,J=JF.round(4).tolist(),f=1));a,W,_=dress();save('dress',a,W,None,88,dict(b=.66,J=JF.round(4).tolist(),f=1));sys.exit()
+    if len(sys.argv)>1:
+        if sys.argv[1]!='more':build()
+        else:more()
+        sys.exit()
     R=[];al=lambda x:png(np.dstack([x,np.ones(x.shape[:2])]));V=lambda Q:[soft.view(Q,0),soft.view(Q,.8),soft.view(Q,3.14),soft.view(Q,0,1.6,.42),soft.view(Q,.9,1.6,.42),soft.view(Q,.2,.8,.7)]
     ab=abaya();dr=dress()
     for k,(b,W,_),t in(('salma',ab,(.12,.2,.28)),('rahma',ab,(.10,.10,.12)),('noor',dr,(.42,.07,.12)),('jokha',dr,(.1,.3,.25))):

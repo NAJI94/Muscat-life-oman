@@ -3,10 +3,12 @@ import * as THREE from 'three';
 import {Geo,smoothN,rgb} from './geo.js';
 import {clamp,damp,smooth,lerp,angDiff as angD,TAU} from './util.js';
 import {dressUp} from './folk.js';
+import {createMover} from './motion.js';
 import {bakedHead,bakedHand} from './baked.js';
 import {SU} from './textures.js';
 // bones: 0 hips 1 spine 2 head 3/5 upper arms 4/6 forearms 7/9 thighs 8/10 shins 11/12 feet
-const J=[[0,.94,0,-1],[0,1.14,0,0],[0,1.52,.01,1],[.176,1.395,0,1],[.196,1.14,0,3],[-.176,1.395,0,1],[-.196,1.14,0,5],[.095,.9,0,0],[.1,.49,0,7],[-.095,.9,0,0],[-.1,.49,0,9],[.1,.085,-.012,8],[-.1,.085,-.012,10]];
+const J=[[0,.94,0,-1],[0,1.14,0,0],[0,1.52,.01,1],[.176,1.395,0,1],[.196,1.14,0,3],[-.176,1.395,0,1],[-.196,1.14,0,5],[.095,.9,0,0],[.1,.49,0,7],[-.095,.9,0,0],[-.1,.49,0,9],[.1,.085,-.012,8],[-.1,.085,-.012,10],[0,1.587,.008,2],[.238,.873,-.012,4],[-.238,.873,-.012,6],[0,1.618,.025,13],[.032,1.686,.094,13],[-.032,1.686,.094,13],[0,1.686,.094,13],[0,1.321,-.02,1],[0,.94,0,0],[0,1.611,.12,13],[0,1.698,.126,13]];
+J[2][3]=J[3][3]=J[5][3]=20;
 export const SKIN=['#b07c56','#96633f','#c69a74','#7a4e34','#d8b08a'],cache=new Map();
 const HAIR='#17100c',g2=(x,s)=>Math.exp(-x*x/(2*s*s)),mixc=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
 // sculpted face: signed offsets on an ellipsoid, dense mesh at the front
@@ -97,10 +99,12 @@ export function makePerson(look,scale=1,lod=1){
   const st={phase:Math.random(),seed:Math.random()*9,run:0,move:0};
   const p={root,mesh,bones,x:0,z:0,y:0,h:0,pose:'idle',dim:{p:.94,h:.9,A:.41,C:.405,k:.085},
     // take on a realistic body: same bones, that body's own joints
-    become(m){const Q=m.J;J.forEach(([,,,q],i)=>{const a=Q[i],b=q<0?[0,0,0]:Q[q];bones[i].position.set(a[0]-b[0],a[1]-b[1],a[2]-b[2]);mesh.skeleton.boneInverses[i].makeTranslation(-a[0],-a[1],-a[2])});mesh.geometry=m.geo;mesh.material=m.mat;const d=(a,b)=>Math.hypot(Q[a][1]-Q[b][1],Q[a][2]-Q[b][2]);p.dim={p:Q[0][1],h:Q[7][1],A:d(7,8),C:d(8,11),k:Q[11][1]};p.real=1},
+    become(m){const Q=m.J;J.forEach(([,,,q],i)=>{const a=Q[i],b=q<0?[0,0,0]:Q[q];bones[i].position.set(a[0]-b[0],a[1]-b[1],a[2]-b[2]);mesh.skeleton.boneInverses[i].makeTranslation(-a[0],-a[1],-a[2])});mesh.geometry=m.geo;mesh.material=m.mat;const d=(a,b)=>Math.hypot(Q[a][1]-Q[b][1],Q[a][2]-Q[b][2]);p.J=Q;p.dim={p:Q[0][1],h:Q[7][1],A:d(7,8),C:d(8,11),k:Q[11][1]};p.real=1},
     // The feet follow a real step path on the ground and the legs are solved from it, so nothing slides.
     // pose: idle | talk | fall | dance | work | wave | eat | stand; body = {slouch,heavy,limp} shapes the way of walking
-    animate(dt,speed,time){if(p.ph)p.ph.visible=false;const B=p.body||NB,w=clamp(speed/.9,0,1),r=smooth(2.7,4.6,speed);st.move=damp(st.move,w,8,dt);st.run=damp(st.run,r,6,dt);const m=st.move,R=st.run,v=Math.max(speed,.6),f=(.6+.26*v-.02*v*v)*(B.heavy?.9:1);
+    animate(dt,speed,time){if(mover.step(dt,speed,time))return;p.legacy(dt,speed,time)},
+    phone(){p.ph=new THREE.Mesh(PHG,PHM);p.ph.position.set(-.035,-.075,.055);p.ph.rotation.set(.35,.5,.2);bones[14].add(p.ph)},
+    legacy(dt,speed,time){if(p.ph)p.ph.visible=false;const B=p.body||NB,w=clamp(speed/.9,0,1),r=smooth(2.7,4.6,speed);st.move=damp(st.move,w,8,dt);st.run=damp(st.run,r,6,dt);const m=st.move,R=st.run,v=Math.max(speed,.6),f=(.6+.26*v-.02*v*v)*(B.heavy?.9:1);
       const dh=angD(p.h,st.h??p.h)/Math.max(dt,.001);st.h=p.h;st.turn=damp(st.turn||0,clamp(dh,-4,4),6,dt);st.acc=damp(st.acc||0,clamp((speed-(st.v||0))/Math.max(dt,.001),-9,9),5,dt);st.v=speed;
       if(speed>.12)st.phase=(st.phase+dt*f)%1;else if(m>.02)st.phase=(st.phase+dt*.5*m)%1;
       const set=(i,x,y=0,z=0,k=14)=>{const q=bones[i].rotation;q.x=damp(q.x,x,k,dt);q.y=damp(q.y,y,k,dt);q.z=damp(q.z,z,k,dt)},br=Math.sin(time*1.7+p.h)*.02,B0=p.dim,hy=(y,k=18)=>{bones[0].position.y=damp(bones[0].position.y,y+B0.p-.94,k,dt)};
@@ -122,7 +126,7 @@ export function makePerson(look,scale=1,lod=1){
       if(p.pose==='talk'){set(3,-.55+Math.sin(time*2.6+p.h)*.22,0,.12);set(4,-.95+Math.sin(time*3.3)*.25);set(5,.05,0,-.09);set(6,-.2)}
       else if(p.pose==='eat'){const d=Math.max(0,Math.sin(time*4.2));set(3,-.75-d*.35,.35,.1);set(4,-1.35-d*.75);set(5,-.35,0,-.1);set(6,-.9);set(2,.08+d*.06)}
       else if(p.pose==='sit'){hy(.53,12);set(0,-.08);set(1,.06+br);set(2,.02+(p.look?.02:0),p.look||0);for(const[i,q]of[[7,1],[9,-1]]){set(i,-1.46,0,.1*q,14);set(i+1,1.5,0,0,14);set(i===7?11:12,.02)}set(3,-.55,0,.1);set(4,-.75);set(5,-.55,0,-.1);set(6,-.75)}
-      else if(p.pose==='film'){if(!p.ph){p.ph=new THREE.Mesh(PHG,PHM);p.ph.position.set(-.035,-.335,.055);p.ph.rotation.set(.35,.5,.2);bones[4].add(p.ph)}p.ph.visible=true;set(3,-1.18,-.42,.08);set(4,-.82);set(5,-1.05,.5,-.08);set(6,-1.0);set(2,.02)}
+      else if(p.pose==='film'){if(!p.ph)p.phone();p.ph.visible=true;set(3,-1.18,-.42,.08);set(4,-.82);set(5,-1.05,.5,-.08);set(6,-1.0);set(2,.02)}
       else if(p.pose==='carry'){set(3,-.95,0,.05);set(4,-.55);set(5,-.95,0,-.05);set(6,-.55)}
       else if(p.pose==='hose'){set(3,-1.05,-.35,.1);set(4,-.55);set(5,-.8,.45,-.1);set(6,-.95);set(1,.12)}
       else if(p.pose==='dance'){const d=Math.sin(time*3.1+p.x);set(3,.05,0,.1);set(4,-.15);set(5,-2.2+d*.25,0,-.15);set(6,-.35);set(0,.06*d,.2*Math.sin(time*1.55),0);hy(.93+Math.abs(d)*.03)}
@@ -139,7 +143,7 @@ export function makePerson(look,scale=1,lod=1){
         set(3,q*am+.02-sl*.12,0,sw+R*.06,30);set(5,(-q*am)*(stick?.35:1)+.02-sl*.12,0,-sw-R*.06,30);set(4,-el-Math.max(0,-q)*.35*m-.1*idle,-.4*(1-R*.6),0,30);set(6,-el-Math.max(0,q)*.35*m-.1*idle,.4*(1-R*.6),0,30)}
     },
     sync(){root.position.set(p.x,p.y+(p.ay||0),p.z);root.rotation.y=p.h}
-  };if(look.wear===undefined)p.ready=dressUp(p,look);return p;
+  };const mover=createMover(p,mesh,bones,root);p.mover=mover;if(look.wear===undefined)p.ready=dressUp(p,look);return p;
 }
 
 // the people of the story, the same wherever they are met

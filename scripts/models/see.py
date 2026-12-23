@@ -1,7 +1,7 @@
 import numpy as np,sys
 from PIL import Image
 import soft
-X='/home/claude/dl/pp/x/';T='/home/claude/dl/pp/tx/'
+X='/home/claude/dl/pp/x2/';T='/home/claude/dl/pp/tx/'
 def ld(n):
     d=np.load(X+n+'.npz');o={}
     for i,m in enumerate(d['mats']):

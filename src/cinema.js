@@ -36,9 +36,9 @@ export function createCinema({scene,camera,G,P,W,col,spot,face,gen,me,fade}){
   function show(o){const S=o.S||stage(o.at);open({S,A:[],names:[],h:o.h,keep:1,boat:o.boat,lines:[],wide:o.wide||12,look:o.look,free:1,far:o.far});c.me=o.me}
   const free=(x,y,z)=>col.height(x,z)<y-.2;
   function update(dt,line){if(!c)return;const S=c.S,sn=Math.sin(S.f),cs=Math.cos(S.f);if(line!==c.k){c.k=line;c.t=0}c.t+=dt;c.T=(c.T||0)+dt;
-    const w=c.lines[c.k]?.[0],n=w==='{N}',sp=n?(c.me?P:null):c.A.find(p=>p.key===w);
-    for(const p of c.A){p.pose=p===sp?'talk':'idle';const to=sp&&sp!==p&&!c.solo?sp:null;p.look=to?clamp(angDiff(Math.atan2(to.x-p.x,to.z-p.z),p.h),-.7,.7):0;p.y=W.surf.at(p.x,p.z)===2?.17:.03;p.animate(dt,0,G.time);p.sync()}
-    P.root.visible=!!c.me;if(c.me){P.y=W.surf.at(P.x,P.z)===2?.17:.03;P.pose=n?'talk':'idle';P.animate(dt,0,G.time);P.sync()}
+    const w=c.lines[c.k]?.[0],tx=c.lines[c.k]?.[1]||'',mood=/بكي|دمع|رحمة الله|فقد|اشتق|سامح/.test(tx)?'sad':/!|مبروك|ههه|ما شاء الله/.test(tx)?'glad':'',n=w==='{N}',sp=n?(c.me?P:null):c.A.find(p=>p.key===w);
+    for(const p of c.A){p.pose=p===sp?'talk':sp?'hear':'idle';if(p===sp)p.mood=mood;const to=sp&&sp!==p&&!c.solo?sp:null;p.look=to?clamp(angDiff(Math.atan2(to.x-p.x,to.z-p.z),p.h),-.7,.7):0;p.y=W.surf.at(p.x,p.z)===2?.17:.03;p.animate(dt,0,G.time);p.sync()}
+    P.root.visible=!!c.me;if(c.me){P.y=W.surf.at(P.x,P.z)===2?.17:.03;P.pose=n?'talk':sp?'hear':'idle';if(n)P.mood=mood;P.animate(dt,0,G.time);P.sync()}
     if(c.bp)dhow.sit(...c.bp,W.sea(c.bp[0],c.bp[1]),G.time);
     const port=camera.aspect<.8;let fov=port?56:38;
     if(sp&&!(c.k%4===3)&&!c.free){const s=c.k%2?1:-1;let best=null;for(const a of[.55*s,-.55*s,.95*s,-.95*s,0]){const h=sp.h+a,d=(port?2.9:2.7)-Math.min(.5,c.t*.05),x=sp.x+Math.sin(h)*d,z=sp.z+Math.cos(h)*d;if(!free(x,1.9,z)||!free((x+sp.x)/2,1.9,(z+sp.z)/2))continue;if(![P,...c.A].some(q=>q!==sp&&(q!==P||c.me)&&hyp(q.x-x,q.z-z)<.55)){best=[x,z];break}best??=[x,z]}

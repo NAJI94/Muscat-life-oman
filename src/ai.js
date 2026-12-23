@@ -100,7 +100,7 @@ export function updatePeds(G,dt){
   for(const p of G.peds){
     if(p.fixed){p.v=0}
     else{const d=hyp(p.x-near.x,p.z-near.z);if(!p.e||d>140){if(!place(p)){p.root.visible=false;continue}p.root.visible=true}}
-    if(p.down>0){thrown(p,dt);p.down-=dt;p.kx*=Math.exp(-3*dt);p.kz*=Math.exp(-3*dt);p.x+=p.kx*dt;p.z+=p.kz*dt;col.resolve(p,.35);p.pose=p.down>.4?'fall':'idle';if(p.down<=0&&P!==p)tell(G,p,'up',3);p.animate(dt,0,G.time);p.sync();continue}
+    if(p.down>0){thrown(p,dt);p.down-=dt;p.kx*=Math.exp(-3*dt);p.kz*=Math.exp(-3*dt);p.x+=p.kx*dt;p.z+=p.kz*dt;col.resolve(p,.35);p.pose=p.down>.4?'fall':'idle';if(p.down<=0&&P!==p){tell(G,p,'up',3);p.wait=3.2}p.animate(dt,0,G.time);p.sync();continue}
     react(G,p,dt,near,P);
     if(p.act2?.k==='run'&&!p.fixed){p.v=damp(p.v,3.6,6,dt);p.x+=p.act2.x*p.v*dt;p.z+=p.act2.z*p.v*dt;p.h+=angDiff(Math.atan2(p.act2.x,p.act2.z),p.h)*Math.min(1,dt*8);col.resolve(p,.35);p.pose='idle';p.to=null;const q=edgeAt(p.e,p.s,p.sd*(p.e.w/2+.95));p.to=q;p.animate(dt,p.v,G.time);p.sync();continue}
     // danger check
@@ -110,8 +110,8 @@ export function updatePeds(G,dt){
     if(p.fixed){p.animate(dt,0,G.time);p.sync();continue}
     if(p.wait>0){p.wait-=dt;p.v=damp(p.v,0,6,dt);if(p.act2){const s=P.car?P.car.s:P;p.h+=angDiff(Math.atan2(s.x-p.x,s.z-p.z),p.h)*Math.min(1,dt*4.5)}}
     else{let t=p.to;if(!t){p.s+=p.dir*p.walk*dt;const lo=Math.min(p.e.a.r+2,p.e.len*.45),hi=p.e.len-Math.min(p.e.b.r+2,p.e.len*.45);if(p.s<lo||p.s>hi){const n=p.s<lo?p.e.a:p.e.b,o=n.edges.filter(e=>E.includes(e)),e=o.length?pick(o):p.e;p.dir=e.a===n?1:-1;p.e=e;p.sd=Math.random()<.5?1:-1;p.s=p.dir>0?Math.min(e.a.r+2,e.len*.45):e.len-Math.min(e.b.r+2,e.len*.45);if(Math.random()<.3)p.wait=rnd(1,4);const q=edgeAt(e,p.s,p.sd*(e.w/2+.95));if(hyp(q[0]-p.x,q[1]-p.z)>2)p.to=q}t=p.to||edgeAt(p.e,p.s+p.dir*1.2,p.sd*(p.e.w/2+.95))}
-      const dx=t[0]-p.x,dz=t[1]-p.z,d=hyp(dx,dz);if(p.to&&d<1)p.to=null;p.v=damp(p.v,p.walk*(G.world.rain>.4?1.7:1),5,dt);if(d>.05){const k=Math.min(p.v*dt,d)/d;p.x+=dx*k;p.z+=dz*k;p.h+=angDiff(Math.atan2(dx,dz),p.h)*Math.min(1,dt*6)}col.resolve(p,.3);if(Math.random()<dt*.02)p.wait=rnd(2,5)}
-    p.y=G.world.surf.at(p.x,p.z)===2?.17:.04;p.pose=p.act2&&p.v<.6&&(p.act2.k==='wave'||p.act2.k==='film')?p.act2.k:'idle';p.animate(dt,p.v,G.time);p.sync();
+      const dx=t[0]-p.x,dz=t[1]-p.z,d=hyp(dx,dz);if(p.to&&d<1)p.to=null;p.v=damp(p.v,p.walk*(G.world.rain>.4?1.7:1),5,dt);if(d>.05){const k=Math.min(p.v*dt,d)/d;p.x+=dx*k;p.z+=dz*k;p.h+=angDiff(Math.atan2(dx,dz),p.h)*Math.min(1,dt*6)}col.resolve(p,.3);if(Math.random()<dt*.02){p.idler=[null,'phone',p.fem?null:'text',null,'think'][Math.random()*5|0];p.wait=p.idler?rnd(6,13):rnd(2,5)}}
+    p.y=G.world.surf.at(p.x,p.z)===2?.17:.04;p.pose=p.act2&&p.v<.6&&(p.act2.k==='wave'||p.act2.k==='film')?p.act2.k:p.wait>.6&&p.v<.2&&p.idler&&!p.act2?p.idler:'idle';p.animate(dt,p.v,G.time);p.sync();
   }
 }
 export const chat=p=>p.line||pick(LINES);
