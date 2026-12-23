@@ -1,4 +1,5 @@
 // Procedurally modelled, bone-rigged people: one skinned mesh each. Dishdasha + kumma, massar, abaya, workwear.
+import {SKIN} from './skin.js';
 import * as THREE from 'three';
 import {Geo,smoothN,rgb} from './geo.js';
 import {clamp,damp,smooth,lerp,angDiff as angD,TAU} from './util.js';
@@ -9,7 +10,7 @@ import {SU} from './textures.js';
 // bones: 0 hips 1 spine 2 head 3/5 upper arms 4/6 forearms 7/9 thighs 8/10 shins 11/12 feet
 const J=[[0,.94,0,-1],[0,1.14,0,0],[0,1.52,.01,1],[.176,1.395,0,1],[.196,1.14,0,3],[-.176,1.395,0,1],[-.196,1.14,0,5],[.095,.9,0,0],[.1,.49,0,7],[-.095,.9,0,0],[-.1,.49,0,9],[.1,.085,-.012,8],[-.1,.085,-.012,10],[0,1.587,.008,2],[.238,.873,-.012,4],[-.238,.873,-.012,6],[0,1.618,.025,13],[.032,1.686,.094,13],[-.032,1.686,.094,13],[0,1.686,.094,13],[0,1.321,-.02,1],[0,.94,0,0],[0,1.611,.12,13],[0,1.698,.126,13]];
 J[2][3]=J[3][3]=J[5][3]=20;
-export const SKIN=['#b07c56','#96633f','#c69a74','#7a4e34','#d8b08a'],cache=new Map();
+export {SKIN};const cache=new Map();
 const HAIR='#17100c',g2=(x,s)=>Math.exp(-x*x/(2*s*s)),mixc=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
 // sculpted face: signed offsets on an ellipsoid, dense mesh at the front
 function faceZ(x,y,f){ // forward displacement at face coordinates (metres from the head centre)

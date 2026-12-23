@@ -1,3 +1,8 @@
+# 1.39.0 notes
+- `src/roster.js`: 128 people built from numbers, the same everywhere. `G.swap` in `main.js` gives a walker who left the area another identity.
+- `src/folk.js`: `features`/`morph` reshape a skull per person (`fm`), `bristle`/`furMat` grow a beard in shells (not on weak devices), `fold` creases cloth.
+- `folk.py hats` rebuilds the turban; `wraps` is shared by its shape and its picture.
+
 # 1.38.0 notes
 - `src/ai.js`: routes are smooth curves through their points (`bend`, Hermite in `at`) and carry a comfortable speed for each bend; `idm` sets the acceleration from the road and the car ahead; `nature` gives each driver his own habits; `along` measures obstacles along the road.
 - Lane changes are a damped swing (`po`, `pv`); the body rides on springs; `c.sig` (-1 left, 1 right, 2 both) lights the indicators in `vehicles.js`.

@@ -199,18 +199,20 @@ def kumma():
     for j,(v,o) in enumerate(prof):
         y=lo*(1-min(v,1))+(1.813+.004*np.cos(th))*min(v,1)+max(0,v-1)*.12;b=ENV(th.astype(np.float32),np.clip(y,1.752-.03*(1-np.cos(th))/2,1.758).astype(np.float32)).ravel()*(1-.03*min(v,1));r=np.maximum(b+o,0);X[j]=np.c_[np.sin(th)*r,y,np.cos(th)*r+CZ];U[j]=(th+np.pi)/(2*np.pi)*3;V[j]=min(.86,min(v,1)*.76+max(0,-(o if v>1 else 0))*1.6)
     a=grid(X,U,V);a.uv[:,0]/=3;return bind(a,13)
+# which wrap a point of the turban is in, and how far up that wrap: used by the shape and by the picture alike
+def wraps(t,v,xp=np):
+    q=v*3.1+.55*np.sin(t+.35)+.16*np.sin(2*t+1.1);q2=v*3.5-.95*np.sin(t-.5);c=sm(.15,.8,np.cos(t-.25))*sm(.04,.16,v)*(1-sm(.52,.7,v));return q,q2,c
 def massar(turn=1):
-    W,H=73,30;th=np.linspace(-np.pi,np.pi,W);vv=np.linspace(0,1,H);X=np.zeros((H,W,3));U=np.zeros((H,W));V=np.zeros((H,W))
+    W,H=97,40;th=np.linspace(-np.pi,np.pi,W);vv=np.linspace(0,1,H);X=np.zeros((H,W,3));U=np.zeros((H,W));V=np.zeros((H,W))
     for j,v in enumerate(vv):
         t=th;front=np.cos(t)
-        # the rim sits on the brow and dips to the nape; the cloth swells, leans to one side and closes on top
-        base=1.708+.020*front;top=1.846+.014*np.sin(t*1+.5)*turn+.004*front
-        s=np.sin(v*np.pi/2)**.9 if v>0 else 0;y=base+(top-base)*(v**.8 if v<.8 else .8**.8+(1-.8**.8)*(1-((1-v)/.2)**2))
-        b=ENV(t.astype(np.float32),np.clip(y,1.752-.03*(1-front)/2,1.758).astype(np.float32)).ravel();bul=np.interp(v,[0,.05,.16,.34,.55,.72,.84,.93,1],[-.002,.007,.016,.0225,.021,.010,-.010,-.045,-.12])
-        # bands of cloth: each turn climbs from one temple to the other, crossing above the brow
-        q=v*4.2+.55*np.sin(t+.35)*turn+.18*np.sin(2*t+1.1);fr=q%1;lift=.0085*np.minimum(1,fr*3.2)*(1-fr*.55)+.0022*np.sin(q*2*np.pi*3+t*2)
-        q2=v*5.1-.9*np.sin(t-.5)*turn;cross=sm(.2,.9,np.cos(t-.25*turn))*sm(.05,.2,v)*(1-sm(.5,.7,v));fr2=q2%1;lift=lift*(1-cross)+cross*(.010*np.minimum(1,fr2*3)*(1-fr2*.5)+.002)
-        r=np.maximum(b+bul+lift*sm(0,.06,v)*(1-sm(.85,1,v)),0);X[j]=np.c_[np.sin(t)*r,y,np.cos(t)*r+CZ];U[j]=(t+np.pi)/(2*np.pi);V[j]=v
+        # the rim sits on the brow and dips to the nape; the cloth swells out wide, leans to one side and closes low on top
+        base=1.707+.021*front;top=1.823+.012*np.sin(t)*turn+.003*front
+        y=base+(top-base)*(v**.78 if v<.78 else .78**.78+(1-.78**.78)*(1-((1-v)/.22)**2))
+        b=ENV(t.astype(np.float32),np.clip(y,1.752-.03*(1-front)/2,1.758).astype(np.float32)).ravel();bul=np.interp(v,[0,.05,.16,.32,.5,.66,.78,.88,.95,1],[-.002,.007,.017,.026,.0285,.0225,.008,-.018,-.055,-.13])*(1+.10*np.abs(np.sin(t)))
+        q,q2,cross=wraps(t,np.full_like(t,v));f1,f2=q%1,q2%1;roll=lambda f:np.sin(np.clip(f*1.12,0,1)*np.pi)**.55
+        lift=(.0125*roll(f1)+.0016*np.sin(q*2*np.pi*3+t*2))*(1-cross)+cross*(.014*roll(f2)+.0014*np.sin(q2*2*np.pi*3+t*3))
+        r=np.maximum(b+bul+lift*sm(0,.05,v)*(1-sm(.86,1,v)),0);X[j]=np.c_[np.sin(t)*r,y,np.cos(t)*r+CZ];U[j]=(t+np.pi)/(2*np.pi);V[j]=v
     return bind(grid(X,U,V),13)
 S=3
 def cv(w,h):return Image.new('RGB',(w*S,h*S),(255,0,0))
@@ -227,23 +229,32 @@ def flower(d,x,y,r,c1,c2,n=6,a0=0):
     d.ellipse([(x-r*.3)*S,(y-r*.3)*S,(x+r*.3)*S,(y+r*.3)*S],fill=c2)
 G_,A_,B_=(255,0,0),(0,255,0),(0,0,255);M_=(150,105,0)
 # red = the ground colour, green and blue = the two threads; the painter in the game gives them their colours
+def bandTex(w=1024,h=256):
+    # one width of the shawl: running stems with big botehs between, rosettes, and a border along each edge
+    im=cv(w,h);d=ImageDraw.Draw(im);d.rectangle([0,24*S,w*S,(h-24)*S],fill=(168,34,53));dot=lambda x,y,r,c:d.ellipse([(x-r)*S,(y-r)*S,(x+r)*S,(y+r)*S],fill=c);n=8;st=w/n
+    def stroke(P,c,r):
+        for x,y in P:dot(x%w,y,r,c)
+    for c,r,o in((A_,5.5,0),(B_,2.5,0)):stroke([(x,h/2+46*np.sin(x/st*np.pi)+o) for x in np.arange(0,w,1.2)],c,r)
+    for i in range(-1,n+1):
+        x=(i+.5)*st;up=1 if i%2 else -1;y=h/2-up*20;c1,c2=(A_,B_) if i%2 else (B_,A_)
+        boteh(d,x,y,50,(.0 if up>0 else np.pi)+.18*up,(c1,c2,G_,c1),up);boteh(d,x,y,20,(.0 if up>0 else np.pi)+.18*up,(c1,G_,c1,c1),up);flower(d,x+st*.5,h/2-up*52,19,c2,G_,8);flower(d,x+st*.5,h/2-up*52,8,c1,c2,5)
+        for k in range(9):
+            t=k/8*2*np.pi;dot(x+np.cos(t)*39,y+np.sin(t)*62,3.2,c2 if k%2 else c1)
+        for k,(a,b) in enumerate(((.5,30),(.5,44),(.28,70),(.72,70),(.36,-60),(.64,-60))):
+            u=x+(a)*st-st*.0;flower(d,u,h/2+up*b*.9,8,(c1,c2)[k%2],G_,5);d.line([(u*S,(h/2+up*b*.9)*S),((u+9)*S,(h/2+up*b*.9+13)*S)],fill=c1,width=2*S)
+    for y,k in((13,1),(h-13,-1)):
+        d.rectangle([0,(y-9)*S,w*S,(y-6.4)*S],fill=A_);d.rectangle([0,(y+6.4)*S,w*S,(y+9)*S],fill=B_)
+        for i in range(w//16):d.polygon([((i*16+8)*S,(y-5)*S),((i*16+13)*S,y*S),((i*16+8)*S,(y+5)*S),((i*16+3)*S,y*S)],fill=A_ if i%2 else B_)
+    return np.array(im.resize((w,h),Image.LANCZOS)).astype(np.float32)/255
 def massarTex():
-    w,h=1024,512;im=cv(w,h);d=ImageDraw.Draw(im)
-    for j in range(8):
-        y=32+j*64;off=(j%2)*32
-        for x in range(-64,w+64,2):
-            for s in(-1,1):
-                yy=y+s*27+4*np.sin((x+off)/64*2*np.pi);d.ellipse([(x-1.3)*S,(yy-1.3)*S,(x+1.3)*S,(yy+1.3)*S],fill=B_ if (x//4)%2 else A_)
-        for i in range(-1,18):
-            x=i*64+off;boteh(d,x+18,y+2,25,.25*(-1)**i,(A_,G_,B_,A_) if i%2 else (B_,G_,A_,B_),1 if j%2 else -1);flower(d,x+50,y-12,10,B_ if i%2 else A_,G_,6,.3);flower(d,x+50,y+13,8,A_ if i%2 else B_,G_,5)
-            for k in range(5):
-                t=k/4;px,py=x+34+12*t,y+18-30*t+5*np.sin(t*6);d.ellipse([(px-2.2)*S,(py-2.2)*S,(px+2.2)*S,(py+2.2)*S],fill=A_ if k%2 else B_)
-    a=np.array(im.resize((w,h),Image.LANCZOS)).astype(np.float32)/255
-    y,x=np.mgrid[0:h,0:w];th=x/w*2*np.pi-np.pi;v=1-y/h
-    # which fold a point is in: dark in the creases, light on the swell
-    q=v*4.2+.55*np.sin(th+.35)+.18*np.sin(2*th+1.1);fr=q%1;q2=v*5.1-.9*np.sin(th-.5);cr=sm(.2,.9,np.cos(th-.25))*sm(.05,.2,v)*(1-sm(.5,.7,v));f=np.where(cr>.5,q2%1,fr);sh=.62+.38*sm(0,.16,f)*(1-.35*sm(.8,1,f));wv=.94+.06*np.sin(x*1.6)*np.sin(y*1.6)
-    # some folds show the plain edge of the cloth
-    pl=np.where(cr>.5,sm(.72,.78,q2%1),sm(.76,.82,fr))[...,None];a=a*(1-pl)+np.array([1,0,0])*pl;return a,(sh*wv)
+    w,h=1536,768;P=bandTex();ph,pw=P.shape[:2];y,x=np.mgrid[0:h,0:w].astype(np.float32);th=x/w*2*np.pi-np.pi;v=1-y/h;q,q2,cr=wraps(th,v);A=np.zeros((h,w,3),np.float32);sh=np.ones((h,w),np.float32)
+    nz=cv2.GaussianBlur(np.hstack([rng.random((h,w)).astype(np.float32)]*3),(0,0),9)[:,w:2*w];nz=(nz-nz.mean())/nz.std()
+    def lay(q,k):
+        i=np.floor(q);f=q-i;u=(th/(2*np.pi)*(3.4)*pw/2+i*377+nz*2.2)%pw;p=cv2.remap(P,u.astype(np.float32),np.clip(((1-f)*1.08-.04)*(ph-1)*.98,0,ph-1).astype(np.float32),cv2.INTER_LINEAR,borderMode=cv2.BORDER_WRAP)
+        # creases run along each wrap; the edge of the next wrap throws a shadow on it
+        c=.5+.5*np.sin(f*2*np.pi*3.2+nz*1.3+3*np.sin(th*2+i*2.1));c2=.5+.5*np.sin(f*2*np.pi*7.5+nz*2.4+4*np.sin(th*1.5+i));s=(.5+.5*sm(0,.2,f))*(1-.42*sm(.84,1,f))*(1-.13*c**3-.07*c2**4)
+        plain=((np.mod(i,3)==0)&(k==1))|((k==0)&(i<=0));pl=np.maximum(plain.astype(np.float32),1-sm(.0,.05,f))[...,None];return p*(1-pl)+np.array([1,0,0],np.float32)*pl,s
+    a1,s1=lay(q,0);a2,s2=lay(q2,1);m=sm(.46,.54,cr)[...,None];A=a1*(1-m)+a2*m;sh=s1*(1-m[...,0])+s2*m[...,0];sh*=1-.3*np.exp(-((cr-.5)/.05)**2);wv=.95+.05*np.sin(x*2.1)*np.sin(y*2.1);return A,(sh*wv*(1-.25*sm(.9,1,v)))
 def kummaTex(kind=0):
     w,h=1024,256;im=cv(w,h);d=ImageDraw.Draw(im);top=int(h*.24)
     def L(p,c,wd):d.line([(x*S,y*S) for x,y in p],fill=c,width=int(wd*S),joint='curve')
@@ -415,7 +426,7 @@ def more():
     h,im,m=fhead('zain');save('h_zain',h,im,tex(m,512,'normal'),86,dict(f=1));girl()
 def build():
     b,W,N=dish();kh=khanjar(b);save('dish',b,W,N,86,dict(b=.86,J=J.round(4).tolist()));save('khanjar',kh,khanjarTex());save('stick',stick(),np.full((8,8,3),1.)*np.array([.34,.2,.11]));save('tassel',tassel(b),np.full((8,8,3),.93))
-    mt,ms=massarTex();save('massar',massar(),np.dstack([mt,ms]),q=88)
+    mt,ms=massarTex();save('massar',massar(),np.dstack([mt,ms]),q=66)
     for i in(0,1):
         t,q=kummaTex(i);save('kumma'+str(i or ''),kumma(),np.dstack([t,q]),q=90)
     for n,kd,o in(('Construction_Male_05','cover','cover'),('Police_Male_01','police','police'),('Male_Adult_08','shirt','shirt'),('Male_Adult_09','tee','tee')):
@@ -431,6 +442,7 @@ def build():
     for k in('mazin','bader'):
         h,im,m=kid(k);save('h_'+k,h,im,tex(m,512,'normal'),84,dict(kid=1,hat=child_fit(h)))
 if __name__=='__main__':
+    if len(sys.argv)>1 and sys.argv[1]=='hats':mt,ms=massarTex();save('massar',massar(),np.dstack([mt,ms]),q=66);sys.exit()
     if len(sys.argv)>1 and sys.argv[1]=='robes':
         b,W,N=dish();save('dish',b,W,N,86,dict(b=.86,J=J.round(4).tolist()));a,W,N=abaya();save('abaya',a,W,N,88,dict(b=.6,J=JF.round(4).tolist(),f=1));a,W,_=dress();save('dress',a,W,None,88,dict(b=.66,J=JF.round(4).tolist(),f=1));sys.exit()
     if len(sys.argv)>1:

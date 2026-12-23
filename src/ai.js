@@ -1,7 +1,7 @@
 // Traffic, pedestrians and police. Cars follow lane routes built from the road graph.
 import {clamp,damp,hyp,angDiff,lerp,thrown} from './util.js';
 import {signalState,roadPath,nearestRoad,edgeDir,heightOn} from './map.js';
-import {newCar,safeSpeed,stepCar} from './physics.js';
+import {newCar,idm,stepCar} from './physics.js';
 import {TYPES} from './vehicles.js';import {PAINTS} from './cars.js';
 import {realPick,READY,ASK} from './realcars.js';
 const rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
@@ -29,8 +29,6 @@ class Route{
 }
 // how each driver drives: pull away, brake, distance in seconds and metres, how quickly he reacts and changes lane
 export function nature(c){const t=c.t,q=Math.random,k=t.truck?[1.15,1.7]:t.big||t.L>6?[1.1,1.7]:t.moto?[2.8,3]:c.rush?[3.4,3.1]:[rnd(1.8,2.7),rnd(1.9,2.6)];return c.na={A:k[0],B:k[1],T:t.truck||t.L>6?rnd(1.5,2):c.rush?rnd(.8,1.1):rnd(1.15,1.8),s0:rnd(1.7,2.7),re:rnd(.25,.95),w:c.rush?2:t.L>6?1.05:1.4,ph:rnd(9)}}
-// acceleration for a clear road up to speed w, and behind something gap metres ahead going at u
-export const idm=(n,v,w,gap,u)=>{const f=v<w?n.A*(1-Math.pow(v/Math.max(w,.1),4)):-Math.min(n.B*1.7,(v-w)*1.3);if(gap>=90)return f;const q=n.s0+Math.max(0,v*n.T+v*(v-u)/(2*Math.sqrt(n.A*n.B)));return Math.min(f,n.A*(1-(q/Math.max(gap,.25))**2))};
 export function makeCar(type,x,z,h,color){const t=TYPES[type];return{t,s:newCar(x,z,h),color:color||(t.wear||t.id==='tanker'?'#f4f3ef':t.id==='itfa'?'#b5161c':t.truck?pick(['#f4f3ef','#1f5a8a','#c8202f','#2f7a4a','#e0862a','#5a5f63','#f2c233']):pick(t.own||PAINTS[t.cls]||PAINTS.f)),hp:100,mode:'parked',parked:true,braking:false,siren:false,v:0,stuck:0,loose:0,ghost:0}}
 
 export function createAI(G){
@@ -135,7 +133,7 @@ export function updatePeds(G,dt){
   const place=p=>{for(let i=0;i<14&&E.length;i++){const e=pick(E),sd=Math.random()<.5?1:-1,s=rnd(e.a.r+4,e.len-e.b.r-4),q=edgeAt(e,s,sd*(e.w/2+.95)),d=hyp(q[0]-near.x,q[1]-near.z);if(d<(p.fresh?12:38)||d>125)continue;Object.assign(p,{x:q[0],z:q[1],e,sd,s,dir:Math.random()<.5?1:-1,to:null,pose:'idle',v:0,down:0,fresh:0,wait:0,walk:rnd(1.05,1.6),y:0});p.h=Math.atan2(q[2]*p.dir,q[3]*p.dir);return true}return false};
   for(const p of G.peds){
     if(p.fixed){p.v=0}
-    else{const d=hyp(p.x-near.x,p.z-near.z);if(!p.e||d>140){if(!place(p)){p.root.visible=false;continue}p.root.visible=true}}
+    else{const d=hyp(p.x-near.x,p.z-near.z);if(!p.e||d>140){if(G.swap&&(p.e||p.fresh&&Math.random()<.55))G.swap(p);if(!place(p)){p.root.visible=false;continue}p.root.visible=true}}
     if(p.down>0){thrown(p,dt);p.down-=dt;p.kx*=Math.exp(-3*dt);p.kz*=Math.exp(-3*dt);p.x+=p.kx*dt;p.z+=p.kz*dt;col.resolve(p,.35);p.pose=p.down>.4?'fall':'idle';if(p.down<=0&&P!==p){tell(G,p,'up',3);p.wait=3.2}p.animate(dt,0,G.time);p.sync();continue}
     react(G,p,dt,near,P);
     if(p.act2?.k==='run'&&!p.fixed){p.v=damp(p.v,3.6,6,dt);p.x+=p.act2.x*p.v*dt;p.z+=p.act2.z*p.v*dt;p.h+=angDiff(Math.atan2(p.act2.x,p.act2.z),p.h)*Math.min(1,dt*8);col.resolve(p,.35);p.pose='idle';p.to=null;const q=edgeAt(p.e,p.s,p.sd*(p.e.w/2+.95));p.to=q;p.animate(dt,p.v,G.time);p.sync();continue}
@@ -150,4 +148,4 @@ export function updatePeds(G,dt){
     p.y=G.world.surf.at(p.x,p.z)===2?.17:.04;p.pose=p.act2&&p.v<.6&&(p.act2.k==='wave'||p.act2.k==='film')?p.act2.k:p.wait>.6&&p.v<.2&&p.idler&&!p.act2?p.idler:'idle';p.animate(dt,p.v,G.time);p.sync();
   }
 }
-export const chat=p=>p.line||pick(LINES);
+export const chat=p=>p.line||p.lines&&Math.random()<.8&&pick(p.lines)||pick(LINES);
