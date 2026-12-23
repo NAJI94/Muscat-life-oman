@@ -89,7 +89,7 @@ def dish():
     b=join([up,ft,lo]);b.n=nrm(b,lambda p:(p[:,1]>.84)&(p[:,1]<1.02)&(np.abs(p[:,0])<.2));return b,W,cv2.resize(N,(768,512),interpolation=cv2.INTER_AREA)
 
 # ---- heads: skull, ears and face; the caps are taken off. Alpha marks where a beard grows
-HEAD=dict(sami=('Police_Male_01',340),omar=('Male_Adult_17','cap'),nabil=('Business_Male_05',0),faris=('Business_Male_06',0),jaber=('Male_Adult_12',0),saif=('Male_Adult_15','kumma'),hadi=('Wood_Male_01','cap'))
+HEAD=dict(sami=('Police_Male_01',340),omar=('Male_Adult_17','cap'),nabil=('Business_Male_05',0),faris=('Business_Male_06',0),jaber=('Male_Adult_12',0),saif=('Male_Adult_15','kumma'),hadi=('Wood_Male_01','cap'),talal=('Male_Adult_07',0),yusuf=('Male_Adult_20',0),hamdan=('Gardener_Male_01',0),khalfan=('Medical_Male_01',0),amin=('Business_Male_02',0))
 def beard(pm,im):
     x,y,z=np.abs(pm[...,0]),pm[...,1]-1.668,pm[...,2]
     line=-.036-.026*sm(.07,.02,x);jaw=sm(line+.010,line-.008,y)*sm(.028,.05,z)*sm(-.135,-.118,y);mus=sm(.036,.024,x)*sm(-.030,-.040,y)*sm(.05,.07,z);side=sm(.056,.066,x)*sm(.03,.005,y)*sm(.03,.045,z)*sm(.075,.062,z);lip=np.exp(-((x/.026)**4))*np.exp(-(((y+.0535)/.0085)**4))*(z>.09);chin=1-.0*x
@@ -253,7 +253,7 @@ def outfit(n,kind):
         b=(np.abs(x)>.17)&(y>1.2)&(y<1.45);out[b]=.74*np.clip(cv2.GaussianBlur(L,(0,0),9)[b]/med,.8,1.1)[:,None];c[b]=1;sh=(np.abs(x)>.088)&(np.abs(x)<.162)&(y>1.42)&(np.abs(z+.022)<.024);out[sh]=np.array([.07,.09,.17]);c[sh]=0
     q=pad(np.dstack([out,c]),mk);return a,q,tex(m,512,'normal')
 # ---- women: face, abaya, and the long embroidered dress
-FF=dict(layla='Female_Adult_10',noor='Female_Adult_06',salma='Female_Adult_09',huda='Female_Adult_03',amal='Female_Adult_11',rahma='Medical_Female_01',jokha='Medical_Female_02',asma='Business_Female_04')
+FF=dict(layla='Female_Adult_10',noor='Female_Adult_06',salma='Female_Adult_09',huda='Female_Adult_03',amal='Female_Adult_11',rahma='Medical_Female_01',jokha='Medical_Female_02',asma='Business_Female_04',zain='Business_Female_01')
 _ref=None
 def fhead(k):
     global _ref
@@ -302,6 +302,16 @@ def child_fit(h):
     j=1.201;top=np.percentile(h.p[:,1],99.7);q=h.p[(h.p[:,1]>top-.09)&(h.p[:,1]<top-.05)];wx=np.percentile(np.abs(q[:,0]),97)
     A=head('sami')[0];ta=np.percentile(A.p[:,1],99.7);qa=A.p[(A.p[:,1]>ta-.09)&(A.p[:,1]<ta-.05)];wa=np.percentile(np.abs(qa[:,0]),97);sx=wx/wa*1.03;zc=(np.percentile(q[:,2],98)+np.percentile(q[:,2],2))/2;za=(np.percentile(qa[:,2],98)+np.percentile(qa[:,2],2))/2
     return [round(float(sx),4),round(float(top-ta*sx),4),round(float(zc-za*sx),4)]
+def girl():
+    b,mb=P('Female_Child_02','body');h,mh=P('Female_Child_02','head');JG=np.load('/home/claude/dl/pp/x/Female_Child_02.npz')['J']
+    def green(im,p):q=cv2.cvtColor(im,cv2.COLOR_RGB2HSV);return ((q[...,0]>70)&(q[...,0]<190)&(p[...,1]>.09)).astype(np.float32)
+    def red(im,p):q=cv2.cvtColor(im,cv2.COLOR_RGB2HSV);return (((q[...,0]>320)|(q[...,0]<3))&(q[...,1]>.45)).astype(np.float32)
+    k=.76;o,c,p=clothmap(tex(mb),b,green,.66);save('girl',b,enc(o,c,gold(p[...,0]/k,p[...,1]/k,p[...,2]/k,'dress')),tex(mb,512,'normal'),86,dict(b=.66,J=JG.round(4).tolist(),f=1))
+    save('h_reem',h,tex(mh),tex(mh,512,'normal'),86,dict(kid=1,own=1))
+def more():
+    for k in('talal','yusuf','hamdan','khalfan','amin'):
+        h,im,pm,mk,m=head(k);b=beard(pm,im)*mk;save('h_'+k,h,np.dstack([im,b]),tex(m,512,'normal'),86)
+    h,im,m=fhead('zain');save('h_zain',h,im,tex(m,512,'normal'),86,dict(f=1));girl()
 def build():
     b,W,N=dish();kh=khanjar(b);save('dish',b,W,N,86,dict(b=.86,J=J.round(4).tolist()));save('khanjar',kh,khanjarTex());save('stick',stick(),np.full((8,8,3),1.)*np.array([.34,.2,.11]));save('tassel',tassel(b),np.full((8,8,3),.93))
     mt,ms=massarTex();save('massar',massar(),np.dstack([mt,ms]),q=88)
@@ -320,7 +330,7 @@ def build():
     for k in('mazin','bader'):
         h,im,m=kid(k);save('h_'+k,h,im,tex(m,512,'normal'),84,dict(kid=1,hat=child_fit(h)))
 if __name__=='__main__':
-    if len(sys.argv)>1:build();sys.exit()
+    if len(sys.argv)>1:more() if sys.argv[1]=='more' else build();sys.exit()
     R=[];al=lambda x:png(np.dstack([x,np.ones(x.shape[:2])]));V=lambda Q:[soft.view(Q,0),soft.view(Q,.8),soft.view(Q,3.14),soft.view(Q,0,1.6,.42),soft.view(Q,.9,1.6,.42),soft.view(Q,.2,.8,.7)]
     ab=abaya();dr=dress()
     for k,(b,W,_),t in(('salma',ab,(.12,.2,.28)),('rahma',ab,(.10,.10,.12)),('noor',dr,(.42,.07,.12)),('jokha',dr,(.1,.3,.25))):

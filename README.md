@@ -1,3 +1,6 @@
+# 1.25.0 notes
+- Eight more people in `src/assets/folk` (`folk.py more`): heads talal, yusuf, hamdan, khalfan, amin, zain, and the girl (`girl` body, `h_reem`). `own` in a look keeps the face's own beard; `own` in a head file means child-sized already.
+
 # 1.24.0 notes
 - `src/flora.js` replaces `src/palms.js`: palm, samr, sidr, bush and rock share one instanced drawer with three grades by distance; `KIND` holds sizes and limits. `kit.palm`, `kit.tree`, `kit.bush` only record a plant.
 - `scripts/models/trees.py` bakes leaf cards from the real leaves of the Poly Haven trees; `rock.py` makes the boulder.

@@ -141,7 +141,7 @@ Surfaces (`src/assets/tex`): Poly Haven (diagonal_parquet, herringbone_parquet, 
 ## Omani people (1.22.0) - `src/assets/folk/`, built by `scripts/models/folk.py`
 | Asset | Source | Author | Licence | Changes |
 |---|---|---|---|---|
-| Bodies, heads, children, helmet, cap | Microsoft Rocketbox: Male_Adult_08, 09, 12, 15, 17, 21, Female_Adult_06, 09, 10, Male_Child_01, 02, Business_Male_05, 06, Business_Female_04, Construction_Male_05, Medical_Female_01, 02, Police_Male_01, Wood_Male_01 | Microsoft Corporation | MIT (full notice in `public/licenses.txt`) | Robes joined from two models, faces fitted into headscarves, all badges and logos painted out, cloth made dyeable, re-rigged |
+| Bodies, heads, children, helmet, cap | Microsoft Rocketbox: Male_Adult_08, 09, 12, 15, 17, 21, Female_Adult_06, 09, 10, Male_Child_01, 02, Business_Male_05, 06, Business_Female_04, Construction_Male_05, Medical_Female_01, 02, Police_Male_01, Wood_Male_01; 1.25.0 adds Male_Adult_07, 20, Gardener_Male_01, Medical_Male_01, Business_Male_02, Business_Female_01, Female_Child_02 | Microsoft Corporation | MIT (full notice in `public/licenses.txt`) | Robes joined from two models, faces fitted into headscarves, all badges and logos painted out, cloth made dyeable, re-rigged |
 | Massar, kumma, khanjar and belt, stick, tassel, embroidery | Modelled and drawn for this game | - | Original | The owner's reference pictures guided the style only; no face or part of them is used |
 
 ## Palms and ground (1.23.0)

@@ -27,6 +27,8 @@ const mats=new Map;
 function material(kind,map,nor,u){const key=kind+map.uuid+(nor?1:0)+JSON.stringify(u);if(mats.has(key))return mats.get(key);const U={uBase:{value:u.base??1},uC1:{value:V3(u.c1||'#ffffff')},uC2:{value:V3(u.c2||'#d9a93a')},uC3:{value:V3(u.c3||'#888888')},uTone:{value:new THREE.Vector3(...(u.tone||[1,1,1]))},uSk:{value:u.sk?new THREE.Vector3(...u.sk):ZERO()},uBeard:{value:u.beard||0},uStyle:{value:u.style||0},uShave:{value:new THREE.Vector3(...(u.shave||[0,0,0]))},uGrey:{value:u.grey||0},uHasHair:{value:u.f?0:1},uDye:{value:u.dye?1:0}};
   const m=new THREE.MeshStandardMaterial({map,normalMap:nor||null,roughness:{body:.86,head:.62,hat:.92,plain:u.rough??.7}[kind],metalness:u.metal||0,envMapIntensity:kind==='plain'?.9:.55,side:kind==='body'||kind==='hat'?THREE.DoubleSide:THREE.FrontSide});if(nor)m.normalScale.setScalar(kind==='head'?.7:.85);
   m.onBeforeCompile=h=>{Object.assign(h.uniforms,U);h.vertexShader='varying vec3 vR;\n'+h.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvR=position/'+(u.k||1).toFixed(3)+';');h.fragmentShader='varying vec3 vR;uniform vec3 uC1,uC2,uC3,uTone,uSk,uShave;uniform float uDay,uBase,uBeard,uStyle,uGrey,uHasHair,uDye;\n'+h.fragmentShader.replace('#include <map_fragment>',GL[kind])
+    // where two sheets meet back to back their directions cancel out: never divide by nothing
+    .replace('#include <normal_fragment_begin>',THREE.ShaderChunk.normal_fragment_begin.replace('normalize( vNormal )','normalize( vNormal + vec3( .0011, .0017, .0023 ) )'))
     // light that slips through skin and along the nap of cloth
     .replace('#include <opaque_fragment>',`{float nv=clamp(dot(normalize(vViewPosition),normal),0.,1.);outgoingLight+=diffuseColor.rgb*${kind==='head'?'vec3(1.,.42,.26)*(.06+.3*pow(1.-nv,2.4))':'vec3(.12)*pow(1.-nv,3.)'}*uDay;}\n#include <opaque_fragment>`);h.uniforms.uDay=DAY};
   m.customProgramCacheKey=()=>'folk'+kind+(u.k||1);mats.set(key,m);return m}
@@ -34,7 +36,7 @@ export const DAY={value:1};
 const NONE=new THREE.MeshBasicMaterial({visible:false});
 /* ---------- putting a person together ---------- */
 const CAPPED={omar:1,hadi:1},geos=new Map,g2=(x,s)=>Math.exp(-x*x/(2*s*s));
-async function build(s){const L=[['body',s.b],['head','h_'+s.h]];if(s.hat)L.push(['hat',s.hat]);if(s.kh)L.push(['kh','khanjar']);if(s.ts)L.push(['ts','tassel']);if(s.st)L.push(['st','stick']);const Q=await Promise.all(L.map(l=>shape(l[1]))),H=Q[1],k=H.kid?.79:1,key=L.map(l=>l[1]).join()+[s.fat||0,s.mus||0,s.long||0].join();if(geos.has(key))return geos.get(key);
+async function build(s){const L=[['body',s.b],['head','h_'+s.h]];if(s.hat)L.push(['hat',s.hat]);if(s.kh)L.push(['kh','khanjar']);if(s.ts)L.push(['ts','tassel']);if(s.st)L.push(['st','stick']);const Q=await Promise.all(L.map(l=>shape(l[1]))),H=Q[1],k=H.kid&&!H.own?.79:1,key=L.map(l=>l[1]).join()+[s.fat||0,s.mus||0,s.long||0].join();if(geos.has(key))return geos.get(key);
   let n=0,t=0;for(const q of Q){n+=q.n;t+=q.t}const p=new Float32Array(n*3),N=new Int8Array(n*4),U=new Float32Array(n*2),si=new Uint8Array(n*4),sw=new Uint8Array(n*4),I=new Uint16Array(t),g=new THREE.BufferGeometry;let o=0,ti=0;const fat=s.fat||0,mus=s.mus||0;
   Q.forEach((q,qi)=>{const part=L[qi][0],kid=part!=='head'?k:1;for(let i=0;i<q.n;i++){let x=q.p[i*3],y=q.p[i*3+1],z=q.p[i*3+2];
       if(part==='head'&&s.hat&&!H.kid){const top=smooth(1.735,1.76,y);x*=1-.07*top;z=.008+(z-.008)*(1-.07*top)}
@@ -48,7 +50,7 @@ const lin=c=>{const q=new THREE.Color().setRGB(...c,THREE.SRGBColorSpace);return
 export async function folkOf(s){const r=await build(s),K=FOLK.size,H=r.Q[1],hs=lin(H.sk),bs=lin(r.Q[0].sk),want=s.skin?C(s.skin):null,tone=[0,1,2].map(i=>want?clamp(1+(([want.r,want.g,want.b][i]*1.02)/hs[i]-1)*.62,.35,1.5):1),gone=e=>null;
   const M=await Promise.all(r.L.map(async([part,f],i)=>{const q=r.Q[i],map=await picture(f,part!=='hat'||f==='helmet'||f==='pcap',f==='tassel'||f==='stick'?1:K),nor=FOLK.normal&&(part==='body'&&f!=='dress'||part==='head')?await picture(f+'_n',false,1).catch(gone):null;
     if(part==='body')return material('body',map,nor,{base:q.b**2.2,c1:s.t||'#f6f3ec',c2:s.tr||'#d9a93a',tone:[0,1,2].map(j=>clamp(hs[j]*tone[j]/bs[j],.2,2.2))});
-    if(part==='head')return material('head',map,nor,{sk:hs,tone,c1:s.bc||'#16100c',beard:s.beard||0,style:s.style||0,shave:s.shave,grey:s.grey||0,f:H.f||H.kid?1:0,k:H.kid?.79:1});
+    if(part==='head')return material('head',map,nor,{sk:hs,tone,c1:s.bc||'#16100c',beard:s.beard||0,style:s.style||0,shave:s.shave,grey:s.grey||0,f:H.f||H.kid?1:0,k:H.kid&&!H.own?.79:1});
     if(part==='hat')return f==='helmet'||f==='pcap'?material('plain',map,null,{base:q.b**2.2,c1:s.hc?.[0]||'#ffffff',dye:1,rough:f==='helmet'?.35:.85}):material('hat',map,null,{c1:s.hc[0],c2:s.hc[1],c3:s.hc[2]});
     if(part==='ts')return material('plain',map,null,{c1:s.ts,dye:1,rough:.9});return material('plain',map,null,{rough:part==='kh'?.42:.6,metal:part==='kh'?.55:0})}));return{geo:r.geo,mat:M,J:r.J,hat:r.L.findIndex(l=>l[0]==='hat')}}
 /* ---------- from the game's old descriptions of clothes to these people ---------- */
@@ -56,9 +58,11 @@ const MEN=['sami','nabil','saif','jaber','faris'],SKIN=['#b07c56','#96633f','#c6
 const MASSAR={'#7d2b3a':['#efe6d6','#8f2430','#3d4f77'],'#1d6b63':['#e6ead9','#1d6b63','#b98a3a'],'#c9a45a':['#e9d9ae','#8a5a24','#5b6b3a'],'#2f4a7a':['#1f2f55','#d8b25a','#b9c6dc'],'#24568f':['#e8ebee','#24568f','#a33a3a'],'#1d4a63':['#dfe6e6','#1d4a63','#a8763a'],'#3a5a3a':['#e6e2cd','#3a5a3a','#a3472e'],'#3a2f6a':['#ece6ee','#4a3a86','#b0803a']};
 const luma=c=>{const q=parseInt(c.slice(1),16);return((q>>16)*.3+(q>>8&255)*.59+(q&255)*.11)/255},near=(a,b)=>Math.hypot(...[1,3,5].map(i=>parseInt(a.substr(i,2),16)-parseInt(b.substr(i,2),16)));
 export function specOf(l){if(!l)return null;const seed=hashOf(JSON.stringify([l.robe,l.hat,l.massar,l.stitch,l.skin,l.id])),skin=l.skin||SKIN[0],si=SKIN.reduce((b,c,i)=>near(c,skin)<near(SKIN[b],skin)?i:b,0);
+  if(l.kid==='g')return{b:'girl',t:l.robe,tr:l.trim||'#d9b36a',h:'reem'};
   if(l.kid)return{b:'dish',t:l.robe,h:l.kid===2?'bader':'mazin',hat:'kumma'+(seed%2||''),hc:['#f6f2e8',l.stitch||'#1f6f78','#5aa7ad'],ts:'#e9e2d2'};
   if(l.f){const trad=l.bride||l.trad;return{b:trad?'dress':'abaya',t:l.robe,tr:l.trim||'#c9a45a',h:l.hd||LADY[l.skin?(si+(l.face==='f1'?0:0))%5:seed%5],skin,...(trad?{}:{})}}
   const s={h:l.hd||MEN[si],skin,fat:l.fat,mus:l.mus},st=l.beard?l.vlong?1.25:l.long?1.1:.62:0;s.beard=st;s.long=l.vlong?1.5:l.long?.8:0;s.style=l.bs==='must'?2:l.bs==='goat'?1:0;s.shave=[l.beard?s.style?1:0:.95,l.hat==='none'&&l.hair==='bald'?1:l.hair==='side'?.8:0,l.hair==='side'?1:0];if(l.grey){s.bc='#bdb8ae';s.grey=1;s.beard=1.2;s.shave=[0,0,0]}
+  if(l.own){s.beard=0;s.shave=[0,0,0]}
   if(l.pants){const L=luma(l.robe),work=l.vest&&/hair|cap/.test(l.hat||''),pol=l.pants==='#6f6248';if(pol)return{...s,b:'police',t:'#b9a57c',hat:'pcap',hc:['#1c2440'],shave:[0,0,0],beard:0};if(l.work)return{...s,b:'cover',t:l.robe,hat:'helmet',hc:[l.capC||'#f4f4f2']};
     s.b=l.short||l.stripe||seed%2&&!/shirt/.test(l.top||'')?'tee':'shirt';s.t=L<.03?'#1b1b1d':l.robe;if(l.hat==='cap'){s.h=si===3||si===1?'hadi':'omar'}return s}
   s.b='dish';s.t=l.robe;s.ts=l.tassel||(luma(l.robe)<.4?'#d9c48f':'#f4efe4');if(l.sash||l.khanjar)s.kh=1;if(l.stick)s.st=1;
