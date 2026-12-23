@@ -1,3 +1,6 @@
+# 1.30.0 notes
+- `src/probe.js` renders the surroundings of the player into a cube, one side every few frames (`probe` in the quality table; high and ultra only), and gives the result to paint, chrome and car glass (`fleet.shiny`). `fleet.hide` keeps vehicles out of their own reflection.
+
 # 1.29.0 notes
 - Fourth batch: 36 licensed cars and lorries and five motorcycles. The fire engine and the tipper now use licensed models; their own-design entries left `TYPES` (the shapes stay in `src/truck.js`).
 - `zr2` on a type gives a third axle; `rw[k].per` counts wheels per vehicle. `barY` sets the height of the light bar.
