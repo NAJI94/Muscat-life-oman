@@ -131,7 +131,7 @@ function react(G,p,dt,near,P){const c=P.car,s=c?c.s:P,dx=s.x-p.x,dz=s.z-p.z,d=hy
 export function updatePeds(G,dt){
   const{map:M,col}=G.world,P=G.player,near=P.car?P.car.s:P,E=nearEdges(M,near);
   const place=p=>{for(let i=0;i<14&&E.length;i++){const e=pick(E),sd=Math.random()<.5?1:-1,s=rnd(e.a.r+4,e.len-e.b.r-4),q=edgeAt(e,s,sd*(e.w/2+.95)),d=hyp(q[0]-near.x,q[1]-near.z);if(d<(p.fresh?12:38)||d>125)continue;Object.assign(p,{x:q[0],z:q[1],e,sd,s,dir:Math.random()<.5?1:-1,to:null,pose:'idle',v:0,down:0,fresh:0,wait:0,walk:rnd(1.05,1.6),y:0});p.h=Math.atan2(q[2]*p.dir,q[3]*p.dir);return true}return false};
-  for(const p of G.peds){
+  for(const p of G.peds){if(p.self&&!(p.down>0))continue;
     if(p.fixed){p.v=0}
     else{const d=hyp(p.x-near.x,p.z-near.z);if(!p.e||d>140){if(G.swap&&(p.e||p.fresh&&Math.random()<.55))G.swap(p);if(!place(p)){p.root.visible=false;continue}p.root.visible=true}}
     if(p.down>0){thrown(p,dt);p.down-=dt;p.kx*=Math.exp(-3*dt);p.kz*=Math.exp(-3*dt);p.x+=p.kx*dt;p.z+=p.kz*dt;col.resolve(p,.35);p.pose=p.down>.4?'fall':'idle';if(p.down<=0&&P!==p){tell(G,p,'up',3);p.wait=3.2}p.animate(dt,0,G.time);p.sync();continue}

@@ -227,6 +227,9 @@
 
 # MUSCAT LIFE — OMAN EDITION · 1.0.0
 
+## 1.49.0
+- `src/pumpman.js`: the station attendant with hose and company colours. Neighbours get into parked cars and drive off (`neighbours` in `src/main.js`).
+
 ## 1.48.0
 - `src/board.js`: walking to the driver's door, opening it (the body is clipped into a hinged door in `src/custom.js`), sitting down, ignition; and the way out.
 - `src/signals.js`: turn signals and hazards; traffic uses them too. `src/guide.js`: rings, arrows, light columns, pointers, chevrons on the road.
