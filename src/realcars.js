@@ -15,7 +15,9 @@ async function load(id){const r=await fetch(url(id));if(!r.ok)throw new Error(id
     g.setAttribute('position',new THREE.BufferAttribute(a,3));g.setAttribute('normal',new THREE.BufferAttribute(nn,4,true));g.setAttribute('color',new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(col,4),3,0,true));if(uv!==undefined)g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(b,o+uv,nv*2),2));g.setIndex(new THREE.BufferAttribute(big?new Uint32Array(b,o+i,ni).slice():new Uint16Array(b,o+i,ni).slice(),1));g.computeBoundingSphere();if(/front|rear/.test(k))bakeLamp(g);else if(/wheel/.test(k))bakeWheel(g);G[k]=g}
   if(h.img)G.tex=await pic(id);return{h,G}}
 // one download per model, however many kinds of car wear it
-const files=new Map;export function loadCar(id){if(!files.has(id)){const p=load(id);p.catch(()=>files.delete(id));files.set(id,p)}return files.get(id)}
+// the outer door hinges of these two came out white: they are black iron
+const hinges=G=>{for(const k of['nint','fint','ndet','fdet']){const g=G[k],c=g?.attributes.color,q=g?.attributes.position;if(!c)continue;for(let i=0;i<c.count;i++)if(Math.abs(q.getX(i))>.7&&q.getY(i)<1.25&&Math.min(c.getX(i),c.getY(i),c.getZ(i))>.6)c.setXYZ(i,.03,.03,.032);c.needsUpdate=true}};
+const files=new Map;export function loadCar(id){if(!files.has(id)){const p=load(id).then(r=>{if(id==='wrangler'||id==='rubicon')hinges(r.G);return r});p.catch(()=>files.delete(id));files.set(id,p)}return files.get(id)}
 // another car's view of the same buffers, with room for its own per-car data
 export const share=g=>{const n=new THREE.BufferGeometry;for(const k in g.attributes)if(k!=='dmg'&&k!=='dim'&&k!=='rvf')n.setAttribute(k,g.attributes[k]);n.setIndex(g.index);n.boundingSphere=g.boundingSphere;return n};
 // which models have arrived; the street only uses those, so nobody sees a car change shape
