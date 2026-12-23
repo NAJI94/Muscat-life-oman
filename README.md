@@ -1,3 +1,9 @@
+# 1.31.0 notes
+- `world.js`: lane lines and pavements stop where another carriageway lies (`onOther`, `cutAt`); every road and pavement has its own hair's-breadth of height, so nothing flickers.
+- Roundabouts carry a coffee pot, a Dhofari incense burner or a dhow; their islands are real lawn (`M.isles`).
+- `scripts/models/folk.py`: the dishdasha is one garment (`skirt`), legs are whole under it, and `relax` bends the fingers of every body.
+- Twin triangles were removed from palms, shrubs and bougainvillea.
+
 # 1.30.0 notes
 - `src/probe.js` renders the surroundings of the player into a cube, one side every few frames (`probe` in the quality table; high and ultra only), and gives the result to paint, chrome and car glass (`fleet.shiny`). `fleet.hide` keeps vehicles out of their own reflection.
 

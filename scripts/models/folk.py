@@ -13,7 +13,18 @@ class Part:
     def keep(s,mask):return Part(s.p,s.uv,s.si,s.sw,s.t[mask])
     def w(s,g):return (s.sw*np.isin(s.si,g)).sum(1)
 def P(n,k):
-    d,o=ld(n);t,m=o[k];return Part(d['p'],np.c_[d['uv'][:,0]%1.0000001,d['uv'][:,1]%1.0000001],d['si'],d['sw'],t),m
+    d,o=ld(n);t,m=o[k];a=Part(d['p'],np.c_[d['uv'][:,0]%1.0000001,d['uv'][:,1]%1.0000001],d['si'],d['sw'],t);return (relax(a) if k=='body' else a),m
+def relax(a):
+    # the hands of the source stand flat and open; here the fingers bend a little, the small ones more
+    for g,s in((14,1),(15,-1)):
+        m=a.w([g])>.5
+        if m.sum()<80:continue
+        q=a.p[m]*[s,1,1];y0,y1=q[:,1].min(),q[:,1].max();L=(y1-y0)*.52;yk=y0+L;f=q[:,1]<yk+.004;ref=q[(np.abs(q[:,1]-yk)<.012)&(q[:,2]<np.percentile(q[f][:,2],92))];xk=np.median(ref[:,0]);tip=q[q[:,1]<y0+L*.18];lean=(np.median(tip[:,0])-xk)/L
+        z=q[:,2];zr=(z-np.percentile(q[f][:,2],3))/max(np.ptp(np.percentile(q[f][:,2],[3,97])),1e-6);amt=np.radians(58+22*(1-np.clip(zr,0,1)))
+        t=np.clip(yk-q[:,1],0,None);n=24;u=(np.arange(n)+.5)/n;ph=amt[:,None]*((t[:,None]*u)/L)**1.05
+        cx=(np.sin(ph).mean(1))*t;cy=np.cos(ph).mean(1)*t;pe=amt*(t/L)**1.05;o=q[:,0]-(xk+lean*t);X=xk+lean*t*(1-.6*t/L)-cx+o*np.cos(pe);Y=yk-cy-o*np.sin(pe);k=(t>0)
+        q[k,0]=X[k];q[k,1]=Y[k];a.p[m]=(q*[s,1,1]).astype(np.float32)
+    return a
 def join(L):
     o=0;t=[]
     for a in L:t.append(a.t+o);o+=len(a.p)
@@ -84,27 +95,73 @@ def save(name,a,img,nor=None,q=84,extra={}):
     print(name,n,a.t.size//3,os.path.getsize(OUT+name+'.bin')>>10,os.path.getsize(OUT+name+'.webp')>>10,'KB',flush=True)
 J=np.load('/home/claude/dl/pp/x2/Male_Adult_15.npz')['J'];JF=np.load('/home/claude/dl/pp/x2/Female_Adult_10.npz')['J']
 def rowkeep(a,m):return a.keep(m[a.t].all(1))
+def dense(a,i=None):
+    si,sw=(a.si,a.sw) if i is None else (a.si[i],a.sw[i]);D=np.zeros((len(si),24));np.add.at(D,(np.repeat(np.arange(len(si)),si.shape[1]),si.ravel().astype(int)),sw.ravel());return D
+def clip(a,y):
+    # everything of the trunk below a level is cut away along a straight line; gives back the part and its new edge
+    arm=a.w(ARM)>.4;P_,U_,S_,W_=list(a.p),list(a.uv),list(a.si),list(a.sw);T=[];M={}
+    def mid(i,j):
+        k=(min(i,j),max(i,j))
+        if k not in M:t=(y-a.p[i][1])/(a.p[j][1]-a.p[i][1]);M[k]=len(P_);P_.append(a.p[i]+(a.p[j]-a.p[i])*t);U_.append(a.uv[i]+(a.uv[j]-a.uv[i])*t);q=i if t<.5 else j;S_.append(a.si[q]);W_.append(a.sw[q])
+        return M[k]
+    for t in a.t:
+        if arm[t].any():T.append(t);continue
+        up=a.p[t][:,1]>=y;n=up.sum()
+        if n==3:T.append(t)
+        elif n:
+            k=int(np.where(up)[0][0]) if n==1 else int(np.where(~up)[0][0]);i,j,l=t[k],t[(k+1)%3],t[(k+2)%3]
+            if n==1:T.append([i,mid(i,j),mid(i,l)])
+            else:p,q=mid(i,j),mid(i,l);T+=[[p,j,l],[p,l,q]]
+    r=Part(np.array(P_,np.float32),np.array(U_),np.array(S_),np.array(W_),np.array(T));e=np.array([P_[i] for i in M.values()]);D=np.zeros((0,24));w=dense(Part.__new__(Part) if 0 else a)
+    we=np.array([w[i] if abs(a.p[i][1]-y)<abs(a.p[j][1]-y) else w[j] for i,j in M]);an=np.arctan2(e[:,0],e[:,2]);o=np.argsort(an);e,we,an=e[o],we[o],an[o];keep=[0]
+    for i in range(1,len(e)):
+        if np.linalg.norm(e[i]-e[keep[-1]])>2e-3:keep.append(i)
+    # only the outer edge: points well inside the outline belong to linings
+    e,we,an=e[keep],we[keep],an[keep];r0=np.hypot(e[:,0],e[:,2]);md=np.array([np.median(r0[np.abs(np.angle(np.exp(1j*(an-t))))<.3]) for t in an]);ok=r0>md*.93;return r,(e[ok],we[ok],an[ok])
+def skirt(loop,RT,TH,YS,YC,src):
+    e,we,an=loop;o=[],[],[]
+    for i in range(len(e)):
+        j=(i+1)%len(e);g=(an[j]-an[i])%(2*np.pi);m=max(1,int(np.ceil(g/(2*np.pi/84))))
+        for q in range(m):t=q/m;o[0].append(e[i]+(e[j]-e[i])*t);o[1].append(we[i]+(we[j]-we[i])*t);o[2].append(an[i]+g*t)
+    e,we=np.array(o[0]),np.array(o[1]);an=np.array(o[2]);n=len(e);H=34;ys=np.r_[YC,YC-np.cumsum(np.linspace(.6,1.25,H-1)/np.linspace(.6,1.25,H-1).sum()*(YC-.072))];r0=np.hypot(e[:,0],e[:,2]);T=cKDTree(src.p);D=dense(src);cols=list(range(n))+[0];X=np.zeros((H,n+1,3));U=np.zeros((H,n+1));V=np.zeros((H,n+1));WW=np.zeros((H*(n+1),24))
+    u=np.r_[(an-an[0]),2*np.pi]/(2*np.pi)
+    for j,y in enumerate(ys):
+        jf=np.clip((y-YS[0])/(YS[1]-YS[0]),0,len(YS)-1.001);j0=int(jf);R=RT[j0]*(1-jf+j0)+RT[j0+1]*(jf-j0);R=np.interp((an+np.pi)%(2*np.pi)-np.pi,TH,R);k=float(sm(YC,.78,y));r=(r0*(1-k)+R*k)*(1+.07*float(sm(.6,.1,y)))*(1+float(sm(.95,.15,y))*(.022*np.sin(an*9+1.2*np.sin(an*2+.6)+y*1.3)+.012*np.sin(an*17+y*2.1+.8)))
+        for c,i in enumerate(cols):X[j,c]=[np.sin(an[i])*r[i],y,np.cos(an[i])*r[i]] if j else e[i]
+        U[j]=u;V[j]=(y-.072)/(YC-.072);d,q=T.query(X[j],k=6);w=1/(d+.01);w/=w.sum(1,keepdims=True);A=(D[q]*w[...,None]).sum(1);B=we[cols];g=float(sm(.88,YC,y));A[:,ARM]=0;A/=np.maximum(A.sum(1,keepdims=True),1e-6);WW[j*(n+1):(j+1)*(n+1)]=A*(1-g)+B*g
+    # neighbouring threads pull together: weights are evened out round the robe and along it
+    Q=WW.reshape(H,n+1,24)[:,:n];G=np.hstack([Q]*3);G=np.stack([cv2.GaussianBlur(G[...,k].astype(np.float32),(0,0),sigmaX=2.6,sigmaY=1.6) for k in range(24)],-1)[:,n:2*n];f=sm(YC,YC-.12,ys)[:,None,None];Q=Q*(1-f)+G*f;WW=np.concatenate([Q,Q[:,:1]],1).reshape(-1,24)
+    a=grid(X,U,V);a.t=a.t[:,::-1].copy();i=np.argsort(-WW,1)[:,:4];w=np.take_along_axis(WW,i,1);a.si=i;a.sw=w/w.sum(1,keepdims=True);return a
+def skirtTex():
+    y,x=np.mgrid[0:512,0:512]/511.;v=1-y;t=x*2*np.pi;n=cv2.GaussianBlur(rng.random((512,512)).astype(np.float32),(0,0),2.2)-.5;f=(.5*np.sin(t*7+1.3*np.sin(t*2)+v*2)+.5*np.sin(t*13+v*3.1))*(1-v)**.8*.022;hem=.03*np.exp(-((v-.028)/.0035)**2);g=.84+f+n*.05*.8-hem+.012*np.sin(x*2*np.pi*170)*np.sin(y*np.pi*340)
+    return np.repeat(np.clip(g,0,1)[...,None],3,2).astype(np.float32)*np.array([1,.995,.985],np.float32),np.ones((512,512),np.float32)
 # ---- dishdasha: chest and sleeves of one robe, the long skirt of another
 def dish():
     A,ma=P('Male_Adult_15','body');B,mb=P('Male_Adult_21','body');arm=A.w(ARM)>.4;foot=(A.p[:,1]<.13)
     up=A.keep(((A.p[:,1]>.93)|arm)[A.t].all(1));ft=A.keep((foot&~arm)[A.t].all(1));lo=B.keep(((B.p[:,1]<1.03)&(B.w(ARM)<.4)&(B.p[:,1]>.06)&(B.w([11,12])<.6))[B.t].all(1))
-    ring=up.p[(up.p[:,1]<1.06)&(up.w(ARM)<.3)];ang=np.arctan2(ring[:,0],ring[:,2]);rad=np.hypot(ring[:,0],ring[:,2]);bins=np.linspace(-np.pi,np.pi,49);ref=np.array([np.median(np.r_[rad[np.abs(np.angle(np.exp(1j*(ang-b))))<.17],np.nan][:-1]) if (np.abs(np.angle(np.exp(1j*(ang-b))))<.17).any() else np.nan for b in bins]);ok=~np.isnan(ref);ref=np.interp(bins,bins[ok],ref[ok])
-    a=np.arctan2(lo.p[:,0],lo.p[:,2]);r=np.hypot(lo.p[:,0],lo.p[:,2]);tg=np.interp(a,bins,ref)-.009*sm(.99,1.03,lo.p[:,1]);k=sm(.74,.92,lo.p[:,1]);nr=r*(1-k)+tg*k;ua=np.arctan2(up.p[:,0],up.p[:,2]);ur=np.hypot(up.p[:,0],up.p[:,2]);uk=(1-sm(.95,1.05,up.p[:,1]))*(up.w(ARM)<.3);un=ur*(1-uk)+(np.interp(ua,bins,ref)-.009*sm(.985,.95,up.p[:,1]))*uk;up.p[:,0]*=un/np.maximum(ur,1e-6);up.p[:,2]*=un/np.maximum(ur,1e-6);lo.p[:,0]*=nr/np.maximum(r,1e-6);lo.p[:,2]*=nr/np.maximum(r,1e-6)
+    im0=tex(ma);uv=ft.uv[ft.t].mean(1);col=im0[np.clip(((1-uv[:,1])*1024).astype(int),0,1023),np.clip((uv[:,0]*1024).astype(int),0,1023)];ft=ft.keep(~((lum(col)>.42)&(sat(col)<.16)))
+    YC=1.09;up,loop=clip(up,YC);src=lo;TH=np.linspace(-np.pi,np.pi,97);YS=np.linspace(.07,1.03,40);a=np.arctan2(lo.p[:,0],lo.p[:,2]);r=np.hypot(lo.p[:,0],lo.p[:,2]);RT=np.zeros((40,97),np.float32)
+    # the outline of the full skirt as a table of radii, taken from outside so folds stay
+    for j,y in enumerate(YS):
+        for i,t in enumerate(TH):
+            d=np.abs(np.angle(np.exp(1j*(a-t))))/.09;e=np.abs(lo.p[:,1]-y)/.03;w=np.exp(-d*d-e*e);w=w*np.exp((r-r[w>.05].max() if (w>.05).any() else 0)*60);RT[j,i]=(w*r).sum()/max(w.sum(),1e-9)
+    RT=cv2.GaussianBlur(np.hstack([RT[:,:-1]]*3),(3,3),0)[:,96:193];RT=np.hstack([RT[:,:96],RT[:,:1]])
+    lo=skirt(loop,RT,TH,YS,YC,src)
     ia,ib=tex(ma),tex(mb);
     def cloth(im,a,ref):
-        pm,mk=posmap(a,1024,1024);c=(1-sm(.13,.24,sat(im)))*sm(.18,.4,lum(im))*(pm[...,1]>.14)|0 if 0 else (1-sm(.13,.24,sat(im)))*sm(.18,.42,lum(im));c=c*mk*(pm[...,1]>(.12 if ref==0 else 0));L=lum(im);med=np.median(L[c>.9]);det=np.clip(L/med,0,1.25);g=np.clip(.86*det,0,1);fl=(np.exp(-((pm[...,1]-.95)/.07)**2)*(np.abs(pm[...,0])<.19))*mk;g=g*(1-fl)+.84*fl;out=im*(1-c[...,None])+g[...,None]*np.array([1,.995,.985],np.float32)*c[...,None];return pad(out,mk),grow(c,mk),pm,mk
-    oa,ca,pa,ka=cloth(ia,join([up,ft]),0);ob,cb,pb,kb=cloth(ib,lo,1)
+        pm,mk=posmap(a,1024,1024);c=(1-sm(.13,.24,sat(im)))*sm(.18,.4,lum(im))*(pm[...,1]>.14)|0 if 0 else (1-sm(.13,.24,sat(im)))*sm(.18,.42,lum(im));c=c*mk*(pm[...,1]>(.12 if ref==0 else 0));L=lum(im);med=np.median(L[c>.9]);det=np.clip(L/med,0,1.25);g=np.clip(.86*det,0,1);fl=(np.exp(-((pm[...,1]-1.09)/.05)**2)*(np.abs(pm[...,0])<.19))*mk;g=g*(1-fl)+.84*fl;out=im*(1-c[...,None])+g[...,None]*np.array([1,.995,.985],np.float32)*c[...,None];return pad(out,mk),grow(c,mk),pm,mk
+    oa,ca,pa,ka=cloth(ia,join([up,ft]),0);ob,cb=skirtTex()
     # the embroidered neck line and front of an Omani dishdasha
     x,y,z=pa[...,0],pa[...,1],pa[...,2];fr=(z>.04)&(ca>.5);line=(np.exp(-((np.abs(x)-.017)/.0022)**2)*fr*(y>1.2)*(y<1.5));st=.5+.5*np.sin(y*900);oa=oa*(1-.32*(line*(.6+.4*st))[...,None])
     W=np.zeros((1024,1536,4),np.float32);W[:,:1024,:3]=oa;W[:,:1024,3]=ca;W[:512,1024:,:3]=cv2.resize(ob,(512,512),interpolation=cv2.INTER_AREA);W[:512,1024:,3]=cv2.resize(cb.astype(np.float32),(512,512),interpolation=cv2.INTER_AREA)
-    N=np.zeros((1024,1536,3),np.float32)+[.5,.5,1];N[:,:1024]=tex(ma,k='normal');N[:512,1024:]=tex(mb,512,'normal')
+    N=np.zeros((1024,1536,3),np.float32)+[.5,.5,1];N[:,:1024]=tex(ma,k='normal');N[:512,1024:]=[.5,.5,1]
     for q in(up,ft):q.uv[:,0]*=2/3
-    lo.uv[:,0]=2/3+lo.uv[:,0]/3;lo.uv[:,1]=.5+lo.uv[:,1]*.5
+    lo.uv[:,0]=2/3+.002+lo.uv[:,0]*(1/3-.004);lo.uv[:,1]=.5+lo.uv[:,1]*.5
     # shins, so a foot that steps out from under the hem belongs to a leg
     hand=join([up,ft]);m=(hand.w([14,15])>.95)&(hand.p[:,1]<.84)&(hand.p[:,1]>.78);su=np.median(hand.uv[m&(hand.p[:,0]>0)],0);legs=[]
     for k,b in((1,8),(-1,10)):
-        yy=np.array([.075,.12,.2,.3,.4,.48]);rr=np.array([.037,.036,.043,.053,.055,.05]);q=bind(sweep([(k*.092,y,-.012+.004*np.sin(y*6)) for y in yy],rr,12),b);q.uv=np.tile(su,(len(q.p),1))+np.c_[q.uv[:,0]-.5,q.uv[:,1]-.5]*.006;q.uv=q.uv.astype(np.float32);legs.append(q)
-    b=join([up,ft,lo,*legs]);b.n=nrm(b,lambda p:(p[:,1]>.84)&(p[:,1]<1.02)&(np.abs(p[:,0])<.2));return b,W,cv2.resize(N,(768,512),interpolation=cv2.INTER_AREA)
+        yy=np.array([.06,.10,.16,.26,.36,.44,.49,.54,.62,.74]);rr=np.array([.034,.032,.033,.036,.036,.034,.034,.036,.042,.048]);q=bind(sweep([(k*.092,y,-.012+.004*np.sin(y*6)) for y in yy],rr,12),b);kn=sm(.44,.54,q.p[:,1]);q.si[:,1]=b-1;q.sw[:,0]=1-kn;q.sw[:,1]=kn;q.uv=np.tile(su,(len(q.p),1))+np.c_[q.uv[:,0]-.5,q.uv[:,1]-.5]*.006;q.uv=q.uv.astype(np.float32);legs.append(q)
+    b=join([up,ft,lo,*legs]);b.n=nrm(b,lambda p:(p[:,1]>1.045)&(p[:,1]<1.135)&(np.abs(p[:,0])<.2));_,i=np.unique(np.round(b.p*2e4),axis=0,return_inverse=True);i=i.ravel();q=np.zeros((i.max()+1,3));low=(b.p[:,1]<1.1);np.add.at(q,i[low],b.n[low]);q/=np.maximum(np.linalg.norm(q,axis=1,keepdims=True),1e-6);b.n[low]=q[i[low]];return b,W,cv2.resize(N,(768,512),interpolation=cv2.INTER_AREA)
 
 # ---- heads: skull, ears and face; the caps are taken off. Alpha marks where a beard grows
 HEAD=dict(sami=('Police_Male_01',340),omar=('Male_Adult_17','cap'),nabil=('Business_Male_05',0),faris=('Business_Male_06',0),jaber=('Male_Adult_12',0),saif=('Male_Adult_15','kumma'),hadi=('Wood_Male_01','cap'),talal=('Male_Adult_07',0),yusuf=('Male_Adult_20',0),hamdan=('Gardener_Male_01',0),khalfan=('Medical_Male_01',0),amin=('Business_Male_02',0))
