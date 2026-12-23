@@ -167,6 +167,17 @@ Reviewed for 1.16.0 and not used: models under non-commercial licences, and mode
 | Honda CB500f Scrambler (Custom) | DenisM | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/honda-cb500f-scrambler-custom-a50d882468854f05bd559fe878914d54 |
 | Kawasaki ninja ZX-6R | valvetin | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/kawasaki-ninja-zx-6r-4af2b6840b8045a5af5e8df8a85f04fa |
 | Sound bank `src/assets/snd` | see public/licenses.txt | CC0, public domain, and CC BY (rain, waves) | sources and authors listed one by one in public/licenses.txt; built by scripts/sound/bank.py |
+| Suzuki Esteem 1998 | Artem P | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/suzuki-esteem-1998-d0ef65285179484191b75602d67804a1 |
+| (Low-poly) BMW E34 (free download) | KrStolorz | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/low-poly-bmw-e34-free-download-1baa016f2c814cd7ace8ea86a927fa4a |
+| BMW 320i E90 Low Polly | rifdanzz | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/bmw-320i-e90-low-polly-28f0bc2f0083417a8e521150529034d6 |
+| Toyota AE86 Sprinter Trueno Zenki | Martin Trafas | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/toyota-ae86-sprinter-trueno-zenki-a5737bf3cc9b4179a6e5ebe173ff70d9 |
+| Peugeot-408-2024-High-Quality-3d-model | syyzmanski | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/peugeot-408-2024-high-quality-3d-model-e89f96fcd0164abdbf99438534e3eafc |
+| Toyota Land Cruiser J501975 | Nieve5677 | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/toyota-land-cruiser-j501975-5dfa809650cf4491922a44118ec50dc8 |
+| Ford Model T by Rob Mikelsons | Libau Media | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/ford-model-t-by-rob-mikelsons-9a98f2b8b71246b7bdd903e187bee20f |
+| Audi Quattro Sport Stock | Pitstop 3D - Euro | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/audi-quattro-sport-stock-e81aa698ddba46838c94fe52be81d378 |
+| Tesla Cybertruck | PolyDucky | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/tesla-cybertruck-1ab0c3f248fa47019c4311abce9731a0 |
+| (FREE) Honda CRF 450 | Jacobdesigns | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/free-honda-crf-450-c80f0e732e844580af412958c9d67315 |
+| Motorcycle - Custom Bike "JAWA" (LOW-POLY) | kreems | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/motorcycle-custom-bike-jawa-low-poly-13771fe558604aedae09b5157029e790 |
 | Bmw M4 F82 | 3D Cars Studio | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/bmw-m4-f82-5d392c37794441d19c65fb1a5acbb19e |
 
 ## Motorcycles (1.19.0)

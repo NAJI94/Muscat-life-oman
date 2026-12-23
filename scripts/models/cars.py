@@ -98,6 +98,16 @@ _a('dumpt',0,7.2,2.4,'E_01',(.75,.8),('B_01.1','paint'),('glass','glass'),('E_01
 _a('garb1',0,8.6,2.5,'llanta',(.7,.9),('^garbage|lgbt|Material_28|Material_26|Material_43','-'),('cab_color|material_9','paint'),('glaseado','glass'),('llanta|rines','wheel'),('cromio','chr'),big=1.4,sp=5.2,whole=1,gd=0,wh=(4.183,.536,.538,.66,1.262),ax3=-.798)
 _a('fire',0,8.0,2.45,'Tire',(.62,.7),('Basered','paint'),('^Glass','glass'),('^Material$|Orange|white_gl|Material.00[28]','-'),('Red_Glass','rear'),('material_0','front'),('Tire|Weel','wheel'),('Metall','chr'),big=1.4,sp=4.8,whole=1,gd=0,wh=(3.588,-.053,.428,.7,.965))
 _a('evan',0,4.95,1.95,'wheels',(.5,.62),('body_shd','paint'),('glass','glass'),('wheels','wheel'),gd=0)
+# fifth batch (1.34.0)
+_a('ae86',0,4.2,1.63,'TireMat',(.42,.62),('^Shadow','-'),('Primary|Secondary','paint2'),('Windows','glass'),('LampCovers','-'),('TailightFrame','rear'),('Reflector','lamp'),('Tire|Rim|Brake','wheel'),('Interior|Seat|Steer','int'),('Mirror','chr'))
+_a('quattro',0,4.4,1.73,'Tyre_',(.42,.7),('Main_Paint','paint'),('^Glass','glass'),('material_0','-'),('Indicators','lamp'),('Tailights','rear'),('Tyre|Rims|Brakes','wheel'),('Chrome|Mirrors','det'),gd=.9)
+_a('lc70',0,4.45,1.75,'^tire',(.6,.8),('carpaint','paint'),('windowglass','glass'),('clearglass|orangeglass|yellow|Material__3','-'),('redglass','rear'),('^tire|^material$','wheel'),('interior','int'),('chrome|mirror','chr'),zup=1,gd=0)
+_a('e34',0,4.72,1.75,'^Rubber',(.42,.75),('Red_paint','paint'),('^Glass','glass'),('Cutter','-'),('Headl|Fog','front'),('Tail_l','rear'),('Rubber|Aluminium','wheel'),('Seats|Interior','int'),('Chrom|Reflector','chr'),gd=0,dim=.62,wh=(1.515,-1.245,.325,.63,.84))
+_a('e90',0,4.52,1.82,'Material.001',(.42,.8),('material_0','paint'),('^glass','glass'),('Text','-'),('Material.002','lamp'),('velg|Material.001|Material.00[49]','wheel'),('Material.008','det'),('Material.006','chr'),gd=0)
+_a('cyber2',-90,5.68,2.03,'TeslaBlack',(.62,.95),('^Base','paint'),('Material.004','glass'),('FrontL','front'),('RearL','rear'),('Material.001','front'),('TeslaBlack','wheel'),gd=0,wh=(.1896,-.1823,.0418,.071,.104))
+_a('esteem',0,4.2,1.69,'^tyre',(.42,.75),('^paint','paint'),('^glass_low','glass'),('glass_trim|plastic_trans_low','-'),('trans_refl|plastic_lights','lamp'),('tyre|^disc|brake_disk','wheel'),('interior','int'),('mirror|metal','chr'),gd=0)
+_a('modelt',90,3.4,1.68,'huweel',(.62,.7),('body_true','paint'),('aiStandard','glass'),('huweel|^wood','wheel'),('GOLD','chr'),gd=0)
+_a('p408',0,4.69,1.85,'^whells',(.42,.62),('^paint$','paint'),('^glas$','glass'),('front_led','front'),('led_red|rear_led','rear'),('plate$','-'),('whells|wheel_|brake|_cd','wheel'),('interitor|plastic_inside','int'),('miror|peugeot','chr'))
 for _k,_v in {'i_a7': (0.42, 0.52), 'i_model3': (0.42, 0.82), 'i_taycan': (0.4, 0.55), 'i_eqe': (0.42, 0.55), 'i_zeekr-7x': (0.5, 0.62), 'i_zeekr-x': (0.48, 0.66), 'i_haval-dog': (0.58, 0.82), 'i_g70': (0.42, 0.62), 'i_e63-wagon': (0.42, 0.72), 'i_cayman': (0.4, 0.52), 'i_s90': (0.42, 0.72), 'i_db11': (0.4, 0.5), 'i_mclaren-720s': (0.32, 0.5), 'i_huracan': (0.32, 0.48), 'i_amg': (0.4, 0.5), 'i_evo': (0.4, 0.72), 'i_rx7': (0.38, 0.5), 'i_nsx': (0.36, 0.5), 'i_celica': (0.4, 0.55), 'i_legacy-bl': (0.4, 0.75), 'r_amg_c63': (0.4, 0.72), 'r_aventador_svj': (0.3, 0.45), 'r_bmw_m3_e46': (0.4, 0.68), 'r_hellcat': (0.45, 0.62), 'r_pagani_zonda': (0.26, 0.42), 'r_lexus_lfa': (0.38, 0.48), 'r_subaru_sti': (0.42, 0.75), 'r_twin_turbo_i6': (0.4, 0.62)}.items():CARS[_k].setdefault('py',_v)
 NAME={'a4l':'a4n','m5cs2':'m5cs','i_zeekr-7x':'zeekr7x','i_zeekr-x':'zeekrx','i_haval-dog':'haval','i_e63-wagon':'e63','i_mclaren-720s':'mc720','i_amg':'gtr','i_legacy-bl':'legacy','r_amg_c63':'c63','r_aventador_svj':'svj','r_bmw_m3_e46':'m3e46','r_hellcat':'hellcat','r_pagani_zonda':'zonda','r_lexus_lfa':'lfa','r_subaru_sti':'sti','r_twin_turbo_i6':'m4',**{'i_'+q:q for q in('a7','model3','taycan','eqe','g70','cayman','s90','db11','huracan','evo','rx7','nsx','celica')}}
 def load(k):
@@ -138,10 +148,12 @@ def group(P,target,cos=.72,col=True):
 def make(k):
     S=CARS[k];O=[o for o in load(k) if o['i'] not in S.get('drop',[])];a=np.radians(S['yaw']);M=np.array([[np.cos(a),0,np.sin(a)],[0,1,0],[-np.sin(a),0,np.cos(a)]])
     for o in O:
+        if S.get('zup'):o['v']=(o['v'][:,[0,2,1]]*np.array([1,1,-1],np.float32))
         o['v']=o['v']@M.T
         if S.get('sink') and re.search(S['sink'][0],o['m']):  # an inner shell that touches the painted one
             c=(o['v'].min(0)+o['v'].max(0))/2;o['v']=((o['v']-c)*(1-S['sink'][1])+c).astype(np.float32)
         o['role']=S.get('set',{}).get(o['i']) or next(r for p,r in S['rules'] if p.search(o['m']))
+        if o['role']=='paint2':o['role']='paint' if o['m'].startswith('Primary') else 'det'
         if o['role']=='lens':o['role']='front';o['c']=np.full_like(o['c'],226)
     paint=np.concatenate([o['v'] for o in O if o['role']=='paint' or S.get('whole') and o['role'] in('paint','det')]);ty=np.concatenate([o['v'] for o in O if re.search(S['tyre'],o['m'])])
     lo,hi=np.percentile(paint,.05,0),np.percentile(paint,99.95,0);sc=S['len']/(hi[2]-lo[2]);mid=(lo+hi)/2

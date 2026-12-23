@@ -294,3 +294,27 @@ Freesound: kvgarlic (birds 156826); felix.blume (palms 384550, splash 434978); b
 Wikimedia Commons: Sheep bleat.ogg, Herd of goats bleating.ogg
 radio aporee maps: Dalyan market chatter, Medina of Fes (Public Domain Mark), as mixed by the Standard of Iron project
 Kenney (www.kenney.nl): Impact Sounds, RPG Audio
+
+Vehicles (1.34.0), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), adapted
+"Suzuki Esteem 1998" by Artem P  [cars/esteem.bin]
+  https://sketchfab.com/3d-models/suzuki-esteem-1998-d0ef65285179484191b75602d67804a1
+"(Low-poly) BMW E34 (free download)" by KrStolorz  [cars/e34.bin]
+  https://sketchfab.com/3d-models/low-poly-bmw-e34-free-download-1baa016f2c814cd7ace8ea86a927fa4a
+"BMW 320i E90 Low Polly" by rifdanzz  [cars/e90.bin]
+  https://sketchfab.com/3d-models/bmw-320i-e90-low-polly-28f0bc2f0083417a8e521150529034d6
+"Toyota AE86 Sprinter Trueno Zenki" by Martin Trafas  [cars/ae86.bin]
+  https://sketchfab.com/3d-models/toyota-ae86-sprinter-trueno-zenki-a5737bf3cc9b4179a6e5ebe173ff70d9
+"Peugeot-408-2024-High-Quality-3d-model" by syyzmanski  [cars/p408.bin]
+  https://sketchfab.com/3d-models/peugeot-408-2024-high-quality-3d-model-e89f96fcd0164abdbf99438534e3eafc
+"Toyota Land Cruiser J501975" by Nieve5677  [cars/lc70.bin]
+  https://sketchfab.com/3d-models/toyota-land-cruiser-j501975-5dfa809650cf4491922a44118ec50dc8
+"Ford Model T by Rob Mikelsons" by Libau Media  [cars/modelt.bin]
+  https://sketchfab.com/3d-models/ford-model-t-by-rob-mikelsons-9a98f2b8b71246b7bdd903e187bee20f
+"Audi Quattro Sport Stock" by Pitstop 3D - Euro  [cars/quattro.bin]
+  https://sketchfab.com/3d-models/audi-quattro-sport-stock-e81aa698ddba46838c94fe52be81d378
+"Tesla Cybertruck" by PolyDucky  [cars/cyber2.bin]
+  https://sketchfab.com/3d-models/tesla-cybertruck-1ab0c3f248fa47019c4311abce9731a0
+"(FREE) Honda CRF 450" by Jacobdesigns  [cars/crf.bin]
+  https://sketchfab.com/3d-models/free-honda-crf-450-c80f0e732e844580af412958c9d67315
+"Motorcycle - Custom Bike "JAWA" (LOW-POLY)" by kreems  [cars/jawa.bin]
+  https://sketchfab.com/3d-models/motorcycle-custom-bike-jawa-low-poly-13771fe558604aedae09b5157029e790

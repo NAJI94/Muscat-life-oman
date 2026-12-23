@@ -1,3 +1,8 @@
+# 1.34.0 notes
+- Fifth batch: nine cars and two motorcycles (120 vehicles for sale). `zup` in `cars.py` turns models drawn with z upwards; `exv2.py` now reads skinned meshes where they stand.
+- `reach` in `src/moto.js` solves arms and legs on the rider's real joints, to the grips (`H`) and pegs (`G`) in `SIT`.
+- Models whose parts carry the names of other games or of paid model shops were left out.
+
 # 1.33.0 notes
 - `SU.push` holds up to four movers (x, z, radius, strength); grass and shrubs bend away from them in the vertex shader.
 - Lawns drawn with the solid material are recognised by their colour and no longer get paving slabs (`solidMat`).

@@ -73,6 +73,7 @@ SPIN=dict(
  hd72=dict(yaw=0,L=2.35,tyre='^tire',wheel='tire|brakedisc|^chrome|black_chrome',paint='body_color|wingblack',front='^headlight',rear='brakelight|reflectors',chr='chrome|Mirror|aluminium',skip='spdglass',rim=.08),
  pcx=dict(yaw=-90,L=1.92,tyre='borracha.001',wheel='borracha.001|disco|aluminio|preto_metalico$|^Metal$|preto_fosco',paint='^Body',front='FarolPCX|^Material$',rear='LanternaPCX|parte_escura',glass='bolha',chr='aluminio|^Metal$|motor.003',skip='Placa|logo|PCX_AZUL|Chrome|tranparente|Material.005|^lanterna|Material.009',rim=.085),
  crf=dict(yaw=0,L=2.18,tyre='^TIRE',wheel='TIRE|RIMS|brakes|METAL',paint='FENDERS|SHROUDS|Honda_Red|FORKGUARD',front='NUMBERPLATES',rear='zz',chr='METAL|FORK_LOW|EXHAUST',skip='zz',rim=.06),
+ jawa=dict(yaw=90,L=1.98,tyre='^Material.00[14]$',wheel='^Material.00[14]$|diskl|chrome|metall|black_paint|greu',paint='^material$|bak.001',front='^fara',rear='zz',chr='chrome|metall',skip='^hild$',rim=.075),
  cb500=dict(yaw=-90,L=2.1,tyre='rezina',wheel='rezina|Black_disk|TormozDisk|Krepezh',paint='Benzobak',front='Prozrach|FonarR',rear='zz',chr='Glysh|Dvigatel_ser|Tormoz_kr|phong',skip='zz',rim=.09),
  zx6=dict(yaw=0,L=2.03,tyre='zz',wheel='Mesh',paint='zz',front='zz',rear='zz',chr='zz',skip='zz',rim=.1,hue=('Panels|Decal',1),ax=((.70,.30),(-.70,.315))))
 def spin(k):
