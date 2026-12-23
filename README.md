@@ -1,3 +1,7 @@
+# 1.46.0 notes
+- 50 vehicles (eighth batch), 196 for sale. `cars.py` learned `mc` (colours for untextured materials), `rimr` (rim told by its radius) and `wv` (wheel parts face outwards); `skins.py ... 8` makes the pictures of the Crown Victoria and the Uno.
+- `moto.py`: `tint` finds a green body in a baked picture; spokes must be in the wheel group or thinning tears them. A new bike needs a row in `moto_pose.py` (output goes to `SIT`) and in `LIE`.
+
 # 1.45.0 notes
 - Removed after Naji's approval: `legacy/`, the old men (`man1-7`, `gulf`), the first version (`classic.html`), the old car mesh in `models.js`, three unused fabrics and a few unused functions.
 - `src/salon.js` is the barber (it shares the `#tune` panel with the workshop). `HAIR` in `src/folk.js` holds the cuts; `hair.json` (from `scripts/models/hairmask.py`) says which vertices of a head carry hair; `strands` grows the shells. Beard cuts: `uStyle`/`beardAt` 0 full, 1 goatee, 2 moustache, -1 thin line, -2 no moustache.

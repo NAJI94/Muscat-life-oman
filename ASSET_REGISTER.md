@@ -204,6 +204,56 @@ Reviewed for 1.16.0 and not used: models under non-commercial licences, and mode
 | 2023 Toyota RAV4 GR-S | Nazh Design ✔ | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/2023-toyota-rav4-gr-s-5d2b87c956a74a1cb9cd53f434e5f1ce |
 | 2015 Honda CR-V | ImperialBlue | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/2015-honda-cr-v-8d478eeb3681481596a32126c3ac6906 |
 | Toyota Corolla Levin AE92 GT APEX Kouki | Nix_Dektara | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/toyota-corolla-levin-ae92-gt-apex-kouki-66dcbaf822ae47468655a604a83af703 |
+| 2021 Peugeot 208 | tonielpro520 | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/2021-peugeot-208-c3a458884cf7434fa99b2172c96061a4 |
+| 2014 Audi S3 Limousine | tonielpro520 | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/2014-audi-s3-limousine-33056acd771241638ebe74109ba2777a |
+| JEEP COMPASS 2021 | fazt.3ds | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/jeep-compass-2021-7181289a07794a6ead28ffd56bfbbc1d |
+| Volvo V60 Polestar (2013) | Myedsu | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/volvo-v60-polestar-2013-504ce39150fe49c7979f702d5f0f8580 |
+| Toyota GT86 3D Model (Free) | Mpgs.studio3DModels | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/toyota-gt86-3d-model-free-ec05296ddf2f4c22a570512245d1fba0 |
+| Tesla Model Y 2021 | 763468712 | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/tesla-model-y-2021-c0a86cac582d4b33aba0fb1b1912d970 |
+| Cadillac coupe Deville | its.anjaney | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/cadillac-coupe-deville-2adc47898c3145078f0b3bc51995cfe9 |
+| 1980s Cadillac | scorpion81 | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/1980s-cadillac-e0bbaf9283b2413a8dae9b991fe121ff |
+| [FREE] Datsun 280Z | Martin Trafas | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/free-datsun-280z-0789ab2ece9442de94b3c41595e0ecbd |
+| DeLorean  DMC-12 | JandroS | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/delorean-dmc-12-7001f739fe594314b5a3081163577139 |
+| Volkswagen Golf II | ARDmation | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/volkswagen-golf-ii-740500f10bc94e7a91c2290e445fcb39 |
+| Mazda E 2200 Pickup Truck | ARDmation | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/mazda-e-2200-pickup-truck-3d6fe0687b074e2bb57bd931a9621d58 |
+| Bmw-326 | lowpoly hellcircles | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/bmw-326-7706159dcc6442d5a91a9127f8b9d983 |
+| Fiat 147 Spazio-TR | Tomas Rubianes | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/fiat-147-spazio-tr-5d32df1aa9c24aa8950d7df93ea97e55 |
+| Free Delivery Truck  Vehicle | Low Poly | vmek3d | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/free-delivery-truck-vehicle-low-poly-50cdb3c674c84224b6ebfe471ca404fe |
+| 2019 Mercedes-Benz Sprinter | tonielpro520 | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/2019-mercedes-benz-sprinter-5788a290ddb5483fbbd5831aeef829a1 |
+| VOLVO V60 FBX 2021 | jan vancik | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/volvo-v60-fbx-2021-39f29176cf3b4f70832f32ba800f860b |
+| Volvo 240 styled sedan car downloadable | Libau Media | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/volvo-240-styled-sedan-car-downloadable-66697669831b47cea7874fc8c4544e74 |
+| Low Poly Car - Chevrolet C10 Pickup 1963 | tedpermana | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/low-poly-car-chevrolet-c10-pickup-1963-679354c151984747bb74310ec5af8995 |
+| Audi Car | Mudassir | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/audi-car-954b66c92f5f489fb4cfbac80477a15b |
+| Porsche 911 | Arslon.Aminboyv™ | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/porsche-911-b142254332b14f38ba61f44fcec8d54a |
+| Volkswagen bus | shindedhirendra780 | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/volkswagen-bus-a7e558b7275e404a9815964608101e9a |
+| Ford Mustang Shelby GT 500 - Low Poly | JiggleSticks | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/ford-mustang-shelby-gt-500-low-poly-87edae119e1a4f659b39094d5aa70b3f |
+| 2001 Crown Victoria Taxi Game Prop | 8sianDude | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/2001-crown-victoria-taxi-game-prop-2429a825ff1646568e8e6e1453f9c501 |
+| Fiat Uno 2001 | B.M.A | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/fiat-uno-2001-cf685e42e7b54f348f6d5c145f1175dc |
+| Generic Town Bus | own.guest | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/generic-town-bus-14fe03d792914d51b6c6250b393c44fd |
+| Mercedes Benz G-class W263 | Lexyc16 | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/mercedes-benz-g-class-w263-1a2a52b16cad4e618af347461817895c |
+| 1991 Honda Civic EG6 | rifdanzz | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/1991-honda-civic-eg6-f81da34570b145deb463fa091604d251 |
+| Hyundai - Pother II (Bongo III) | yunho98 | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/hyundai-pother-ii-bongo-iii-3869c5bc8dff40ad97ee165ba31e0ee1 |
+| Audi RS5 | WillisChiejina | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/audi-rs5-75d636ab26b1423ca61ffd0fd758fd0a |
+| Toyota Supra | Willy Decarpentrie | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/toyota-supra-d316c7fee53d42208c391ea5693ae252 |
+| Etalon A079 bus low poly easy stylised | Dzhusi one | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/etalon-a079-bus-low-poly-easy-stylised-a1a4bc64ec224ba18208829f36a8d47d |
+| Audi e-Tron GT - made with Blender | gbarzu | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/audi-e-tron-gt-made-with-blender-a48a8c4ac4474c47b8ddf5bba754db40 |
+| Honda CB500X | DevanirGrau | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/honda-cb500x-c2e1bff4afa34fc0b1957a5c418d666a |
+| Honda NXR Bros 2003 | Anderson Fogaça | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/honda-nxr-bros-2003-2e88ff65e98e4d0c802242bdeccaf28d |
+| Harley Davidson Motorcycle "EL OHV V-TWIN" | matias_romero | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/harley-davidson-motorcycle-el-ohv-v-twin-9923aaa519334f48b8dd44fd792475ed |
+| Worn Out Old School Vespa | Jakob_Forseth | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/worn-out-old-school-vespa-358a77040c53419b9bb50c462a160e6f |
+| KTM REDBULL | LEKSA | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/ktm-redbull-8d755ea9d6c249a29cf771a921116a41 |
+| 2022 Yamaha YZ450F | Res1n | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/2022-yamaha-yz450f-dfff1637219f44d6bfa3ed3c9708d523 |
+| Honda Vario 150 0 | Pojan | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/honda-vario-150-0-7092ec8980ff4190845fd441918d89f5 |
+| Motorcycle | eriklys | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/motorcycle-135b505f55bb4da0b82b8987a34443b2 |
+| Classic Motorcycle | Mora | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/classic-motorcycle-4b76c94d593b4dc297d91c5c545193da |
+| Harley Davidson Iron 883 2018 | e-restrepo1114 | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/harley-davidson-iron-883-2018-94c9d48a23a1407190e973001da63e50 |
+| Suzuki GSXR 750 | Silyboy | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/suzuki-gsxr-750-3e05cd872ef0458ca3d6b0770bb03622 |
+| Honda Motocompo | own.guest | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/honda-motocompo-32d1aaae7a564196842888b6bbd19464 |
+| yamaha dt 125 repainted | e-restrepo1114 | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/yamaha-dt-125-repainted-b58452d1b65e4db4b7fb3efad59862c3 |
+| Harley Davidson Fatboy 1990 | ProfMusanches | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/harley-davidson-fatboy-1990-9af6abea8cf04d169731749e6fd603bd |
+| Ktm-1999_ | Dakta.Grower.Nzl | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/ktm-1999-3f70274761154fdb9ba8d0b6ae780109 |
+| Yamaha Motorcycle Fz 16 | Javier.Herrera | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/yamaha-motorcycle-fz-16-c522b1bae9c2425db12d435ecb5e8783 |
+| night rod | e-restrepo1114 | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/night-rod-e61fc30b0e2d4920bc2ba45127448204 |
 | Bmw M4 F82 | 3D Cars Studio | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/bmw-m4-f82-5d392c37794441d19c65fb1a5acbb19e |
 
 ## Motorcycles (1.19.0)

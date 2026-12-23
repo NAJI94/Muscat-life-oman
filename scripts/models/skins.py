@@ -37,13 +37,20 @@ def van():
     f=cv2.imread(V+'frvan/textures/body_baseColor.png')[...,:3].astype(np.float32)/255;n=cv2.imread(V+'frvan/textures/body_normal.png')[...,:3].astype(np.float32)/127.5-1;l=f.mean(-1);s=f.max(-1)-f.min(-1);a=np.clip((l-.3)/.1,0,1)*np.clip((.12-s)/.04,0,1)
     w=np.clip(l*1.33*(1+n[...,1]*.55+n[...,2]*.2),0,1);out=f*(1-a[...,None])+w[...,None]*a[...,None];r=lambda q:cv2.resize(q,(1024,1024),interpolation=cv2.INTER_AREA);save(r(out),r(a),'frvan')
 
-def hued(src,name,hue,size,smin=.35,vmin=.12,cut=(),blank=()):
+def hued(src,name,hue,size,smin=.35,vmin=.12,cut=(),blank=(),fill=()):
     # panels are found by their own colour; what is left of light and dirt stays in them, so any other colour can be laid over
-    f=cv2.resize(cv2.imread(src)[...,:3],(size,size),interpolation=cv2.INTER_AREA).astype(np.float32)/255;h=cv2.cvtColor(f,cv2.COLOR_BGR2HSV);d=np.abs((h[...,0]-hue+180)%360-180);m=((d<17)&(h[...,1]>smin)&(h[...,2]>vmin)).astype(np.uint8);m=cv2.morphologyEx(cv2.morphologyEx(m,cv2.MORPH_CLOSE,el(5)),cv2.MORPH_OPEN,el(5))
+    f=cv2.resize(cv2.imread(src)[...,:3],(size,size),interpolation=cv2.INTER_AREA)
+    for x0,y0,x1,y1 in fill:  # signs painted on the panel take the panel's own colour
+        r=np.s_[int(y0*size):int(y1*size),int(x0*size):int(x1*size)];q=f[r];g=cv2.cvtColor(q,cv2.COLOR_BGR2HSV);q[:]=np.median(q[(g[...,2]>150)],axis=0)
+    f=f.astype(np.float32)/255;h=cv2.cvtColor(f,cv2.COLOR_BGR2HSV);d=np.abs((h[...,0]-hue+180)%360-180);m=((d<17)&(h[...,1]>smin)&(h[...,2]>vmin)).astype(np.uint8);m=cv2.morphologyEx(cv2.morphologyEx(m,cv2.MORPH_CLOSE,el(5)),cv2.MORPH_OPEN,el(5))
     for x0,y0,x1,y1 in cut:m[int(y0*size):int(y1*size),int(x0*size):int(x1*size)]=0
     a=cv2.GaussianBlur(m.astype(np.float32),(0,0),.8);l=h[...,2]
     for x0,y0,x1,y1 in blank:f[int(y0*size):int(y1*size),int(x0*size):int(x1*size)]=.75
     med=np.median(l[m>0]);w=np.clip(.92*(l/med)**.8,.3,1);save(np.clip(f*1.05,0,1)*(1-a[...,None])+w[...,None]*a[...,None],a,name);print(name,m.mean())
 if sys.argv[3:]==['7']:
     hued(V+'05f2a2/textures/surfaceShader9SG_baseColor.jpeg','must65',215,2048,.5,.25);hued(V+'9e8f92/textures/Taxi_old_bodycolour_baseColor.png','taxi58',41,1024,.5,.45);hued(V+'56f462/textures/MatMetal_baseColor.png','zuk',41,1024,.45,.28,blank=((.067,.14,.165,.18),(.69,.46,.735,.57)))
+elif sys.argv[3:]==['8']:
+    def near(src,name,col,size,tol,w=None):  # panels that share one plain colour (BGR 0-255)
+        f=cv2.resize(cv2.imread(src)[...,:3],size,interpolation=cv2.INTER_AREA).astype(np.float32)/255;d=np.abs(f-np.array(col)/255).max(-1);m=(d<tol).astype(np.uint8);m=cv2.morphologyEx(m,cv2.MORPH_OPEN,el(7));a=cv2.GaussianBlur(m.astype(np.float32),(0,0),.8);save(f*(1-a[...,None])+np.clip(f.mean(-1,keepdims=True)/(np.mean(col)/255)*.93,0,1)*a[...,None],a,name);print(name,m.mean())
+    hued(V+'2429a8/textures/main_frame_baseColor.png','crownvic',46,2048,.6,.5,fill=((0.3149,0.1147,0.3955,0.1382),(0.4810,0.1709,0.5811,0.1875),(0.4941,0.1919,0.5664,0.2422),(0.6006,0.1934,0.6924,0.2441),(0.8301,0.2158,0.8633,0.2363),(0.2441,0.3311,0.2676,0.3496),(0.4028,0.3076,0.4961,0.3516),(0.5137,0.2832,0.6113,0.2998),(0.5293,0.3047,0.6006,0.3545)));near(V+'cf685e/textures/Material.004_baseColor.png','uno',(216,217,212),(1024,1024),.06)
 else:bus();mazda();van();logan()
