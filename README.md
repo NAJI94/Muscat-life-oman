@@ -1,3 +1,8 @@
+# 1.33.0 notes
+- `SU.push` holds up to four movers (x, z, radius, strength); grass and shrubs bend away from them in the vertex shader.
+- Lawns drawn with the solid material are recognised by their colour and no longer get paving slabs (`solidMat`).
+- `fx.track` presses wheel furrows into sand; `ambience.foot` leaves footprints.
+
 # 1.32.0 notes
 - `src/sounds.js` plays recordings: beds (`src/assets/snd/*.mp3`, fetched when first needed, seamed at decode) and a strip of single sounds with `shots.json`. `scripts/sound/bank.py` builds both. The old synthesis stays as the fallback.
 - `src/ambience.js` owns weather you can see (GPU rain, splashes, umbrellas, leaves, lightning, rainbow, wheel spray) and decides how loud every bed is (`hear`). `p.umb`/`p.umK` raise the arm in `motion.js`.

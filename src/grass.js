@@ -3,14 +3,16 @@
 import * as THREE from 'three';
 export function createGrass(scene,near,SU,wind){let mesh=null,R=0;const cam={value:new THREE.Vector3},uL={value:40};
   const m=new THREE.MeshLambertMaterial({side:THREE.DoubleSide});
-  m.onBeforeCompile=s=>{Object.assign(s.uniforms,{uG:{value:near},uCam:cam,uL,uTime:SU.time,uWind:wind,uNi:SU.night});
-    s.vertexShader='attribute vec4 iP;uniform sampler2D uG;uniform vec3 uCam;uniform float uL,uTime,uWind;varying vec3 vG;varying float vH;\n'+s.vertexShader.replace('#include <beginnormal_vertex>','vec3 objectNormal=vec3(0.,1.,0.);').replace('#include <begin_vertex>',`
+  m.onBeforeCompile=s=>{Object.assign(s.uniforms,{uG:{value:near},uCam:cam,uL,uTime:SU.time,uWind:wind,uNi:SU.night,uPu:SU.push});
+    s.vertexShader='attribute vec4 iP;uniform sampler2D uG;uniform vec3 uCam;uniform float uL,uTime,uWind;uniform vec4 uPu[4];varying vec3 vG;varying float vH;\n'+s.vertexShader.replace('#include <beginnormal_vertex>','vec3 objectNormal=vec3(0.,1.,0.);').replace('#include <begin_vertex>',`
       vec2 b=iP.xy+floor((uCam.xz-iP.xy)/uL+.5)*uL;vec4 g=textureLod(uG,b/2048.,0.);
       float lawn=smoothstep(1.06,1.16,g.g/max(g.r,.01))*step(g.a,.06),d=length(b-uCam.xz)/(uL*.5);
       float k=lawn*(1.-smoothstep(.62,.98,d))*(.65+iP.w*.75);
       float A=iP.z*6.283,c=cos(A),q=sin(A);vec3 v=position;v.xz=mat2(c,-q,q,c)*v.xz;v*=vec3(1.,k,1.);
       float w=sin(uTime*1.7+b.x*.22+b.y*.17)*.6+sin(uTime*4.1+b.x*1.3+b.y*.9)*.25;
       v.x+=w*uWind*position.y*position.y*2.6*k;v.z+=w*uWind*position.y*position.y*1.5*k;
+      // whoever walks or drives here parts the blades
+      for(int i=0;i<4;i++){vec2 e=b-uPu[i].xy;float l=length(e),f=uPu[i].w*smoothstep(uPu[i].z,uPu[i].z*.25,l)*step(.01,uPu[i].z);v.xz+=e/max(l,.05)*f*position.y*1.15;v.y*=1.-.72*f;}
       if(k<.02)v=vec3(0.,-9.,0.);
       vec3 transformed=v+vec3(b.x,.03,b.y);vH=position.y*6.2;vG=mix(vec3(.085,.17,.04),vec3(.17,.235,.07),fract(iP.w*7.3))*(.75+.5*iP.z);`);
     s.fragmentShader='varying vec3 vG;varying float vH;uniform float uNi;\n'+s.fragmentShader.replace('vec4 diffuseColor = vec4( diffuse, opacity );','vec4 diffuseColor = vec4( vG*(.55+vH*.95), opacity );').replace('#include <normal_fragment_begin>',THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0','1.0'))};

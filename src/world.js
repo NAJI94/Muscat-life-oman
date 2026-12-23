@@ -126,7 +126,7 @@ export function createWorld(scene,renderer,q){
         if(p.t==='ghaf')col.post(p.x,p.z,.4);else if(p.t==='site'){wl(-6.5,-5.2,6.5,-5.2,99);wl(-6.5,-5.2,-6.5,5.2,99);wl(6.5,-5.2,6.5,5.2,99);wl(-6.5,5.2,6.5,5.2,99);col.high(...wp(0,0),13,10.5,p.h,p.v>.45?7.2:3.8)}else if(p.t==='lot'){const w=p.w/2,d=p.d/2;wl(-w,-d,w,-d,1.5);wl(-w,-d,-w,d,1.5);wl(w,-d,w,d,1.5);wl(-w,d,-2.4,d,1.5);wl(2.4,d,w,d,1.5)}}}}
   col.loadB=(i,j)=>{if(!inB(i,j))return;stageB(M.near.of(i,j))};
 
-  const wind={value:.6},flora=createFlora(scene,{wind,time:SU.time,night:SU.night});
+  const wind={value:.6},flora=createFlora(scene,{wind,time:SU.time,night:SU.night,push:SU.push});
   /* ---- landmarks and monuments: few, always resident ---- */
   const marks=[],build=m=>{const c=buckets(),g=new THREE.Group;m.fn(c);m.near=emit(c,g);m.g=g;if(c.flora.length){flora.lists.add({p:c.flora,on:()=>g.visible});flora.touch()}m.fn=null;scene.add(g)};const addMark=(x,z,fn,lazy,far=0)=>{const m={x,z,fn,g:null,near:null,far};marks.push(m);if(!lazy)build(m)};
   for(const p of M.pois)addMark(p.x,p.z,c=>{const S2=rng(p.x*7+p.z|0);if(p.id==='home'){const h={id:0,ty:0,x:0,z:0,rot:0,w:15,d:12,fl:2,y:[7,3,5,5],pts:[[-7.5,-6],[7.5,-6],[7.5,6],[-7.5,6]],area:180,seed:4242,fenced:true,gate:7.2},k=kit(c,...local(p,-1,0),p.rot+Math.PI/2,S2,true);building(k,h,signBoard);k.frame(0,0);k.rect(0,0,15,12,7);for(const w of[[-12.5,-9,12.5,-9],[-12.5,-9,-12.5,13],[12.5,-9,12.5,13],[-12.5,13,5,13],[9.4,13,12.5,13]])k.wall(...w)}else landmarks[p.id](kit(c,p.x,p.z,p.rot,S2,true),{...p,x:0,z:0})});
