@@ -1,3 +1,7 @@
+# 1.41.0 notes
+- `folk.py police|women|men|hats` rebuild parts of the wardrobe: `beret`, uniform details in `outfit`, `under` (the cap below a scarf, marked by alpha 0 in the head picture), `brown` (irises).
+- Beard strands in `furMat` grow with distance so that each stays about a pixel wide; `fold` no longer has steps, which drew dotted lines.
+
 # 1.40.0 notes
 - The story has 100 missions: part 1 in `src/story.js`, parts 2-3 in `src/saga1.js`, 4-5 in `src/saga2.js`. `m.part` names the part (`PARTS`).
 - New steps in `step`/`missionUpdate` (`main.js`): `sky`, `work`, `gather`, `photo`, `guard`, `tail`; a scene may carry `crowd:n`. `src/things.js` builds what is picked up.

@@ -68,7 +68,7 @@ export function createMover(p,mesh,bones,root){const s={Q:new Float32Array(NB*4)
     if((s.blink-=dt)<0){s.blink=Math.random()<.18?.28:1.6+Math.random()*4.2;s.bl=0}let lid=0;if(s.bl>=0){s.bl+=dt/.2;lid=s.bl<.35?s.bl/.35:Math.max(0,1-(s.bl-.35)/.65);if(s.bl>1)s.bl=-1}if(s.rag)lid=1;
     if((s.st-=dt)<0){s.st=.5+Math.random()*(talking?1.6:2.8);const w=p.look?.05:.24;s.sx=(Math.random()-.5)*w*2;s.sy=(Math.random()-.55)*w*.7}
     const over=p.look?clamp((p.look-(s.ly||0))*1,-.42,.42):0;s.eyx=damp(s.eyx,s.sx+over,28,dt);s.eyy=damp(s.eyy,s.sy,28,dt);for(const b of[17,18]){const e=eul(-s.eyy,s.eyx,0);bones[b].quaternion.set(e[0],e[1],e[2],e[3])}
-    {const e=eul(lid*MO.lid+clamp(-s.eyy,-.1,.25)*.5+.02,0,0);bones[19].quaternion.set(e[0],e[1],e[2],e[3])}
+    {const e=eul(lid*MO.lid+clamp(-s.eyy,-.1,.25)*.5+.02+(1-lid)*.13*MO.lid,0,0);bones[19].quaternion.set(e[0],e[1],e[2],e[3])}
     // speech: syllables of uneven strength with short breaths between them
     let o=0;if(talking){const a=time*1.1+s.seed*50,br=smooth(-.55,-.2,Math.sin(a*1.7)+Math.sin(a*.63));o=br*(.35+.65*Math.abs(Math.sin(time*8.7+s.seed*9)*Math.sin(time*3.9+1)))*(.7+.5*Math.sin(time*5.3+s.seed*20))}s.jaw=damp(s.jaw,Math.max(0,o),24,dt);const e=eul(s.jaw*MO.jaw,0,0);bones[16].quaternion.set(e[0],e[1],e[2],e[3]);
     s.sm=damp(s.sm,mood,4,dt);const m=J[22],h=J[13],br=talking?.0025*Math.sin(time*1.9+s.seed*7):0;bones[22].position.set(0,m[1]-h[1]+s.sm*.0042-s.jaw*.004,m[2]-h[2]-s.sm*.0022);bones[23].position.set(0,J[23][1]-h[1]+br+s.sm*.0012,J[23][2]-h[2])};

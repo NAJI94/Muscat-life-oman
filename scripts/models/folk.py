@@ -211,9 +211,28 @@ def massar(turn=1):
         y=base+(top-base)*(v**.78 if v<.78 else .78**.78+(1-.78**.78)*(1-((1-v)/.22)**2))
         b=ENV(t.astype(np.float32),np.clip(y,1.752-.03*(1-front)/2,1.758).astype(np.float32)).ravel();bul=np.interp(v,[0,.05,.16,.32,.5,.66,.78,.88,.95,1],[-.002,.007,.017,.026,.0285,.0225,.008,-.018,-.055,-.13])*(1+.10*np.abs(np.sin(t)))
         q,q2,cross=wraps(t,np.full_like(t,v));f1,f2=q%1,q2%1;roll=lambda f:np.sin(np.clip(f*1.12,0,1)*np.pi)**.55
-        lift=(.0125*roll(f1)+.0016*np.sin(q*2*np.pi*3+t*2))*(1-cross)+cross*(.014*roll(f2)+.0014*np.sin(q2*2*np.pi*3+t*3))
+        lift=(.0100*roll(f1)+.0016*np.sin(q*2*np.pi*3+t*2))*(1-cross)+cross*(.0112*roll(f2)+.0014*np.sin(q2*2*np.pi*3+t*3))
         r=np.maximum(b+bul+lift*sm(0,.05,v)*(1-sm(.86,1,v)),0);X[j]=np.c_[np.sin(t)*r,y,np.cos(t)*r+CZ];U[j]=(t+np.pi)/(2*np.pi);V[j]=v
     return bind(grid(X,U,V),13)
+def beret():
+    # a leather rim round the brow, soft wool above it that is pulled over the wearer's right ear, and a small plain silver button over the left eye
+    W,H=73,26;th=np.linspace(-np.pi,np.pi,W);vv=np.linspace(0,1,H);X=np.zeros((H,W,3));U=np.zeros((H,W));V=np.zeros((H,W));R=-np.sin(th+.25)
+    for j,v in enumerate(vv):
+        f=np.cos(th);base=1.712+.017*f;u=np.clip((v-.14)/.86,0,1);rim=min(v/.14,1);side=.5+.5*R
+        b=ENV(th.astype(np.float32),np.full(W,1.752,np.float32)-.02*(1-f).astype(np.float32)/2).ravel()
+        out=np.interp(u,[0,.12,.3,.5,.7,.85,1],[.004,.014,.022,.014,-.018,-.052,-.13])+side*np.interp(u,[0,.15,.35,.55,.8,1],[0,.010,.022,.018,.006,0])
+        hi=np.interp(u,[0,.12,.3,.5,.7,.85,1],[.020,.036,.058,.077,.088,.092,.093]);y=base+(rim*.020 if v<.14 else hi+.012*(1-side)*np.sin(u*np.pi/2)-side*np.interp(u,[0,.2,.45,.7,1],[0,.012,.026,.020,.012]))
+        cr=.0022*np.sin(th*7+u*5)*np.sin(u*np.pi)*side;r=np.maximum(b+(out if v>=.14 else .0045)+cr,0);X[j]=np.c_[np.sin(th)*r,y,np.cos(th)*r+CZ];U[j]=(th+np.pi)/(2*np.pi);V[j]=v
+    a=grid(X,U,V)
+    # the button
+    t0=.36;k=ENV(np.float32([t0]),np.float32([1.752])).ravel()[0]+.0195;c=np.array([np.sin(t0)*k,1.757,np.cos(t0)*k+CZ]);n=np.array([np.sin(t0),.12,np.cos(t0)]);n/=np.linalg.norm(n);e=np.cross([0,1,0],n);e/=np.linalg.norm(e);w=np.cross(n,e);P_=[c+n*.0045];Q=[(.95,.96)]
+    for rr,h in((.0125,.0032),(.0150,-.004)):
+        for i in range(16):q=i/16*2*np.pi;P_.append(c+e*np.cos(q)*rr*.86+w*np.sin(q)*rr+n*h);Q.append((.95+.03*np.cos(q)*rr/.015,.96+.03*np.sin(q)*rr/.015))
+    T_=[[0,1+i,1+(i+1)%16] for i in range(16)]+sum([[[1+i,17+i,17+(i+1)%16],[1+i,17+(i+1)%16,1+(i+1)%16]] for i in range(16)],[])
+    m=Part.__new__(Part);m.p=np.array(P_,np.float32);m.uv=np.array(Q,np.float32);m.t=np.array(T_);bind(m,13);a.uv[:,1]*=.9;return join([bind(a,13),m])
+def beretTex():
+    w,h=512,256;y,x=np.mgrid[0:h,0:w].astype(np.float32);v=(1-y/h)/.9;nz=cv2.GaussianBlur(rng.random((h,w)).astype(np.float32),(0,0),.8);nz=(nz-nz.mean())/nz.std();g=.7+.05*nz;g*=1-.35*np.exp(-((v-.145)/.012)**2);rim=v<.135;g[rim]=.42+.02*nz[rim];o=np.repeat(g[...,None],3,2);c=np.ones((h,w));c[rim]=.9
+    m=(v>1.0);d=np.hypot((x/w-.95)/.03,((1-y/h)-.96)/.03);sv=.62+.25*np.clip(1-d,0,1)+.10*(np.cos(np.arctan2(1-y/h-.96,x/w-.95)*8)>.2)*(d>.35);o[m]=(sv[...,None]*np.array([.93,.95,1.]))[m];c[m]=0;return np.dstack([o,c])
 S=3
 def cv(w,h):return Image.new('RGB',(w*S,h*S),(255,0,0))
 def boteh(d,x,y,r,a,cols,flip=1):
@@ -247,10 +266,13 @@ def bandTex(w=1024,h=256):
         for i in range(w//16):d.polygon([((i*16+8)*S,(y-5)*S),((i*16+13)*S,y*S),((i*16+8)*S,(y+5)*S),((i*16+3)*S,y*S)],fill=A_ if i%2 else B_)
     return np.array(im.resize((w,h),Image.LANCZOS)).astype(np.float32)/255
 def massarTex():
-    w,h=1536,768;P=bandTex();ph,pw=P.shape[:2];y,x=np.mgrid[0:h,0:w].astype(np.float32);th=x/w*2*np.pi-np.pi;v=1-y/h;q,q2,cr=wraps(th,v);A=np.zeros((h,w,3),np.float32);sh=np.ones((h,w),np.float32)
+    # a fine all-over pattern: about eighteen motifs round the head, two rows to a wrap
+    w,h=2048,1024;P=bandTex();ph,pw=P.shape[:2];y,x=np.mgrid[0:h,0:w].astype(np.float32);th=x/w*2*np.pi-np.pi;v=1-y/h;q,q2,cr=wraps(th,v);A=np.zeros((h,w,3),np.float32);sh=np.ones((h,w),np.float32)
     nz=cv2.GaussianBlur(np.hstack([rng.random((h,w)).astype(np.float32)]*3),(0,0),9)[:,w:2*w];nz=(nz-nz.mean())/nz.std()
+    Pw=np.hstack([P,P[:,:8]]).astype(np.float32);Pw=cv2.GaussianBlur(Pw,(0,0),.55)
+    smp=lambda u,t:cv2.remap(Pw,(u%pw).astype(np.float32),np.clip(t*(ph-1),0,ph-1).astype(np.float32),cv2.INTER_LINEAR)
     def lay(q,k):
-        i=np.floor(q);f=q-i;u=(th/(2*np.pi)*(3.4)*pw/2+i*377+nz*2.2)%pw;p=cv2.remap(P,u.astype(np.float32),np.clip(((1-f)*1.08-.04)*(ph-1)*.98,0,ph-1).astype(np.float32),cv2.INTER_LINEAR,borderMode=cv2.BORDER_WRAP)
+        i=np.floor(q);f=q-i;u=(th/(2*np.pi)*2.6*pw+i*377+nz*2.2);fv=(1-f)*1.5+.02;row=np.floor(fv);p=smp(u+row*211,(fv-row))
         # creases run along each wrap; the edge of the next wrap throws a shadow on it
         c=.5+.5*np.sin(f*2*np.pi*3.2+nz*1.3+3*np.sin(th*2+i*2.1));c2=.5+.5*np.sin(f*2*np.pi*7.5+nz*2.4+4*np.sin(th*1.5+i));s=(.5+.5*sm(0,.2,f))*(1-.42*sm(.84,1,f))*(1-.13*c**3-.07*c2**4)
         plain=((np.mod(i,3)==0)&(k==1))|((k==0)&(i<=0));pl=np.maximum(plain.astype(np.float32),1-sm(.0,.05,f))[...,None];return p*(1-pl)+np.array([1,0,0],np.float32)*pl,s
@@ -339,6 +361,14 @@ def outfit(n,kind):
     if kind=='police':
         # plain shoulders and sleeves: no badge of any real force
         b=(np.abs(x)>.17)&(y>1.2)&(y<1.45);out[b]=.74*np.clip(cv2.GaussianBlur(L,(0,0),9)[b]/med,.8,1.1)[:,None];c[b]=1;sh=(np.abs(x)>.088)&(np.abs(x)<.162)&(y>1.42)&(np.abs(z+.022)<.024);out[sh]=np.array([.07,.09,.17]);c[sh]=0
+    if kind=='police':
+        # silver stars on the shoulders, a silver buckle and a plain name strip that only says «police»
+        from PIL import ImageFont
+        f=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',58);im2=Image.new('L',(320,96),0);ImageDraw.Draw(im2).text((160,46),'شرطة',font=f,fill=255,anchor='mm');ti=np.array(im2).astype(np.float32)/255
+        for cx in(.112,.138):
+            r=np.hypot(np.abs(x)-cx,z+.022);t=np.arctan2(z+.022,np.abs(x)-cx);k=(r<.0072*(.62+.38*np.cos(t*5)))&(y>1.41);out[k]=np.array([.86,.88,.92]);c[k]=0
+        k=(np.abs(x)<.027)&(z>.04)&(y>.93)&(y<1.06)&(L<.16)&(c<.3);yb=np.median(y[k]) if k.any() else 0;k=(np.abs(x)<.027)&(z>.04)&(np.abs(y-yb)<.019)&(c<.5);e=np.maximum(np.abs(x)/.027,np.abs(y-yb)/.019);out[k]=(.60+.16*np.cos(y*1900)[...,None]*(e<.7)[...,None]+.16*(e>.8)[...,None])[k]*np.array([.95,.97,1.]);print('buckle',yb,k.sum())
+        u=(x+.128)/.078;v=(1.372-y)/.0235;k=(u>0)&(u<1)&(v>0)&(v<1)&(z>.02);ed=(np.minimum(u,1-u)<.035)|(np.minimum(v,1-v)<.1);tx=cv2.remap(ti,np.clip(u*320,0,319).astype(np.float32),np.clip(v*96,0,95).astype(np.float32),cv2.INTER_LINEAR);col=np.array([.05,.09,.24])*(1-tx[...,None])+tx[...,None]*.92;col[ed]=.8;out[k]=col[k];c[k]=0;print('tag',k.sum())
     q=pad(np.dstack([out,c]),mk);return a,q,tex(m,512,'normal')
 # ---- women: face, abaya, and the long embroidered dress
 FF=dict(layla='Female_Adult_10',noor='Female_Adult_06',salma='Female_Adult_09',huda='Female_Adult_03',amal='Female_Adult_11',rahma='Medical_Female_01',jokha='Medical_Female_02',asma='Business_Female_04',zain='Business_Female_01')
@@ -352,12 +382,29 @@ def fhead(k):
     iris=cv2.cvtColor(im,cv2.COLOR_RGB2HSV);bl=sm(90,120,iris[...,0])*(1-sm(250,270,iris[...,0]))*sm(.12,.2,iris[...,1]);im=im*(1-bl[...,None])+lum(im)[...,None]*np.array([.75,.45,.28])*bl[...,None]
     if k=='noor':keep&=~((sat(col)<.1)&(c[:,2]<.055)&((np.abs(c[:,0])>.05)|(c[:,1]>1.665)))
     return h.keep(keep),im,m
+def brown(im,cx=270,cy=955,R=19):
+    # every eye lies at the same spot of these pictures: its iris turns a deep brown, light and lashes stay
+    y,x=np.mgrid[0:1024,0:1024];L=cv2.GaussianBlur(lum(im).astype(np.float32),(0,0),3);w=np.hypot(x-cx,y-cy)<16;q=np.where(w,L,9);cy1,cx1=np.unravel_index(q.argmin(),q.shape)
+    if np.hypot(cx1-cx,cy1-cy)>6:print('iris elsewhere',end=' ');return im
+    cy,cx=cy1,cx1;d=np.hypot(x-cx,y-cy);m=(sm(R+1.5,R-2,d)*(1-sm(.62,.8,lum(im))))[...,None];g=lum(im)[...,None];print('iris',cx,cy,end=' ');return (im*(1-m)+np.clip(g*np.array([1.12,.66,.38])*.92,0,1)*m).astype(np.float32)
+def under(h,im,k):
+    # the snug cap worn below a scarf: a strip laid over brow and temples, so no gap shows between face and cloth
+    ey=np.load(X2+FF[k]+'.npz')['J'][17][1];W,H=41,9;th=np.radians(np.linspace(-98,98,W));p=h.p;a=np.arctan2(p[:,0],p[:,2]-CZ);rr=np.hypot(p[:,0],p[:,2]-CZ);lo=ey+np.interp(np.abs(np.degrees(th)),[0,25,45,62,78,98],[.066,.063,.050,.018,-.030,-.075]);X=np.zeros((H,W,3));R=np.zeros((H,W))
+    Tk=cKDTree(np.c_[a*.09,p[:,1]])
+    for j in range(H):
+        y=lo+(j/(H-1))**.9*(.030+.034*sm(25,60,np.abs(np.degrees(th))))
+        for i in range(W):
+            d,n=Tk.query([th[i]*.09,min(y[i],ey+.070)],5);R[j,i]=np.average(rr[n],weights=1/(d+.003))*np.sqrt(max(.05,1-(max(0,y[i]-(ey+.056))/.058)**2))-.004*(j/(H-1))**2
+        X[j,:,1]=y
+    R=cv2.GaussianBlur(cv2.copyMakeBorder(R.astype(np.float32),0,0,4,4,cv2.BORDER_REPLICATE),(9,1),1.6)[:,4:-4]+np.array([.0022,.0042,.0046]+[.0044]*(H-3))[:,None];X[...,0]=np.sin(th)*R;X[...,2]=np.cos(th)*R+CZ
+    mk=posmap(h,1024,1024)[1];D=cv2.distanceTransform((~mk).astype(np.uint8)[4:-4,4:-4],cv2.DIST_L2,5);yy,xx=np.unravel_index(D.argmax(),D.shape);q=int(min(D.max()-3,26));yy+=4;xx+=4;im=brown(im);al=np.ones((1024,1024));al[max(yy-q,0):yy+q,max(xx-q,0):xx+q]=0;print('cap',k,q)
+    c=bind(grid(X,np.full((H,W),(xx+.5)/1024),np.full((H,W),1-(yy+.5)/1024)),13);return join([h,c]),np.dstack([im,al])
 def gold(x,y,z,kind,sleeves=1):
     """embroidery laid out on the body itself, 0..1"""
     f=lambda u,v:(np.maximum(np.cos(u)*np.cos(v),0)**6*.9+.7*(np.abs(np.cos(u*.5+v*.5))>.985)+.7*(np.abs(np.cos(u*.5-v*.5))>.985))
     front=z>.0;ax=np.abs(x);arm=(ax>.185)&bool(sleeves)
     if kind=='abaya':
-        e=((ax<.034)&(ax>.006)&front&(y<1.36)&(y>.06))*np.clip(f(x*420,y*210),0,1)+((np.abs(ax-.036)<.0022)&front&(y<1.36));cu=(y<.93)&(y>.865)&arm;e=np.maximum(e,cu*np.clip(f(np.arctan2(z,ax-.21)*9,y*260),0,1));return np.clip(e,0,1)
+        tw=.036*np.clip((1.385-y)/.075,0,1)**.6;e=((ax<tw-.002)&(ax>.004)&front&(y<1.385)&(y>.06))*np.clip(f(x*420,y*210),0,1)+((np.abs(ax-tw)<.0022)&front&(y<1.385)&(tw>.004));cu=(y<.93)&(y>.865)&arm;e=np.maximum(e,cu*np.clip(f(np.arctan2(z,ax-.21)*9,y*260),0,1));return np.clip(e,0,1)
     p=((ax<.095)&front&~arm)*np.clip(f(x*130,y*78),0,1);p=np.maximum(p,((np.abs(ax-.098)<.004)&front&~arm));th=np.arctan2(x,z)
     hem=(y<.40)&~arm;p=np.maximum(p,hem*np.clip(f(th*18,y*95),0,1));
     for y0 in(.405,.30,.10):p=np.maximum(p,(np.abs(y-y0)<.005)&~arm)
@@ -422,11 +469,11 @@ def girl():
     save('h_reem',h,tex(mh),tex(mh,512,'normal'),86,dict(kid=1,own=1))
 def more():
     for k in('talal','yusuf','hamdan','khalfan','amin'):
-        h,im,pm,mk,m=head(k);b=beard(pm,im)*mk;save('h_'+k,h,np.dstack([im,b]),tex(m,512,'normal'),86)
-    h,im,m=fhead('zain');save('h_zain',h,im,tex(m,512,'normal'),86,dict(f=1));girl()
+        h,im,pm,mk,m=head(k);b=beard(pm,im)*mk;im=brown(im);save('h_'+k,h,np.dstack([im,b]),tex(m,512,'normal'),86)
+    h,im,m=fhead('zain');h,im=under(h,im,'zain');save('h_zain',h,im,tex(m,512,'normal'),86,dict(f=1));girl()
 def build():
     b,W,N=dish();kh=khanjar(b);save('dish',b,W,N,86,dict(b=.86,J=J.round(4).tolist()));save('khanjar',kh,khanjarTex());save('stick',stick(),np.full((8,8,3),1.)*np.array([.34,.2,.11]));save('tassel',tassel(b),np.full((8,8,3),.93))
-    mt,ms=massarTex();save('massar',massar(),np.dstack([mt,ms]),q=66)
+    mt,ms=massarTex();save('massar',massar(),np.dstack([mt,ms]),q=44)
     for i in(0,1):
         t,q=kummaTex(i);save('kumma'+str(i or ''),kumma(),np.dstack([t,q]),q=90)
     for n,kd,o in(('Construction_Male_05','cover','cover'),('Police_Male_01','police','police'),('Male_Adult_08','shirt','shirt'),('Male_Adult_09','tee','tee')):
@@ -435,14 +482,25 @@ def build():
     a,m=P('Construction_Male_05','helmet');im=tex(m,512);save('helmet',a,np.dstack([np.repeat(np.clip(lum(im)[...,None]/np.median(lum(im)[lum(im)>.5])*.86,0,1),3,2),(sat(im)<.12)*1.]),extra=dict(b=.86))
     h,m=P('Police_Male_01','head');c=comps(h.p,h.t);a=h.keep(np.isin(c,[u for u in np.unique(c) if (c==u).sum()==340]));im=tex(m);o,cc,_=clothmap(im,a,lambda i,p:np.ones(i.shape[:2],np.float32),.7);u0=a.uv.min(0)-.004;u1=a.uv.max(0)+.004;X0,X1,Y0,Y1=int(u0[0]*1024),int(u1[0]*1024),int((1-u1[1])*1024),int((1-u0[1])*1024);a.uv=(a.uv-[X0/1024,1-Y1/1024])/[(X1-X0)/1024,(Y1-Y0)/1024];save('pcap',a,np.dstack([o,cc])[Y0:Y1,X0:X1],extra=dict(b=.7))
     for k in HEAD:
-        h,im,pm,mk,m=head(k);b=beard(pm,im)*mk;save('h_'+k,h,np.dstack([im,b]),tex(m,512,'normal'),86)
+        h,im,pm,mk,m=head(k);b=beard(pm,im)*mk;im=brown(im);save('h_'+k,h,np.dstack([im,b]),tex(m,512,'normal'),86)
     for k in FF:
         if k in('huda','amal'):continue
-        h,im,m=fhead(k);save('h_'+k,h,im,tex(m,512,'normal'),86,dict(f=1))
+        h,im,m=fhead(k);h,im=under(h,im,k);save('h_'+k,h,im,tex(m,512,'normal'),86,dict(f=1))
     for k in('mazin','bader'):
         h,im,m=kid(k);save('h_'+k,h,im,tex(m,512,'normal'),84,dict(kid=1,hat=child_fit(h)))
 if __name__=='__main__':
-    if len(sys.argv)>1 and sys.argv[1]=='hats':mt,ms=massarTex();save('massar',massar(),np.dstack([mt,ms]),q=66);sys.exit()
+    if len(sys.argv)>1 and sys.argv[1]=='hats':mt,ms=massarTex();save('massar',massar(),np.dstack([mt,ms]),q=44);sys.exit()
+    if len(sys.argv)>1 and sys.argv[1]=='police':
+        a,W,N=outfit('Police_Male_01','police');save('police',a,W,N,90,dict(b=.74,J=J.round(4).tolist()));save('beret',beret(),beretTex(),extra=dict(b=.7),q=88);sys.exit()
+    if len(sys.argv)>1 and sys.argv[1]=='men':
+        for k in [*HEAD,'talal','yusuf','hamdan','khalfan','amin']:
+            h,im,pm,mk,m=head(k);b=beard(pm,im)*mk;im=brown(im);save('h_'+k,h,np.dstack([im,b]),tex(m,512,'normal'),86)
+        sys.exit()
+    if len(sys.argv)>1 and sys.argv[1]=='women':
+        for k in FF:
+            if k in('huda','amal'):continue
+            h,im,m=fhead(k);h,im=under(h,im,k);save('h_'+k,h,im,tex(m,512,'normal'),86,dict(f=1))
+        a,W,N=abaya();save('abaya',a,W,N,88,dict(b=.6,J=JF.round(4).tolist(),f=1));sys.exit()
     if len(sys.argv)>1 and sys.argv[1]=='robes':
         b,W,N=dish();save('dish',b,W,N,86,dict(b=.86,J=J.round(4).tolist()));a,W,N=abaya();save('abaya',a,W,N,88,dict(b=.6,J=JF.round(4).tolist(),f=1));a,W,_=dress();save('dress',a,W,None,88,dict(b=.66,J=JF.round(4).tolist(),f=1));sys.exit()
     if len(sys.argv)>1:
