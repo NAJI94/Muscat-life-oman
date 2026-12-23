@@ -1,3 +1,6 @@
+# 1.42.0 notes
+- Verge beds are leaf cards plus `peri` flora; the farm shows the lawn surface with earth banks; `seaMat` has four long swells and a normal that calms with distance.
+
 # 1.41.0 notes
 - `folk.py police|women|men|hats` rebuild parts of the wardrobe: `beret`, uniform details in `outfit`, `under` (the cap below a scarf, marked by alpha 0 in the head picture), `brown` (irises).
 - Beard strands in `furMat` grow with distance so that each stays about a pixel wide; `fold` no longer has steps, which drew dotted lines.
