@@ -1,3 +1,8 @@
+# 1.35.0 notes
+- `folk.py`: `robe` builds the abaya and the embroidered dress in one length with feet and trousers inside; `b.still` keeps feet and legs off the hem bone.
+- `DRAPE` in `src/folk.js` lifts robe cloth over the thighs and shins in the vertex shader.
+- `e.lv` in `world.js` gives roads that meet different heights, so overlaps never flicker.
+
 # 1.34.0 notes
 - Fifth batch: nine cars and two motorcycles (120 vehicles for sale). `zup` in `cars.py` turns models drawn with z upwards; `exv2.py` now reads skinned meshes where they stand.
 - `reach` in `src/moto.js` solves arms and legs on the rider's real joints, to the grips (`H`) and pegs (`G`) in `SIT`.

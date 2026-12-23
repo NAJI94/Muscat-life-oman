@@ -79,6 +79,8 @@ def rig(name,a,extra):
     if name[:2]!='h_':si[np.isin(si,[16,17,18,19,22,23])]=13
     if name in('dish','dress','abaya'):
         y=a.p[:,1];foot=(sw*np.isin(si,[11,12])).sum(1);arm=(sw*np.isin(si,ARM)).sum(1);h=(1-sm(.42,.86,y))*(.2 if name=='dish' else .42)*(foot<.45)*(arm<.2)
+        # feet and the legs under the robe do not swing with its hem
+        if hasattr(a,'still'):h=h*~a.still
         si=np.c_[si,np.full(len(si),21)];sw=np.c_[sw*(1-h)[:,None],h];si,sw=top4(si,sw)
     a.si,a.sw=si,sw
     return {**extra,'Jh':np.load(X2+heads()[name[2:]]+'.npz')['J'].round(4).tolist()} if name[:2]=='h_' else extra
@@ -161,7 +163,7 @@ def dish():
     hand=join([up,ft]);m=(hand.w([14,15])>.95)&(hand.p[:,1]<.84)&(hand.p[:,1]>.78);su=np.median(hand.uv[m&(hand.p[:,0]>0)],0);legs=[]
     for k,b in((1,8),(-1,10)):
         yy=np.array([.06,.10,.16,.26,.36,.44,.49,.54,.62,.74]);rr=np.array([.034,.032,.033,.036,.036,.034,.034,.036,.042,.048]);q=bind(sweep([(k*.092,y,-.012+.004*np.sin(y*6)) for y in yy],rr,12),b);kn=sm(.44,.54,q.p[:,1]);q.si[:,1]=b-1;q.sw[:,0]=1-kn;q.sw[:,1]=kn;q.uv=np.tile(su,(len(q.p),1))+np.c_[q.uv[:,0]-.5,q.uv[:,1]-.5]*.006;q.uv=q.uv.astype(np.float32);legs.append(q)
-    b=join([up,ft,lo,*legs]);b.n=nrm(b,lambda p:(p[:,1]>1.045)&(p[:,1]<1.135)&(np.abs(p[:,0])<.2));_,i=np.unique(np.round(b.p*2e4),axis=0,return_inverse=True);i=i.ravel();q=np.zeros((i.max()+1,3));low=(b.p[:,1]<1.1);np.add.at(q,i[low],b.n[low]);q/=np.maximum(np.linalg.norm(q,axis=1,keepdims=True),1e-6);b.n[low]=q[i[low]];return b,W,cv2.resize(N,(768,512),interpolation=cv2.INTER_AREA)
+    b=join([up,ft,lo,*legs]);b.still=hold(up,ft,lo,legs);b.n=nrm(b,lambda p:(p[:,1]>1.045)&(p[:,1]<1.135)&(np.abs(p[:,0])<.2));_,i=np.unique(np.round(b.p*2e4),axis=0,return_inverse=True);i=i.ravel();q=np.zeros((i.max()+1,3));low=(b.p[:,1]<1.1);np.add.at(q,i[low],b.n[low]);q/=np.maximum(np.linalg.norm(q,axis=1,keepdims=True),1e-6);b.n[low]=q[i[low]];return b,W,cv2.resize(N,(768,512),interpolation=cv2.INTER_AREA)
 
 # ---- heads: skull, ears and face; the caps are taken off. Alpha marks where a beard grows
 HEAD=dict(sami=('Police_Male_01',340),omar=('Male_Adult_17','cap'),nabil=('Business_Male_05',0),faris=('Business_Male_06',0),jaber=('Male_Adult_12',0),saif=('Male_Adult_15','kumma'),hadi=('Wood_Male_01','cap'),talal=('Male_Adult_07',0),yusuf=('Male_Adult_20',0),hamdan=('Gardener_Male_01',0),khalfan=('Medical_Male_01',0),amin=('Business_Male_02',0))
@@ -339,10 +341,10 @@ def fhead(k):
     iris=cv2.cvtColor(im,cv2.COLOR_RGB2HSV);bl=sm(90,120,iris[...,0])*(1-sm(250,270,iris[...,0]))*sm(.12,.2,iris[...,1]);im=im*(1-bl[...,None])+lum(im)[...,None]*np.array([.75,.45,.28])*bl[...,None]
     if k=='noor':keep&=~((sat(col)<.1)&(c[:,2]<.055)&((np.abs(c[:,0])>.05)|(c[:,1]>1.665)))
     return h.keep(keep),im,m
-def gold(x,y,z,kind):
+def gold(x,y,z,kind,sleeves=1):
     """embroidery laid out on the body itself, 0..1"""
     f=lambda u,v:(np.maximum(np.cos(u)*np.cos(v),0)**6*.9+.7*(np.abs(np.cos(u*.5+v*.5))>.985)+.7*(np.abs(np.cos(u*.5-v*.5))>.985))
-    front=z>.0;ax=np.abs(x);arm=ax>.185
+    front=z>.0;ax=np.abs(x);arm=(ax>.185)&bool(sleeves)
     if kind=='abaya':
         e=((ax<.034)&(ax>.006)&front&(y<1.36)&(y>.06))*np.clip(f(x*420,y*210),0,1)+((np.abs(ax-.036)<.0022)&front&(y<1.36));cu=(y<.93)&(y>.865)&arm;e=np.maximum(e,cu*np.clip(f(np.arctan2(z,ax-.21)*9,y*260),0,1));return np.clip(e,0,1)
     p=((ax<.095)&front&~arm)*np.clip(f(x*130,y*78),0,1);p=np.maximum(p,((np.abs(ax-.098)<.004)&front&~arm));th=np.arctan2(x,z)
@@ -354,20 +356,44 @@ def clothmap(im,a,sel,base=.62):
 def enc(o,c,e):
     # gold thread is told by green above red
     o=o.copy();e=(e*c)[...,None];return np.dstack([o*(1-e)+np.array([.25,.95,.25])*o.mean(-1,keepdims=True).clip(.45,.7)*1.4*e,c])
+def outline(lo):
+    """the outside of a hanging robe as radii by height and direction, folds included"""
+    TH=np.linspace(-np.pi,np.pi,97);YS=np.linspace(.07,1.03,40);a=np.arctan2(lo.p[:,0],lo.p[:,2]);r=np.hypot(lo.p[:,0],lo.p[:,2]);RT=np.zeros((40,97),np.float32)
+    for j,y in enumerate(YS):
+        for i,t in enumerate(TH):
+            d=np.abs(np.angle(np.exp(1j*(a-t))))/.09;e=np.abs(lo.p[:,1]-y)/.03;w=np.exp(-d*d-e*e);w=w*np.exp((r-r[w>.05].max() if (w>.05).any() else 0)*60);RT[j,i]=(w*r).sum()/max(w.sum(),1e-9)
+    RT=cv2.GaussianBlur(np.hstack([RT[:,:-1]]*3),(3,3),0)[:,96:193];return np.hstack([RT[:,:96],RT[:,:1]]),TH,YS
+def robe(up,YC,kind,wide=1.):
+    """a woman's robe from shoulder to hem in one length: skirt, its embroidery, sandals and the trousers above them"""
+    s,_=P('Male_Adult_21','body');s.p=s.p*np.float32([.93,.956,.93]);F,mf=P('Female_Adult_10','body');fc=comps(F.p,F.t);im=tex(mf);uv=F.uv[F.t].mean(1);col=im[np.clip(((1-uv[:,1])*1024).astype(int),0,1023),np.clip((uv[:,0]*1024).astype(int),0,1023)];sole=np.isin(fc,[u for u in np.unique(fc) if (fc==u).sum()==170])
+    toes=(F.p[F.t][:,:,1].max(1)<.16)&(F.w([11,12,8,10])[F.t].min(1)>.5)&(sat(col)>.22);ft=F.keep(sole|toes);print('feet',toes.sum())
+    src=s.keep(((s.p[:,1]<1.01)&(s.w(ARM)<.4)&(s.p[:,1]>.05)&(s.w([11,12])<.6))[s.t].all(1));RT,TH,YS=outline(src);up,loop=clip(up,YC);lo=skirt(loop,RT*wide,TH,YS,YC,src)
+    pl,mk=posmap(lo,1024,1024);g,_=skirtTex();g=cv2.resize(g[...,0],(1024,1024))/.84*(.60 if kind=='abaya' else .66);A2=enc(np.repeat(pad(g[...,None],mk),3,2) if g.ndim==2 and 0 else np.repeat(g[...,None],3,2),np.ones((1024,1024),np.float32),gold(pl[...,0],pl[...,1],pl[...,2],kind,0)*mk);legs=[]
+    for sg,b in((1,8),(-1,10)):
+        q=F.p[np.unique(F.t[toes])];q=q[q[:,0]*sg>0];an=q[(q[:,1]>q[:,1].max()-.02)].mean(0);yy=np.array([max(.05,q[:,1].max()-.03),.12,.2,.3,.4,.46,.52,.62,.74]);rr=np.array([.036,.040,.043,.045,.045,.043,.043,.046,.05])
+        l=bind(sweep([(an[0]*(1-.1*y),y,an[2]*(1-min(1,y*2))-.006) for y in yy],rr,12),b);kn=sm(.44,.54,l.p[:,1]);l.si[:,1]=b-1;l.sw[:,0]=1-kn;l.sw[:,1]=kn;l.uv=np.c_[l.uv[:,0]*.1+.02,.985-.01*l.uv[:,1]].astype(np.float32);legs.append(l)
+    return up,ft,lo,legs,A2,mf
+def hold(up,ft,lo,legs,rest=0):return np.r_[np.zeros(len(up.p),bool),np.ones(len(ft.p),bool),np.zeros(len(lo.p),bool),np.ones(sum(len(l.p) for l in legs),bool),np.zeros(rest,bool)]
+def sew(b,YC):
+    # one surface to the light across the seam and round the back
+    b.n=nrm(b,lambda p:(np.abs(p[:,1]-YC)<.045)&(np.abs(p[:,0])<.22));_,i=np.unique(np.round(b.p*2e4),axis=0,return_inverse=True);i=i.ravel();q=np.zeros((i.max()+1,3));low=(b.p[:,1]<YC+.01);np.add.at(q,i[low],b.n[low]);q/=np.maximum(np.linalg.norm(q,axis=1,keepdims=True),1e-6);b.n[low]=q[i[low]];return b
 def abaya():
-    a,m=P('Female_Adult_10','body');o,c,pm=clothmap(tex(m),a,lambda im,p:((sat(im)<.09)&(lum(im)<.35)&(p[...,1]>.085)).astype(np.float32),.6);return a,enc(o,c,gold(pm[...,0],pm[...,1],pm[...,2],'abaya')),tex(m,512,'normal')
+    a,m=P('Female_Adult_10','body');im=tex(m);o,c,pm=clothmap(im,a,lambda im,p:((sat(im)<.09)&(lum(im)<.35)&(p[...,1]>.085)).astype(np.float32),.6);YC=1.0;arm=a.w(ARM)>.4;D=dense(a);f=(1-sm(1.02,1.22,a.p[:,1]))*~arm;D[:,ARM]*=(1-f)[:,None];D/=np.maximum(D.sum(1,keepdims=True),1e-6);k=np.argsort(-D,1)[:,:a.si.shape[1]];a.si=k;a.sw=np.take_along_axis(D,k,1)
+    seam=np.exp(-((pm[...,1]-1.0)/.07)**2)*(np.abs(pm[...,0])<.22)*c;o=o*(1-seam[...,None])+.6*seam[...,None]
+    u=a.keep(((a.p[:,1]>.86)|arm)[a.t].all(1));u,ft,lo,legs,A2,mf=robe(u,YC,'abaya',1.03)
+    A1=enc(o,c,gold(pm[...,0],pm[...,1],pm[...,2],'abaya'));W=np.zeros((1024,1536,4),np.float32);W[:,:1024]=A1;W[:512,1024:]=cv2.resize(A2,(512,512),interpolation=cv2.INTER_AREA);N=np.zeros((1024,1536,3),np.float32)+[.5,.5,1];nm=tex(m,k='normal');nm=nm*(1-seam[...,None])+np.array([.5,.5,1],np.float32)*seam[...,None];N[:,:1024]=nm
+    for q in(u,ft):q.uv[:,0]*=2/3
+    for q in(lo,*legs):q.uv[:,0]=2/3+.002+q.uv[:,0]*(1/3-.004);q.uv[:,1]=.5+q.uv[:,1]*.499
+    b=join([u,ft,lo,*legs]);b.still=hold(u,ft,lo,legs);return sew(b,YC),W,cv2.resize(N,(768,512),interpolation=cv2.INTER_AREA)
 def dress():
     a,m=P('Female_Adult_06','body');h,mh=P('Female_Adult_06','head');f,_,_=fhead('noor');T_=cKDTree(f.p[f.t].mean(1));sc=h.keep(T_.query(h.p[h.t].mean(1))[0]>1e-4);eye=comps(sc.p,sc.t);sc=sc.keep(~np.isin(eye,[u for u in np.unique(eye) if (eye==u).sum()<130]))
-    s,ms=P('Male_Adult_21','body');s.p=s.p*np.float32([.93,.956,.93]);F,mf=P('Female_Adult_10','body');fc=comps(F.p,F.t);ft=F.keep(np.isin(fc,[u for u in np.unique(fc) if (fc==u).sum()==170]));arm=a.w(ARM)>.4
-    up=a.keep(((a.p[:,1]>.80)|arm)[a.t].all(1));lo=s.keep(((s.p[:,1]<.99)&(s.w(ARM)<.35)&(s.p[:,1]>.05)&(s.w([11,12])<.6))[s.t].all(1))
-    ang=lambda p:np.arctan2(p[:,0],p[:,2]);ring=up.p[(up.p[:,1]<.92)&(up.w(ARM)<.3)];ra=np.hypot(ring[:,0],ring[:,2]);bins=np.linspace(-np.pi,np.pi,49);A=ang(ring);ref=np.array([np.percentile(ra[np.abs(np.angle(np.exp(1j*(A-b))))<.25],80) if (np.abs(np.angle(np.exp(1j*(A-b))))<.25).any() else np.nan for b in bins]);ok=~np.isnan(ref);ref=np.interp(bins,bins[ok],ref[ok])
-    aa=ang(lo.p);r=np.hypot(lo.p[:,0],lo.p[:,2]);k=sm(.5,.8,lo.p[:,1]);nr=r*(1-k)+(np.interp(aa,bins,ref)-.002-.012*sm(.86,.95,lo.p[:,1]))*k;nr=nr*(1+.10*sm(.6,.1,lo.p[:,1]));lo.p[:,0]*=nr/r;lo.p[:,2]*=nr/r
-    o,c,pm=clothmap(tex(m),up,lambda im,p:((cv2.cvtColor(im,cv2.COLOR_RGB2HSV)[...,0]>40)&(p[...,1]>.1)).astype(np.float32),.66);A1=enc(o,c,gold(pm[...,0],pm[...,1],pm[...,2],'dress'))
-    o,c,pl=clothmap(tex(ms),lo,lambda im,p:np.ones(im.shape[:2],np.float32),.66);A2=enc(o,c,gold(pl[...,0],pl[...,1],pl[...,2],'dress'))
-    o,c,ps=clothmap(tex(mh),sc,lambda im,p:np.ones(im.shape[:2],np.float32),.72);xx,yy=ps[...,0],ps[...,1];th=np.arctan2(xx,ps[...,2]-CZ);dots=((np.cos(th*30)*np.cos(yy*170)>.9)*.9);rim=np.zeros_like(xx);fd=cKDTree(f.p).query(ps.reshape(-1,3))[0].reshape(1024,1024);rim=((fd>.010)&(fd<.020));A3=enc(o,c,dots)
+    YC=.97;arm=a.w(ARM)>.4;up=a.keep(((a.p[:,1]>.80)|arm)[a.t].all(1));up,ft,lo,legs,A2,mf=robe(up,YC,'dress',1.04)
+    o,c,pm=clothmap(tex(m),a,lambda im,p:((cv2.cvtColor(im,cv2.COLOR_RGB2HSV)[...,0]>40)&(p[...,1]>.1)).astype(np.float32),.66);A1=enc(o,c,gold(pm[...,0],pm[...,1],pm[...,2],'dress'))
+    o,c,ps=clothmap(tex(mh),sc,lambda im,p:np.ones(im.shape[:2],np.float32),.72);xx,yy=ps[...,0],ps[...,1];th=np.arctan2(xx,ps[...,2]-CZ);dots=((np.cos(th*30)*np.cos(yy*170)>.9)*.9);A3=enc(o,c,dots)
     W=np.zeros((1024,2048,4),np.float32);W[:,:1024]=A1;W[:512,1024:1536]=cv2.resize(A2,(512,512),interpolation=cv2.INTER_AREA);W[512:,1024:1536]=np.dstack([tex(mf,512),np.zeros((512,512))]);W[:512,1536:]=cv2.resize(A3,(512,512),interpolation=cv2.INTER_AREA)
-    up.uv[:,0]*=.5;ft.uv=np.c_[.5+ft.uv[:,0]*.25,ft.uv[:,1]*.5]
-    lo.uv=np.c_[.5+lo.uv[:,0]*.25,.5+lo.uv[:,1]*.5];sc.uv=np.c_[.75+sc.uv[:,0]*.25,.5+sc.uv[:,1]*.5];b=join([up,ft,lo,sc]);b.scarf=len(sc.p);b.n=nrm(b,lambda p:(p[:,1]>.72)&(p[:,1]<.90)&(np.abs(p[:,0])<.2));return b,W[:,:1792] if 0 else W,None
+    up.uv[:,0]*=.5;ft.uv=np.c_[.5+ft.uv[:,0]*.25,ft.uv[:,1]*.5].astype(np.float32)
+    for q in(lo,*legs):q.uv=np.c_[.501+q.uv[:,0]*.248,.5+q.uv[:,1]*.499].astype(np.float32)
+    sc.uv=np.c_[.75+sc.uv[:,0]*.25,.5+sc.uv[:,1]*.5];b=join([up,ft,lo,*legs,sc]);b.scarf=len(sc.p);b.still=hold(up,ft,lo,legs,len(sc.p));return sew(b,YC),W,None
 def dye(W,t,g=(.85,.66,.3)):
     o=W[...,:3];c=W[...,3:];e=np.clip((o[...,1:2]-o[...,:1])*3,0,1)*c;b=o.mean(-1,keepdims=True)*np.array(t)*1.5;return png(np.dstack([np.clip(o*(1-c)+c*(b*(1-e)+np.array(g)*e),0,1),np.ones(W.shape[:2])]))
 
