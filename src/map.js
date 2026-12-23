@@ -71,15 +71,24 @@ export const local=(p,a,b)=>{const c=Math.cos(p.rot),s=Math.sin(p.rot);return[p.
 const byArea=(ty,x,z)=>buildings.filter(b=>b.ty===ty&&!b.biz).sort((a,b)=>hyp(a.x-x,a.z-z)-hyp(b.x-x,b.z-z))[0];
 const frontOf=(b,g=3)=>local(b,0,b.d/2+g);
 // the main door of a big building is on its longest wall facing the front
-const mainDoor=(b,out)=>{let m=[-1e9,0,0];const P=b.pts;let A=0;P.forEach((p,i)=>{const q=P[(i+1)%P.length];A+=p[0]*q[1]-q[0]*p[1]});const g=A>0?1:-1;P.forEach((p,i)=>{const q=P[(i+1)%P.length],l=hyp(q[0]-p[0],q[1]-p[1])||1,nx=(q[1]-p[1])/l*g,nz=-(q[0]-p[0])/l*g,x=(p[0]+q[0])/2,z=(p[1]+q[1])/2,v=nz>.7?l+z*.6:-99;if(v>m[0])m=[v,x+nx*out,z+nz*out]});return local(b,m[1],m[2])};
-const real=(id,name,b)=>{const[x,z]=id==='mall'?mainDoor(b,9):frontOf(b,6);b.biz=id;if(id==='mall')b.fl=3;return{id,name,x,z,rot:b.rot,w:b.w,d:b.d,real:b}};
+const mainDoor=(b,out,shop)=>{let m=[-1e9,0,0];const P=b.pts;let A=0;P.forEach((p,i)=>{const q=P[(i+1)%P.length];A+=p[0]*q[1]-q[0]*p[1]});const g=A>0?1:-1;P.forEach((p,i)=>{const q=P[(i+1)%P.length],l=hyp(q[0]-p[0],q[1]-p[1])||1,nx=(q[1]-p[1])/l*g,nz=-(q[0]-p[0])/l*g,x=(p[0]+q[0])/2,z=(p[1]+q[1])/2,v=nz>.7?l+z*.6:-99;const c=Math.max(1,Math.round(l/5)),o=shop?-l/2+((c>>1)+.5)*l/c:0;if(v>m[0])m=[v,x+nx*out+nz*o,z+nz*out-nx*o]});return local(b,m[1],m[2])};
+const real=(id,name,b)=>{const[x,z]=id==='mall'?mainDoor(b,9):frontOf(b,6);b.biz=id;if(id==='mall')b.fl=3;return{id,name,x,z,rot:b.rot,w:b.w,d:b.d,real:b,at:b.ty===0?local(b,b.fenced?b.gate:0,b.d/2+(b.fenced?b.y[0]:0)+2.4):mainDoor(b,id==='mall'?9:3.4,b.ty===1)}};
 const BIZ=[['grocery','بقالة النور',150,-260],['barber','حلاق الموالح',60,-330],['grill','مشاكيك بو سالم',-60,-500],['wash','مغسلة المواتر',250,-350],['gym','نادي اللياقة',-300,-540],['tailor','خياط دشاديش',-150,-530],['courier','مكتب التوصيل',0,-520],['halwa','حلوى خالة مريم',120,-300],['swahili','مطبخ زنجبار',-30,-440],['fish','مطعم البحر',200,-300],['omani','المطبخ العماني',-210,-560],['pets','بيت الأليف',300,-380],['furn','أثاث الموالح',-120,-460],['decor','بيت الديكور',90,-420]];
+import {layout,brandOf} from './stations.js';
+// every petrol station of the map gets a forecourt: the mapped roof where there is one, otherwise a new one on free ground beside it
+function stationsOf(g){const near=(x,z,r)=>buildings.filter(b=>hyp(b.x-x,b.z-z)<r),road=(x,z)=>nearestRoad(g,x,z)?.d??99,hard=(x,z)=>{const r=nearestRoad(g,x,z,['highway','arterial','link','street','round']);return r?r.d-r.e.w/2:99},used=new Set;let id=buildings.length;
+  for(const[t,n,x,z]of LABELS){if(t!=='fuel'||/الغاز/.test(n))continue;let b=near(x,z,48).filter(b=>b.ty===7&&!used.has(b)).sort((a,c)=>hyp(a.x-x,a.z-z)-hyp(c.x-x,c.z-z))[0];
+    if(!b){const r=nearestRoad(g,x,z,['highway','arterial','link','street']),rot=r?Math.atan2(-r.dz,r.dx):0,all=near(x,z,95);let ok=null;for(const[w,d]of[[24,13],[17,11],[12,9]]){for(let q=0;q<90&&!ok;q++){const R=q*.42,a=q*2.4,X=x+Math.sin(a)*R,Z=z+Math.cos(a)*R,C=Math.cos(rot),S=Math.sin(rot),pt=[-1,-.5,0,.5,1].flatMap(i=>[-1,0,1].map(j=>[X+i*w/2*C+j*d/2*S,Z-i*w/2*S+j*d/2*C]));if(pt.every(p=>road(...p)>3.6&&hard(...p)>4)&&all.every(b=>{const c=Math.cos(b.rot),s=Math.sin(b.rot);return pt.every(p=>{const dx=p[0]-b.x,dz=p[1]-b.z;return Math.abs(dx*c-dz*s)>b.w/2+2.5||Math.abs(dx*s+dz*c)>b.d/2+2.5})}))ok=[X,Z,w,d]}if(ok)break}
+      if(!ok)continue;const[X,Z,w,d]=ok;b={id:id++,ty:7,x:X,z:Z,rot,w,d,fl:1,y:[0,0,0,0],pts:[[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]],area:w*d,seed:Math.imul(id+11,2654435761)>>>0,gate:0,fenced:false};buildings.push(b)}
+    used.add(b);b.fuel={n:n.replace(/^محطة الها$/,'محطة المها'),brand:brandOf(n),...layout(b,road)}}}
 let cache;
 export function buildMap(){if(cache)return cache;const g=graph();index(g);
   // real places used by the story and jobs
   const mos=byArea(4,470,-346),fuel=byArea(7,845,-355),st=buildings.filter(b=>b.ty===5)[0],nearB=(x,z,min)=>buildings.filter(b=>b.area>min&&hyp(b.x-x,b.z-z)<260).sort((a,b)=>b.area-a.area)[0],spots=[real('mall','سيتي سنتر',nearB(4415,1236,3000)),real('mosque','جامع السيدة ميزون',mos),real('fuel','شيشة البترول',fuel),{...real('pitch','مجمع السيب الرياضي',st)}];
-  const biz=BIZ.map(([id,name,x,z])=>{const b=byArea(1,x,z);b.biz=id;const[X,Z]=frontOf(b,2.6);return{id,name,x:X,z:Z,rot:b.rot}});
-  const m={...g,buildings,pois,biz,spots,sights:SIGHTS,wadi:WADI,areas:[...AREAS].sort((a,b)=>ORD.indexOf(a[0])-ORD.indexOf(b[0])),piers:PIERS,labels:[...LABELS,['tower','تقاطع الجامع',JAMEA.x,JAMEA.z]],poi:id=>pois.find(p=>p.id===id)||spots.find(p=>p.id===id)||SIGHTS.find(p=>p.id===id)};
+  // a shop front must open on free ground, not on the back of a neighbour
+  const clear=b=>[2.7,5.5,8.5].every(o=>{const[x,z]=mainDoor(b,o,true);return!buildings.some(q=>{if(q===b||q.ty>=7)return false;const c=Math.cos(q.rot),s=Math.sin(q.rot),X=x-q.x,Z=z-q.z;return Math.abs(X*c-Z*s)<q.w/2+.5&&Math.abs(X*s+Z*c)<q.d/2+.5})});
+  const biz=BIZ.map(([id,name,x,z])=>{const b=buildings.filter(b=>b.ty===1&&!b.biz&&hyp(b.x-x,b.z-z)<900).sort((a,b)=>hyp(a.x-x,a.z-z)-hyp(b.x-x,b.z-z)).find(clear)||byArea(1,x,z);b.biz=id;const[X,Z]=mainDoor(b,2.7,true);return{id,name,x:X,z:Z,rot:b.rot}});
+  stationsOf(g);const m={...g,buildings,pois,biz,spots,sights:SIGHTS,wadi:WADI,areas:[...AREAS].sort((a,b)=>ORD.indexOf(a[0])-ORD.indexOf(b[0])),piers:PIERS,labels:[...LABELS,['tower','تقاطع الجامع',JAMEA.x,JAMEA.z]],poi:id=>pois.find(p=>p.id===id)||spots.find(p=>p.id===id)||SIGHTS.find(p=>p.id===id)};
   m.near=index2(m);m.sea=seaField();m.deck=decks(m);return cache=m}
 const ORD=[9,3,7,6,4,8];
 // real places worth a visit; x,z is where a visitor arrives

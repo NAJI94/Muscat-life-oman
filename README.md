@@ -227,6 +227,12 @@
 
 # MUSCAT LIFE — OMAN EDITION · 1.0.0
 
+## 1.47.0
+- 28 petrol stations at the places of the open map (`src/stations.js`, `src/stationart.js`): islands, pumps, price signs; tank, quarter / half / full, repair while filling.
+- `src/doors.js`: mat, arrows, lamps and floating name at every door that can be used; a gateway for the player's home.
+- `src/gigs.js`: endless side missions from seeds (22 kinds). `src/finish.js`: 14 paint finishes, 7 two-colour modes, lamps.
+- 16 off-roaders (212 vehicles for sale).
+
 ## 1.0.0
 - **Living city (`src/city.js`)**: lamps, palms, trees and barriers break and fall by speed, walls crack; each costs a public-property fine, paid at once or kept as a debt in the bank app (10% more after three days, then the police look for you). A road crew closes the spot with cones and repairs it. People who are hit get an ambulance. Accidents, house fires, police stops and lamp repairs happen around the player. A dead car needs a flatbed to the garage or a dearer repair on the spot.
 - **Own look**: clothes, headwear, hair and beard are bought and chosen apart; hair and beard grow; food, training, sleep and washing change the body, face and way of walking. Meals show energy and calories and can be carried in the phone.

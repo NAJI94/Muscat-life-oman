@@ -3,6 +3,7 @@ import {crate} from './souq.js';
 import * as THREE from 'three';
 import {rng,TAU,clamp} from './util.js';
 import {floorH,topOf,fenceH} from './map.js';
+import {drawStation} from './stationart.js';
 const WOOD='#6b4226',FRAME='#fbf7ef',STONE='#cdb692',DARK='#3a3431';
 export const SIGNS=['كرك وفطاير','بقالة النور','خياط دشاديش','حلوى عمانية','مخبز الحي','مشاكيك بو سالم','صيدلية','حلاق الموالح','عطور ولبان','مغسلة ملابس','قهوة مختصة','مغسلة المواتر','نادي اللياقة','أسماك طازجة','تمور النخيل','مكتب الهندسة',
  'مول الموالح','سوق الموالح','شيشة البترول','أبو ناصر للتزويد','وكالة ومعرض السيارات','مركز الشرطة','كرك الوادي','فندق الموالح','مصنع اللبان','المستشفى','ملعب الفريق','حصن الموالح','كلية مسقط','مركز الطيران','مكتب التوصيل','موقع الحفر','سيتي سنتر','السوق المركزي','منتزه الصحوة','برج الصحوة','مواقف الباصات','مرسى الموج','شاطئ الحيل','مجمع طبي','مدرسة الموالح','مطعم الشاطئ','جامع','استراحة','مسقط','السيب','نزوى','المطار','نهاية الطريق','حدود المدينة','دشاديش وكمّات','ملابس رياضية','محل ملابس','أعمال صيانة','حلوى خالة مريم','مطبخ زنجبار','مطعم البحر','المطبخ العماني','بيت الأليف','سوق السمك'];
@@ -110,7 +111,7 @@ export function building(k,b,board){
     for(let i=0;i<=nb;i++){const u=-L/2+i*st,[px,,pz]=at(clamp(u,-L/2+.3,L/2-.3),0,0);S.cyl(px,0,pz,.13,.11,3.1,8,'#e9e9e6');S.beam(at(u,2.9,-W/2+.3),at(u,2.9,W/2-.3),.09,'#e9e9e6');if(i<nb){const m=u+st/2,e=u+st;for(const s of[-1,1]){const v=s*W/2;two(at(u,3.15,0),at(m,3.55,0),at(m,2.75,v),at(u,2.6,v));two(at(m,3.55,0),at(e,3.15,0),at(e,2.6,v),at(m,2.75,v))}}}
     for(let u=-L/2;u<=L/2+.01;u+=2.7)for(const s of[-1,1]){const a=at(u-.06,.05,s*.4),q=at(u+.06,.05,s*.4),r=at(u+.06,.05,s*(W/2-.2)),t=at(u-.06,.05,s*(W/2-.2));D.quad(a,q,r,t,'#f3f0e6');D.quad(t,r,q,a,'#f3f0e6')}return}
   if(ty===5)return stand(k,b);if(ty===4&&b.w*b.d>3700&&hyp2(b.x-516,b.z+326)<30)return mazoon(k,b,board);
-  if(ty===7){k.frame(0,0);const w=b.w,d=b.d;for(const x of[-w*.3,w*.3])for(const z of d>12?[-d*.3,d*.3]:[0]){S.box(x,0,z,.7,5,.7,'#f1ede3',{ao:.2});S.box(x,0,z+1.8,1,1.7,.7,'#f4efe4');S.box(x,1.1,z+1.8,1.04,.4,.74,'#1d6b63')}S.box(0,5,0,w,1,d,'#f7f3ea');S.box(0,5.15,0,w+.2,.45,d+.2,'#1d6b63');k.lit.quad([-w/2,4.98,-d/2],[w/2,4.98,-d/2],[w/2,4.98,d/2],[-w/2,4.98,d/2],'#fff');if(b.biz)board(k,0,6.05,d/2,Math.min(8,w*.8),1,18);return}
+  if(ty===7&&b.fuel)return drawStation(k,b);if(ty===7){k.frame(0,0);const w=b.w,d=b.d;for(const x of[-w*.3,w*.3])for(const z of d>12?[-d*.3,d*.3]:[0]){S.box(x,0,z,.7,5,.7,'#f1ede3',{ao:.2});S.box(x,0,z+1.8,1,1.7,.7,'#f4efe4');S.box(x,1.1,z+1.8,1.04,.4,.74,'#1d6b63')}S.box(0,5,0,w,1,d,'#f7f3ea');S.box(0,5.15,0,w+.2,.45,d+.2,'#1d6b63');k.lit.quad([-w/2,4.98,-d/2],[w/2,4.98,-d/2],[w/2,4.98,d/2],[-w/2,4.98,d/2],'#fff');if(b.biz)board(k,0,6.05,d/2,Math.min(8,w*.8),1,18);return}
   for(let i=0;i<n;i++){const p=P[i],q=P[(i+1)%n],dx=q[0]-p[0],dz=q[1]-p[1],len=Math.hypot(dx,dz);if(len<.3)continue;const a=Math.atan2(dz,-dx);E.push({x:(p[0]+q[0])/2,z:(p[1]+q[1])/2,len,a,f:Math.cos(a),i})}
   const front=E.reduce((m,e)=>{const v=(e.f>.7?1:0)*e.len+(e.f>.7?e.z*.6:-99);return v>m[0]?[v,e]:m},[-1e9,E[0]])[1];
   // walls, plinth, cornices and parapet follow the real outline

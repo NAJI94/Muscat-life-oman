@@ -254,6 +254,23 @@ Reviewed for 1.16.0 and not used: models under non-commercial licences, and mode
 | Ktm-1999_ | Dakta.Grower.Nzl | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/ktm-1999-3f70274761154fdb9ba8d0b6ae780109 |
 | Yamaha Motorcycle Fz 16 | Javier.Herrera | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/yamaha-motorcycle-fz-16-c522b1bae9c2425db12d435ecb5e8783 |
 | night rod | e-restrepo1114 | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/night-rod-e61fc30b0e2d4920bc2ba45127448204 |
+| Jeep Wrangler 3D Model | Suyog modak | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/jeep-wrangler-3d-model-531f120594d946be8cd9d87b5095f856 |
+| Jeep Wrangler 3D Model (tuned) | Suyog modak | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/jeep-wrangler-3d-model-531f120594d946be8cd9d87b5095f856 |
+| 2021 Ford Bronco Wildtrak | David_Holiday | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/2021-ford-bronco-wildtrak-0876db48ce354f3a81f6cbd307b0324e |
+| Land Rover Defender 110 | meeww | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/land-rover-defender-110-5773ec04488b46148816b5f7a9f3f44f |
+| 2021 Land Rover Defender 110 | David_Holiday | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/2021-land-rover-defender-110-26f042fcf1594890a529bfb41f0fae0d |
+| Toyota Land Cruiser J200 2017 | David_Holiday | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/toyota-land-cruiser-j200-2017-374e85a6e18743429f6d9c0e7bbffb3c |
+| Toyota Land Cruiser Prado 2022 | Raed Almaharmah | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/toyota-land-cruiser-prado-2022-0790bb931fda440da8404c9d6ec97f9a |
+| Toyota Land Cruiser LJ70 | AFX/CGMotion | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/limited-time-offertoyota-land-cruiser-lj70-b2df8ec40fa54a9c932f576761ef85de |
+| Ford Ranger Raptor | haraldina | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/ford-ranger-raptor-fffd6f07668a467095718c5e062348e2 |
+| 2015 Toyota 4Runner | David_Holiday | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/2015-toyota-4runner-ba1216e61c974d0195143edaaab274fd |
+| Toyota OffRoad | Sadiq khan | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/toyota-offroad-0f896bd1ebe9486984ec6468bea4eb11 |
+| 2019 Toyota Tacoma | David_Holiday | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/2019-toyota-tacoma-8bb91f037ec64151ba72279c50ce5c20 |
+| Jeep Grand Cherokee Trackhawk | David_Holiday | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/jeep-grand-cherokee-trackhawk-f8024595e11c48119877c9c7cc554abc |
+| Land Rover Defender 90 Lowpoly | kekis69 | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/land-rover-defender-90-lowpoly-88e5f30687ec4d508cebafa876e014d6 |
+| Willy Jeep | Ranger_08 | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/willy-jeep-b635f6d5a7a045cf9bae3cc71952cd23 |
+| LUAZ | aaadragon | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/luaz-172d9676de3541808f422eee16f47e72 |
+| Wheels, off-road 4x4 set | Vinish.Dev | CC BY 4.0 (stated by dala-yoli) | https://github.com/ismoilovdevml/dala-yoli |
 | Bmw M4 F82 | 3D Cars Studio | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/bmw-m4-f82-5d392c37794441d19c65fb1a5acbb19e |
 
 ## Motorcycles (1.19.0)

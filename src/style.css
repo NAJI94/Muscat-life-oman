@@ -118,3 +118,4 @@ body.pad #tune button:focus{outline:3px solid var(--sea);outline-offset:2px}
 @media(orientation:portrait){body.touch.cine #dialog{bottom:calc(10vh + 14px + var(--b))}}
 
 .sbar{height:10px;border-radius:6px;background:rgba(36,18,40,.16);overflow:hidden;margin:6px 0 14px}.sbar i{display:block;height:100%;background:#ff8a24}.part{margin:8px 0}.part summary{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;background:rgba(36,18,40,.08);list-style:none}.part summary::-webkit-details-marker{display:none}.part summary:focus-visible{outline:3px solid #ff8a24}.part[open] summary{margin-bottom:8px}
+#speedo small{position:relative;top:9px}

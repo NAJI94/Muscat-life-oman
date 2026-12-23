@@ -1,5 +1,6 @@
 // Streams the district around the player: detailed cells nearby, a light skyline beyond, plus sky and light.
 import * as THREE from 'three';
+import {solids} from './stations.js';
 import {Geo,rgb,CityGeo} from './geo.js';
 import {nearestRoad,buildMap,raster,BOUNDS,LIM,toEdge,edgeDir,signalState,local,topOf,WALK,CELL,ckey,heightOn,fenceH} from './map.js';
 import {createFlora} from './flora.js';
@@ -93,7 +94,7 @@ export function createWorld(scene,renderer,q){
   const decksOf=(c,fn)=>{for(const e of c.r){const N=Math.ceil(e.len/6);for(let k=0;k<N;k++){const s=e.len*k/N,t=e.len*(k+1)/N,m=at(e,(s+t)/2,0);if(!mineAt(c,m[0],m[1]))continue;const h0=heightOn(e,s),h1=heightOn(e,t);if(Math.max(h0,h1)<.25)continue;fn(e,s,t,h0,h1,k)}}};
   const clearBelow=(c,x,z,e)=>!c.e.some(f=>f!==e&&!(f.h&&heightOn(f,f.len/2)>3)&&f.pts.some((a,q)=>{const b=f.pts[q+1];if(!b)return false;const dx=b[0]-a[0],dz=b[1]-a[1],t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1),0,1);return hyp(x-a[0]-dx*t,z-a[1]-dz*t)<f.w/2+1.3}));
   function stageA(c){if(c.A)return;c.A=1;
-    for(const b of c.b){if(b.ty>=7)continue;const P=b.pts.map(p=>local(b,...p)),h=topOf(b);b.roof=h+.03;const edge=h+(b.ty===3?.25:b.ty===5?0:.95);P.forEach((p,i)=>{for(const o of col.wall(...p,...P[(i+1)%P.length]))o.top=edge});if(b.biz==='mall'){const V=b.pts,I=(x,z)=>{let q=false;for(let i=0,j=V.length-1;i<V.length;j=i++){const u=V[i],v=V[j];if(u[1]>z!==v[1]>z&&x<(v[0]-u[0])*(z-u[1])/(v[1]-u[1])+u[0])q=!q}return q};for(let x=-b.w/2+3;x<b.w/2;x+=6)for(let z=-b.d/2+3;z<b.d/2;z+=6)if(I(x,z))col.high(...local(b,x,z),7,7,b.rot,h)}else col.high(b.x,b.z,b.w,b.d,b.rot,h);
+    for(const b of c.b){if(b.fuel)for(const q of solids(b))col.post(...q);if(b.ty>=7)continue;const P=b.pts.map(p=>local(b,...p)),h=topOf(b);b.roof=h+.03;const edge=h+(b.ty===3?.25:b.ty===5?0:.95);P.forEach((p,i)=>{for(const o of col.wall(...p,...P[(i+1)%P.length]))o.top=edge});if(b.biz==='mall'){const V=b.pts,I=(x,z)=>{let q=false;for(let i=0,j=V.length-1;i<V.length;j=i++){const u=V[i],v=V[j];if(u[1]>z!==v[1]>z&&x<(v[0]-u[0])*(z-u[1])/(v[1]-u[1])+u[0])q=!q}return q};for(let x=-b.w/2+3;x<b.w/2;x+=6)for(let z=-b.d/2+3;z<b.d/2;z+=6)if(I(x,z))col.high(...local(b,x,z),7,7,b.rot,h)}else col.high(b.x,b.z,b.w,b.d,b.rot,h);
       if(b.fenced){const L0=-b.w/2-b.y[2],L1=b.w/2+b.y[3],D0=-b.d/2-b.y[1],D1=b.d/2+b.y[0],g=b.gate,ft=fenceH(b)+.1,W2=(a,c,d,e)=>{for(const o of col.wall(...local(b,a,c),...local(b,d,e)))o.top=ft};W2(L0,D0,L1,D0);W2(L0,D0,L0,D1);W2(L1,D0,L1,D1);if(g-2.2>L0)W2(L0,D1,g-2.2,D1);if(g+2.2<L1)W2(g+2.2,D1,L1,D1);const m=local(b,(L0+L1)/2,(D0+D1)/2);col.high(...m,L1-L0,D1-D0,b.rot,1.75)}}
     decksOf(c,(e,s,t,h0,h1,k)=>{const h=(h0+h1)/2;for(const sd of[1,-1]){if(h<.7||!railed(e,(s+t)/2,sd,h))continue;const a=at(e,s,sd*(e.w/2+.45)),b=at(e,t,sd*(e.w/2+.45));col.wall(a[0],a[1],b[0],b[1],h-1.1,h+3);if(!e.bridge&&h>1.7)col.wall(a[0],a[1],b[0],b[1],-1,h-1.2)}
       if(e.bridge&&k%4===2)for(const o of[-.3,.3]){const p=at(e,s,e.w*o);if(clearBelow(c,p[0],p[1],e)){(c.piers??=[]).push([p[0],p[1],h]);col.post(p[0],p[1],.65,-1,h-1.5)}}})}
