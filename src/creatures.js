@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {clamp,damp,smooth,lerp,angDiff,TAU} from './util.js';
 // the build lists the files here; opened straight from the folder the call does not exist and plain addresses are used
-let FILES=null;try{FILES=import.meta.glob('./assets/*.{bin,webp}',{eager:true,query:'?url',import:'default'})}catch{}
+let FILES=null;try{FILES=import.meta.glob(['./assets/*.{bin,webp}','!./assets/man*','!./assets/gulf*'],{eager:true,query:'?url',import:'default'})}catch{}
 const url=f=>FILES?FILES['./assets/'+f]:new URL('./assets/'+f,import.meta.url).href;
 const models=new Map();
 const picture=u=>new Promise((r,j)=>{const i=new Image;i.onload=()=>r(i);i.onerror=j;i.src=u});
@@ -55,7 +55,7 @@ export function makeCreature(k,scale=1){
     root.position.set(c.x,c.y,c.z);root.rotation.set(0,c.h,c.pose==='dead'?1.35:0)};
   c.free=()=>{root.parent?.remove(root);c.mesh?.skeleton.dispose()};return c}
 /* ---------- realistic people on the walking rig ---------- */
-export function wear(p,name){const m=ready(name);if(m.geo)p.become(m);else m.p.then(()=>m.geo&&p.become(m))}
+export function wear(p,name){const my=p.wearing=name+'!',m=ready(name);p.folk=null;if(m.geo)p.become(m);else m.p.then(()=>m.geo&&p.wearing===my&&p.become(m))}
 /* ---------- flocks in the sky ---------- */
 export function flocks(scene,max=60){
   const g=new THREE.BufferGeometry,q=[],w=[],T=(a,b,c,f)=>{for(const p of[a,b,c]){q.push(...p);w.push(f?Math.abs(p[0]):0)}};

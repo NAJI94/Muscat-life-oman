@@ -1,0 +1,333 @@
+# Omani people from Microsoft Rocketbox (MIT): robes joined and made whole, heads with full skulls, and headwear, dagger and stick made here
+import numpy as np,json,struct,io,sys,os,cv2
+from PIL import Image,ImageDraw,ImageFilter
+from see import ld,T
+from comp import comps
+import soft
+rng=np.random.default_rng(7)
+sm=lambda a,b,v:(lambda t:t*t*(3-2*t))(np.clip((v-a)/(b-a),0,1))
+def tex(m,s=1024,k='color'):return np.array(Image.open(T+m+'_'+k+'.png').convert('RGB').resize((s,s),Image.LANCZOS)).astype(np.float32)/255
+class Part:
+    def __init__(s,p,uv,si,sw,t):
+        u,i=np.unique(t,return_inverse=True);s.p=p[u].astype(np.float32).copy();s.uv=uv[u].copy();s.si=si[u].copy();s.sw=sw[u].copy();s.t=i.reshape(-1,3)
+    def keep(s,mask):return Part(s.p,s.uv,s.si,s.sw,s.t[mask])
+    def w(s,g):return (s.sw*np.isin(s.si,g)).sum(1)
+def P(n,k):
+    d,o=ld(n);t,m=o[k];return Part(d['p'],np.c_[d['uv'][:,0]%1.0000001,d['uv'][:,1]%1.0000001],d['si'],d['sw'],t),m
+def join(L):
+    o=0;t=[]
+    for a in L:t.append(a.t+o);o+=len(a.p)
+    r=Part.__new__(Part);r.p=np.concatenate([a.p for a in L]);r.uv=np.concatenate([a.uv for a in L]);r.si=np.concatenate([a.si for a in L]);r.sw=np.concatenate([a.sw for a in L]);r.t=np.concatenate(t);return r
+from scipy.spatial import cKDTree
+def nrm(a,seam=None):
+    n=soft.normals(a.p,a.t)
+    if seam is not None:
+        i=np.where(seam(a.p)&(a.w([3,4,5,6])<.3))[0];T=cKDTree(a.p[i]);q=T.query_ball_point(a.p[i],.05);m=n.copy()
+        for j,k in zip(i,q):
+            k=i[k];k=k[(n[k]*n[j]).sum(1)>.2];v=n[k].sum(0);m[j]=v/max(np.linalg.norm(v),1e-6)
+        n=m
+    return n
+# where on the body every pixel of a texture lies
+def posmap(a,W,H):
+    pm=np.zeros((H,W,3),np.float32);mk=np.zeros((H,W),bool);U=np.c_[a.uv[:,0]*W-.5,(1-a.uv[:,1])*H-.5]
+    for t in a.t:
+        q=U[t];x0,y0=np.floor(q.min(0)).astype(int)-1;x1,y1=np.ceil(q.max(0)).astype(int)+2;x0,y0=max(x0,0),max(y0,0);x1,y1=min(x1,W),min(y1,H)
+        if x1<=x0 or y1<=y0 or x1-x0>W*.7:continue
+        X,Y=np.meshgrid(np.arange(x0,x1),np.arange(y0,y1));d=(q[1,0]-q[0,0])*(q[2,1]-q[0,1])-(q[1,1]-q[0,1])*(q[2,0]-q[0,0])
+        if abs(d)<1e-9:continue
+        b=((X-q[0,0])*(q[2,1]-q[0,1])-(Y-q[0,1])*(q[2,0]-q[0,0]))/d;c=((q[1,0]-q[0,0])*(Y-q[0,1])-(q[1,1]-q[0,1])*(X-q[0,0]))/d;i=(b>-.08)&(c>-.08)&(b+c<1.08)
+        pm[Y[i],X[i]]=a.p[t[0]]*(1-b[i]-c[i])[:,None]+a.p[t[1]]*b[i][:,None]+a.p[t[2]]*c[i][:,None];mk[Y[i],X[i]]=1
+    return pm,mk
+def pad(img,mk,it=14):
+    # colours run past the seams, so no pale line shows where two pieces of cloth meet
+    img=img.copy();m=mk.astype(np.float32);k=np.ones((3,3),np.float32)
+    for _ in range(it):
+        w=cv2.filter2D(m,-1,k,borderType=cv2.BORDER_CONSTANT);v=cv2.filter2D(img*m[...,None],-1,k,borderType=cv2.BORDER_CONSTANT);n=(m<.5)&(w>.5);img[n]=(v/np.maximum(w,1)[...,None])[n];m[n]=1
+    return img
+def grow(c,mk):
+    c=c.astype(np.float32);b=pad(c[...,None].repeat(3,2),mk)[...,0];return b
+lum=lambda c:c@np.array([.3,.59,.11],np.float32)
+def sat(c):return c.max(-1)-c.min(-1)
+def png(a):return np.array(a*255).clip(0,255).astype(np.uint8)
+OUT='/home/claude/game/src/assets/folk/';os.makedirs(OUT,exist_ok=True)
+def skinOf(a,img,hand):
+    pm,mk=posmap(a,img.shape[1],img.shape[0]);x,y,z=np.abs(pm[...,0]),pm[...,1],pm[...,2]
+    if hand:m=mk&(x>.19)&(y<.84)&(y>.6)
+    else:
+        t=np.percentile(a.p[:,1],99.7);e=1.686 if t>1.76 else (1.612 if t>1.6 else None)
+        if e is None:e=np.median(a.p[a.p[:,2]>np.percentile(a.p[:,2],97)][:,1])+.02
+        m=mk&(x<.05)&(x>.02)&(np.abs(y-(e-.035))<.012)&(z>.03)
+    c=img[...,:3][m];c=c[(c.max(1)-c.min(1))>.06];return np.median(c,0).round(3).tolist() if len(c)>20 else [.6,.45,.35]
+def save(name,a,img,nor=None,q=84,extra={}):
+    if 'J' in extra or name[:2]=='h_':extra={**extra,'sk':skinOf(a,img,'J' in extra)};print(extra['sk'],end=' ')
+
+    S=float(np.abs(a.p).max())*1.0001;n=len(a.p);h=dict(n=n,t=int(a.t.size),s=S,**extra);assert n<65536
+    w=np.round(a.sw/np.maximum(a.sw.sum(1,keepdims=True),1e-6)*255).astype(int);w[:,0]+=255-w.sum(1)
+    H=json.dumps(h,separators=(',',':')).encode();H+=b' '*((4-(len(H)+4)%4)%4);U=np.clip(a.uv,0,1)
+    nn=getattr(a,'n',None);nn=nrm(a) if nn is None else nn;b=struct.pack('<I',len(H))+H+np.round(a.p/S*32767).astype('<i2').tobytes()+np.round(U*65535).astype('<u2').tobytes()+a.si.astype(np.uint8).tobytes()+w.clip(0,255).astype(np.uint8).tobytes()+a.t.astype('<u2').tobytes()+(b'\0'*((4-(a.t.size*2)%4)%4))+np.c_[np.round(nn*127),np.zeros(n)].astype('i1').tobytes()
+    open(OUT+name+'.bin','wb').write(b);Image.fromarray(png(img)).save(OUT+name+'.webp',quality=q,method=6,alpha_quality=80,exact=True)
+    if nor is not None:Image.fromarray(png(nor)).save(OUT+name+'_n.webp',quality=78,method=6)
+    print(name,n,a.t.size//3,os.path.getsize(OUT+name+'.bin')>>10,os.path.getsize(OUT+name+'.webp')>>10,'KB',flush=True)
+J=np.load('/home/claude/dl/pp/x/Male_Adult_15.npz')['J'];JF=np.load('/home/claude/dl/pp/x/Female_Adult_10.npz')['J']
+def rowkeep(a,m):return a.keep(m[a.t].all(1))
+# ---- dishdasha: chest and sleeves of one robe, the long skirt of another
+def dish():
+    A,ma=P('Male_Adult_15','body');B,mb=P('Male_Adult_21','body');arm=A.w([3,4,5,6])>.4;foot=(A.p[:,1]<.13)
+    up=A.keep(((A.p[:,1]>.93)|arm)[A.t].all(1));ft=A.keep((foot&~arm)[A.t].all(1));lo=B.keep(((B.p[:,1]<1.03)&(B.w([3,4,5,6])<.4)&(B.p[:,1]>.06)&(B.w([11,12])<.6))[B.t].all(1))
+    ring=up.p[(up.p[:,1]<1.06)&(up.w([3,4,5,6])<.3)];ang=np.arctan2(ring[:,0],ring[:,2]);rad=np.hypot(ring[:,0],ring[:,2]);bins=np.linspace(-np.pi,np.pi,49);ref=np.array([np.median(np.r_[rad[np.abs(np.angle(np.exp(1j*(ang-b))))<.17],np.nan][:-1]) if (np.abs(np.angle(np.exp(1j*(ang-b))))<.17).any() else np.nan for b in bins]);ok=~np.isnan(ref);ref=np.interp(bins,bins[ok],ref[ok])
+    a=np.arctan2(lo.p[:,0],lo.p[:,2]);r=np.hypot(lo.p[:,0],lo.p[:,2]);tg=np.interp(a,bins,ref)-.009*sm(.99,1.03,lo.p[:,1]);k=sm(.74,.92,lo.p[:,1]);nr=r*(1-k)+tg*k;ua=np.arctan2(up.p[:,0],up.p[:,2]);ur=np.hypot(up.p[:,0],up.p[:,2]);uk=(1-sm(.95,1.05,up.p[:,1]))*(up.w([3,4,5,6])<.3);un=ur*(1-uk)+(np.interp(ua,bins,ref)-.009*sm(.985,.95,up.p[:,1]))*uk;up.p[:,0]*=un/np.maximum(ur,1e-6);up.p[:,2]*=un/np.maximum(ur,1e-6);lo.p[:,0]*=nr/np.maximum(r,1e-6);lo.p[:,2]*=nr/np.maximum(r,1e-6)
+    ia,ib=tex(ma),tex(mb);
+    def cloth(im,a,ref):
+        pm,mk=posmap(a,1024,1024);c=(1-sm(.13,.24,sat(im)))*sm(.18,.4,lum(im))*(pm[...,1]>.14)|0 if 0 else (1-sm(.13,.24,sat(im)))*sm(.18,.42,lum(im));c=c*mk*(pm[...,1]>(.12 if ref==0 else 0));L=lum(im);med=np.median(L[c>.9]);det=np.clip(L/med,0,1.25);g=np.clip(.86*det,0,1);fl=(np.exp(-((pm[...,1]-.95)/.07)**2)*(np.abs(pm[...,0])<.19))*mk;g=g*(1-fl)+.84*fl;out=im*(1-c[...,None])+g[...,None]*np.array([1,.995,.985],np.float32)*c[...,None];return pad(out,mk),grow(c,mk),pm,mk
+    oa,ca,pa,ka=cloth(ia,join([up,ft]),0);ob,cb,pb,kb=cloth(ib,lo,1)
+    # the embroidered neck line and front of an Omani dishdasha
+    x,y,z=pa[...,0],pa[...,1],pa[...,2];fr=(z>.04)&(ca>.5);line=(np.exp(-((np.abs(x)-.017)/.0022)**2)*fr*(y>1.2)*(y<1.5));st=.5+.5*np.sin(y*900);oa=oa*(1-.32*(line*(.6+.4*st))[...,None])
+    W=np.zeros((1024,1536,4),np.float32);W[:,:1024,:3]=oa;W[:,:1024,3]=ca;W[:512,1024:,:3]=cv2.resize(ob,(512,512),interpolation=cv2.INTER_AREA);W[:512,1024:,3]=cv2.resize(cb.astype(np.float32),(512,512),interpolation=cv2.INTER_AREA)
+    N=np.zeros((1024,1536,3),np.float32)+[.5,.5,1];N[:,:1024]=tex(ma,k='normal');N[:512,1024:]=tex(mb,512,'normal')
+    for q in(up,ft):q.uv[:,0]*=2/3
+    lo.uv[:,0]=2/3+lo.uv[:,0]/3;lo.uv[:,1]=.5+lo.uv[:,1]*.5
+    b=join([up,ft,lo]);b.n=nrm(b,lambda p:(p[:,1]>.84)&(p[:,1]<1.02)&(np.abs(p[:,0])<.2));return b,W,cv2.resize(N,(768,512),interpolation=cv2.INTER_AREA)
+
+# ---- heads: skull, ears and face; the caps are taken off. Alpha marks where a beard grows
+HEAD=dict(sami=('Police_Male_01',340),omar=('Male_Adult_17','cap'),nabil=('Business_Male_05',0),faris=('Business_Male_06',0),jaber=('Male_Adult_12',0),saif=('Male_Adult_15','kumma'),hadi=('Wood_Male_01','cap'))
+def beard(pm,im):
+    x,y,z=np.abs(pm[...,0]),pm[...,1]-1.668,pm[...,2]
+    line=-.036-.026*sm(.07,.02,x);jaw=sm(line+.010,line-.008,y)*sm(.028,.05,z)*sm(-.135,-.118,y);mus=sm(.036,.024,x)*sm(-.030,-.040,y)*sm(.05,.07,z);side=sm(.056,.066,x)*sm(.03,.005,y)*sm(.03,.045,z)*sm(.075,.062,z);lip=np.exp(-((x/.026)**4))*np.exp(-(((y+.0535)/.0085)**4))*(z>.09);chin=1-.0*x
+    return np.clip(np.maximum(np.maximum(jaw,mus),side)*(1-lip),0,1)
+def head(k,hair=None):
+    n,cut=HEAD[k];h,m=P(n,'head');im=tex(m)
+    if cut==340:
+        c=comps(h.p,h.t);h=h.keep(~np.isin(c,[u for u in np.unique(c) if (c==u).sum()==340]))
+    pm,mk=posmap(h,1024,1024);return h,im,pm,mk,m
+
+# ---- headwear
+CZ=.008
+def envelope(names=('Police_Male_01','Business_Male_05','Business_Male_06','Male_Adult_12')):
+    P0=np.concatenate([P(n,'head')[0].p for n in names]);P0=P0[(P0[:,1]>1.68)&(P0[:,1]<1.83)]
+    A=np.linspace(-np.pi,np.pi,73);ys=np.linspace(1.69,1.80,12);E=np.zeros((12,73));a=np.arctan2(P0[:,0],P0[:,2]-CZ);r=np.hypot(P0[:,0],P0[:,2]-CZ)
+    for i,y in enumerate(ys):
+        m=np.abs(P0[:,1]-y)<.012
+        for j,b in enumerate(A):
+            q=m&(np.abs(np.angle(np.exp(1j*(a-b))))<.16)&(np.abs(P0[:,0])<.0905);E[i,j]=np.percentile(r[q],96) if q.any() else .095
+    E=cv2.GaussianBlur(np.hstack([E[:,:-1]]*3).astype(np.float32),(9,5),0)[:,72:145]
+    return lambda th,y:cv2.remap(E.astype(np.float32),(np.float32((th+np.pi)/(2*np.pi)*72)%72),np.float32(np.clip((y-1.69)/.01,0,11)),cv2.INTER_LINEAR)
+ENV=envelope()
+def grid(X,U,V,closed=True):
+    h,w=X.shape[:2];a=Part.__new__(Part);a.p=X.reshape(-1,3).astype(np.float32);a.uv=np.c_[U.ravel(),V.ravel()].astype(np.float32);i=np.arange((h-1)*w).reshape(h-1,w)[:,:-1].ravel();a.t=np.concatenate([np.c_[i,i+1,i+w+1],np.c_[i,i+w+1,i+w]]);return a
+def bind(a,g):
+    a.si=np.tile([g,0,0,0],(len(a.p),1));a.sw=np.tile([1.,0,0,0],(len(a.p),1));return a
+def kumma():
+    W,H=65,11;th=np.linspace(-np.pi,np.pi,W);X=np.zeros((H,W,3));U=np.zeros((H,W));V=np.zeros((H,W));prof=[(0,-.0035),(0,.004),(.25,.0055),(.5,.0055),(.75,.005),(.95,.0035),(1.0,.0),(1.015,-.012),(1.03,-.035),(1.035,-.06),(1.035,-.3)]
+    lo=1.7+.022*np.cos(th)
+    for j,(v,o) in enumerate(prof):
+        y=lo*(1-min(v,1))+(1.813+.004*np.cos(th))*min(v,1)+max(0,v-1)*.12;b=ENV(th.astype(np.float32),np.clip(y,1.752-.03*(1-np.cos(th))/2,1.758).astype(np.float32)).ravel()*(1-.03*min(v,1));r=np.maximum(b+o,0);X[j]=np.c_[np.sin(th)*r,y,np.cos(th)*r+CZ];U[j]=(th+np.pi)/(2*np.pi)*3;V[j]=min(.86,min(v,1)*.76+max(0,-(o if v>1 else 0))*1.6)
+    a=grid(X,U,V);a.uv[:,0]/=3;return bind(a,2)
+def massar(turn=1):
+    W,H=73,30;th=np.linspace(-np.pi,np.pi,W);vv=np.linspace(0,1,H);X=np.zeros((H,W,3));U=np.zeros((H,W));V=np.zeros((H,W))
+    for j,v in enumerate(vv):
+        t=th;front=np.cos(t)
+        # the rim sits on the brow and dips to the nape; the cloth swells, leans to one side and closes on top
+        base=1.708+.020*front;top=1.846+.014*np.sin(t*1+.5)*turn+.004*front
+        s=np.sin(v*np.pi/2)**.9 if v>0 else 0;y=base+(top-base)*(v**.8 if v<.8 else .8**.8+(1-.8**.8)*(1-((1-v)/.2)**2))
+        b=ENV(t.astype(np.float32),np.clip(y,1.752-.03*(1-front)/2,1.758).astype(np.float32)).ravel();bul=np.interp(v,[0,.05,.16,.34,.55,.72,.84,.93,1],[-.002,.007,.016,.0225,.021,.010,-.010,-.045,-.12])
+        # bands of cloth: each turn climbs from one temple to the other, crossing above the brow
+        q=v*4.2+.55*np.sin(t+.35)*turn+.18*np.sin(2*t+1.1);fr=q%1;lift=.0085*np.minimum(1,fr*3.2)*(1-fr*.55)+.0022*np.sin(q*2*np.pi*3+t*2)
+        q2=v*5.1-.9*np.sin(t-.5)*turn;cross=sm(.2,.9,np.cos(t-.25*turn))*sm(.05,.2,v)*(1-sm(.5,.7,v));fr2=q2%1;lift=lift*(1-cross)+cross*(.010*np.minimum(1,fr2*3)*(1-fr2*.5)+.002)
+        r=np.maximum(b+bul+lift*sm(0,.06,v)*(1-sm(.85,1,v)),0);X[j]=np.c_[np.sin(t)*r,y,np.cos(t)*r+CZ];U[j]=(t+np.pi)/(2*np.pi);V[j]=v
+    return bind(grid(X,U,V),2)
+S=3
+def cv(w,h):return Image.new('RGB',(w*S,h*S),(255,0,0))
+def boteh(d,x,y,r,a,cols,flip=1):
+    def pts(k):
+        o=[]
+        for i in range(40):
+            t=i/39*2*np.pi;R=r*k*(1-.0*np.sin(t));px=R*.62*np.sin(t)*np.sin(t/2)**.7*flip;py=-R*np.cos(t);c=max(0,(-py/R))**2.2;px+=c*R*.75*flip;o.append((px,py))
+        return [((x+p*np.cos(a)-q*np.sin(a))*S,(y+p*np.sin(a)+q*np.cos(a))*S) for p,q in o]
+    for k,c in zip((1,.78,.52,.26),cols):d.polygon(pts(k),fill=c)
+def flower(d,x,y,r,c1,c2,n=6,a0=0):
+    for i in range(n):
+        a=a0+2*np.pi*i/n;px,py=x+np.cos(a)*r*.6,y+np.sin(a)*r*.6;d.ellipse([(px-r*.36)*S,(py-r*.36)*S,(px+r*.36)*S,(py+r*.36)*S],fill=c1)
+    d.ellipse([(x-r*.3)*S,(y-r*.3)*S,(x+r*.3)*S,(y+r*.3)*S],fill=c2)
+G_,A_,B_=(255,0,0),(0,255,0),(0,0,255);M_=(150,105,0)
+# red = the ground colour, green and blue = the two threads; the painter in the game gives them their colours
+def massarTex():
+    w,h=1024,512;im=cv(w,h);d=ImageDraw.Draw(im)
+    for j in range(8):
+        y=32+j*64;off=(j%2)*32
+        for x in range(-64,w+64,2):
+            for s in(-1,1):
+                yy=y+s*27+4*np.sin((x+off)/64*2*np.pi);d.ellipse([(x-1.3)*S,(yy-1.3)*S,(x+1.3)*S,(yy+1.3)*S],fill=B_ if (x//4)%2 else A_)
+        for i in range(-1,18):
+            x=i*64+off;boteh(d,x+18,y+2,25,.25*(-1)**i,(A_,G_,B_,A_) if i%2 else (B_,G_,A_,B_),1 if j%2 else -1);flower(d,x+50,y-12,10,B_ if i%2 else A_,G_,6,.3);flower(d,x+50,y+13,8,A_ if i%2 else B_,G_,5)
+            for k in range(5):
+                t=k/4;px,py=x+34+12*t,y+18-30*t+5*np.sin(t*6);d.ellipse([(px-2.2)*S,(py-2.2)*S,(px+2.2)*S,(py+2.2)*S],fill=A_ if k%2 else B_)
+    a=np.array(im.resize((w,h),Image.LANCZOS)).astype(np.float32)/255
+    y,x=np.mgrid[0:h,0:w];th=x/w*2*np.pi-np.pi;v=1-y/h
+    # which fold a point is in: dark in the creases, light on the swell
+    q=v*4.2+.55*np.sin(th+.35)+.18*np.sin(2*th+1.1);fr=q%1;q2=v*5.1-.9*np.sin(th-.5);cr=sm(.2,.9,np.cos(th-.25))*sm(.05,.2,v)*(1-sm(.5,.7,v));f=np.where(cr>.5,q2%1,fr);sh=.62+.38*sm(0,.16,f)*(1-.35*sm(.8,1,f));wv=.94+.06*np.sin(x*1.6)*np.sin(y*1.6)
+    # some folds show the plain edge of the cloth
+    pl=np.where(cr>.5,sm(.72,.78,q2%1),sm(.76,.82,fr))[...,None];a=a*(1-pl)+np.array([1,0,0])*pl;return a,(sh*wv)
+def kummaTex(kind=0):
+    w,h=1024,256;im=cv(w,h);d=ImageDraw.Draw(im);top=int(h*.24)
+    def L(p,c,wd):d.line([(x*S,y*S) for x,y in p],fill=c,width=int(wd*S),joint='curve')
+    for y,c,wd in((h-8,A_,5),(h-20,B_,2),(top+2,A_,5),(top+13,B_,2)):L([(0,y),(w,y)],c,wd)
+    n=16;st=w/n;m=(h+top)/2
+    for i in range(n):
+        x=(i+.5)*st
+        if kind==0:
+            for s in(1,-1):L([(x-st*.34,m+s*8),(x-st*.16,m+s*34),(x,m+s*52),(x+st*.16,m+s*34),(x+st*.34,m+s*8)],A_,6);L([(x-st*.17,m+s*4),(x,m+s*30),(x+st*.17,m+s*4)],B_,4)
+            flower(d,x,m,11,A_,G_,8);flower(d,x+st/2,m-40,9,B_,G_,6);flower(d,x+st/2,m+40,9,B_,G_,6);L([(x+st/2-14,m),(x+st/2,m-14),(x+st/2+14,m),(x+st/2,m+14),(x+st/2-14,m)],A_,4)
+        else:
+            boteh(d,x,m,40,0,(A_,G_,B_,G_),1 if i%2 else -1);flower(d,x+st/2,m-34,8,A_,G_,6);flower(d,x+st/2,m+34,8,A_,G_,6);L([(x+st/2,m-22),(x+st/2,m+22)],B_,3)
+    for i in range(0,w,7):d.ellipse([(i-1.1)*S,(h-14-1.1)*S,(i+1.1)*S,(h-14+1.1)*S],fill=A_)
+    for r in range(3):
+        for i in range(48):flower(d,(i+.5*(r%2))*w/48,12+r*17,4.5,A_ if r%2 else B_,G_,5)
+    a=np.array(im.resize((w,h),Image.LANCZOS)).astype(np.float32)/255;y,x=np.mgrid[0:h,0:w];return a,(.95+.05*np.sin(x*1.1)*np.sin(y*1.1))
+def paint(a,sh,c):
+    c=[np.array([int(q[i:i+2],16) for i in(1,3,5)])/255 for q in c];o=a[...,:1]*c[0]+a[...,1:2]*c[1]+a[...,2:3]*c[2];o/=np.maximum(a.sum(-1,keepdims=True),.6);return o*sh[...,None]
+
+# ---- the khanjar with its belt, the walking stick, the scented tassel
+def sweep(C,R,n=14,flat=1.,up=(0,0,1),cap=True,v0=0,v1=1):
+    C=np.array(C,float);m=len(C);T_=np.gradient(C,axis=0);T_/=np.linalg.norm(T_,axis=1,keepdims=True);X=np.zeros((m,n+1,3));th=np.linspace(0,2*np.pi,n+1)
+    for i in range(m):
+        b=np.cross(T_[i],up);b/=np.linalg.norm(b);u=np.cross(b,T_[i]);X[i]=C[i]+np.outer(np.cos(th),b)*R[i]+np.outer(np.sin(th),u)*R[i]*flat
+    U,V=np.meshgrid(np.linspace(0,1,n+1),np.linspace(v0,v1,m));a=grid(X,U,V);a.t=a.t[:,::-1].copy();return a
+def place(a,u0,v0,u1,v1):a.uv=np.c_[u0+a.uv[:,0]*(u1-u0),v0+a.uv[:,1]*(v1-v0)].astype(np.float32);return a
+def khanjar(b):
+    ring=b.p[(np.abs(b.p[:,1]-1.0)<.035)&(b.w([3,4,5,6])<.3)];a=np.arctan2(ring[:,0],ring[:,2]);r=np.hypot(ring[:,0],ring[:,2]);n=49;th=np.linspace(-np.pi,np.pi,n);R=np.array([np.percentile(r[np.abs(np.angle(np.exp(1j*(a-t))))<.2],85) if (np.abs(np.angle(np.exp(1j*(a-t))))<.2).any() else .17 for t in th]);R=np.convolve(np.r_[R[-4:-1],R,R[1:4]],np.ones(5)/5,'same')[3:-3]
+    H=np.array([[.0,-.024],[.007,-.024],[.009,-.012],[.009,.012],[.007,.024],[0,.024]]);X=np.zeros((6,n,3))
+    for j,(o,y) in enumerate(H):X[j]=np.c_[np.sin(th)*(R+o),1.0+y-.012*np.cos(th)*0+0*th,np.cos(th)*(R+o)]
+    U,V=np.meshgrid(np.linspace(0,1,n),np.linspace(0,1,6));belt=place(grid(X,U*1,V),0,.0,1,.25);z=np.interp(0,th,R)+.022
+    t=np.linspace(0,1,18);px=np.interp(t,[0,.35,.6,.8,1],[-.012,-.004,.018,.052,.088]);py=np.interp(t,[0,.35,.6,.8,1],[1.055,.975,.93,.912,.925]);k=np.ones(5)/5;px=np.convolve(np.pad(px,2,'edge'),k,'valid');py=np.convolve(np.pad(py,2,'edge'),k,'valid');zz=z-.05*np.maximum(0,px)**1.0*.9
+    sh=place(sweep(np.c_[px,py,zz],np.interp(t,[0,.05,.1,.5,.85,.96,1],[.027,.030,.0265,.0245,.017,.012,.002]),16,.5,up=(0,0,1)),0,.25,1,.75)
+    h=np.linspace(0,1,14);hil=place(sweep(np.c_[-.012-.010*h,1.048+.112*h,np.full(14,z)],np.interp(h,[0,.08,.2,.5,.72,.8,.92,1],[.022,.0235,.015,.0115,.017,.029,.032,.004]),16,.55),0,.75,1,1)
+    rings=[]
+    for x0,y0 in((-.05,.99),(-.028,.99),(.03,.985),(.05,.985)):
+        q=np.linspace(0,2*np.pi,13);rings.append(place(sweep(np.c_[x0+np.cos(q)*.009,y0+np.sin(q)*.009,np.full(13,z-.006)],np.full(13,.0022),6),0,.6,.1,.62))
+    
+    for q in(sh,hil,*rings):q.p[:,0]*=1.18;q.p[:,1]=1.0+(q.p[:,1]-1.0)*1.18;q.p[:,2]=z+(q.p[:,2]-z)*1.18+.003
+    a=join([bind(x,0) for x in(belt,sh,hil,*rings)]);return a
+def khanjarTex():
+    w,h=512,512;im=Image.new('RGB',(w*2,h*2),(196,198,200));d=ImageDraw.Draw(im);G=(206,164,84);D=(92,90,92)
+    def dot(x,y,r,c):d.ellipse([x-r,y-r,x+r,y+r],fill=c)
+    # belt: woven silver thread on brown, bottom quarter
+    y0=h*2*.75
+    d.rectangle([0,y0,w*2,h*2],fill=(112,72,44))
+    for i in range(0,w*2,16):
+        for j in range(9):
+            y=y0+20+j*24;c=(214,214,212) if (i//16+j)%3 else G;d.polygon([(i,y),(i+8,y-9),(i+16,y),(i+8,y+9)],fill=c)
+    for y in(y0+7,h*2-9):d.line([0,y,w*2,y],fill=(224,222,216),width=9)
+    # sheath: bands of filigree
+    a,b=h*2*.25,h*2*.75
+    for k in range(22):
+        y=a+(b-a)*k/22;gold=k%7 in(0,1);d.rectangle([0,y,w*2,y+(b-a)/22-3],fill=G if gold else (202,204,206));d.line([0,y,w*2,y],fill=D,width=4)
+        for i in range(0,w*2,20):
+            c=(238,236,230) if not gold else (240,212,140);dot(i+(k%2)*10,y+12,6.5,D);dot(i+(k%2)*10,y+11,4.2,c)
+    # hilt: horn and silver with studs
+    d.rectangle([0,0,w*2,a],fill=(210,206,196))
+    for k in range(9):
+        y=a*k/9;d.line([0,y,w*2,y],fill=(150,140,120) if k%2 else G,width=6)
+        for i in range(0,w*2,34):dot(i+(k%2)*17,y+14,6,G if k%2 else (236,234,230))
+    a=np.array(im.resize((w,h),Image.LANCZOS)).astype(np.float32)/255;n=cv2.GaussianBlur(rng.random((h,w)).astype(np.float32),(0,0),1.2);return a*(.9+.35*(n-.5))[...,None]
+def stick():
+    x0=-.262;t=np.linspace(0,1,10);c=[(x0,.0,.03)]+[(x0,.0+.86*k,.03+.02*k) for k in t[1:]]+[(x0,.86+.035*np.sin(a),.05+.035-.035*np.cos(a)) for a in np.linspace(.5,3.0,8)];return bind(place(sweep(c,[.009]*10+[.0115]*7+[.009],9,up=(1,0,0)),0,0,1,1),6)
+def tassel(b):
+    q=b.p[(b.p[:,2]>.0)&(b.w([3,4,5,6])<.3)&(np.abs(b.p[:,0])<.09)];T=cKDTree(q[:,:2]);z=lambda y:float((lambda d,k:np.average(q[k,2],weights=1/(d+.004)))(*T.query([.028,min(y,1.475)],4)))+.007
+    ys=np.array([1.487,1.47,1.44,1.40,1.37,1.362,1.355,1.345,1.32,1.29,1.285]);r=np.array([.0022,.0025,.0025,.0025,.003,.0062,.0065,.004,.0068,.0082,.001]);return bind(place(sweep([(.028+.004*np.sin(i),y,float(z(y))+rr*.6) for i,(y,rr) in enumerate(zip(ys,r))],r,8),0,0,1,1),1)
+
+# ---- working clothes and everyday clothes: the cloth that takes a colour is marked in alpha
+def outfit(n,kind):
+    a,m=P(n,'body');im=tex(m);pm,mk=posmap(a,1024,1024);x,y,z=pm[...,0],pm[...,1],pm[...,2];L=lum(im);h=sat(im)
+    hsv=cv2.cvtColor(im,cv2.COLOR_RGB2HSV);H=hsv[...,0];blue=sm(180,195,H)*(1-sm(245,260,H))*sm(.12,.25,hsv[...,1])
+    skin=sm(.12,.2,h)*(1-sm(40,60,H))
+    if kind in('cover','police'):c=blue
+    elif kind=='shirt':c=sm(180,192,H)*sm(.28,.36,L)*(1-sm(245,260,H))
+    else:c=np.maximum((1-skin)*(y>.925)*(np.where(np.abs(x)>.2,y>1.12,1)),(np.abs(x)<.185)*(((y>.93)&(y<1.40))|((y>.875)&(L<.2)&(h<.07))))
+    c=cv2.GaussianBlur(grow(c*mk,mk),(0,0),1.0);c=np.clip(c*1.3-.12,0,1);L=np.clip(cv2.GaussianBlur(L,(0,0),14)+.0,.02,1)*.0+.5+.35*(cv2.GaussianBlur(L,(0,0),3)-cv2.GaussianBlur(L,(0,0),16)) if kind=='tee' else L;med=np.median(L[c>.9]);g=np.clip(.74*np.clip(L/med,0,1.35),0,1);out=im*(1-c[...,None])+g[...,None]*c[...,None];band=np.zeros_like(L)
+    if kind=='cover':
+        arm=np.abs(x)>.2;
+        for y0,w,q in((1.205,.026,arm),(.98,.024,arm),(.42,.028,~arm),(1.13,.026,~arm)):band=np.maximum(band,(np.abs(y-y0)<w)*q)
+        band=band*(c>.3);gr=.80+.06*np.sin(x*900)*np.sin(y*900);out=out*(1-band[...,None])+(gr*np.clip(L/med,.7,1.15))[...,None]*band[...,None];c=c*(1-band)
+    if kind=='police':
+        # plain shoulders and sleeves: no badge of any real force
+        b=(np.abs(x)>.17)&(y>1.2)&(y<1.45);out[b]=.74*np.clip(cv2.GaussianBlur(L,(0,0),9)[b]/med,.8,1.1)[:,None];c[b]=1;sh=(np.abs(x)>.088)&(np.abs(x)<.162)&(y>1.42)&(np.abs(z+.022)<.024);out[sh]=np.array([.07,.09,.17]);c[sh]=0
+    q=pad(np.dstack([out,c]),mk);return a,q,tex(m,512,'normal')
+# ---- women: face, abaya, and the long embroidered dress
+FF=dict(layla='Female_Adult_10',noor='Female_Adult_06',salma='Female_Adult_09',huda='Female_Adult_03',amal='Female_Adult_11',rahma='Medical_Female_01',jokha='Medical_Female_02',asma='Business_Female_04')
+_ref=None
+def fhead(k):
+    global _ref
+    if _ref is None:
+        q=P('Female_Adult_10','head')[0];_ref=cKDTree(q.p)
+    h,m=P(FF[k],'head');c=h.p[h.t].mean(1);d=_ref.query(c)[0];im=tex(m);uv=h.uv[h.t].mean(1);col=im[np.clip(((1-uv[:,1])*1024).astype(int),0,1023),np.clip((uv[:,0]*1024).astype(int),0,1023)]
+    keep=(d<.021)&(c[:,1]>1.47)&~((lum(col)<.13)&(np.abs(c[:,0])>.047))&~((sat(col)<.12)&(lum(col)>.4)&((c[:,1]<1.55)|(np.abs(c[:,0])>.05)))
+    iris=cv2.cvtColor(im,cv2.COLOR_RGB2HSV);bl=sm(90,120,iris[...,0])*(1-sm(250,270,iris[...,0]))*sm(.12,.2,iris[...,1]);im=im*(1-bl[...,None])+lum(im)[...,None]*np.array([.75,.45,.28])*bl[...,None]
+    if k=='noor':keep&=~((sat(col)<.1)&(c[:,2]<.055)&((np.abs(c[:,0])>.05)|(c[:,1]>1.665)))
+    return h.keep(keep),im,m
+def gold(x,y,z,kind):
+    """embroidery laid out on the body itself, 0..1"""
+    f=lambda u,v:(np.maximum(np.cos(u)*np.cos(v),0)**6*.9+.7*(np.abs(np.cos(u*.5+v*.5))>.985)+.7*(np.abs(np.cos(u*.5-v*.5))>.985))
+    front=z>.0;ax=np.abs(x);arm=ax>.185
+    if kind=='abaya':
+        e=((ax<.034)&(ax>.006)&front&(y<1.36)&(y>.06))*np.clip(f(x*420,y*210),0,1)+((np.abs(ax-.036)<.0022)&front&(y<1.36));cu=(y<.93)&(y>.865)&arm;e=np.maximum(e,cu*np.clip(f(np.arctan2(z,ax-.21)*9,y*260),0,1));return np.clip(e,0,1)
+    p=((ax<.095)&front&~arm)*np.clip(f(x*130,y*78),0,1);p=np.maximum(p,((np.abs(ax-.098)<.004)&front&~arm));th=np.arctan2(x,z)
+    hem=(y<.40)&~arm;p=np.maximum(p,hem*np.clip(f(th*18,y*95),0,1));
+    for y0 in(.405,.30,.10):p=np.maximum(p,(np.abs(y-y0)<.005)&~arm)
+    p=np.maximum(p,arm*(y<1.06)*np.clip(f(np.arctan2(z,ax-.21)*7,y*170)*1.2,0,1));dots=(np.cos(th*24)*np.cos(y*70)>.93)&~arm;p=np.maximum(p,dots*.9);return np.clip(p,0,1)
+def clothmap(im,a,sel,base=.62):
+    pm,mk=posmap(a,1024,1024);L=lum(im);c=sel(im,pm)*mk;c=np.clip(cv2.GaussianBlur(grow(c,mk),(0,0),1)*1.3-.12,0,1);med=np.median(L[c>.9]);L2=cv2.GaussianBlur(L,(0,0),.7);g=np.clip(base*np.clip(L2/med,.25,1.5),0,1);return pad(im*(1-c[...,None])+g[...,None]*c[...,None],mk),c,pm
+def enc(o,c,e):
+    # gold thread is told by green above red
+    o=o.copy();e=(e*c)[...,None];return np.dstack([o*(1-e)+np.array([.25,.95,.25])*o.mean(-1,keepdims=True).clip(.45,.7)*1.4*e,c])
+def abaya():
+    a,m=P('Female_Adult_10','body');o,c,pm=clothmap(tex(m),a,lambda im,p:((sat(im)<.09)&(lum(im)<.35)&(p[...,1]>.085)).astype(np.float32),.6);return a,enc(o,c,gold(pm[...,0],pm[...,1],pm[...,2],'abaya')),tex(m,512,'normal')
+def dress():
+    a,m=P('Female_Adult_06','body');h,mh=P('Female_Adult_06','head');f,_,_=fhead('noor');T_=cKDTree(f.p[f.t].mean(1));sc=h.keep(T_.query(h.p[h.t].mean(1))[0]>1e-4);eye=comps(sc.p,sc.t);sc=sc.keep(~np.isin(eye,[u for u in np.unique(eye) if (eye==u).sum()<130]))
+    s,ms=P('Male_Adult_21','body');s.p=s.p*np.float32([.93,.956,.93]);F,mf=P('Female_Adult_10','body');fc=comps(F.p,F.t);ft=F.keep(np.isin(fc,[u for u in np.unique(fc) if (fc==u).sum()==170]));arm=a.w([3,4,5,6])>.4
+    up=a.keep(((a.p[:,1]>.80)|arm)[a.t].all(1));lo=s.keep(((s.p[:,1]<.99)&(s.w([3,4,5,6])<.35)&(s.p[:,1]>.05)&(s.w([11,12])<.6))[s.t].all(1))
+    ang=lambda p:np.arctan2(p[:,0],p[:,2]);ring=up.p[(up.p[:,1]<.92)&(up.w([3,4,5,6])<.3)];ra=np.hypot(ring[:,0],ring[:,2]);bins=np.linspace(-np.pi,np.pi,49);A=ang(ring);ref=np.array([np.percentile(ra[np.abs(np.angle(np.exp(1j*(A-b))))<.25],80) if (np.abs(np.angle(np.exp(1j*(A-b))))<.25).any() else np.nan for b in bins]);ok=~np.isnan(ref);ref=np.interp(bins,bins[ok],ref[ok])
+    aa=ang(lo.p);r=np.hypot(lo.p[:,0],lo.p[:,2]);k=sm(.5,.8,lo.p[:,1]);nr=r*(1-k)+(np.interp(aa,bins,ref)-.002-.012*sm(.86,.95,lo.p[:,1]))*k;nr=nr*(1+.10*sm(.6,.1,lo.p[:,1]));lo.p[:,0]*=nr/r;lo.p[:,2]*=nr/r
+    o,c,pm=clothmap(tex(m),up,lambda im,p:((cv2.cvtColor(im,cv2.COLOR_RGB2HSV)[...,0]>40)&(p[...,1]>.1)).astype(np.float32),.66);A1=enc(o,c,gold(pm[...,0],pm[...,1],pm[...,2],'dress'))
+    o,c,pl=clothmap(tex(ms),lo,lambda im,p:np.ones(im.shape[:2],np.float32),.66);A2=enc(o,c,gold(pl[...,0],pl[...,1],pl[...,2],'dress'))
+    o,c,ps=clothmap(tex(mh),sc,lambda im,p:np.ones(im.shape[:2],np.float32),.72);xx,yy=ps[...,0],ps[...,1];th=np.arctan2(xx,ps[...,2]-CZ);dots=((np.cos(th*30)*np.cos(yy*170)>.9)*.9);rim=np.zeros_like(xx);fd=cKDTree(f.p).query(ps.reshape(-1,3))[0].reshape(1024,1024);rim=((fd>.010)&(fd<.020));A3=enc(o,c,dots)
+    W=np.zeros((1024,2048,4),np.float32);W[:,:1024]=A1;W[:512,1024:1536]=cv2.resize(A2,(512,512),interpolation=cv2.INTER_AREA);W[512:,1024:1536]=np.dstack([tex(mf,512),np.zeros((512,512))]);W[:512,1536:]=cv2.resize(A3,(512,512),interpolation=cv2.INTER_AREA)
+    up.uv[:,0]*=.5;ft.uv=np.c_[.5+ft.uv[:,0]*.25,ft.uv[:,1]*.5]
+    lo.uv=np.c_[.5+lo.uv[:,0]*.25,.5+lo.uv[:,1]*.5];sc.uv=np.c_[.75+sc.uv[:,0]*.25,.5+sc.uv[:,1]*.5];b=join([up,ft,lo,sc]);b.scarf=len(sc.p);b.n=nrm(b,lambda p:(p[:,1]>.72)&(p[:,1]<.90)&(np.abs(p[:,0])<.2));return b,W[:,:1792] if 0 else W,None
+def dye(W,t,g=(.85,.66,.3)):
+    o=W[...,:3];c=W[...,3:];e=np.clip((o[...,1:2]-o[...,:1])*3,0,1)*c;b=o.mean(-1,keepdims=True)*np.array(t)*1.5;return png(np.dstack([np.clip(o*(1-c)+c*(b*(1-e)+np.array(g)*e),0,1),np.ones(W.shape[:2])]))
+
+def kid(k):
+    n=dict(mazin='Male_Child_01',bader='Male_Child_02')[k];h,m=P(n,'head');return h,tex(m),m
+def child_fit(h):
+    j=1.201;top=np.percentile(h.p[:,1],99.7);q=h.p[(h.p[:,1]>top-.09)&(h.p[:,1]<top-.05)];wx=np.percentile(np.abs(q[:,0]),97)
+    A=head('sami')[0];ta=np.percentile(A.p[:,1],99.7);qa=A.p[(A.p[:,1]>ta-.09)&(A.p[:,1]<ta-.05)];wa=np.percentile(np.abs(qa[:,0]),97);sx=wx/wa*1.03;zc=(np.percentile(q[:,2],98)+np.percentile(q[:,2],2))/2;za=(np.percentile(qa[:,2],98)+np.percentile(qa[:,2],2))/2
+    return [round(float(sx),4),round(float(top-ta*sx),4),round(float(zc-za*sx),4)]
+def build():
+    b,W,N=dish();kh=khanjar(b);save('dish',b,W,N,86,dict(b=.86,J=J.round(4).tolist()));save('khanjar',kh,khanjarTex());save('stick',stick(),np.full((8,8,3),1.)*np.array([.34,.2,.11]));save('tassel',tassel(b),np.full((8,8,3),.93))
+    mt,ms=massarTex();save('massar',massar(),np.dstack([mt,ms]),q=88)
+    for i in(0,1):
+        t,q=kummaTex(i);save('kumma'+str(i or ''),kumma(),np.dstack([t,q]),q=90)
+    for n,kd,o in(('Construction_Male_05','cover','cover'),('Police_Male_01','police','police'),('Male_Adult_08','shirt','shirt'),('Male_Adult_09','tee','tee')):
+        a,W,N=outfit(n,kd);save(o,a,W,N,86,dict(b=.74,J=J.round(4).tolist()))
+    a,W,N=abaya();save('abaya',a,W,N,88,dict(b=.6,J=JF.round(4).tolist(),f=1));a,W,_=dress();save('dress',a,W,None,88,dict(b=.66,J=JF.round(4).tolist(),f=1))
+    a,m=P('Construction_Male_05','helmet');im=tex(m,512);save('helmet',a,np.dstack([np.repeat(np.clip(lum(im)[...,None]/np.median(lum(im)[lum(im)>.5])*.86,0,1),3,2),(sat(im)<.12)*1.]),extra=dict(b=.86))
+    h,m=P('Police_Male_01','head');c=comps(h.p,h.t);a=h.keep(np.isin(c,[u for u in np.unique(c) if (c==u).sum()==340]));im=tex(m);o,cc,_=clothmap(im,a,lambda i,p:np.ones(i.shape[:2],np.float32),.7);u0=a.uv.min(0)-.004;u1=a.uv.max(0)+.004;X0,X1,Y0,Y1=int(u0[0]*1024),int(u1[0]*1024),int((1-u1[1])*1024),int((1-u0[1])*1024);a.uv=(a.uv-[X0/1024,1-Y1/1024])/[(X1-X0)/1024,(Y1-Y0)/1024];save('pcap',a,np.dstack([o,cc])[Y0:Y1,X0:X1],extra=dict(b=.7))
+    for k in HEAD:
+        h,im,pm,mk,m=head(k);b=beard(pm,im)*mk;save('h_'+k,h,np.dstack([im,b]),tex(m,512,'normal'),86)
+    for k in FF:
+        if k in('huda','amal'):continue
+        h,im,m=fhead(k);save('h_'+k,h,im,tex(m,512,'normal'),86,dict(f=1))
+    for k in('mazin','bader'):
+        h,im,m=kid(k);save('h_'+k,h,im,tex(m,512,'normal'),84,dict(kid=1,hat=child_fit(h)))
+if __name__=='__main__':
+    if len(sys.argv)>1:build();sys.exit()
+    R=[];al=lambda x:png(np.dstack([x,np.ones(x.shape[:2])]));V=lambda Q:[soft.view(Q,0),soft.view(Q,.8),soft.view(Q,3.14),soft.view(Q,0,1.6,.42),soft.view(Q,.9,1.6,.42),soft.view(Q,.2,.8,.7)]
+    ab=abaya();dr=dress()
+    for k,(b,W,_),t in(('salma',ab,(.12,.2,.28)),('rahma',ab,(.10,.10,.12)),('noor',dr,(.42,.07,.12)),('jokha',dr,(.1,.3,.25))):
+        h,im,m=fhead(k);R.append(V([(h.p,h.uv,h.t,al(im),(1,1,1)),(b.p,b.uv,b.t,dye(W,t),(1,1,1))]))
+    for k,n,kd,t in(('nabil','Male_Adult_09','tee',(.9,.9,.88))):
+        b,W,_=outfit(n,kd);h,im,pm,mk,m=head(k);R.append(V([(h.p,h.uv,h.t,al(im),(1,1,1)),(b.p,b.uv,b.t,dye(W,t),(1,1,1))]))
+    b,W,N=dish();I=png(W);I[...,3]=255;K=kumma()
+    for k in('mazin','bader'):
+        h,im,m=kid(k);f=child_fit(h);print(k,f);kp=K.p*f[0]+np.array([0,f[1],f[2]]);R.append([*V([(h.p,h.uv,h.t,al(im),(1,1,1)),(kp,K.uv,K.t,al(paint(*kummaTex(0),('#f6f2e8','#1f6f78','#5aa7ad'))),(1.1,1.1,1.1)),(b.p*.79,b.uv,b.t,I,(1,1,1))])[:3],*[soft.view([(h.p,h.uv,h.t,al(im),(1,1,1)),(kp,K.uv,K.t,al(paint(*kummaTex(0),('#f6f2e8','#1f6f78','#5aa7ad'))),(1.1,1.1,1.1)),(b.p*.79,b.uv,b.t,I,(1,1,1))],y,1.33,.42) for y in(0,.9,1.6)]])
+    soft.sheet(R,'fo7.jpg')

@@ -1,3 +1,7 @@
+# 1.22.0 notes
+- `src/folk.js`: realistic people. `specOf(look)` turns the old clothes descriptions into body, head, headwear and colours; `dressUp(p,look)` loads and wears them; the old drawn body stays until the files arrive.
+- Files are built by `scripts/models/rbx.py` then `folk.py build`. Weak tablets load half-size pictures and no normal maps.
+
 # 1.21.0 notes
 - Main story «رسالة من البحر»: `src/story.js` (ten chapters as data), run between the older jobs by `ORDER`; `progress(done)` finds the next piece, so old saves continue.
 - `src/cinema.js`: scenes (actors, camera, memories, dhow). New mission steps: cine, ask, walk, meet, have, find, pay, do, dhow, fire.

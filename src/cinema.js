@@ -6,8 +6,8 @@ import {loadProp} from './furniture.js';
 import {wear} from './creatures.js';
 const L=(i,o={})=>({...LOOKS[i],...o});
 // who is who in the story
-export const FACES={'جدتي زهرة':{robe:'#4a2536',f:1,hat:'#8a4a2e',trim:'#c9a24e',skin:SKIN[2]},'خالة مريم':L(5),'أبو ناصر':L(2),'العم خميس':L(2),'الشيخ سعيد':L(2,{massar:'#1d4a63',stitch:'#1d4a63'}),'الكابتن ماجد':L(10),'راشد البرق':L(9),'صوت الوالد':L(3,{robe:'#efe7d4',massar:'#24568f',sash:1,skin:SKIN[1]}),'عم مسلّم اللبّان':L(2,{robe:'#dfe6df',massar:'#3a5a3a',stitch:'#3a5a3a',skin:SKIN[1]}),'بي أمينة':{robe:'#b5532a',f:1,hat:'#e0a83a',trim:'#1d6b63',skin:SKIN[3]}};
-export const KID={robe:'#f6f3ec',stitch:'#8a4a1e',hat:'kumma',skin:SKIN[0],face:'m0'};
+export const FACES={'جدتي زهرة':{robe:'#5a1a2c',f:1,hat:'#8a4a2e',trim:'#d0a14a',skin:SKIN[0],trad:1,hd:'salma'},'خالة مريم':LOOKS.aunt,'أبو ناصر':LOOKS.nasser,'العم خميس':LOOKS.khamis,'الشيخ سعيد':LOOKS.sheikh,'الكابتن ماجد':LOOKS.majid,'راشد البرق':LOOKS.rashid,'صوت الوالد':L(3,{robe:'#efe7d4',massar:'#24568f',sash:1,skin:SKIN[1],hd:'saif',long:1}),'عم مسلّم اللبّان':L(2,{robe:'#dfe6df',massar:'#3a5a3a',stitch:'#3a5a3a',skin:SKIN[3],stick:1,sash:0}),'بي أمينة':{robe:'#b5532a',f:1,hat:'#e0a83a',trim:'#e0a83a',skin:SKIN[3],trad:1,hd:'jokha'}};
+export const KID={robe:'#f6f3ec',stitch:'#1f6f78',hat:'kumma',skin:SKIN[0],face:'m0',kid:1};
 export function createDhow(){const g=new THREE.Group;g.visible=false;let q=null;const K=2.4;return{g,async load(){q??=loadProp('dhow').then(r=>{r.parts.forEach((p,i)=>{const m=p.mt.clone();m.side=THREE.DoubleSide;m.roughness=i===2?.95:.72;m.roughnessMap=null;m.metalnessMap=null;m.metalness=0;const o=new THREE.Mesh(p.g,m);o.castShadow=o.receiveShadow=true;o.scale.setScalar(K);o.rotation.y=.872;o.userData.rig=i===2||i===3;g.add(o)});g.updateMatrixWorld(true)});return q},
   rig(on){for(const o of g.children)if(o.userData.rig)o.visible=on},
   // floats when the ground is under water, leans a little when it rests on sand
@@ -29,7 +29,7 @@ export function createCinema({scene,camera,G,P,W,col,spot,face,gen,me,fade}){
   function play(s,looks={}){const S=stage(s.at),names=[...new Set(s.lines.map(l=>l[0]))].filter(n=>n&&n!=='الكل'),mine=names.includes('{N}'),who=names.filter(n=>n!=='{N}'),dad=who.includes('صوت الوالد'),sn=Math.sin(S.f),cs=Math.cos(S.f),A=[];
     const cast=s.with||who,n=cast.length,solo=dad||!mine&&s.mem;
     cast.forEach((w,i)=>{const p=actor(w,looks[w]||FACES[w]||L((i*5+1)%5),w==='جدتي زهرة'||w==='بي أمينة'?.95:1),o=(i-(n-1)/2)*1.02,d=1.15+Math.abs(o)*-.22;p.x=S.x+sn*d+cs*o;p.z=S.z+cs*d-sn*o;p.h=solo?S.f+(i?.4:0):Math.atan2(S.x-sn*.6-p.x,S.z-cs*.6-p.z);A.push(p)});
-    if(dad){const k=actor('_kid',KID,.6);k.x=S.x+sn*.95+cs*(n*.5+.35);k.z=S.z+cs*.95-sn*(n*.5+.35);k.h=S.f;A.push(k)}
+    if(dad){const k=actor('_kid',KID,.86);k.x=S.x+sn*.95+cs*(n*.5+.35);k.z=S.z+cs*.95-sn*(n*.5+.35);k.h=S.f;A.push(k)}
     open({S,A,names,mem:s.mem,h:s.h,keep:s.keep,boat:s.boat,lines:s.lines,solo});P.x=S.x-sn*.75;P.z=S.z-cs*.75;P.h=S.f;c.me=!solo;P.pose='idle';
     if(S.sea&&!s.boat){dhow.load().then(()=>{if(!c||c.S!==S)return;const half=s.half,d=half?7:berth(S),o=half?3.5:5;dhow.rig(!half);dhow.g.visible=true;c.bp=[S.x+sn*d+cs*o,S.z+cs*d-sn*o,S.f+(half?2.2:1.9)]}).catch(()=>{})}}
   // a wide picture of something going on, without words

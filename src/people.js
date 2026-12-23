@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import {Geo,smoothN,rgb} from './geo.js';
 import {clamp,damp,smooth,lerp,angDiff as angD,TAU} from './util.js';
+import {dressUp} from './folk.js';
 import {bakedHead,bakedHand} from './baked.js';
 import {SU} from './textures.js';
 // bones: 0 hips 1 spine 2 head 3/5 upper arms 4/6 forearms 7/9 thighs 8/10 shins 11/12 feet
@@ -117,6 +118,7 @@ export function makePerson(look,scale=1,lod=1){
       const a=Math.sin(st.phase*TAU),q=Math.cos(st.phase*TAU),sl=B.slouch||0,lean=.03*m+R*.2+clamp(st.acc*.018,-.12,.14)+sl*.3;
       set(0,0,q*.1*m,a*.035*m*(B.heavy?1.8:1),30);set(1,lean+br,-q*(.17+.12*R)*m,clamp(-st.turn*.035,-.13,.13)*m-a*.03*m,24);set(2,-lean*.75+br*.5+(sl?.12:0),q*.09*m+(p.pose==='idle'&&m<.1?Math.sin(time*.4+p.h*3)*.35*(p.look?0:1):0)+(p.look||0),0);
       if(p.act==='balance'){const w=Math.sin(time*2.3)*.13+Math.sin(time*3.9)*.06;set(3,.05,0,1.28+w,12);set(4,-.12);set(5,.05,0,-1.28+w,12);set(6,-.12);set(1,lean+.04,0,-w*.6,12);return}
+      const stick=p.folk&&p.folk.st;if(stick&&m<.04&&p.pose==='idle'){set(3,.03,0,.06);set(4,-.12);set(5,-.12+Math.sin(time*.6)*.015,0,-.05);set(6,-.06);return}
       if(p.pose==='talk'){set(3,-.55+Math.sin(time*2.6+p.h)*.22,0,.12);set(4,-.95+Math.sin(time*3.3)*.25);set(5,.05,0,-.09);set(6,-.2)}
       else if(p.pose==='eat'){const d=Math.max(0,Math.sin(time*4.2));set(3,-.75-d*.35,.35,.1);set(4,-1.35-d*.75);set(5,-.35,0,-.1);set(6,-.9);set(2,.08+d*.06)}
       else if(p.pose==='sit'){hy(.53,12);set(0,-.08);set(1,.06+br);set(2,.02+(p.look?.02:0),p.look||0);for(const[i,q]of[[7,1],[9,-1]]){set(i,-1.46,0,.1*q,14);set(i+1,1.5,0,0,14);set(i===7?11:12,.02)}set(3,-.55,0,.1);set(4,-.75);set(5,-.55,0,-.1);set(6,-.75)}
@@ -134,8 +136,11 @@ export function makePerson(look,scale=1,lod=1){
             else if(g===2){set(3,.5*k,-.5*k,lerp(sw,.1,k),8);set(4,-.62*k-.1,-.9*k,-.5*k,8);set(5,.5*k,.5*k,-lerp(sw,.1,k),8);set(6,-.62*k-.1,.9*k,.5*k,8);set(1,-.03*k+b,0,0)}
             else if(g===3){set(3,-.55*k,.35*k,lerp(sw,.04,k),8);set(4,-1.65*k-.1,.5*k,0,8);set(2,.38*k,.12*k);set(5,.02,0,-sw,8);set(6,-.1,.4,0,8)}
             else{set(3,-.5*k,.55*k,lerp(sw,.05,k),8);set(4,-1.5*k-.1,.85*k,0,8);set(5,-.5*k,-.55*k,-lerp(sw,.05,k),8);set(6,-1.5*k-.1,-.85*k,0,8)}return}}else st.gt=0;
-        set(3,q*am+.02-sl*.12,0,sw+R*.06,30);set(5,-q*am+.02-sl*.12,0,-sw-R*.06,30);set(4,-el-Math.max(0,-q)*.35*m-.1*idle,-.4*(1-R*.6),0,30);set(6,-el-Math.max(0,q)*.35*m-.1*idle,.4*(1-R*.6),0,30)}
+        set(3,q*am+.02-sl*.12,0,sw+R*.06,30);set(5,(-q*am)*(stick?.35:1)+.02-sl*.12,0,-sw-R*.06,30);set(4,-el-Math.max(0,-q)*.35*m-.1*idle,-.4*(1-R*.6),0,30);set(6,-el-Math.max(0,q)*.35*m-.1*idle,.4*(1-R*.6),0,30)}
     },
     sync(){root.position.set(p.x,p.y+(p.ay||0),p.z);root.rotation.y=p.h}
-  };return p;
+  };if(look.wear===undefined)p.ready=dressUp(p,look);return p;
 }
+
+// the people of the story, the same wherever they are met
+Object.assign(LOOKS,{aunt:{...LOOKS[5],robe:'#191820',trim:'#d0a14a',hd:'noor'},nasser:{...LOOKS[2],robe:'#f2eee4',massar:'#7d2b3a',hd:'sami',skin:SKIN[1],sash:0},khamis:{...LOOKS[2],robe:'#e4d8bd',massar:'#c9a45a',hd:'jaber',skin:SKIN[3],stick:1,sash:0},sheikh:{...LOOKS[2],robe:'#f6f3ec',massar:'#24568f',hd:'saif',skin:SKIN[0],sash:1,vlong:1},majid:{...LOOKS[10],robe:'#cfd8de',massar:'#1d6b63',hd:'nabil',skin:SKIN[1],grey:'#cfcac0',long:1},rashid:{...LOOKS[9],robe:'#a5241f',hd:'omar',hat:'cap',skin:SKIN[0],short:1}});

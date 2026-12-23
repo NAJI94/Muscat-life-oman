@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import {clamp,damp,angDiff} from './util.js';
 import {makePerson,SKIN} from './people.js';
+import {hatOff} from './folk.js';
 // where the rider sits and how arms and legs reach the bars and the pegs (solved by scripts/models/moto_pose.py)
 export const SIT={panigale:{hip:0.98,z:-0.25,h:0.52,s:0.42,a:[-1.285,-0.409,0.348,-0.357],l:[-1.311,0.083,0.359,1.79],f:-0.999},fatboy:{hip:0.88,z:-0.3,h:0.02,s:0.1,a:[-0.989,0.102,0.372,-0.2],l:[-1.563,0.262,0.422,1.207],f:0.336}};
 // one bike, drawn on its own; answers the same calls as a tuned car
@@ -25,5 +26,5 @@ const GEAR=[{robe:'#23262b',pants:'#1f2a3d',hat:'none',hair:'short',skin:SKIN[1]
 export function createRiders(scene){const pool=[],mine=helmet('#f2f1ec');let on=null;const X=new THREE.Vector3,Y=new THREE.Vector3;
   const seat=(p,c,time)=>{const k=c.t.id;pose(p,k,Math.abs(c.s.fwd),time);p.root.visible=true;c.mx.decompose(p.root.position,p.root.quaternion,X);p.root.position.add(Y.set(0,0,SIT[k].z).applyQuaternion(p.root.quaternion))};
   // after the vehicles are placed: the player and up to three others take their saddles
-  return{update(cars,P,time){const me=P.car?.t.moto&&P.car.mx?P.car:null;if(me){if(on!==P){mine.position.set(0,.125,.006);P.bones[2].add(mine);on=P}seat(P,me,time)}else if(on){mine.removeFromParent();P.root.rotation.set(0,P.h,0);P.root.position.set(P.x,P.y,P.z);P.bones[0].position.set(0,P.dim.p,0);P.bones[0].rotation.set(0,0,0);on=null}
+  return{update(cars,P,time){const me=P.car?.t.moto&&P.car.mx?P.car:null;if(me){if(on!==P){mine.position.set(0,.14,.012);P.bones[2].add(mine);on=P;hatOff(P,1)}hatOff(P,1);seat(P,me,time)}else if(on){mine.removeFromParent();P.root.rotation.set(0,P.h,0);P.root.position.set(P.x,P.y,P.z);P.bones[0].position.set(0,P.dim.p,0);P.bones[0].rotation.set(0,0,0);on=null;hatOff(P,0)}
     let n=0;for(const c of cars){if(!c.t.moto||c===me||!c.mx||c.mode==='parked'||c.driver===false||!c.near)continue;if(n>=3)break;let p=pool[n];if(!p){p=pool[n]=makePerson(GEAR[n],1,1);const h=helmet(HC[n]);h.position.set(0,.125,.006);p.bones[2].add(h);scene.add(p.root)}n++;seat(p,c,time)}for(let i=n;i<pool.length;i++)pool[i].root.visible=false}}}
