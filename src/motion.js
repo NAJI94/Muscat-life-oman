@@ -24,7 +24,7 @@ const POOL={m:{idle:['midle1','midle2','midle3','midle4','midle5','midle6'],now:
   f:{idle:['fidle1','fidle2','fidle3','fidle4'],now:['flook','fthink'],talk:['ftalk1','ftalk2','ftalk3','ftalk4'],glad:['fglad'],sad:['fsad'],angry:['ftalk3'],hear:['fhear'],nod:['fnod'],laugh:['flaugh'],think:['fthink'],wave:['fwave'],clap:['fclap'],cheer:['fclap'],phone:['fphone'],sit:['fsit1','fsit2']}};
 // what the hands do on top of the rest: [bone, x, y, z]
 const HOLD={carry:[[3,-.95,0,.05],[4,-.55,0,0],[5,-.95,0,-.05],[6,-.55,0,0],[14,0,0,0],[15,0,0,0]],hose:[[3,-1.05,-.35,.1],[4,-.55,0,0],[5,-.8,.45,-.1],[6,-.95,0,0],[14,0,0,0],[15,0,0,0]],film:[[3,-1.18,-.42,.08],[4,-.82,0,0],[5,-1.05,.5,-.08],[6,-1,0,0],[14,0,0,0],[15,0,0,0]],eat:t=>{const d=Math.max(0,Math.sin(t*4.2));return[[3,-.75-d*.35,.35,.1],[4,-1.35-d*.75,0,0],[14,0,0,0]]}};
-const LEGACY={ride:1,dance:1};
+const LEGACY={door:1,ride:1,dance:1};
 const NBODY={},smile={glad:1,laugh:1.3,wave:1,cheer:1.2,clap:.9,nod:.5};
 /* ---------- a tumbling body: joints held together by rods, falling under gravity ---------- */
 const JP=[0,7,9,2,3,5,-1,4,6,14,15,8,10,11,12],RAD=[.12,.09,.09,.07,.07,.07,.1,.05,.05,.045,.045,.06,.06,.055,.055],LIMB=[[4,7],[7,9],[5,8],[8,10],[1,11],[11,13],[2,12],[12,14]];

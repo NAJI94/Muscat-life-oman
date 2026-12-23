@@ -33,7 +33,7 @@ const K=[
 ];
 export const KINDS=K.map(k=>k.k);
 /** the mission behind a number: the same number is always the same mission */
-export function gig(seed,story=0){const r=rng(seed*7919+13),n=a=>a[r()*a.length|0],q=K[seed%K.length],p0=r()<.62?[...n(MEN),0]:[...n(WOMEN),1],pl=(...L)=>{const u=[];for(const l of L){const f=l.filter(x=>!u.includes(x));u.push(n(f))}return u},g=q.make({r,n,p:p0,pl}),pay=Math.round(g.pay*(1+Math.min(story,100)/100)*(.9+r()*.3));
+export function gig(seed,story=0){const r=rng(seed*7919+13),n=a=>a[r()*a.length|0],q=K[seed%K.length],p0=r()<.62?[...n(MEN),0]:[...n(WOMEN),1],pl=(...L)=>{const u=[];for(const l of L){const f=l.filter(x=>!u.includes(x));u.push(n(f))}return u},g=q.make({r,n,p:p0,pl}),pay=Math.round(g.pay*1.4*(1+Math.min(story,100)/100)*(.9+r()*.3));
   return{id:'gig_'+seed,seed,kind:q.k,ic:q.ic,side:1,gig:1,ch:0,giver:p0[0],rep:2,...g,looks:undefined,pay}}
 export const SIZE=6;
 /** keeps the board full: no two of a kind, and never the kind just played */

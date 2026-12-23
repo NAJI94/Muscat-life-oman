@@ -227,6 +227,11 @@
 
 # MUSCAT LIFE — OMAN EDITION · 1.0.0
 
+## 1.48.0
+- `src/board.js`: walking to the driver's door, opening it (the body is clipped into a hinged door in `src/custom.js`), sitting down, ignition; and the way out.
+- `src/signals.js`: turn signals and hazards; traffic uses them too. `src/guide.js`: rings, arrows, light columns, pointers, chevrons on the road.
+- `src/cardeal.js`: instalments and resale. Pump prices of December 2026.
+
 ## 1.47.0
 - 28 petrol stations at the places of the open map (`src/stations.js`, `src/stationart.js`): islands, pumps, price signs; tank, quarter / half / full, repair while filling.
 - `src/doors.js`: mat, arrows, lamps and floating name at every door that can be used; a gateway for the player's home.

@@ -87,7 +87,7 @@ export function createAI(G){
     // sideways: a lane change is one smooth swing of the wheel out and back, with a little wandering in the lane
     {const T=back+(c.t.L>6?.06:.13)*Math.sin(r.s*.035+N.ph),w=c.scare?3.2:N.w,m=Math.min(c.scare?4.6:2.4,c.v*.2);c.pv=clamp((c.pv||0)+((T-(c.po||0))*w*w-2*w*(c.pv||0))*dt,-m,m);c.po=(c.po||0)+c.pv*dt}
     const X=(F[0]+B[0])/2-Math.cos(h)*c.po,Z=(F[1]+B[1])/2+Math.sin(h)*c.po,hh=h-Math.atan2(c.pv,Math.max(c.v,2.5));c.rejoin=Math.max(0,(c.rejoin||0)-dt);c.fx=c.rejoin>0?0:Math.min(1,(c.fx??1)+dt*.8);const k=1-Math.exp(-9*dt),m=c.fx>=1?1:Math.max(k*.35,c.fx*c.fx);s.x=lerp(s.x,X,m);s.z=lerp(s.z,Z,m);s.h+=angDiff(hh,s.h)*Math.min(1,k*1.8);
-    c.sig=Math.abs(back-(c.po||0))>.7&&!c.scare&&!(c.pull>0)?Math.sign(back-c.po):sig;
+    if(c.ac<-5.6&&c.v>5)c.al=2.6;c.al=Math.max(0,(c.al||0)-dt);c.sig=c.al>0||c.pull>0&&c.v<3.5?2:Math.abs(back-(c.po||0))>.7&&!c.scare&&!(c.pull>0)?Math.sign(back-c.po):sig;
     s.vx=(s.x-ox)/dt;s.vz=(s.z-oz)/dt;s.fwd=c.v;s.lat=0;s.spin+=c.v*dt;const yr=angDiff(s.h,old)/dt;c.yr=damp(c.yr||0,yr,10,dt);s.steer=damp(s.steer,clamp(-c.yr*t.wb/Math.max(c.v,2),-.6,.6),8,dt);
     // the body on its springs: dips under braking, sits back when it stops, leans out of a bend
     {const soft=t.boxy||t.truck?1.35:1,p1=clamp(-c.ac*.0062*soft,-.035,.045),r1=clamp(-c.yr*c.v*.0058*soft,-.06,.06),d=Math.min(dt,.034);c.pq=(c.pq||0)+((p1-s.pitch)*90-(c.pq||0)*7)*d;s.pitch+=c.pq*d;c.rq=(c.rq||0)+((r1-s.roll)*62-(c.rq||0)*6.5)*d;s.roll+=c.rq*d}}
@@ -103,7 +103,7 @@ export function createAI(G){
   const police=()=>cars.filter(c=>c.mode==='chase');
   return{spawnTraffic,rejoin,Route,police,
     update(dt){const P=G.player,near=P.car?P.car.s:P,cap=G.q.traffic;
-      for(const c of cars){if(c===P.car||c.mode==='parked')continue;if(c.mode==='route')follow(c,dt);else if(c.mode==='loose'){stepCar(c.s,c.t,{brake:c.s.fwd>1?.5:0,hand:true},dt,surf.at(c.s.x,c.s.z));c.braking=true;c.loose-=dt;if(c.loose<=0&&hyp(c.s.vx,c.s.vz)<1.5){if(c.driver===false)c.mode='parked';else if(c.t.police&&G.wanted>=1)c.mode='chase';else rejoin(c)}}else if(c.mode==='chase')chase(c,dt)}
+      for(const c of cars){if(c===P.car||c.mode==='parked')continue;if(c.mode==='route')follow(c,dt);else if(c.mode==='loose'){stepCar(c.s,c.t,{brake:c.s.fwd>1?.5:0,hand:true},dt,surf.at(c.s.x,c.s.z));c.braking=true;c.sig=2;c.loose-=dt;if(c.loose<=0&&hyp(c.s.vx,c.s.vz)<1.5){if(c.driver===false){c.mode='parked';c.hz=true}else if(c.t.police&&G.wanted>=1)c.mode='chase';else rejoin(c)}}else if(c.mode==='chase')chase(c,dt)}
       if((tT-=dt)<0){tT=.35;for(let i=cars.length-1;i>=0;i--){const c=cars[i];if(c===P.car||c.keep)continue;const d=hyp(c.s.x-near.x,c.s.z-near.z);if(c.auto&&(d>330||c.gone&&(d>60||c.route?.end))||c.left&&d>250)cars.splice(i,1)}
         const n=cars.filter(c=>c.mode==='route'&&c.auto).length;if(n<cap){const cop=G.wanted<1&&!cars.some(c=>c.t.police)&&Math.random()<.3;spawnTraffic(near,75,250,cop?'police':null,G.cam.yaw)}
         // neighbours' cars outside their houses

@@ -128,6 +128,7 @@ export function makePerson(look,scale=1,lod=1){
       else if(p.pose==='eat'){const d=Math.max(0,Math.sin(time*4.2));set(3,-.75-d*.35,.35,.1);set(4,-1.35-d*.75);set(5,-.35,0,-.1);set(6,-.9);set(2,.08+d*.06)}
       else if(p.pose==='sit'){hy(.53,12);set(0,-.08);set(1,.06+br);set(2,.02+(p.look?.02:0),p.look||0);for(const[i,q]of[[7,1],[9,-1]]){set(i,-1.46,0,.1*q,14);set(i+1,1.5,0,0,14);set(i===7?11:12,.02)}set(3,-.55,0,.1);set(4,-.75);set(5,-.55,0,-.1);set(6,-.75)}
       else if(p.pose==='film'){if(!p.ph)p.phone();p.ph.visible=true;set(3,-1.18,-.42,.08);set(4,-.82);set(5,-1.05,.5,-.08);set(6,-1.0);set(2,.02)}
+      else if(p.pose==='door'){set(1,.07);set(5,-1.02,0,-.06);set(6,-.42);set(3,-.12,0,.08);set(4,-.2);set(2,.12)}
       else if(p.pose==='carry'){set(3,-.95,0,.05);set(4,-.55);set(5,-.95,0,-.05);set(6,-.55)}
       else if(p.pose==='hose'){set(3,-1.05,-.35,.1);set(4,-.55);set(5,-.8,.45,-.1);set(6,-.95);set(1,.12)}
       else if(p.pose==='dance'){const d=Math.sin(time*3.1+p.x);set(3,.05,0,.1);set(4,-.15);set(5,-2.2+d*.25,0,-.15);set(6,-.35);set(0,.06*d,.2*Math.sin(time*1.55),0);hy(.93+Math.abs(d)*.03)}
