@@ -1,3 +1,7 @@
+# 1.24.0 notes
+- `src/flora.js` replaces `src/palms.js`: palm, samr, sidr, bush and rock share one instanced drawer with three grades by distance; `KIND` holds sizes and limits. `kit.palm`, `kit.tree`, `kit.bush` only record a plant.
+- `scripts/models/trees.py` bakes leaf cards from the real leaves of the Poly Haven trees; `rock.py` makes the boulder.
+
 # 1.23.0 notes
 - `src/palms.js`: every date palm is one instance in three grades by distance (`reach(near,mid)` per quality level). `kit.palm` only records position, turn and size; `single` gives a loose palm for when a car knocks one over. Files built by `scripts/models/palm.py`.
 - `bump` in `src/physics.js`: contact impulse with spin and friction; `safeSpeed`: distance keeping in traffic.

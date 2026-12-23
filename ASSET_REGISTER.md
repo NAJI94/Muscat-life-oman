@@ -149,3 +149,4 @@ Surfaces (`src/assets/tex`): Poly Haven (diagonal_parquet, herringbone_parquet, 
 |---|---|---|---|---|
 | Date palm (`src/assets/palm*`) | https://sketchfab.com/3d-models/11acf710e6c149daa8d6fb8cdc5d087f | evolveduk | CC BY 4.0 | One atlas, two lighter grades, colours lifted |
 | Asphalt, sand, paving (`src/assets/g_*.webp`) | Poly Haven asphalt_02, coast_sand_01, pavement_02 | Poly Haven | CC0 1.0 | Packed colour detail and relief |
+| Samr, sidr, bush, boulder (`src/assets/samr*, sidr*, bush*, rock*`, 1.24.0) | Poly Haven tree_small_02, island_tree_01, searsia_lucida, boulder_01 | Poly Haven | CC0 1.0 | Reduced; leaves baked to cards |

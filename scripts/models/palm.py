@@ -11,7 +11,7 @@ for _ in range(24):
     k=np.ones((3,3));ww=cv2.filter2D(w[...,0],-1,k)[...,None];v=cv2.filter2D(rgb*w,-1,k);n=(w<.5)&(ww>.5);rgb=np.where(n,v/np.maximum(ww,1),rgb);w=np.where(n,1,w)
 # fronds a little livelier than the source
 g=rgb.copy();m=(rgb[...,1]>rgb[...,0]*1.0);g[m]=np.clip(rgb[m]*[1.5,1.32,1.12]+[6,6,2],0,255);A=np.dstack([g,a[...,3]]).astype(np.uint8);Image.fromarray(A).save(OUT+'palmleaf.webp',quality=86,method=6,exact=True)
-t=T[0].convert('RGB');t.save(OUT+'palmtrunk.webp',quality=84,method=6)
+t=T[0].convert('RGB');t.save(OUT+'palmwood.webp',quality=84,method=6)
 MAP={1:(0,.5),2:(.5,480/1024),3:(992/1024,32/1024)};V,N,U,I=[],[],[],[];off=0
 for o in L:
     p,nn,uv,ix=o[2],o[3],o[4].copy(),o[5];q=uv[ix];s=np.floor(q[...,1].min(1)+1e-3);q=q.copy();q[...,1]-=s[:,None];q=np.clip(q,.002,.998)
@@ -51,6 +51,7 @@ for k,(v,n,uv,i) in parts.items():
         while len(raw)%4:raw.append(0)
         e['o'].append(len(raw));raw+=b
     h[k]=e
+h['span']=6.3
 H=json.dumps(h,separators=(',',':')).encode();H+=b' '*(-len(H)%4);open(OUT+'palm.bin','wb').write(struct.pack('<I',len(H))+H+bytes(raw))
 # far picture
 import types
@@ -62,4 +63,4 @@ for _ in range(30):
     k=np.ones((3,3));ww=cv2.filter2D(w[...,0],-1,k)[...,None];v=cv2.filter2D(f*w,-1,k);n=(w<.5)&(ww>.5);f=np.where(n,v/np.maximum(ww,1),f);w=np.where(n,1,w)
 im=np.dstack([f,mask*255]).clip(0,255).astype(np.uint8);im=np.array(Image.fromarray(im).resize((256,256),Image.LANCZOS));Image.fromarray(im).save(OUT+'palmfar.webp',quality=82,method=6,exact=True)
 soft.sheet([[soft.view([(p[0],vv(p[2]),fl(p[3]),x,(1,1,1)) for p,x in((parts['t'+s],np.array(T[0])),(parts['l'+s],A))],.4,3.05,6.3,600,600) for s in '01']+[cv2.resize(np.where(im[...,3:]>110,im[...,:3],150),(600,600))]],'/home/claude/t/plm.jpg')
-for x in('palm.bin','palmleaf.webp','palmtrunk.webp','palmfar.webp'):print(x,os.path.getsize(OUT+x)>>10)
+for x in('palm.bin','palmleaf.webp','palmwood.webp','palmfar.webp'):print(x,os.path.getsize(OUT+x)>>10)
