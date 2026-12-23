@@ -1,3 +1,8 @@
+# 1.45.0 notes
+- Removed after Naji's approval: `legacy/`, the old men (`man1-7`, `gulf`), the first version (`classic.html`), the old car mesh in `models.js`, three unused fabrics and a few unused functions.
+- `src/salon.js` is the barber (it shares the `#tune` panel with the workshop). `HAIR` in `src/folk.js` holds the cuts; `hair.json` (from `scripts/models/hairmask.py`) says which vertices of a head carry hair; `strands` grows the shells. Beard cuts: `uStyle`/`beardAt` 0 full, 1 goatee, 2 moustache, -1 thin line, -2 no moustache.
+- Skin: `uTg` is the one colour of a person, used by head and body; the pictures only give pores and creases. `own` varies it a little per person.
+
 # 1.44.0 notes
 - Beard shells (`furMat`) are blended, inner to outer, instead of cut out; far away each shell becomes a soft layer. `beardAt` and the painted beard in `head` share the neck line and the slope of the moustache: change both.
 - `skiff`, `trap` (gargoor) and `net` in `src/sights.js`; `k.rock` in the world kit.
@@ -132,7 +137,7 @@
 # 1.16.0 notes
 - Every car is now a licensed real model: 23 models, 27 kinds. New: Corolla 2020, Civic RS 2025, Creta 2023, Audi A5, Mercedes E, FJ Cruiser, BMW X5, F-150 Raptor R 2024, Challenger, GT500, Supra, Skyline R34, AMG GT, Corvette C8, R8, Sprinter. Taxi, patrol, ambulance, road service and minibus wear their colours (`src/livery.js`) over the same models.
 - The workshop tunes all of them. Its parts are laid on the real body: the surface is sampled first (`skin` in `src/custom.js`), so splitter, skirts, wings, bull bar, rack and pipes follow each car.
-- Data in `src/cars.js`; `OLD` there moves garages, colours and tuning of earlier saves to the real cars. The invented cars rest in `legacy/`, unbundled.
+- Data in `src/cars.js`; `OLD` there moves garages, colours and tuning of earlier saves to the real cars.
 - Each session draws rare cars by lot, fewer on lighter quality levels (`setPool`).
 - Admin page renamed «إدارة لعبة حياة مسقط», lists every car by class with price, the player's current car and tuned cars.
 
@@ -237,7 +242,7 @@ The client was tested against an in-memory stand-in for Firebase, not yet agains
 
 # 0.5.0 notes
 
-Play free in any browser: https://naji94.github.io/Muscat-life-oman/ (0.2.0 stays at `/classic.html`).
+Play free in any browser: https://naji94.github.io/Muscat-life-oman/.
 
 ## 0.5.0
 - Player registration: own name, man or woman, skin tone, clothing, trait. Up to six players per device, each with a separate save.
@@ -261,7 +266,6 @@ Arabic, mobile-first 3D open-world game (Three.js r160, ES modules, no other run
 
 ## What changed from 0.2.0
 - The game no longer waits for Overpass. A built-in district plan (`src/map.js`), **inspired by** South Al Mawaleh, replaces the runtime download. It is not a survey map.
-- 0.2.0 is kept untouched at `classic.html` + `src/classic/`, with its original regression tests. It still loads live OpenStreetMap roads.
 - Fixed in the new build: the `assetRegistry` start-up error, empty desert when OSM fails, overlapping phone controls, side-stepping lane offset, shortcuts that failed on an Arabic keyboard.
 
 ## Modules
@@ -288,7 +292,7 @@ Do not merge into `main` before review.
 
 ---
 
-# Notes carried over from 0.2.0 (now `classic.html`)
+# Notes carried over from 0.2.0 (removed in 1.45; see the branch `backup-0.2.0`)
 
 
 A mobile-first Three.js open-world driving prototype focused on South Al Mawaleh, Muscat.

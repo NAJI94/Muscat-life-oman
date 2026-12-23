@@ -1,2 +1,2 @@
 // skin tones, from fair wheat to deep brown
-export const SKIN=['#b07c56','#96633f','#bd8f69','#7a4e34','#cda07c'];
+export const SKIN=['#a87450','#8c5b3b','#b5835d','#6e452e','#c1916b'];

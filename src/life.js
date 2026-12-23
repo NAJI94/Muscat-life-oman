@@ -14,7 +14,6 @@ export const stamina=b=>5+b.fit*.16;
 export const shape=b=>({fat:Math.round(clamp((b.fat-42)/(b.fat>42?46:34)-(b.food<12?.3:0),-1,1)*4)/4,mus:Math.round(clamp((b.str-25)/65,0,1)*3)/3});
 export const worn=b=>b.health<35||b.clean<18||b.energy<9||b.food<6||b.water<6;
 export const gait=b=>{const weak=b.health<30||b.food<5||b.water<5,tired=b.energy<14;return{slouch:weak?1:tired?.7:b.clean<10?.35:0,heavy:b.fat>78?1:0,limp:b.health<22?1:0,k:(weak?.62:tired?.78:1)*(b.fat>78?.85:1)*(b.fat<8?.88:1)}};
-export const hairStage=b=>b.hair>16?1:0;
 /* belongings: at most 12 things carried */
 export const BAG=12,bagCount=bag=>Object.values(bag).reduce((a,n)=>a+n,0);
 export function addItem(bag,id,max=BAG){if(bagCount(bag)>=max)return false;bag[id]=(bag[id]||0)+1;return true}
@@ -26,8 +25,7 @@ export function addDebt(S,w,cost){const o=S.debts.find(x=>x.w===w&&x.d===S.body.
 export function ageDebts(S){let late=0;for(const x of S.debts)if(S.body.day-x.d>3&&!x.l){x.l=1;x.c=Math.round(x.c*1.1);late++}return late}
 /* tuning: level 0-3 of each part */
 export const tuned=(t,m={})=>({...t,vmax:t.vmax*(1+.05*(m.eng||0)),acc:t.acc*(1+.1*(m.eng||0)),brake:t.brake*(1+.09*(m.brk||0)),grip:t.grip*(1+.06*(m.tyre||0)),off:Math.min(1.2,t.off*(1+.05*(m.tyre||0)))});
-export const girth=b=>.93+b.fat*.0026+b.fit*.0004;
-export const beardStage=b=>b.beard<1.2?0:b.beard<7?1:b.beard<18?2:3;
+export const beardStage=b=>b.beard<.35?0:b.beard<1.2?.5:b.beard<7?1:b.beard<18?2:3;
 export const rank=h=>{let r=0;RANKS.forEach((x,i)=>{if(h>=x[0])r=i});return r};
 // shifts use the wall clock, so they keep running while the game is closed
 export const SHIFTS=[[10,'10 دقائق'],[60,'ساعة'],[240,'4 ساعات'],[480,'8 ساعات']];

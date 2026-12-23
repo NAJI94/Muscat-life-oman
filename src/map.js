@@ -44,7 +44,6 @@ export function route(graph,from,to,avoidOneway=true){
 let SEG;function index(g){SEG=new Map();for(const e of g.edges)for(let i=0;i+1<e.pts.length;i++){const a=e.pts[i],b=e.pts[i+1];for(let x=Math.floor(Math.min(a[0],b[0])/60);x<=Math.floor(Math.max(a[0],b[0])/60);x++)for(let z=Math.floor(Math.min(a[1],b[1])/60);z<=Math.floor(Math.max(a[1],b[1])/60);z++){const k=x*1000+z;let l=SEG.get(k);if(!l)SEG.set(k,l=[]);l.push(e,i)}}}
 export function nearestRoad(g,x,z,kinds,core){let best=null,bd=1e9;const cx=Math.floor(x/60),cz=Math.floor(z/60);for(let r=0;r<50&&bd>(r-1)*60;r++)for(let i=-r;i<=r;i++)for(let j=-r;j<=r;j++){if(Math.max(Math.abs(i),Math.abs(j))!==r)continue;const l=SEG.get((cx+i)*1000+cz+j);if(l)for(let q=0;q<l.length;q+=2){const e=l[q],m=l[q+1];if(kinds&&!kinds.includes(e.kind)||core&&!(e.a.core&&e.b.core))continue;const a=e.pts[m],b=e.pts[m+1],[d,t]=nearSeg([x,z],a,b);if(d<bd){bd=d;best={e,d,s:e.cum[m]+(e.cum[m+1]-e.cum[m])*t,x:a[0]+(b[0]-a[0])*t,z:a[1]+(b[1]-a[1])*t,dx:b[0]-a[0],dz:b[1]-a[1]}}}}
   if(best){const l=hyp(best.dx,best.dz)||1;best.dx/=l;best.dz/=l}return best}
-export const nearestNode=(g,x,z)=>g.nodes.reduce((b,n)=>{const d=hyp(n.x-x,n.z-z);return d<b[1]?[n,d]:b},[null,1e9])[0];
 const slice=(e,s0,s1)=>{const at=s=>{let i=0;while(i<e.cum.length-2&&e.cum[i+1]<s)i++;const t=(s-e.cum[i])/(e.cum[i+1]-e.cum[i]);return[e.pts[i][0]+(e.pts[i+1][0]-e.pts[i][0])*t,e.pts[i][1]+(e.pts[i+1][1]-e.pts[i][1])*t]},n=Math.max(1,Math.ceil(Math.abs(s1-s0)/14)),o=[];for(let i=0;i<=n;i++)o.push(at(s0+(s1-s0)*i/n));return o};
 // polyline along the streets between two arbitrary points
 // trace(p) lists drivable points from p to the nearest street (see buildNav)
@@ -106,7 +105,6 @@ export const heightOn=(e,s)=>{if(!e.h)return 0;let i=0;while(i<e.cum.length-2&&e
 
 // 1 m surface raster, computed per cell when somebody asks
 // 0 sand 1 asphalt 2 pavement 3 grass 4 forecourt 5 wadi gravel 6 pitch 7 cemetery 8 car park or apron 9 water
-export const AREA8=1;
 export function raster(m){const N=CELL,T=new Map();
   function make(i,j){const d=new Uint8Array(N*N),X0=i*N,Z0=j*N,c=m.near.get(i,j);
     const poly=(P,v)=>{let lo=1e9,hi=-1e9;for(const p of P){lo=Math.min(lo,p[1]);hi=Math.max(hi,p[1])}for(let z=Math.max(Z0,Math.floor(lo));z<Math.min(Z0+N,hi);z++){const X=[];for(let q=0;q<P.length;q++){const a=P[q],b=P[(q+1)%P.length],y=z+.5;if(a[1]>y!==b[1]>y)X.push(a[0]+(b[0]-a[0])*(y-a[1])/(b[1]-a[1]))}X.sort((a,b)=>a-b);for(let q=0;q+1<X.length;q+=2)for(let x=Math.max(X0,Math.round(X[q]));x<Math.min(X0+N,Math.round(X[q+1]));x++)d[(z-Z0)*N+x-X0]=v}};

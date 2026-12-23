@@ -19,7 +19,7 @@ Object.assign(TYPES,CARS);for(const k in TYPES)TYPES[k].id=k;
 for(const k in OLD)Object.defineProperty(TYPES,k,{value:TYPES[OLD[k]],enumerable:false});
 for(const k in TYPES){const t=TYPES[k];if(t.truck)t.zf=t.wb/2+.06,t.zr=-t.wb/2;else t.zf=t.wb/2+(t.ax||0),t.zr=-t.wb/2+(t.ax||0)}
 export const PAINT=['#f4f3ef','#e9e7e0','#c9ccce','#8d949a','#2a2e33','#15181c','#7d1f22','#1f3f66','#20555a','#c7b289','#5a3a24','#d8d2c4'];
-const TRIM='#191b1e',CHROME='#c3c8cb';
+const CHROME='#c3c8cb';
 
 function shape(t){const paint=new Geo,glass=new Geo,det=new Geo,front=new Geo,rear=new Geo,decal=new Geo;truck(t,paint,glass,det,front,rear,decal);return{paint,glass,det,front,rear,decal}}
 // Omani plates over the places where the model carries its own, or where t.pl puts them: [height, z]

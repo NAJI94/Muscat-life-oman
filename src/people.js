@@ -38,7 +38,7 @@ function realHead(G,o,lod,beard,grey){const hd=bakedHead(o.face||(o.f?'f0':'m0')
     if(!lod)G.box(x+.0025,ey+.0027,ez+r+.0002,.0016,.0016,.0006,'#ffffff');
     const br=hd.brow,m=br.length-1;for(let i=0;i<m;i++){const w=i=>(o.f?.0021:.0036)*Math.pow(Math.sin(Math.PI*(.18+.8*i/m)),.6),q=(i,u)=>[s*br[i][0],br[i][1]+u*w(i),br[i][2]+.0016],A=[q(i,-1),q(i+1,-1),q(i+1,1),q(i,1)];s<0&&A.reverse();G.quad(...A,grey?'#8d877c':'#1a100b')}}
 }
-const mixH=c=>'#'+rgbHex(c);const rgbHex=c=>new THREE.Color(c).multiplyScalar(.62).getHexString();
+const rgbHex=c=>new THREE.Color(c).multiplyScalar(.62).getHexString();
 function body(o,lod=0){
   const key=lod+JSON.stringify(o);if(cache.has(key))return cache.get(key);
   const G=new Geo,si=[],sw=[],hi=!lod;const tag=(from,fn)=>{for(let i=from;i<G.p.length;i+=3){const w=fn(G.p[i],G.p[i+1],G.p[i+2]);const a=[0,0,0,0],b=[0,0,0,0];w.slice(0,4).forEach(([k,v],j)=>{a[j]=k;b[j]=v});si.push(...a);sw.push(...b)}};

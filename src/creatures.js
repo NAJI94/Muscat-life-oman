@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {clamp,damp,smooth,lerp,angDiff,TAU} from './util.js';
 // the build lists the files here; opened straight from the folder the call does not exist and plain addresses are used
-let FILES=null;try{FILES=import.meta.glob(['./assets/*.{bin,webp}','!./assets/man*','!./assets/gulf*'],{eager:true,query:'?url',import:'default'})}catch{}
+let FILES=null;try{FILES=import.meta.glob('./assets/*.{bin,webp}',{eager:true,query:'?url',import:'default'})}catch{}
 const url=f=>FILES?FILES['./assets/'+f]:new URL('./assets/'+f,import.meta.url).href;
 const models=new Map();
 const picture=u=>new Promise((r,j)=>{const i=new Image;i.onload=()=>r(i);i.onerror=j;i.src=u});
@@ -32,7 +32,7 @@ export const KINDS={
   dog:{src:'dog',name:'كلب حراسة',rig:'quad',guard:3},beagle:{src:'beagle',name:'كلب بيغل',rig:'quad',guard:1},saluki:{src:'beagle',name:'سلوقي',rig:'quad',guard:2,shape:toHound,paint:(l,u,v,r,g,b)=>ramp(SAND,.18+l*.78)},
   cat:{src:'dog',name:'قط رمادي',rig:'quad',shape:toCat,paint:(l,u,v)=>ramp(CATG,clamp(.1+l*1.25+.1*Math.sin(v*150+u*20),0,1)),cat:1},cato:{src:'dog',name:'قط برتقالي',rig:'quad',shape:toCat,paint:(l,u,v)=>ramp(CATO,clamp(.24+l*1.05+.1*Math.sin(v*140+u*30),0,1)),cat:1},catw:{src:'dog',name:'قط أبيض',rig:'quad',shape:toCat,paint:l=>ramp(CATW,clamp(.34+l*.95,0,1)),cat:1},
   goat:{src:'goat',name:'ماعز بني',rig:'quad'},goatw:{src:'goatw',name:'ماعز أبيض',rig:'quad'},sheep:{src:'sheep',name:'نعجة',rig:'quad'},camel:{src:'camel',name:'جمل',rig:'quad',big:1},horse:{src:'horse',name:'حصان',rig:'quad',big:1},donkey:{src:'donkey',name:'حمار',rig:'quad',big:1},hen:{src:'hen',name:'دجاجة',rig:'bird'},sparrow:{src:'sparrow',name:'عصفور',rig:'bird',k:1.25}};
-const MEN={medic:1,man1:1,man2:1};
+const MEN={medic:1};
 export function ready(k){let m=models.get(k);if(!m)models.set(k,m={});if(m.geo||m.p)return m;const K=KINDS[k],src=K?.src||k;let raw=models.get('raw:'+src);if(!raw)models.set('raw:'+src,raw=load(src));m.p=raw.then(r=>{const q=K?.shape?K.shape(r):r;m.J=q.J;m.mat=skin(q.img,K?.paint,MEN[k]);m.geo=geometry(q===r?clone(r):q)}).catch(e=>{m.fail=1;console.warn('model',k,e.message)});return m}
 const PAR={quad:[-1,0,1,18,1,4,5,1,7,8,0,10,11,0,13,14,0,16,2],bird:[-1,0,1,2,0,4,5,0,7,8,0]};
 const ang=(a,b)=>Math.atan2(b[2]-a[2],a[1]-b[1]);

@@ -34,6 +34,5 @@ export function bump(a,b,x,z,nx,nz,fixed=false){
   const tx=-nz,tz=nx,vt=vx*tx+vz*tz,ta=az*tx-ax*tz,tb=bz*tx-bx*tz,f=clamp(-vt/(ia+ib+ta*ta*Ia+tb*tb*Ib),-j*.32,j*.32),X=nx*j+tx*f,Z=nz*j+tz*f;
   A.vx+=X*ia;A.vz+=Z*ia;a.w=clamp(wa+(az*X-ax*Z)*Ia,-5,5);if(!fixed){B.vx-=X*ib;B.vz-=Z*ib;b.w=clamp(wb-(bz*X-bx*Z)*Ib,-5,5)}return rv}
 // the fastest speed that still lets a driver stop behind the one ahead without a jolt
-export const safeSpeed=(gap,lead,b=4.2,t=.75)=>gap<=0?0:Math.max(0,-b*t+Math.sqrt(b*b*t*t+lead*lead+2*b*gap));
 // acceleration for a clear road up to speed w, and behind something gap metres ahead going at u
 export const idm=(n,v,w,gap,u)=>{const f=v<w?n.A*(1-Math.pow(v/Math.max(w,.1),4)):-Math.min(n.B*1.7,(v-w)*1.3);if(gap>=90)return f;const q=n.s0+Math.max(0,v*n.T+v*(v-u)/(2*Math.sqrt(n.A*n.B)));return Math.min(f,n.A*(1-(q/Math.max(gap,.25))**2))};

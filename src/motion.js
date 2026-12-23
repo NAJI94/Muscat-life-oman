@@ -86,7 +86,7 @@ export function createMover(p,mesh,bones,root){const s={Q:new Float32Array(NB*4)
       let cat=pose==='talk'?(p.mood&&POOL[sex][p.mood]?p.mood:'talk'):HOLD[pose]?'idle':POOL[sex][pose]||POOL.m[pose]?pose:'idle';
       if(s.up){if(s.up===1){s.up=2;s.rt=0}s.rt+=dt;cat='rise';if(v>.3&&s.rt>.45||s.rt>2.7)s.up=0}
       if(v>.25&&cat!=='idle'&&!s.up)cat='idle';
-      if(cat!==s.cat||s.legacy||s.t>=s.clip.d){const again=cat===s.cat;let c=again&&cat==='idle'&&s.mv<.1&&Math.random()<.3?pick('now',sex):pick(cat,sex);s.cat=cat;s.clip=c;s.t=cat==='idle'&&!again&&s.legacy?Math.random()*c.d*.8:!again&&/talk|glad|sad|angry/.test(cat)?Math.random()*c.d*.5:0;if(cat==='rise')s.t=.2;melt(s.legacy?s.up?.75:.35:again?.5:.38)}
+      if(cat!==s.cat||s.legacy||s.t>=s.clip.d){const again=cat===s.cat;let c=again&&cat==='idle'&&!p.calm&&s.mv<.1&&Math.random()<.3?pick('now',sex):pick(cat,sex);s.cat=cat;s.clip=c;s.t=cat==='idle'&&!again&&s.legacy?Math.random()*c.d*.8:!again&&/talk|glad|sad|angry/.test(cat)?Math.random()*c.d*.5:0;if(cat==='rise')s.t=.2;melt(s.legacy?s.up?.75:.35:again?.5:.38)}
       s.t+=dt*(cat==='rise'?1.55:.94+s.seed*.14);sample(s.clip,s.t,s.Q,s.P);
       // walking and running, in step at every speed
       s.mv=damp(s.mv,v>.12?1:0,v>.12?10:8,dt);const acc=clamp((v-s.v)/Math.max(dt,.004),-9,9);s.v=v;s.acc=damp(s.acc||0,acc,7,dt);const dh=angDiff(p.h,s.h??p.h)/Math.max(dt,.004);s.h=p.h;s.turn=damp(s.turn||0,clamp(dh,-5,5),8,dt);

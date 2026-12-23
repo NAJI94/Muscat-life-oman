@@ -25,7 +25,6 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-Car Concept by Eric Chadwick, (c) 2024 Darmstadt Graphics Group GmbH, CC BY 4.0, adapted
 https://creativecommons.org/licenses/by/4.0/
 
 Map data (c) OpenStreetMap contributors, ODbL 1.0

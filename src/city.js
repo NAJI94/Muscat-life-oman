@@ -8,7 +8,7 @@ import {makePerson,CREW,MEDIC,FIREMAN,POLICE,LOOKS} from './people.js';
 import {wear} from './creatures.js';
 import {COSTS} from './missions.js';
 import {clamp,damp,hyp,angDiff,lerp,rng,TAU} from './util.js';
-const REAL={crew:['crew1','crew2'],medic:['medic'],fireman:['fireman'],hurt:['man2','man6']};
+const REAL={crew:['crew1','crew2'],medic:['medic'],fireman:['fireman']};
 const any=a=>a[Math.random()*a.length|0],DR=['arterial','street'];
 export const LIMIT={lamp:7.5,palm:10.5,tree:9,bin:5,acacia:6,end:4.5}; // speed into it, m/s, that brings it down
 
