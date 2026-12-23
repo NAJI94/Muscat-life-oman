@@ -107,6 +107,8 @@ export const CARS={
   chiron2:{...S,name:'بوجاتي شيرون',price:690000,L:4.54,W:2.04,wr:.372,wb:2.754,ax:-.059,roof:1.23,A:1.25,B:.48,C:-.57,D:-.57,belt:.85,hood:.82,deck:.89,sill:.16,vmax:108,acc:21,brake:24.5,grip:12.4,off:.45,mass:2,cab:1,lux:1},
   qallab:{cls:'t',big:1,name:'قلّاب',price:36000,L:7.2,W:2.45,wr:.527,wb:3.109,ax:.759,roof:2.86,A:3.2,B:2.6,C:1.5,D:1.4,belt:1.73,hood:1.92,deck:2.4,sill:.16,vmax:26,acc:4.8,brake:11,grip:7,off:.88,mass:9,model:'dumpt',zr2:-2.254},
   nadhafa:{cls:'t',big:1,name:'شاحنة نظافة',price:41000,L:8.6,W:2.5,wr:.514,wb:3.483,ax:.892,roof:3.31,A:3.7,B:3.1,C:2.2,D:2.1,belt:.94,hood:2.9,deck:2.6,sill:.44,vmax:25,acc:4.6,brake:11,grip:7,off:.72,mass:9,model:'garb1',zr2:-2.123},
+  dina:{cls:'t',big:1,model:'truck90',name:'شاحنة خفيفة صندوق',price:9800,L:6.6,W:2.26,wr:.404,wb:3.606,ax:.187,roof:3.08,A:2.98,B:2.4,C:-3,D:-3.08,belt:1.4,hood:1.5,deck:3,sill:.4,vmax:33,acc:5.8,brake:12,grip:7.4,off:.6,mass:4},
+  citybus:{cls:'t',big:1,name:'باص المدينة',price:69000,L:12.3,W:2.5,wr:.577,wb:6.65,ax:.75,roof:3.05,A:6,B:5.7,C:-5.9,D:-6.1,belt:1.5,hood:1.7,deck:2.9,sill:.35,vmax:30,acc:5.2,brake:11.5,grip:7,off:.6,mass:11},
   ecolin:{cls:'t',big:1,name:'باص سياحي',price:78000,L:11.6,W:2.5,wr:.467,wb:5.756,ax:-.11,roof:3.42,A:5.5,B:5,C:-5.4,D:-5.6,belt:1.6,hood:1.75,deck:3,sill:.35,vmax:32,acc:5.4,brake:11.5,grip:7,off:.62,mass:11},
   itfa:{cls:'t',big:1,name:'إطفاء',price:undefined,L:8,W:2.45,wr:.485,wb:4.128,ax:.431,roof:3.18,A:3.6,B:3,C:2.1,D:2,belt:1.74,hood:2.52,deck:2.6,sill:.34,vmax:34,acc:6,brake:12,grip:7,off:.75,mass:9,model:'fire',svc:1,bar:['#ff2418','#2a5cff'],barZ:3.1,barY:2.74},
   // fifth batch
@@ -119,6 +121,11 @@ export const CARS={
   modelt:{...F,name:'فورد موديل تي 1912',price:19500,L:3.4,W:1.68,wr:.414,wb:2.692,ax:.112,roof:2.04,A:.55,B:.1,C:-1.2,D:-1.5,belt:1,hood:1.22,deck:1.2,sill:.32,vmax:19,acc:3.4,brake:8,grip:6,off:.8,mass:.75},
   quattro:{...S,name:'أودي كواترو سبورت',price:58000,L:4.4,W:1.73,wr:.344,wb:2.561,ax:.034,roof:1.38,A:.87,B:.3,C:-1.25,D:-1.78,belt:.91,hood:.92,deck:1.17,sill:.28,vmax:69,acc:14,brake:18,grip:10.6,off:.7,mass:1.3,lux:1},
   cyber2:{...U,name:'تيسلا سايبرترك',price:47000,L:5.68,W:1.98,wr:.424,wb:3.773,ax:.095,roof:1.83,A:2,B:.45,C:-.6,D:-1.4,belt:1.31,hood:.43,deck:1.2,sill:.32,vmax:58,acc:15.4,brake:17.5,grip:8.4,off:.9,mass:3,lux:1},
+  // sixth batch
+  logan:{...F,name:'رينو لوجان 2004',price:1900,L:4.25,W:1.74,wr:.314,wb:2.62,ax:.08,roof:1.5,A:1,B:.35,C:-1.2,D:-1.6,belt:.95,hood:.92,deck:1.05,sill:.2,vmax:46,acc:12.8,brake:15,grip:8.4,off:.55,mass:1.1,cab:1},
+  frvan:{...U,name:'فان قهوة كلاسيكي',price:7400,L:4.4,W:1.95,wr:.34,wb:2.62,ax:-.26,roof:2.3,A:1.95,B:1.4,C:-2.1,D:-2.15,belt:1.45,hood:1.2,deck:2.2,sill:.32,vmax:32,acc:17,brake:13,grip:7.4,off:.6,mass:1.6},
+  mazda6:{...F,name:'مازدا 6 2011',price:5200,L:4.75,W:1.84,wr:.333,wb:2.75,ax:.04,roof:1.44,A:1.05,B:.3,C:-1.35,D:-1.9,belt:.92,hood:.88,deck:1.02,sill:.2,vmax:60,acc:9.4,brake:16.5,grip:9.2,off:.55,mass:1.45},
+  e30:{...S,name:'بي إم دبليو M3 E30',price:26000,L:4.35,W:1.68,wr:.31,wb:2.585,ax:.113,roof:1.35,A:.96,B:.47,C:-1.18,D:-1.53,belt:.85,hood:.84,deck:1.01,sill:.16,vmax:65,acc:11.6,brake:17,grip:10.4,off:.55,mass:1.2},
   // two wheels
   cb750:{...B,name:'هوندا CB750 كلاسيك',price:4200,L:2.07,W:.8,wr:.319,wb:1.405,ax:.005,roof:1.25,A:.6,B:.3,C:-.2,D:-.5,belt:.8,hood:1.02,deck:.95,sill:.16,vmax:55,acc:12,brake:15,grip:9.4,off:.5,mass:.3},
   hd72:{...B,name:'هارلي سفنتي تو',price:7800,L:2.32,W:.83,wr:.324,wb:1.667,ax:-.003,roof:1.25,A:.6,B:.3,C:-.2,D:-.5,belt:.8,hood:1.02,deck:.95,sill:.16,vmax:50,acc:10.8,brake:14.5,grip:8.8,off:.5,mass:.36},

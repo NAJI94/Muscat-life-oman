@@ -99,7 +99,7 @@ export function makePerson(look,scale=1,lod=1){
   const st={phase:Math.random(),seed:Math.random()*9,run:0,move:0};
   const p={root,mesh,bones,x:0,z:0,y:0,h:0,pose:'idle',dim:{p:.94,h:.9,A:.41,C:.405,k:.085},
     // take on a realistic body: same bones, that body's own joints
-    become(m){const Q=m.J;J.forEach(([,,,q],i)=>{const a=Q[i],b=q<0?[0,0,0]:Q[q];bones[i].position.set(a[0]-b[0],a[1]-b[1],a[2]-b[2]);mesh.skeleton.boneInverses[i].makeTranslation(-a[0],-a[1],-a[2])});mesh.geometry=m.geo;mesh.material=m.mat;const d=(a,b)=>Math.hypot(Q[a][1]-Q[b][1],Q[a][2]-Q[b][2]);p.J=Q;p.dim={p:Q[0][1],h:Q[7][1],A:d(7,8),C:d(8,11),k:Q[11][1]};p.real=1},
+    become(m){const Q=J.map((t,i)=>m.J[i]||null);J.forEach((t,i)=>{if(!Q[i]){const q=t[3]<0?0:t[3],b=J[q],w=Q[q];Q[i]=[w[0]+t[0]-b[0],w[1]+t[1]-b[1],w[2]+t[2]-b[2]]}});J.forEach(([,,,q],i)=>{const a=Q[i],b=q<0?[0,0,0]:Q[q];bones[i].position.set(a[0]-b[0],a[1]-b[1],a[2]-b[2]);mesh.skeleton.boneInverses[i].makeTranslation(-a[0],-a[1],-a[2])});mesh.geometry=m.geo;mesh.material=m.mat;const d=(a,b)=>Math.hypot(Q[a][1]-Q[b][1],Q[a][2]-Q[b][2]);p.J=Q;p.dim={p:Q[0][1],h:Q[7][1],A:d(7,8),C:d(8,11),k:Q[11][1]};p.real=1},
     // The feet follow a real step path on the ground and the legs are solved from it, so nothing slides.
     // pose: idle | talk | fall | dance | work | wave | eat | stand; body = {slouch,heavy,limp} shapes the way of walking
     animate(dt,speed,time){if(mover.step(dt,speed,time))return;p.legacy(dt,speed,time)},

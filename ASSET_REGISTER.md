@@ -178,6 +178,12 @@ Reviewed for 1.16.0 and not used: models under non-commercial licences, and mode
 | Tesla Cybertruck | PolyDucky | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/tesla-cybertruck-1ab0c3f248fa47019c4311abce9731a0 |
 | (FREE) Honda CRF 450 | Jacobdesigns | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/free-honda-crf-450-c80f0e732e844580af412958c9d67315 |
 | Motorcycle - Custom Bike "JAWA" (LOW-POLY) | kreems | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/motorcycle-custom-bike-jawa-low-poly-13771fe558604aedae09b5157029e790 |
+| Renault Logan 2004 | Denis Petrushin | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/renault-logan-2004-e4f9463f6e004b90bb977d12f6375b9c |
+| French delivery van | Daniel Zhabotinsky | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/french-delivery-van-a350a422d200485ea57778dc42139edc |
+| Free Mazda 6 Sedan 2011 AR/VR, LowPoly 3D Model | 3D_Mill | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/free-mazda-6-sedan-2011-arvr-lowpoly-3d-model-5742c2b07f224d53916307cc1e0f9cc5 |
+| [FREE] BMW M3 E30 | Martin Trafas | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/free-bmw-m3-e30-ac3c7013434e403e8faff87948caf422 |
+| '90 Light Commercial Truck - Low poly model | Daniel Zhabotinsky | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/90-light-commercial-truck-low-poly-model-663a0953c038434a918cb85725c88ffa |
+| City Bus - rigged / РоАЗ-5236 | Yo.Ri | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/city-bus-rigged-5236-36646fcf41da498ca24a02f4b6fb1d95 |
 | Bmw M4 F82 | 3D Cars Studio | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/bmw-m4-f82-5d392c37794441d19c65fb1a5acbb19e |
 
 ## Motorcycles (1.19.0)

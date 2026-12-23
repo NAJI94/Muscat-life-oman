@@ -1,3 +1,8 @@
+# 1.36.0 notes
+- Vehicles can wear a picture on the painted body: `img=1` in `cars.py` keeps the uvs, `skins.py` prepares the `.webp` (alpha = where the chosen colour goes), `pictured` in `src/realcars.js` mixes them.
+- `giveWay` in `src/ai.js`: cars look 25 m along their own and other routes and let the roundabout, the wider road, then the first to arrive go.
+- `become` in `src/people.js` fills in joints that an older body lacks.
+
 # 1.35.0 notes
 - `folk.py`: `robe` builds the abaya and the embroidered dress in one length with feet and trousers inside; `b.still` keeps feet and legs off the hem bone.
 - `DRAPE` in `src/folk.js` lifts robe cloth over the thighs and shins in the vertex shader.

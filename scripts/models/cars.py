@@ -108,13 +108,20 @@ _a('cyber2',-90,5.68,2.03,'TeslaBlack',(.62,.95),('^Base','paint'),('Material.00
 _a('esteem',0,4.2,1.69,'^tyre',(.42,.75),('^paint','paint'),('^glass_low','glass'),('glass_trim|plastic_trans_low','-'),('trans_refl|plastic_lights','lamp'),('tyre|^disc|brake_disk','wheel'),('interior','int'),('mirror|metal','chr'),gd=0)
 _a('modelt',90,3.4,1.68,'huweel',(.62,.7),('body_true','paint'),('aiStandard','glass'),('huweel|^wood','wheel'),('GOLD','chr'),gd=0)
 _a('p408',0,4.69,1.85,'^whells',(.42,.62),('^paint$','paint'),('^glas$','glass'),('front_led','front'),('led_red|rear_led','rear'),('plate$','-'),('whells|wheel_|brake|_cd','wheel'),('interitor|plastic_inside','int'),('miror|peugeot','chr'))
+# sixth batch (1.36.0); img: the painted part wears a picture of its own (prepared beside the .bin as .webp)
+_a('e30',0,4.35,1.68,'_TIRE$',(.42,.72),('_PAINT','paint'),('WINDOWS','glass'),('LENS|Logo_Plane|EMBLEMS','-'),('TAILLIGHT_REF','lamp'),('HEADLIGHT','front'),('_RIM|_TIRE|Brake|Brembo','wheel'),('SIDE_MIRROR|CHROME','chr'))
+_a('truck90',-90,6.25,2.26,'^tier',(.52,.72),('bodycolor','paint'),('GLASS_CLEAN','glass'),('BADGES|Numberplates','-'),('headlights','front'),('^tier|wheel_truck','wheel'),('INTERIOR','int'),big=1.0,sp=4.2,gd=0,wh=(77.5,-54.0,14.72,24.5,45.5),drop=[54,14,46],set={2:'front',3:'rear',26:'rear',27:'rear',28:'rear',30:'det'})
+_a('citybus',180,12.3,2.5,'BusWheel',(.62,.9),('Mirrors','chr'),('BusWheel','wheel'),('RoAZ_5236$','paint'),('.','-'),big=1.2,sp=6.8,gd=0,img=1,cs=.94,wh=(4.06,-2.57,.575,.66,1.26))
+_a('mazda6',90,4.75,1.84,'^Scene',(.42,.76),('^Scene','paint'),gd=0,img=1,wh=(1.43,-1.34,.335,.66,.89),set={1:'wheel',2:'wheel',3:'wheel',4:'wheel'})
+_a('logan',0,4.25,1.74,'Kuzov1',(.45,.8),('Kuzov1','paint'),('^glass','glass'),('Salon','int'),gd=0,img=1,wh=(2.695,-2.115,.575,1.2,1.6),drop=[14,15,18,22,40],dark=[41],set={41:'wheel',42:'wheel',16:'wheel'})
+_a('frvan',90,4.4,2.0,'^tire',(.5,.75),('Material_362|^void','-'),('^body','paint'),('^glass','glass'),('^light','front'),('chrome','chr'),('rims|tire','wheel'),gd=0,img=1,rw=1,wh=(39.6,-58.5,12.77,28,36.3),drop=[8,9,12,13])
 for _k,_v in {'i_a7': (0.42, 0.52), 'i_model3': (0.42, 0.82), 'i_taycan': (0.4, 0.55), 'i_eqe': (0.42, 0.55), 'i_zeekr-7x': (0.5, 0.62), 'i_zeekr-x': (0.48, 0.66), 'i_haval-dog': (0.58, 0.82), 'i_g70': (0.42, 0.62), 'i_e63-wagon': (0.42, 0.72), 'i_cayman': (0.4, 0.52), 'i_s90': (0.42, 0.72), 'i_db11': (0.4, 0.5), 'i_mclaren-720s': (0.32, 0.5), 'i_huracan': (0.32, 0.48), 'i_amg': (0.4, 0.5), 'i_evo': (0.4, 0.72), 'i_rx7': (0.38, 0.5), 'i_nsx': (0.36, 0.5), 'i_celica': (0.4, 0.55), 'i_legacy-bl': (0.4, 0.75), 'r_amg_c63': (0.4, 0.72), 'r_aventador_svj': (0.3, 0.45), 'r_bmw_m3_e46': (0.4, 0.68), 'r_hellcat': (0.45, 0.62), 'r_pagani_zonda': (0.26, 0.42), 'r_lexus_lfa': (0.38, 0.48), 'r_subaru_sti': (0.42, 0.75), 'r_twin_turbo_i6': (0.4, 0.62)}.items():CARS[_k].setdefault('py',_v)
 NAME={'a4l':'a4n','m5cs2':'m5cs','i_zeekr-7x':'zeekr7x','i_zeekr-x':'zeekrx','i_haval-dog':'haval','i_e63-wagon':'e63','i_mclaren-720s':'mc720','i_amg':'gtr','i_legacy-bl':'legacy','r_amg_c63':'c63','r_aventador_svj':'svj','r_bmw_m3_e46':'m3e46','r_hellcat':'hellcat','r_pagani_zonda':'zonda','r_lexus_lfa':'lfa','r_subaru_sti':'sti','r_twin_turbo_i6':'m4',**{'i_'+q:q for q in('a7','model3','taycan','eqe','g70','cayman','s90','db11','huracan','evo','rx7','nsx','celica')}}
 def load(k):
     j=json.load(open(D+k+'/i.json'));o=[]
     for e in j['list']:
         b=lambda q,t:np.fromfile(f'{D}{k}/{e[0]}.{q}',t)
-        o.append(dict(i=e[0],path=e[1],m=e[2],v=b('p',np.float32).reshape(-1,3),n=b('n',np.float32).reshape(-1,3),c=b('c',np.uint8).reshape(-1,3),t=b('i',np.uint32).reshape(-1,3).astype(np.int64)))
+        o.append(dict(i=e[0],path=e[1],m=e[2],v=b('p',np.float32).reshape(-1,3),n=b('n',np.float32).reshape(-1,3),c=b('c',np.uint8).reshape(-1,3),t=b('i',np.uint32).reshape(-1,3).astype(np.int64),u=(b('u',np.float32).reshape(-1,2) if os.path.exists(f'{D}{k}/{e[0]}.u') and os.path.getsize(f'{D}{k}/{e[0]}.u') else None)))
     return o
 
 BUD=dict(paint=26000,glass=2600,det=17000,chr=9000,front=3000,rear=3000,int=9000,wheel=8000,plate=400)
@@ -145,6 +152,15 @@ def group(P,target,cos=.72,col=True):
     else:C=np.full((len(q),3),255,np.uint8)
     key=np.c_[np.round(q*8000).astype(np.int64),np.round(n*40).astype(np.int64),(C//6).astype(np.int64)];_,ix,inv=np.unique(key,axis=0,return_index=True,return_inverse=True);inv=inv.ravel()
     return dict(p=q[ix],n=n[ix],c=C[ix],t=inv.reshape(-1,3))
+def sheet(P,target,cos=.72):
+    # painted parts that wear a picture keep their picture coordinates; corners are welded only where both agree
+    v=np.concatenate([p['v'] for p in P]);u=np.concatenate([p['u'] for p in P]);off=np.cumsum([0]+[len(p['v']) for p in P]);t=np.concatenate([p['t']+o for p,o in zip(P,off)])
+    _,ix,inv=np.unique(np.c_[np.round(v*4000),np.round(u*8192)].astype(np.int64),axis=0,return_index=True,return_inverse=True);v,u=v[ix],u[ix];t=inv.ravel()[t];t=t[(t[:,0]!=t[:,1])&(t[:,1]!=t[:,2])&(t[:,0]!=t[:,2])]
+    if len(t)>target:
+        a=np.ascontiguousarray(v);b=np.ascontiguousarray(t.astype(np.int32));n=L.simplify(a.ctypes.data,len(a),b.ctypes.data,len(b),int(target),.5,None);t=b[:n].astype(np.int64)
+    _,w=np.unique(np.round(v*4000).astype(np.int64),axis=0,return_inverse=True);w=w.ravel();f=np.zeros(w.max()+1,int);f[w]=np.arange(len(w));n=corner_normals(v[f],w[t],cos);q=v[t].reshape(-1,3);uq=u[t].reshape(-1,2)
+    _,ix,inv=np.unique(np.c_[np.round(q*8000),np.round(uq*8192),np.round(n*40)].astype(np.int64),axis=0,return_index=True,return_inverse=True)
+    return dict(p=q[ix],n=n[ix],c=np.full((len(ix),3),255,np.uint8),u=uq[ix].astype(np.float32),t=inv.ravel().reshape(-1,3))
 def make(k):
     S=CARS[k];O=[o for o in load(k) if o['i'] not in S.get('drop',[])];a=np.radians(S['yaw']);M=np.array([[np.cos(a),0,np.sin(a)],[0,1,0],[-np.sin(a),0,np.cos(a)]])
     for o in O:
@@ -154,6 +170,7 @@ def make(k):
             c=(o['v'].min(0)+o['v'].max(0))/2;o['v']=((o['v']-c)*(1-S['sink'][1])+c).astype(np.float32)
         o['role']=S.get('set',{}).get(o['i']) or next(r for p,r in S['rules'] if p.search(o['m']))
         if o['role']=='paint2':o['role']='paint' if o['m'].startswith('Primary') else 'det'
+        if o['i'] in S.get('dark',[]):o['c']=np.minimum(o['c']//2,np.array([40,41,44],np.uint8))
         if o['role']=='lens':o['role']='front';o['c']=np.full_like(o['c'],226)
     paint=np.concatenate([o['v'] for o in O if o['role']=='paint' or S.get('whole') and o['role'] in('paint','det')]);ty=np.concatenate([o['v'] for o in O if re.search(S['tyre'],o['m'])])
     lo,hi=np.percentile(paint,.05,0),np.percentile(paint,99.95,0);sc=S['len']/(hi[2]-lo[2]);mid=(lo+hi)/2
@@ -190,7 +207,7 @@ def make(k):
                 z=cen[m][:,2]
                 for rr,mm in[('front',z>0),('rear',z<=0)]:
                     if mm.any():G.setdefault(rr,[]).append(dict(v=o['v'],c=o['c'],t=tt[mm]))
-            else:G.setdefault(role,[]).append(dict(v=o['v'],c=o['c'],t=tt,ty=bool(re.search(S['tyre'],o['m']))))
+            else:G.setdefault(role,[]).append(dict(v=o['v'],c=o['c'],u=o['u'],t=tt,ty=bool(re.search(S['tyre'],o['m']))))
     for p in G['wheel']:p['v']=(p['v']-np.array([(xo+xi)/2,wr,zr if S.get('rw') else zf],np.float32))
     if k in NAME or S.get('tk'):
         for p in G['wheel']:
@@ -218,17 +235,18 @@ def make(k):
             if r not in B:continue
             if r=='wheel' and 0<sum(p['ty'] for p in P)<len(P):
                 a,b=[group([p for p in P if p['ty']==w],B[r]*(.3 if w else .7),.8) for w in(True,False)];q=dict(p=np.concatenate([a['p'],b['p']]),n=np.concatenate([a['n'],b['n']]),c=np.concatenate([a['c'],b['c']]),t=np.concatenate([a['t'],b['t']+len(a['p'])]));out[lod+r]=q;stat[lod+r]=len(q['t']);continue
-            q=group(P,B[r],.72 if r in('paint','glass') else .8,r not in('paint','glass'))
+            q=sheet(P,B[r],S.get('cs',.72)) if r=='paint' and S.get('img') else group(P,B[r],.72 if r in('paint','glass') else .8,r not in('paint','glass'))
             if q is not None:out[lod+r]=q;stat[lod+r]=len(q['t'])
     head=dict(id=k,L=round(float(ph[2]-pl[2]),3),W=round(float(ph[0]-pl[0]),3),roof=round(float(ph[1]),3),wr=round(wr,4),zf=round(zf,3),zr=round(zr,3),wx=round((xo+xi)/2,3),dx=round(dx,3),pl=PL,g={});raw=bytearray();sp=S.get('sp',4.2) if S.get('big') else 3.2
     if S.get('big'):head['s']=sp
+    if S.get('img'):head['img']=1
     if S.get('ax3') is not None:head['zr2']=round(z3,3)
     def put(a):
         while len(raw)%4:raw.append(0)
         o=len(raw);raw.extend(a.tobytes());return o
     for r,q in out.items():
         n=len(q['p']);assert np.abs(q['p']).max()<sp,(r,np.abs(q['p']).max(0));i=q['t'].astype(np.uint32 if n>65535 else np.uint16)
-        head['g'][r]=[n,int(q['t'].size),put(np.round(q['p']/sp*32767).astype(np.int16)),put(np.round(q['n']*127).astype(np.int8)),put(q['c']),put(i),int(n>65535)]
+        head['g'][r]=[n,int(q['t'].size),put(np.round(q['p']/sp*32767).astype(np.int16)),put(np.round(q['n']*127).astype(np.int8)),put(q['c']),put(i),int(n>65535)]+([put(q['u'])] if 'u' in q else [])
     h=json.dumps(head,separators=(',',':')).encode();h+=b' '*(-len(h)%4);os.makedirs('/home/claude/game/src/assets/cars',exist_ok=True);open(f'/home/claude/game/src/assets/cars/{NAME.get(k,k)}.bin','wb').write(struct.pack('<I',len(h))+h+bytes(raw))
     print(k,{a:head[a] for a in('W','wr','wx','dx')},stat,(len(raw)>>10),'KB',flush=True)
 if __name__=='__main__':
