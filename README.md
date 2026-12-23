@@ -1,3 +1,7 @@
+# 1.37.0 notes
+- `src/exhaust.js` works out engine loops: firing pulses, header reflections, then recorded pipe responses (`pipes.bin`, from engine-sim, MIT; built by `scripts/sound/pipes.py`). `exhaust.worker.js` runs it off the main thread.
+- `src/engines.js`: two loops a voice (low and high revs), limiter, pops on the overrun, valve, blow-off. Look keys: `xs`, `hh`, `pp`, `lc`.
+
 # 1.36.0 notes
 - Vehicles can wear a picture on the painted body: `img=1` in `cars.py` keeps the uvs, `skins.py` prepares the `.webp` (alpha = where the chosen colour goes), `pictured` in `src/realcars.js` mixes them.
 - `giveWay` in `src/ai.js`: cars look 25 m along their own and other routes and let the roundabout, the wider road, then the first to arrive go.

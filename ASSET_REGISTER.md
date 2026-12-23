@@ -184,6 +184,7 @@ Reviewed for 1.16.0 and not used: models under non-commercial licences, and mode
 | [FREE] BMW M3 E30 | Martin Trafas | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/free-bmw-m3-e30-ac3c7013434e403e8faff87948caf422 |
 | '90 Light Commercial Truck - Low poly model | Daniel Zhabotinsky | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/90-light-commercial-truck-low-poly-model-663a0953c038434a918cb85725c88ffa |
 | City Bus - rigged / РоАЗ-5236 | Yo.Ri | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/city-bus-rigged-5236-36646fcf41da498ca24a02f4b6fb1d95 |
+| Exhaust pipe responses | engine-sim, Ange Yaghi | MIT | https://github.com/ange-yaghi/engine-sim | src/assets/snd/pipes.bin |
 | Bmw M4 F82 | 3D Cars Studio | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/bmw-m4-f82-5d392c37794441d19c65fb1a5acbb19e |
 
 ## Motorcycles (1.19.0)

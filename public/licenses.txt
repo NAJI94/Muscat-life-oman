@@ -332,3 +332,8 @@ Vehicles (1.36.0), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), ada
   https://sketchfab.com/3d-models/90-light-commercial-truck-low-poly-model-663a0953c038434a918cb85725c88ffa
 "City Bus - rigged | РоАЗ-5236" by Yo.Ri  [cars/citybus.bin]
   https://sketchfab.com/3d-models/city-bus-rigged-5236-36646fcf41da498ca24a02f4b6fb1d95
+
+Exhaust pipe responses (1.37.0), MIT licence, trimmed and resampled  [snd/pipes.bin]
+"engine-sim" sound library, Copyright 2022 AngeTheGreat (Ange Yaghi)
+  https://github.com/ange-yaghi/engine-sim
+  Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED.
