@@ -27,7 +27,7 @@ export function createPad(){
 }
 // ---- menus with a controller ----
 // everything that can be chosen on a page, in reading order
-export const choices=root=>[...root.querySelectorAll('button,input,textarea,select,a[href],.mv canvas')].filter(e=>!e.disabled&&e.type!=='color'&&e.offsetParent!==null&&!e.closest('.osm,.mvb'));
+export const choices=root=>[...root.querySelectorAll('button,input,textarea,select,a[href],summary,.mv canvas')].filter(e=>!e.disabled&&e.type!=='color'&&e.offsetParent!==null&&!e.closest('.osm,.mvb'));
 const tag=e=>JSON.stringify([e.tagName,e.id,{...e.dataset},e.dataset&&Object.keys(e.dataset).length||e.id?'':e.textContent.slice(0,40)]),mem=new WeakMap;
 const show=e=>{e.focus({preventScroll:true});e.scrollIntoView({block:'nearest',inline:'nearest'})};
 // pages redraw themselves after a choice; the highlight goes back to the same control, or to what now stands in its place

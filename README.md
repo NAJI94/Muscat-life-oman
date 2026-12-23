@@ -1,3 +1,9 @@
+# 1.40.0 notes
+- The story has 100 missions: part 1 in `src/story.js`, parts 2-3 in `src/saga1.js`, 4-5 in `src/saga2.js`. `m.part` names the part (`PARTS`).
+- New steps in `step`/`missionUpdate` (`main.js`): `sky`, `work`, `gather`, `photo`, `guard`, `tail`; a scene may carry `crowd:n`. `src/things.js` builds what is picked up.
+- `src/speech.js` turns goal lines into the feminine for a woman player. `{m|f}` still marks spoken lines.
+- Scene cameras test the whole line of sight, fences included.
+
 # 1.39.0 notes
 - `src/roster.js`: 128 people built from numbers, the same everywhere. `G.swap` in `main.js` gives a walker who left the area another identity.
 - `src/folk.js`: `features`/`morph` reshape a skull per person (`fm`), `bristle`/`furMat` grow a beard in shells (not on weak devices), `fold` creases cloth.

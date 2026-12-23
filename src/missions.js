@@ -1,4 +1,6 @@
 import {CHAPTERS,ORDER} from './story.js';
+import {PART2,PART3} from './saga1.js';import {PART4,PART5} from './saga2.js';
+export {PARTS} from './story.js';
 // Story and side work as plain data. Steps are executed by the runner in game.js.
 // where a car can pull up at each landmark (offsets from its centre)
 export const DOORS={market:[0,-10],garage:[14,0],showroom:[-26,0],home:[4,10.5],park:[0,28],hotel:[0,-23],cafe:[-8,2],police:[-21,2],fort:[0,-41],farm:[60,14],workshop:[0,14],clinic:[0,-17],rig:[29,0],college:[0,-20],airline:[-6,-15],engineer:[0,-14]};
@@ -25,7 +27,8 @@ const JOBS0=[
  {id:'m8',title:'ليلة الحصن',from:'fort',giver:'أهل الحي',pay:2500,intro:'الحارة كلها تجتمع الليلة. ناقصهم الفرقة والحلوى… وأنت.',steps:[
    {t:'say',lines:[['أبو ناصر','الليلة عرضة في الحصن، والكل جاي. بقي نجمع الناس.']]},{t:'car',text:'اركب موترك'},{t:'race',time:260,stop:1,text:'اجمع أهل الحي',pts:['cafe','halwa','farm'],say:['الكابتن ماجد: الطبل معي!','خالة مريم: الحلوى جاهزة.','العم خميس: وهذا التمر.']},{t:'go',at:'fort',text:'إلى الحصن!',time:150},{t:'party'},{t:'say',lines:[['أبو ناصر','{شفت|شفتي} يا {N}؟ الحارة ما تغيّرت. نحن اللي كنّا ناسيين.'],['{N}','هني البيت.']]}]}
 ];
-export const MISSIONS=ORDER.map(id=>CHAPTERS[id]||JOBS0.find(m=>m.id===id));
+// a hundred missions in five parts; the first part keeps its order, so older saves go on where they were
+export const MISSIONS=[...ORDER.map(id=>({part:1,...(CHAPTERS[id]||JOBS0.find(m=>m.id===id))})),...PART2,...PART3,...PART4,...PART5];
 // how far a player is: the first piece of the story not yet done
 export const progress=done=>{const i=MISSIONS.findIndex(m=>!done.includes(m.id));return i<0?MISSIONS.length:i};
 export {CARS_FOR_SALE} from './cars.js';
