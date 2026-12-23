@@ -57,6 +57,8 @@ function ragPose(r,J,bones){const x=r.x,k=r.k,g=(a,b)=>[x[a*3]-x[b*3],x[a*3+1]-x
   for(const[b,q]of[[14,4],[15,6]])WQ[b].copy(WQ[q]);for(const[b,q]of[[11,8],[12,10]])WQ[b].copy(WQ[q]).multiply(qA.setFromAxisAngle(vA.set(1,0,0),.45));WQ[21].copy(WQ[0]);
   for(const b of RB){const q=PARENT[b];q<0?bones[b].quaternion.copy(WQ[b]):bones[b].quaternion.copy(qB.copy(WQ[q]).invert().multiply(WQ[b]))}bones[21].quaternion.identity();bones[0].position.set(x[0]/k,x[1]/k,x[2]/k)}
 /* ---------- the person who moves ---------- */
+// the arm that holds an umbrella
+const UMB=[[5,-.62,.12,-.16],[6,-1.62,.3,0],[15,0,0,0]];
 export function createMover(p,mesh,bones,root){const s={Q:new Float32Array(NB*4),L:new Float32Array(NB*4),M:new Float32Array(NB*4),N:new Float32Array(NB*4),O:new Float32Array(NB*4),R:new Float32Array(NB*4),P:[0,0,0],PL:[0,0,0],PM:[0,0,0],PN:[0,0,0],run:0,PO:[0,0,0],PR:[0,0,0],ot:9,od:.4,ph:Math.random(),mv:0,seed:Math.random(),hx:0,hz:0,hvx:0,hvz:0,hold:0,legacy:true,cat:'',v:0,blink:1+Math.random()*3,bl:-1,sx:0,sy:0,st:0,jaw:0,sm:0,eyx:0,eyy:0};
   for(let i=0;i<NB;i++)s.R[i*4+3]=1;
   const pick=(cat,sex)=>{const L=POOL[sex][cat]||POOL.m[cat]||POOL[sex].idle;let k=L[Math.random()*L.length|0];if(L.length>1&&k===s.clip?.k)k=L[(L.indexOf(k)+1)%L.length];return MO.C[k]};
@@ -107,6 +109,7 @@ export function createMover(p,mesh,bones,root){const s={Q:new Float32Array(NB*4)
       // things held in the hands
       const H=HOLD[pose];if(H){s.hd=typeof H==='function'?H(time):H}s.hold=damp(s.hold,H?1:0,9,dt);if(s.hold>.01&&s.hd)for(const[b,x,y,z]of s.hd)mix(s.Q,IX[b]*4,eul(x,y,z),0,s.hold);
       if(p.folk?.st&&!H&&cat!=='rise'){const sw=Math.sin(s.ph*TAU)*.2*w;mix(s.Q,IX[5]*4,eul(-.12+sw,0,-.05),0,.9);mix(s.Q,IX[6]*4,eul(-.08-Math.max(0,sw)*.4,0,0),0,.9);mix(s.Q,IX[15]*4,eul(-sw*.6,0,0),0,.92)}
+      if(p.umK>.02&&!H)for(const[b,x,y,z]of UMB)mix(s.Q,IX[b]*4,eul(x,y,z),0,p.umK);
       if(p.ph)p.ph.visible=pose==='film';if(pose==='film'&&!p.ph)p.phone?.();
       write();const g=J[0][1]/.895;bones[0].position.set(s.P[0]*g,J[0][1]+s.P[1]*g,s.P[2]*g);hem(dt,s.acc,s.turn,v);
       face(dt,time,pose==='talk',smile[cat]??(p.look&&cat==='idle'?.35:p.mood==='sad'?-.8:.1));return true}}}

@@ -1,7 +1,7 @@
 // Particles and tyre marks.
 import * as THREE from 'three';
 export function createFX(scene){
-  const N=260,pos=new Float32Array(N*3),col=new Float32Array(N*4),size=new Float32Array(N),P=Array.from({length:N},()=>({life:0}));let k=0;
+  const N=480,pos=new Float32Array(N*3),col=new Float32Array(N*4),size=new Float32Array(N),P=Array.from({length:N},()=>({life:0}));let k=0;
   const g=new THREE.BufferGeometry;g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('c',new THREE.BufferAttribute(col,4));g.setAttribute('s',new THREE.BufferAttribute(size,1));
   const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{h:{value:600}},vertexShader:'attribute vec4 c;attribute float s;varying vec4 v;uniform float h;void main(){v=c;vec4 p=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;gl_PointSize=s*h/max(-p.z,.5);}',fragmentShader:'varying vec4 v;void main(){float d=length(gl_PointCoord-.5)*2.;float a=v.a*smoothstep(1.,.15,d);if(a<.01)discard;gl_FragColor=vec4(v.rgb,a);\n#include <colorspace_fragment>\n}'});
   const pts=new THREE.Points(g,m);pts.frustumCulled=false;scene.add(pts);const C=new THREE.Color;

@@ -281,3 +281,16 @@ Vehicles (1.29.0), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), ada
   https://sketchfab.com/3d-models/honda-cb500f-scrambler-custom-a50d882468854f05bd559fe878914d54
 "Kawasaki ninja ZX-6R" by valvetin  [cars/zx6.bin]
   https://sketchfab.com/3d-models/kawasaki-ninja-zx-6r-4af2b6840b8045a5af5e8df8a85f04fa
+
+
+Sound recordings, trimmed, levelled and mixed for the game (scripts/sound/bank.py)
+
+Creative Commons Attribution (https://creativecommons.org/licenses/by/3.0/ and /4.0/), as prepared for the Blanket app by Porrumentzio
+Rain by alex36917, https://freesound.org/people/alex36917/sounds/524605/
+Waves by Luftrum, https://freesound.org/people/Luftrum/sounds/48412/
+
+CC0 1.0 or public domain; thanks to the people who recorded them
+Freesound: kvgarlic (birds 156826); felix.blume (palms 384550, splash 434978); bruno.auzet (wind 706471, wet sand 539175); hdfreema (crickets 333221); brunoboselli (crowd 634880); bashrambali (street 386004); 200221-WeanBekker (sand steps 543714); SilentStrikeZ (grass steps 389625); Nox_Sound (wading 490951, splash 585744); ryansitz (wading 342932); qubodup (splash 212143, cat 813119 and 813113, dog 813120); MWF77 (dog 788196); squashy555 and Soojay (gulls 353416, 462462); mikala_oidua (thunder 347562); TRP (thunder 572443, horn 576485); Emulius (thunder 744722); DeVern (horn 349922); 13FPanska_Mikova_Adela (horn 378336); DavidBlouin (horn 832083); Brett+Butter (horn 553150); kyles (children 451448); D4XX and MrFizzywig (hooves 564628, 581834)
+Wikimedia Commons: Sheep bleat.ogg, Herd of goats bleating.ogg
+radio aporee maps: Dalyan market chatter, Medina of Fes (Public Domain Mark), as mixed by the Standard of Iron project
+Kenney (www.kenney.nl): Impact Sounds, RPG Audio

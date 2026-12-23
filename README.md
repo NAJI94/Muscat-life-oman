@@ -1,3 +1,8 @@
+# 1.32.0 notes
+- `src/sounds.js` plays recordings: beds (`src/assets/snd/*.mp3`, fetched when first needed, seamed at decode) and a strip of single sounds with `shots.json`. `scripts/sound/bank.py` builds both. The old synthesis stays as the fallback.
+- `src/ambience.js` owns weather you can see (GPU rain, splashes, umbrellas, leaves, lightning, rainbow, wheel spray) and decides how loud every bed is (`hear`). `p.umb`/`p.umK` raise the arm in `motion.js`.
+- Car lamps come on in rain, fog and dust.
+
 # 1.31.0 notes
 - `world.js`: lane lines and pavements stop where another carriageway lies (`onOther`, `cutAt`); every road and pavement has its own hair's-breadth of height, so nothing flickers.
 - Roundabouts carry a coffee pot, a Dhofari incense burner or a dhow; their islands are real lawn (`M.isles`).

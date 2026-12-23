@@ -166,6 +166,7 @@ Reviewed for 1.16.0 and not used: models under non-commercial licences, and mode
 | Honda PCX | DevanirGrau | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/honda-pcx-cb4b2c153e204b88bd3848af1157eb47 |
 | Honda CB500f Scrambler (Custom) | DenisM | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/honda-cb500f-scrambler-custom-a50d882468854f05bd559fe878914d54 |
 | Kawasaki ninja ZX-6R | valvetin | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/kawasaki-ninja-zx-6r-4af2b6840b8045a5af5e8df8a85f04fa |
+| Sound bank `src/assets/snd` | see public/licenses.txt | CC0, public domain, and CC BY (rain, waves) | sources and authors listed one by one in public/licenses.txt; built by scripts/sound/bank.py |
 | Bmw M4 F82 | 3D Cars Studio | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/bmw-m4-f82-5d392c37794441d19c65fb1a5acbb19e |
 
 ## Motorcycles (1.19.0)
