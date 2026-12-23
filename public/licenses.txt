@@ -157,3 +157,7 @@ Foliage and bark photographs (src/assets/foliage.webp), recomposed for this game
 Story props, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), adapted
 [home/dhow.bin] Low Poly Ancient Dhow Ship by Nisa Nurul Azizah, https://sketchfab.com/3d-models/f25b4552dce24d379833160dd217db84
 [home/dallah.bin] Dallah - Arabian Coffee pot by CGDELUXE, https://sketchfab.com/3d-models/1aa080b38eb142688b14e49dc8701ae0
+
+Date palm (1.23.0), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), adapted
+[palm.bin, palmleaf.webp, palmtrunk.webp, palmfar.webp] Date Palm by evolveduk, https://sketchfab.com/3d-models/11acf710e6c149daa8d6fb8cdc5d087f
+Ground photographs (1.23.0): asphalt_02, coast_sand_01, pavement_02 by Poly Haven (https://polyhaven.com), CC0 1.0

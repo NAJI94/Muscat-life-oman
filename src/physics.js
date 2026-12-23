@@ -26,3 +26,12 @@ export function stepCar(s,c,inp,dt,surface=1){
   s.pitch=damp(s.pitch,clamp(-s.acc*(c.boxy?.0085:.0062),-.075,.085),7,dt);s.roll=damp(s.roll,clamp(s.yaw*F*(c.boxy?.0092:.0066),-.12,.12),7,dt);return s;
 }
 export const kmh=v=>Math.round(Math.abs(v)*3.6);
+// two cars touching at (x,z), n points from b to a: an off-centre hit turns them, metal drags along metal. Returns how fast they closed in (negative)
+const inertia=t=>t.mass*(t.L*t.L+t.W*t.W)/12*1.15;
+export function bump(a,b,x,z,nx,nz,fixed=false){
+  const A=a.s,B=b.s,ax=x-A.x,az=z-A.z,bx=x-B.x,bz=z-B.z,wa=a.w||0,wb=b.w||0,vx=A.vx+wa*az-(B.vx+wb*bz),vz=A.vz-wa*ax-(B.vz-wb*bx),rv=vx*nx+vz*nz;if(rv>=0)return 0;
+  const ia=1/a.t.mass,ib=fixed?0:1/b.t.mass,Ia=1/inertia(a.t),Ib=fixed?0:1/inertia(b.t),ca=az*nx-ax*nz,cb=bz*nx-bx*nz,e=rv<-3?.16:.05,j=-(1+e)*rv/(ia+ib+ca*ca*Ia+cb*cb*Ib);
+  const tx=-nz,tz=nx,vt=vx*tx+vz*tz,ta=az*tx-ax*tz,tb=bz*tx-bx*tz,f=clamp(-vt/(ia+ib+ta*ta*Ia+tb*tb*Ib),-j*.32,j*.32),X=nx*j+tx*f,Z=nz*j+tz*f;
+  A.vx+=X*ia;A.vz+=Z*ia;a.w=clamp(wa+(az*X-ax*Z)*Ia,-5,5);if(!fixed){B.vx-=X*ib;B.vz-=Z*ib;b.w=clamp(wb-(bz*X-bx*Z)*Ib,-5,5)}return rv}
+// the fastest speed that still lets a driver stop behind the one ahead without a jolt
+export const safeSpeed=(gap,lead,b=4.2,t=.75)=>gap<=0?0:Math.max(0,-b*t+Math.sqrt(b*b*t*t+lead*lead+2*b*gap));

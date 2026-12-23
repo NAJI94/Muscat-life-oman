@@ -143,3 +143,9 @@ Surfaces (`src/assets/tex`): Poly Haven (diagonal_parquet, herringbone_parquet, 
 |---|---|---|---|---|
 | Bodies, heads, children, helmet, cap | Microsoft Rocketbox: Male_Adult_08, 09, 12, 15, 17, 21, Female_Adult_06, 09, 10, Male_Child_01, 02, Business_Male_05, 06, Business_Female_04, Construction_Male_05, Medical_Female_01, 02, Police_Male_01, Wood_Male_01 | Microsoft Corporation | MIT (full notice in `public/licenses.txt`) | Robes joined from two models, faces fitted into headscarves, all badges and logos painted out, cloth made dyeable, re-rigged |
 | Massar, kumma, khanjar and belt, stick, tassel, embroidery | Modelled and drawn for this game | - | Original | The owner's reference pictures guided the style only; no face or part of them is used |
+
+## Palms and ground (1.23.0)
+| Asset | Source | Author | Licence | Changes |
+|---|---|---|---|---|
+| Date palm (`src/assets/palm*`) | https://sketchfab.com/3d-models/11acf710e6c149daa8d6fb8cdc5d087f | evolveduk | CC BY 4.0 | One atlas, two lighter grades, colours lifted |
+| Asphalt, sand, paving (`src/assets/g_*.webp`) | Poly Haven asphalt_02, coast_sand_01, pavement_02 | Poly Haven | CC0 1.0 | Packed colour detail and relief |

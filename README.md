@@ -1,3 +1,8 @@
+# 1.23.0 notes
+- `src/palms.js`: every date palm is one instance in three grades by distance (`reach(near,mid)` per quality level). `kit.palm` only records position, turn and size; `single` gives a loose palm for when a car knocks one over. Files built by `scripts/models/palm.py`.
+- `bump` in `src/physics.js`: contact impulse with spin and friction; `safeSpeed`: distance keeping in traffic.
+- `GROUND.near` in `src/textures.js`: photographed asphalt and sand close to the camera (off on weak devices and the low level). Built by `scripts/models/ground.py`.
+
 # 1.22.0 notes
 - `src/folk.js`: realistic people. `specOf(look)` turns the old clothes descriptions into body, head, headwear and colours; `dressUp(p,look)` loads and wears them; the old drawn body stays until the files arrive.
 - Files are built by `scripts/models/rbx.py` then `folk.py build`. Weak tablets load half-size pictures and no normal maps.

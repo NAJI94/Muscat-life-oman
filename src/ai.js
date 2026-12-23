@@ -1,7 +1,7 @@
 // Traffic, pedestrians and police. Cars follow lane routes built from the road graph.
 import {clamp,damp,hyp,angDiff,lerp,thrown} from './util.js';
 import {signalState,roadPath,nearestRoad,edgeDir,heightOn} from './map.js';
-import {newCar,stepCar} from './physics.js';
+import {newCar,safeSpeed,stepCar} from './physics.js';
 import {TYPES} from './vehicles.js';import {PAINTS} from './cars.js';
 import {realPick,READY,ASK} from './realcars.js';
 const rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
@@ -50,10 +50,10 @@ export function createAI(G){
     manners(c,dt);
     const r=c.route,s=c.s,sn=Math.sin(s.h),cs=Math.cos(s.h);let a=r.at(r.s+2),lim=Math.min(a[2],r.at(r.s+4+c.v*1.1)[2]+1.5)*c.eager*(c.flee||1),near=99;if(c.pull>0)lim=Math.min(lim,3);if(c.pass)lim*=1.22;if(c.scare)lim=Math.min(lim,Math.max(4,c.v*.75));const sh=((c.T||0)-(c.po||0))*.85;
     if(!c.flee)for(const t of r.stops){const d=t.s-r.s-c.t.L/2;if(d<-1||d>c.v*c.v/9+7)continue;const g=signalState(t.n,t.e,G.time);if(g==='r'||g==='y'&&d>c.v*.9)lim=Math.min(lim,Math.sqrt(Math.max(0,d-.6)*8))}
-    const scan=(x,z,R,car,y=0)=>{const dx=x-s.x,dz=z-s.z;if(dx*dx+dz*dz>1600||Math.abs(y-(c.y||0))>3)return;const f=dx*sn+dz*cs,l=Math.min(Math.abs(-dx*cs+dz*sn-sh),f<c.t.L/2+3.4?Math.abs(-dx*cs+dz*sn)+.25:99);if(f>0&&l<1.15+R&&f<7+c.v*1.5){const gap=f-c.t.L/2-(car?2.6:.8)-1.4;if(car&&c.ghost>0&&car!==G.player.car)return;near=Math.min(near,gap);lim=Math.min(lim,Math.max(0,gap*(c.flee?2.2:.95)))}};
+    const scan=(x,z,R,car,y=0)=>{const dx=x-s.x,dz=z-s.z;if(dx*dx+dz*dz>1600||Math.abs(y-(c.y||0))>3)return;const f=dx*sn+dz*cs,l=Math.min(Math.abs(-dx*cs+dz*sn-sh),f<c.t.L/2+3.4?Math.abs(-dx*cs+dz*sn)+.25:99);if(f>0&&l<1.15+R&&f<(car&&!c.flee?9+c.v*1.9:7+c.v*1.5)){const gap=f-c.t.L/2-(car?2.6:.8)-1.4;if(car&&c.ghost>0&&car!==G.player.car)return;near=Math.min(near,gap);lim=Math.min(lim,car&&!c.flee?safeSpeed(gap,Math.max(0,(car.s.vx*sn+car.s.vz*cs))):Math.max(0,gap*(c.flee?2.2:.95)))}};
     for(const o of cars)if(o!==c)scan(o.s.x,o.s.z,.95,o,o.y||0);if(!G.player.car)scan(G.player.x,G.player.z,.5,null,G.player.y);if(!c.flee)for(const p of G.peds)if(p.pose!=='fall')scan(p.x,p.z,.4);
     if(r.end&&r.s>r.len-6){c.gone=true;c.auto=true;c.v=0;return}
-    const was=c.v;c.v=c.v<lim?Math.min(lim,c.v+dt*(c.flee?7:3.4)):Math.max(lim,c.v-dt*(near<4?16:8));if(c.v<.15&&lim<.2)c.v=0;c.braking=lim<was-.4||c.v<.1;
+    const was=c.v;{const w=clamp((lim-c.v)*2.6,near<3||c.v>lim+6?-13:-6.5,c.flee?7:3.2);c.ac=c.flee||w<-6.4?w:damp(c.ac||0,w,w<0?9:4,dt);const v0=c.v;c.v=Math.max(0,c.v+c.ac*dt);if(v0<=lim&&c.v>lim){c.v=lim;c.ac=0}}if(c.v<.15&&lim<.2)c.v=0;c.braking=lim<was-.4||c.v<.1;
     if(c.v<.4&&near<4){c.stuck+=dt;if(c.stuck>5){c.ghost=3;c.stuck=0;if(hyp(G.player.x-s.x,G.player.z-s.z)<16)honk(c,.3)}else if(c.stuck>2&&hyp(G.player.x-s.x,G.player.z-s.z)<9)honk(c,.22)}else c.stuck=Math.max(0,c.stuck-dt);c.ghost=Math.max(0,c.ghost-dt);
     r.s+=c.v*dt;const wb=c.t.wb/2,F=r.at(r.s+wb),B=r.at(Math.max(0,r.s-wb)),h=Math.atan2(F[0]-B[0],F[1]-B[1]),ox=s.x,oz=s.z,old=s.h,k=1-Math.exp(-9*dt);c.pull=Math.max(0,(c.pull||0)-dt);{const T=c.pull>0?1.7:c.T||0,mx=(c.scare?4.6:Math.min(2.6,.5+c.v*.16))*dt;c.po=(c.po||0)+clamp((T-(c.po||0))*Math.min(1,dt*2.6),-mx,mx)};const ox2=-Math.cos(h)*c.po,oz2=Math.sin(h)*c.po;s.x=lerp(s.x,(F[0]+B[0])/2+ox2,c.rejoin>0?k*.35:Math.max(k,.5));s.z=lerp(s.z,(F[1]+B[1])/2+oz2,c.rejoin>0?k*.35:Math.max(k,.5));c.rejoin=Math.max(0,(c.rejoin||0)-dt);s.h+=angDiff(h,s.h)*Math.min(1,k*1.6);
     s.vx=(s.x-ox)/dt;s.vz=(s.z-oz)/dt;s.fwd=c.v;s.lat=0;s.spin+=c.v*dt;const yr=angDiff(s.h,old)/dt;s.steer=damp(s.steer,clamp(-yr*c.t.wb/Math.max(c.v,2),-.6,.6),8,dt);s.pitch=damp(s.pitch,clamp(-(c.v-was)/dt*.0045,-.03,.04),6,dt);s.roll=damp(s.roll,clamp(-yr*c.v*.005,-.05,.05),6,dt)}
