@@ -167,3 +167,31 @@ Trees, bush and boulder (1.24.0): tree_small_02, island_tree_01, searsia_lucida,
 Motion capture of the people (1.26.0): Microsoft Rocketbox animations, (c) Microsoft Corporation, MIT License
 
 Walls and flowers (1.27.0): beige_wall_002, floor_tiles_04, dark_wood, periwinkle_plant, island_tree_01 by Poly Haven (https://polyhaven.com), CC0 1.0
+
+Vehicles (1.28.0), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), adapted
+"2005 Skoda Octavia" by tonielpro520  [cars/octavia.bin]
+  https://sketchfab.com/3d-models/2005-skoda-octavia-c31169ccfd354b6c9b6f09964c113ae3
+"2000 Audi A4" by tonielpro520  [cars/a4.bin]
+  https://sketchfab.com/3d-models/2000-audi-a4-22f072849b6a409ebac3a0b13dbb099a
+"Volkswagen Passat" by I3D  [cars/passat.bin]
+  https://sketchfab.com/3d-models/volkswagen-passat-480c0793f02b43d78b0d0c4a0eb6acb6
+"Toyota Crown Super Deluxe Mild Hybrid" by Andrasfi Games  [cars/crown.bin]
+  https://sketchfab.com/3d-models/toyota-crown-super-deluxe-mild-hybrid-6e357d856df44d98a615cac1d0c30b56
+"Toyota innova crysta _ Highpoly" by taruncnair2022  [cars/innova.bin]
+  https://sketchfab.com/3d-models/toyota-innova-crysta---highpoly-e205b11fb138455989e1c4b9fcc7b64a
+"2023 Volvo XC60" by tonielpro520  [cars/xc60.bin]
+  https://sketchfab.com/3d-models/2023-volvo-xc60-986e54be12664ff59d0748d003883ace
+"Mercedes 190E EVO 1982 3D Model Free" by Betier Models  [cars/e190.bin]
+  https://sketchfab.com/3d-models/mercedes-190e-evo-1982-3d-model-free-15e5576f4b724f2db357165caed3492b
+"Toyota_land_cruiser" by Jean-llace cars™  [cars/lc.bin]
+  https://sketchfab.com/3d-models/toyota-land-cruiser-5d9786f638b24c8ead09bb158dc8812d
+"Mercedes-Benz GLE 2027" by BMW'S Lost Proxy  [cars/gle.bin]
+  https://sketchfab.com/3d-models/mercedes-benz-gle-2027-905a3c541e4e405eaeead41a4deb28b6
+"Caminhão Volvo FH 750" by Matheus.Molina  [cars/fh750.bin]
+  https://sketchfab.com/3d-models/caminhao-volvo-fh-750-314f957331344efcb574b35da7bba99f
+"Mercedes-Benz Maybach 2022" by Mpgs Studios  [cars/maybach.bin]
+  https://sketchfab.com/3d-models/mercedes-benz-maybach-2022-979f37a878f04b2a8d888b62ea6027e9
+"Rolls Royce Ghost" by Jagguz_wrld  [cars/ghost.bin]
+  https://sketchfab.com/3d-models/rolls-royce-ghost-a45a10b1225644739475f8dd541f8875
+"2022 Rolls-Royce Phantom Extended Series II" by ig.ghazigfx  [cars/phantom.bin]
+  https://sketchfab.com/3d-models/2022-rolls-royce-phantom-extended-series-ii-1923bdcbc32f442e97dd49201aa2c928

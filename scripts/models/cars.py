@@ -43,6 +43,21 @@ CARS.update({
 'r_subaru_sti':dict(cyl=1,yaw=-90,len=4.47,W=1.74,tyre='^Tire',rules=R(('Car_Paint','paint'),('^Window','glass'),('^Clear|Turn','-'),('tail_lamp','rear'),('head_lamp','front'),('Tire|material_20','wheel'),('Chrome|Exhaust','chr'),('.','det'))),
 'r_twin_turbo_i6':dict(cyl=1,yaw=-90,len=4.67,W=1.87,tyre='gum_017',rules=R(('paint_body','paint'),('d_glass','glass'),('o_glass|glass_001','-'),('tail_lamp|010.004','rear'),('head_lamp','front'),('gum_001|gum_017|gum_018|gum_019|silver_00[23]|black_m_003|gold','wheel'),('Material.007','chr'),('gum_005|chrome_010$|black_m_005','int'),('.','det'))),
 })
+CARS.update({
+'xc60':dict(gd=1.12,gx=.62,front=1,red=1,cyl=1,yaw=0,len=4.69,W=1.9,py=(.45,.95),tyre='Carro_Pneu',rules=R(('Pintura','paint'),('Vidros2$','glass'),('Metal_Farol|Refletor','lamp'),('Vermelho','rear'),('Pneu|Roda_1|Metal_Preto|Disco','wheel'),('Interno|Painel|Vidros2_1|Carro_Roda$','int'),('Cromado|Espelhos','chr'),('.','det'))),
+'innova':dict(gd=1.0,tk=1,front=1,cyl=1,yaw=0,len=4.76,W=1.85,py=(.45,.95),tyre='shader7[12]$',rules=R(('shader53$','paint'),('shader54$','glass'),('shader(63|73)$','lamp'),('shader(65|66|69)$','rear'),('shader(59|70|71|72)$','wheel'),('shader(61|57|75)$','chr'),('shader(76|67)$','-'),('shader(55|60|62|64|7)$','det'),('.','int'))),
+'maybach':dict(gd=1.1,wh=(1.818,-1.4985,.367,.69,.94),front=1,red=1,cyl=1,yaw=90,len=5.47,W=1.92,py=(.42,.88),tyre='Car_plastic_dark',rules=R(('With_Flakes','paint'),('^Glass$','glass'),('Red_car|Material.001|Material_2125663089|Material_2125663074','rear'),('Car_Paint.001|Material_2125663076|Material_2125663081','lamp'),('Material_212566309[23]|Material.006','wheel'),('Material.00[45]','-'),('^Car_Paint$|^Car_paint$|Material_2125663085','det'),('chrome','chr'),('.','det'))),
+'gle':dict(cyl=1,yaw=90,len=4.94,W=2.0,py=(.5,.72),tyre='^Rubber_Rough$',rules=R(('^BODY','paint'),('glass_base','glass'),('glass_headlight','-'),('^blue|Material_2125793676','front'),('red_plastic','rear'),('Rubber|black222|black.001|Iron|^grey$|black.002','wheel'),('mirror|logo','chr'),('Material_2125771229|Material_2125789570','int'),('.','det'))),
+'fh750':dict(whole=1,big=1.35,cyl=0,yaw=0,len=5.95,W=2.3,py=(.62,.62),pz=0,tyre='^tire',rules=R(('Plane.035|matte.001|matte.003','-'),('^paint$','paint'),('^glass','glass'),('^lights','lamp'),('red_glass|matte.002','rear'),('^tire','wheel'),('chrome','chr'),('.','det'))),
+'crown':dict(front=1,hub=.6,cyl=1,red=1,yaw=0,len=4.84,W=1.7,py=(.42,.78),tyre='^Wheel$',rules=R(('^Paint$','paint'),('^Windshield','glass'),('^Headlight|Blinker.001|Fog','front'),('Taill|Tailing|StopBack','rear'),('^Blinker$|License','-'),('^Wheel$','wheel'),('Chrome|Mirror|Material.001|Logo','chr'),('Seats|Carpet|Dash|Air|Wood|Steering|^Black$|material_0','int'),('.','det'))),
+'lc':dict(front=1,gd=1.2,cyl=1,yaw=0,len=4.99,W=1.98,py=(.55,.86),tyre='^Tire$',rules=R(('Metallic_1','glass'),('Black_plastic_PL|Metal_Black_Dixon','paint'),('HeadlightGlass|Glass.001','-'),('Headlight$|^Signal|^material$','front'),('BrakeLight|RedChrome|RedGlass|Taillight','rear'),('Glass_Without','-'),('Tire|Metallic_0|Brake|Patterned','wheel'),('Interior|Wood|Screen|gem_stone','int'),('Chrome2|^Metallic$|Regular','chr'),('.','det'))),
+'ghost':dict(cyl=1,red=0,yaw=0,len=5.55,W=2.15,py=(.4,.78),tyre='caw_tyre',rules=R(('^Car_Paint|car_body333','paint'),('car_glass','glass'),('^light$','lamp'),('caw_tyre|srew|brak|weel_r','wheel'),('interior|seat|stearing|digital|__mir','int'),('Stainless|outterior|mirror_12|logo|grill$','chr'),('.','det'))),
+'phantom':dict(gd=1.05,wh=(1.618,-1.255,.303,.52,.755),front=1,cyl=1,yaw=90,len=5.98,W=2.02,py=(.4,.8),tyre='Material.007',rules=R(('Material.002','paint'),('Material.004','chr'),('Material.001','glass'),('Material.005|Material.008|Material.010','lamp'),('.','det'))),
+'passat':dict(cyl=1,yaw=0,len=4.7,W=1.75,py=(.42,.8),tyre='^tyre',rules=R(('^paint','paint'),('^glass','glass'),('headlight_cover|^lens','-'),('headlight|relfector','lamp'),('rearlight','rear'),('sidemarker|plate','-'),('^tyre|^material$','wheel'),('interior','int'),('chrome|mirror','chr'),('.','det'))),
+'e190':dict(cyl=1,red=1,yaw=0,len=4.54,W=1.7,py=(.4,.66),tyre='^Tyre',rules=R(('Car_body_color','paint'),('Car_Windows_All$|Car_headlight_glass','glass'),('head_light|Car_Windows_All_black','front'),('turn_light|glass_orange','det'),('Car_backlight_glass','rear'),('Tyre|material_43|material_45|rotor|caliper','wheel'),('chrome|metal|emblem|Mirror','chr'),('intl|reflector|cloth|^plastic|leather|badd|tett|INT_|wood|gauge|mottled|^material$|material_33|^badge','int'),('.','det'))),
+'octavia':dict(gd=.95,front=1,cyl=1,yaw=0,len=4.57,W=1.77,py=(.42,.8),tyre='^gum3',rules=R(('car_paint','paint'),('^glass','glass'),('r_glass|red_l|7___','rear'),('^gum0','front'),('gum3|silver0','wheel'),('chrome|^logo','chr'),('dash|st_wheel|silver$|gum1|guma','int'),('.','det'))),
+'a4':dict(cyl=1,yaw=0,len=4.55,W=1.77,py=(.42,.78),tyre='^tyre',rules=R(('M_01_','paint'),('Black_glass|mrrr','glass'),('rearl','rear'),('turnl|M_04|FrontC','front'),('tyre|body_color','wheel'),('mirror','chr'),('.','det'))),
+})
 for _k,_v in {'i_a7': (0.42, 0.52), 'i_model3': (0.42, 0.82), 'i_taycan': (0.4, 0.55), 'i_eqe': (0.42, 0.55), 'i_zeekr-7x': (0.5, 0.62), 'i_zeekr-x': (0.48, 0.66), 'i_haval-dog': (0.58, 0.82), 'i_g70': (0.42, 0.62), 'i_e63-wagon': (0.42, 0.72), 'i_cayman': (0.4, 0.52), 'i_s90': (0.42, 0.72), 'i_db11': (0.4, 0.5), 'i_mclaren-720s': (0.32, 0.5), 'i_huracan': (0.32, 0.48), 'i_amg': (0.4, 0.5), 'i_evo': (0.4, 0.72), 'i_rx7': (0.38, 0.5), 'i_nsx': (0.36, 0.5), 'i_celica': (0.4, 0.55), 'i_legacy-bl': (0.4, 0.75), 'r_amg_c63': (0.4, 0.72), 'r_aventador_svj': (0.3, 0.45), 'r_bmw_m3_e46': (0.4, 0.68), 'r_hellcat': (0.45, 0.62), 'r_pagani_zonda': (0.26, 0.42), 'r_lexus_lfa': (0.38, 0.48), 'r_subaru_sti': (0.42, 0.75), 'r_twin_turbo_i6': (0.4, 0.62)}.items():CARS[_k].setdefault('py',_v)
 NAME={'i_zeekr-7x':'zeekr7x','i_zeekr-x':'zeekrx','i_haval-dog':'haval','i_e63-wagon':'e63','i_mclaren-720s':'mc720','i_amg':'gtr','i_legacy-bl':'legacy','r_amg_c63':'c63','r_aventador_svj':'svj','r_bmw_m3_e46':'m3e46','r_hellcat':'hellcat','r_pagani_zonda':'zonda','r_lexus_lfa':'lfa','r_subaru_sti':'sti','r_twin_turbo_i6':'m4',**{'i_'+q:q for q in('a7','model3','taycan','eqe','g70','cayman','s90','db11','huracan','evo','rx7','nsx','celica')}}
 def load(k):
@@ -85,7 +100,7 @@ def make(k):
     for o in O:
         o['v']=o['v']@M.T;o['role']=S.get('set',{}).get(o['i']) or next(r for p,r in S['rules'] if p.search(o['m']))
         if o['role']=='lens':o['role']='front';o['c']=np.full_like(o['c'],226)
-    paint=np.concatenate([o['v'] for o in O if o['role']=='paint']);ty=np.concatenate([o['v'] for o in O if re.search(S['tyre'],o['m'])])
+    paint=np.concatenate([o['v'] for o in O if o['role']=='paint' or S.get('whole') and o['role'] in('paint','det')]);ty=np.concatenate([o['v'] for o in O if re.search(S['tyre'],o['m'])])
     lo,hi=np.percentile(paint,.05,0),np.percentile(paint,99.95,0);sc=S['len']/(hi[2]-lo[2]);mid=(lo+hi)/2
     inside=np.abs(ty[:,0]-mid[0])<(hi[0]-lo[0])*.56;ty=ty[inside];g=np.percentile(ty[:,1],.05)
     for o in O:o['v']=((o['v']-[mid[0],g,mid[2]])*sc).astype(np.float32)
@@ -93,8 +108,8 @@ def make(k):
     W={}
     for sx in(-1,1):
         for sz in(-1,1):
-            q=ty[(np.sign(ty[:,0])==sx)&(np.sign(ty[:,2])==sz)&(np.abs(ty[:,2])>S['len']*.16)&(ty[:,1]<.95)&(np.abs(ty[:,0])>S['W']*.28)]
-            q=q[np.abs(q[:,2]-np.median(q[:,2]))<.5];b0,b1=np.percentile(q,.3,0),np.percentile(q,99.7,0);W[sx,sz]=((b0+b1)/2,(b1-b0)/2)
+            q=ty[(np.sign(ty[:,0])==sx)&(np.sign(ty[:,2])==sz)&(np.abs(ty[:,2])>S['len']*.16)&(ty[:,1]<S.get('big',.95))&(np.abs(ty[:,0])>S['W']*.28)]
+            q=q[np.abs(q[:,2]-np.median(q[:,2]))<(.62 if S.get('big') else .5)];b0,b1=np.percentile(q,.3,0),np.percentile(q,99.7,0);W[sx,sz]=((b0+b1)/2,(b1-b0)/2)
     wr=float(np.mean([w[1][1] for w in W.values()]));zf=float((W[1,1][0][2]+W[-1,1][0][2])/2);zr=float((W[1,-1][0][2]+W[-1,-1][0][2])/2);xo=float(np.mean([abs(w[0][0])+w[1][0] for w in W.values()]));xi=float(np.mean([abs(w[0][0])-w[1][0] for w in W.values()]))
     if S.get('wh'):a=S['wh'];zf,zr=(a[0]-mid[2])*sc,(a[1]-mid[2])*sc;wr,xi,xo=a[2]*sc,a[3]*sc,a[4]*sc
     dx=0 if S.get('wh') else float(np.mean([W[a,-1][0][0]*a+W[a,-1][1][0] for a in(1,-1)])-np.mean([W[a,1][0][0]*a+W[a,1][1][0] for a in(1,-1)]))
@@ -104,12 +119,15 @@ def make(k):
         if r=='-':continue
         cen=o['v'][o['t']].mean(1);pth='heel' in o['path'].split('/')[-2] if '/' in o['path'] else False
         box=(np.abs(cen[:,0])<ph[0]+.24)&(cen[:,1]<ph[1]+.3)&(cen[:,2]<ph[2]+.16)&(cen[:,2]>pl[2]-.2);wm=np.zeros(len(cen),int)
-        if r=='wheel' or pth or (S.get('cyl') and r in('det','chr','int')):
+        if r=='wheel' or pth or ((S.get('cyl') or S.get('big')) and r in(('chr',) if S.get('big') else ('det','chr','int'))):
             for i,z in enumerate((zf,zr)):
                 d=np.hypot(cen[:,1]-wr,cen[:,2]-z)<wr*(1.06 if r=='wheel' or pth else 1.0)
                 for s in(1,-1):wm[d&(cen[:,0]*s>xi-(.12 if r=='wheel' or pth else .02))&(cen[:,0]*s<xo+.06)]=(i*2+1)*s
             base='det' if r=='wheel' else r
         else:base=r
+        if r=='glass' and S.get('gd'):  # clear covers over the lamps would hide them
+            h=S['len']/2;box=box&~((cen[:,1]<S['gd'])&(np.abs(cen[:,2])>h-1.0))
+            if S.get('gx'):box=box&~((np.abs(cen[:,0])>S['gx'])&(cen[:,2]<-h+.55))
         for role,m in[('wheel',wm==1),(base,(wm==0)&box)]:
             if not m.any():continue
             tt=o['t'][m]
@@ -119,7 +137,7 @@ def make(k):
                     if mm.any():G.setdefault(rr,[]).append(dict(v=o['v'],c=o['c'],t=tt[mm]))
             else:G.setdefault(role,[]).append(dict(v=o['v'],c=o['c'],t=tt,ty=bool(re.search(S['tyre'],o['m']))))
     for p in G['wheel']:p['v']=(p['v']-np.array([(xo+xi)/2,wr,zf],np.float32))
-    if k in NAME:
+    if k in NAME or S.get('tk'):
         for p in G['wheel']:
             if p['ty']:p['c']=np.minimum(p['c'],np.array([40,41,44],np.uint8))
             elif np.median(p['c'])>190:p['c']=(p['c']*.6).astype(np.uint8)
@@ -127,6 +145,13 @@ def make(k):
         for p in G['front']:p['c']=np.maximum(p['c'],np.array([176,184,190],np.uint8))
     if S.get('red'):
         for p in G['rear']:p['c']=np.maximum((p['c']*.4).astype(np.uint8),np.array([190,18,12],np.uint8))
+    if S.get('hub'):  # a wheel that was only a picture: a pressed steel rim with a cap is turned for it
+        for p in G['wheel']:p['c']=np.full_like(p['c'],36)
+        n=32;x0=(xo-xi)/2;pr=[(0,.026,214),(.15,.026,214),(.17,.014,120),(.2,.012,168),(.36,.02,182),(.42,.018,176),(.53,.012,170),(.59,.016,190),(.65,.022,205),(.665,.003,150)];v=[];c=[];t=[]
+        for a,b in zip(pr,pr[1:]):
+            for q in range(n):
+                A,B=[(q+e)/n*2*np.pi for e in(0,1)];col=30 if .4<a[0]<.5 and q%4<2 else (a[2]+b[2])//2;P=[(x0+r[1],r[0]*wr*np.cos(w),r[0]*wr*np.sin(w)) for r,w in((a,A),(b,A),(b,B),(a,B))];o=len(v);v+=P;c+=[(col,col,col)]*4;t+=[(o,o+1,o+2),(o,o+2,o+3)]
+        G['wheel'].append(dict(v=np.array(v,np.float32),c=np.array(c,np.uint8),t=np.array(t),ty=False))
     if S.get('dim'):
         for p in G['wheel']:p['c']=(p['c']*S['dim']).astype(np.uint8)
     PL=None
@@ -140,13 +165,14 @@ def make(k):
                 a,b=[group([p for p in P if p['ty']==w],B[r]*(.3 if w else .7),.8) for w in(True,False)];q=dict(p=np.concatenate([a['p'],b['p']]),n=np.concatenate([a['n'],b['n']]),c=np.concatenate([a['c'],b['c']]),t=np.concatenate([a['t'],b['t']+len(a['p'])]));out[lod+r]=q;stat[lod+r]=len(q['t']);continue
             q=group(P,B[r],.72 if r in('paint','glass') else .8,r not in('paint','glass'))
             if q is not None:out[lod+r]=q;stat[lod+r]=len(q['t'])
-    head=dict(id=k,L=round(float(ph[2]-pl[2]),3),W=round(float(ph[0]-pl[0]),3),roof=round(float(ph[1]),3),wr=round(wr,4),zf=round(zf,3),zr=round(zr,3),wx=round((xo+xi)/2,3),dx=round(dx,3),pl=PL,g={});raw=bytearray()
+    head=dict(id=k,L=round(float(ph[2]-pl[2]),3),W=round(float(ph[0]-pl[0]),3),roof=round(float(ph[1]),3),wr=round(wr,4),zf=round(zf,3),zr=round(zr,3),wx=round((xo+xi)/2,3),dx=round(dx,3),pl=PL,g={});raw=bytearray();sp=4.2 if S.get('big') else 3.2
+    if S.get('big'):head['s']=sp
     def put(a):
         while len(raw)%4:raw.append(0)
         o=len(raw);raw.extend(a.tobytes());return o
     for r,q in out.items():
-        n=len(q['p']);assert np.abs(q['p']).max()<3.2,(r,np.abs(q['p']).max(0));i=q['t'].astype(np.uint32 if n>65535 else np.uint16)
-        head['g'][r]=[n,int(q['t'].size),put(np.round(q['p']/3.2*32767).astype(np.int16)),put(np.round(q['n']*127).astype(np.int8)),put(q['c']),put(i),int(n>65535)]
+        n=len(q['p']);assert np.abs(q['p']).max()<sp,(r,np.abs(q['p']).max(0));i=q['t'].astype(np.uint32 if n>65535 else np.uint16)
+        head['g'][r]=[n,int(q['t'].size),put(np.round(q['p']/sp*32767).astype(np.int16)),put(np.round(q['n']*127).astype(np.int8)),put(q['c']),put(i),int(n>65535)]
     h=json.dumps(head,separators=(',',':')).encode();h+=b' '*(-len(h)%4);os.makedirs('/home/claude/game/src/assets/cars',exist_ok=True);open(f'/home/claude/game/src/assets/cars/{NAME.get(k,k)}.bin','wb').write(struct.pack('<I',len(h))+h+bytes(raw))
     print(k,{a:head[a] for a in('W','wr','wx','dx')},stat,(len(raw)>>10),'KB',flush=True)
 if __name__=='__main__':

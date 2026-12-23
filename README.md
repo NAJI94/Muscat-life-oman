@@ -1,3 +1,7 @@
+# 1.28.0 notes
+- Thirteen more licensed vehicles (third batch in `src/cars.js`), 64 car models and two motorcycles in all. New class `t` for lorries with its own tab in the showroom.
+- `scripts/models/cars.py` learned: `gd`/`gx` drop clear covers over lamps, `wh` gives wheel positions when a model has no separate tyres, `hub` turns a steel rim, `big` stores vehicles taller than 3.2 m (scale `s` in the file header).
+
 # 1.27.0 notes
 - `solidMat` in `src/textures.js` lays photographed render coat, sandstone facing and dark wood over walls near the camera (`g_plaster`, `g_tiles`, `g_wood`, built by `scripts/models/walls.py`). The colour of a wall decides which one it gets.
 - `src/flora.js` gained `boug` and `peri`; `kit.hedge` draws clipped hedges; `door` in `src/buildings.js` is a carved Omani double door.

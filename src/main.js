@@ -234,7 +234,7 @@ function walk(dt){let x=(K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0)||ix
   P.vx=Math.sin(P.h)*P.v;P.vz=Math.cos(P.h)*P.v;P.x+=P.vx*dt;P.z+=P.vz*dt;col.resolve(P,mt?.7:.34);P.x=clamp(P.x,LIM.x0+1,LIM.x1-1);P.z=clamp(P.z,LIM.z0+1,LIM.z1-1);
   const sf=surf.at(P.x,P.z),dk=W.deck(P.x,P.z,P.y),dp=W.sea(P.x,P.z),rf=pk.roof(P.x,P.z,P.y),gy=rf?rf:dk>.05?dk+.04:dp>.5?-Math.min(1.05,dp*.11):sf===2?.17:sf===1?.035:.03;ashore(P,8.5);if(!mt&&P.y<=gy+.02&&jmp&&(edge||run2)){if(pk.tryUp())return P.animate(dt,0,G.time);if(edge){P.vy=run2?5.1:4.7}}P.vy-=13*dt;P.y+=P.vy*dt;if(P.y<gy){P.y=gy;if(!mt)pk.fly(dt,gy,In);P.vy=0}else if(!mt)pk.fly(dt,gy,In);P.animate(dt,P.v,G.time);if((stepAcc+=P.v*dt)>1.15&&P.y<=gy+.05){stepAcc=0;if(P.v>1)audio.step(surf.at(P.x,P.z))}}
 /* ---------- camera ---------- */
-const look=new THREE.Vector3;function camT(){const c=P.car,s=c?c.s:P,f=G.cam.far||0;return{x:s.x,z:s.z,y:c?(c.t.roof*.72+(c.y||0)):P.y+1.45+(P.mount?.5:0),d:c?c.t.L*.6+3.1+(f%3)*2.4:3.3+f*2.2+(P.mount?1.9:0),h:c?.36:.1}}
+const look=new THREE.Vector3;function camT(){const c=P.car,s=c?c.s:P,f=G.cam.far||0;return{x:s.x,z:s.z,y:c?(c.t.roof*.72+(c.y||0)):P.y+1.45+(P.mount?.5:0),d:c?c.t.L*.6+(c.t.big?5.6:3.1)+(f%3)*2.4:3.3+f*2.2+(P.mount?1.9:0),h:c?.36:.1}}
 function snapCam(){const t=camT();G.cam.dist=t.d;G.cam.x=t.x-Math.sin(G.cam.yaw)*t.d;G.cam.z=t.z-Math.cos(G.cam.yaw)*t.d}
 function cam(dt){const C=G.cam,t=camT(),c=P.car;C.hold=Math.max(0,C.hold-dt);
   if(c){const v=c.s.fwd,mv=hyp(c.s.vx,c.s.vz);let a=c.s.h;if(mv>4&&v>0)a+=clamp(angDiff(Math.atan2(c.s.vx,c.s.vz),c.s.h)*.55,-.5,.5);if(!C.hold){C.yaw+=angDiff(a,C.yaw)*(1-Math.exp(-dt*(1.4+Math.min(mv,20)*.16)));C.pitch=damp(C.pitch,.13,1.6,dt)}}

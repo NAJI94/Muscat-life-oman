@@ -111,6 +111,19 @@ Reviewed for 1.16.0 and not used: models under non-commercial licences, and mode
 | Pagani Zonda R | Govind B Raj | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/pagani-zonda-r-6cf8c75a54794fdf895c2d005cbde426 |
 | Lexus LFA | ctdabomb | CC BY 3.0 (as stated by the uploader) | https://blendswap.com/blend/11265 |
 | Subaru Impreza WRX STi 2004 Custom | MAC ULT ARTS | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/subaru-impreza-wrx-sti-2004-custom-08296bc950364621b6174a3078bb19e0 |
+| 2005 Skoda Octavia | tonielpro520 | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/2005-skoda-octavia-c31169ccfd354b6c9b6f09964c113ae3 |
+| 2000 Audi A4 | tonielpro520 | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/2000-audi-a4-22f072849b6a409ebac3a0b13dbb099a |
+| Volkswagen Passat | I3D | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/volkswagen-passat-480c0793f02b43d78b0d0c4a0eb6acb6 |
+| Toyota Crown Super Deluxe Mild Hybrid | Andrasfi Games | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/toyota-crown-super-deluxe-mild-hybrid-6e357d856df44d98a615cac1d0c30b56 |
+| Toyota innova crysta _ Highpoly | taruncnair2022 | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/toyota-innova-crysta---highpoly-e205b11fb138455989e1c4b9fcc7b64a |
+| 2023 Volvo XC60 | tonielpro520 | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/2023-volvo-xc60-986e54be12664ff59d0748d003883ace |
+| Mercedes 190E EVO 1982 3D Model Free | Betier Models | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/mercedes-190e-evo-1982-3d-model-free-15e5576f4b724f2db357165caed3492b |
+| Toyota_land_cruiser | Jean-llace cars™ | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/toyota-land-cruiser-5d9786f638b24c8ead09bb158dc8812d |
+| Mercedes-Benz GLE 2027 | BMW'S Lost Proxy | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/mercedes-benz-gle-2027-905a3c541e4e405eaeead41a4deb28b6 |
+| Caminhão Volvo FH 750 | Matheus.Molina | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/caminhao-volvo-fh-750-314f957331344efcb574b35da7bba99f |
+| Mercedes-Benz Maybach 2022 | Mpgs Studios | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/mercedes-benz-maybach-2022-979f37a878f04b2a8d888b62ea6027e9 |
+| Rolls Royce Ghost | Jagguz_wrld | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/rolls-royce-ghost-a45a10b1225644739475f8dd541f8875 |
+| 2022 Rolls-Royce Phantom Extended Series II | ig.ghazigfx | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/2022-rolls-royce-phantom-extended-series-ii-1923bdcbc32f442e97dd49201aa2c928 |
 | Bmw M4 F82 | 3D Cars Studio | CC BY 4.0 (as stated by the uploader) | https://sketchfab.com/3d-models/bmw-m4-f82-5d392c37794441d19c65fb1a5acbb19e |
 
 ## Motorcycles (1.19.0)

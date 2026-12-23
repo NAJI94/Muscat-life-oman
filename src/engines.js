@@ -19,7 +19,7 @@ const KIND={
   bv4:{fire:[0,.5,2,2.55],n:4,low:1300,hi:13500,body:[150,520,1700],dark:.25,growl:.5,hiss:.45,v:1},
   ev:{ev:1,low:0,hi:12000,v:.5}
 };
-const WHICH={corolla:'i4',civic:'i4s',camry:'i4',creta:'i4',eclass:'i6',a5:'i4s',taxi:'i4',legacy:'h4',celica:'i4s',sti:'h4',m3e46:'i6',evo:'i4s',haval:'i4',g70:'v6',zeekrx:'ev',rx7:'i6',model3:'ev',cayman:'f6',s90:'i4',m4:'i6',hellcat:'v8',c63:'v8',a7:'v6',zeekr7x:'ev',nsx:'v6',eqe:'ev',e63:'v8',taycan:'ev',db11:'v12',gtr:'v8',huracan:'v10',mc720:'v8f',lfa:'v10',svj:'v12',zonda:'v12',
+const WHICH={fh750:'trk',octavia:'i4',a4:'i4',passat:'i4',crown:'i6',innova:'i4',xc60:'i4',e190:'i4s',lc:'v8',gle:'i6',maybach:'v12',ghost:'v12',phantom:'v12',corolla:'i4',civic:'i4s',camry:'i4',creta:'i4',eclass:'i6',a5:'i4s',taxi:'i4',legacy:'h4',celica:'i4s',sti:'h4',m3e46:'i6',evo:'i4s',haval:'i4',g70:'v6',zeekrx:'ev',rx7:'i6',model3:'ev',cayman:'f6',s90:'i4',m4:'i6',hellcat:'v8',c63:'v8',a7:'v6',zeekr7x:'ev',nsx:'v6',eqe:'ev',e63:'v8',taycan:'ev',db11:'v12',gtr:'v8',huracan:'v10',mc720:'v8f',lfa:'v10',svj:'v12',zonda:'v12',
   hilux:'dsl',siyana:'dsl',fj:'v6',lcgr:'v6',police:'v6',x5:'i6',raptor:'v8',gclass:'v8',p930:'f6',turbos:'f6',f40:'v8f',supra:'i6',r34:'i6',c8:'v8',amggt:'v8',r8:'v10',chall:'v8',gt500:'v8',van:'dsl',hafila:'dsl',esaaf:'dsl',panigale:'bv4',fatboy:'twin'};
 export const kindOf=t=>t.truck?'trk':WHICH[t.id]||(t.cls==='s'?'i6':t.cls==='u'?'v6':'i4');
 const GEAR=[0,8,16,26,36,52];
