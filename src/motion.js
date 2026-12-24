@@ -61,7 +61,7 @@ const Q9=new THREE.Quaternion,E9=new THREE.Euler,X9=Array.from({length:24},()=>n
 // the hand laid on something level: fingers away from the body, palm down
 const HANDQ=[1,-1].map(s=>new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0,s,0),new THREE.Vector3(0,0,-1),new THREE.Vector3(-s,0,0))));
 function limbs(o,J,bones,rs,k){const c=Math.cos(o.h),s=Math.sin(o.h),loc=(v,p)=>{const x=p[0]-o.x,z=p[2]-o.z;return v.set((x*c-z*s)/rs,p[1]/rs,(x*s+z*c)/rs)},rot=(q,x,y,z)=>q.setFromEuler(E9.set(x,y,z,'YXZ')),at=(b,a)=>X9[b].set(J[b][0]-J[a][0],J[b][1]-J[a][1],J[b][2]-J[a][2]).applyQuaternion(WQ[a]).add(X9[a]);
-  let bend=o.bend,lean=o.lean;const trunk=()=>{rot(WQ[0],bend*.42,0,lean*.4);rot(WQ[1],bend*.7,0,lean*.7);rot(WQ[20],bend,0,lean);rot(WQ[2],bend*.75,0,lean*.6);rot(WQ[13],bend*.45-.02,0,lean*.35);X9[0].set(0,o.y/rs,0);at(20,0);at(2,20);at(13,2)};
+  let bend=o.bend,lean=o.lean;const trunk=()=>{rot(WQ[0],bend*.42,0,lean*.4);rot(WQ[1],bend*.7,0,lean*.7);rot(WQ[20],bend,0,lean);rot(WQ[2],bend*.75,0,lean*.6);rot(WQ[13],bend*.45-.02+(o.nod||0),0,lean*.35);X9[0].set(0,o.y/rs,0);at(20,0);at(2,20);at(13,2)};
   trunk();
   // the head goes under the edge of the roof, not through it
   if(o.roof)for(let i=0;i<9;i++){const X=o.x+(X9[13].x*c+X9[13].z*s)*rs,top=(X9[13].y+.25)*rs;if(top<o.roof||X>o.edge+.42||bend>1.15)break;bend+=.09;trunk()}
@@ -87,7 +87,7 @@ export function createMover(p,mesh,bones,root){const s={Q:new Float32Array(NB*4)
   const gr=[.25,.25],grip=(dt,l,r,q=11)=>{if(hyp(p.x-MO.cam.x,p.z-MO.cam.z)>16)return;const n=p.near??0,w=Math.sin((s.gt=(s.gt||s.seed*20)+dt)*.55)*.05;gr[0]=damp(gr[0],l+w,q,dt);gr[1]=damp(gr[1],r-w*.7,q,dt);fingers(bones,gr)};
   const melt=(d=.4)=>{s.fresh=1;s.od=d;s.ot=0};
   const face=(dt,time,talking,mood)=>{const J=p.J,d=hyp(p.x-MO.cam.x,p.z-MO.cam.z);if(d>18){if(s.fa){s.fa=0;for(const b of[16,17,18,19])bones[b].quaternion.identity();for(const b of[22,23])bones[b].position.set(J[b][0]-J[13][0],J[b][1]-J[13][1],J[b][2]-J[13][2])}return}s.fa=1;
-    if((s.blink-=dt)<0){s.blink=Math.random()<.18?.28:1.6+Math.random()*4.2;s.bl=0}let lid=0;if(s.bl>=0){s.bl+=dt/.2;lid=s.bl<.35?s.bl/.35:Math.max(0,1-(s.bl-.35)/.65);if(s.bl>1)s.bl=-1}if(s.rag)lid=1;
+    if((s.blink-=dt)<0){s.blink=Math.random()<.18?.28:1.6+Math.random()*4.2;s.bl=0}let lid=0;if(s.bl>=0){s.bl+=dt/.2;lid=s.bl<.35?s.bl/.35:Math.max(0,1-(s.bl-.35)/.65);if(s.bl>1)s.bl=-1}if(s.rag||p.asleep)lid=1;
     if((s.st-=dt)<0){s.st=.5+Math.random()*(talking?1.6:2.8);const w=p.look?.05:.24;s.sx=(Math.random()-.5)*w*2;s.sy=(Math.random()-.55)*w*.7}
     const over=p.look?clamp((p.look-(s.ly||0))*1,-.42,.42):0;s.eyx=damp(s.eyx,s.sx+over,28,dt);s.eyy=damp(s.eyy,s.sy,28,dt);for(const b of[17,18]){const e=eul(-s.eyy,s.eyx,0);bones[b].quaternion.set(e[0],e[1],e[2],e[3])}
     {const e=eul(lid*MO.lid+clamp(-s.eyy,-.1,.25)*.5+.02+(1-lid)*.13*MO.lid,0,0);bones[19].quaternion.set(e[0],e[1],e[2],e[3])}

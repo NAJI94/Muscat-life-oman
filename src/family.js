@@ -49,7 +49,7 @@ export const profile=(id)=>{const[k,n]=String(id).split(':'),L=k==='w'?WOMEN:k==
 export const full=p=>`${p.name} ${p.fam}`;
 export const suits=(id,f)=>!!profile(id)&&(f?id[0]==='m':id[0]==='w');
 const num=(v,a,b,d=0)=>Number.isFinite(v)?clamp(v,a,b):d;
-export function cleanFam(o,f){const r=newFam();if(!o||typeof o!=='object')return r;for(const id in o.know||{})if(suits(id,f)){const k=o.know[id]||{};r.know[id]={b:num(k.b,0,100),n:num(k.n,0,999),l:Array.isArray(k.l)?k.l.filter(Number.isInteger).slice(-6):[],no:num(k.no,0,1e6)}}
+export function cleanFam(o,f){const r=newFam();if(!o||typeof o!=='object')return r;for(const id in o.know||{})if(profile(id)){const k=o.know[id]||{};r.know[id]={b:num(k.b,0,100),n:num(k.n,0,999),l:Array.isArray(k.l)?k.l.filter(Number.isInteger).slice(-6):[],no:num(k.no,0,1e6)}}
   if(o.sp&&suits(o.sp.id,f))r.sp={id:o.sp.id,love:num(o.sp.love,0,100,60),day:num(o.sp.day,0,1e6,1),fed:num(o.sp.fed,0,1e6),up:o.sp.up?1:0,n:num(o.sp.n,0,1e6),w:typeof o.sp.w==='string'?o.sp.w.slice(0,20):'',s:num(o.sp.s,0,1e6)};
   if(!r.sp&&o.ask&&suits(o.ask.id,f)&&[1,2,3].includes(o.ask.st))r.ask={id:o.ask.id,st:o.ask.st,m:num(o.ask.m,0,1e5),v:Number.isFinite(o.ask.x)&&Number.isFinite(o.ask.z)?1:0,x:num(o.ask.x,-2e4,2e4),z:num(o.ask.z,-2e4,2e4)};
   return r}
@@ -58,7 +58,7 @@ export const met=(F,id)=>F.know[id]||(F.know[id]={b:0,n:0,l:[],no:0});
 export function topic(F,id,rnd=Math.random){const k=met(F,id);if(!k.n)return 0;const L=TOPICS.map((_,i)=>i).filter(i=>i&&!k.l.includes(i));return L[rnd()*L.length|0]}
 export function answer(F,id,t,i){const k=met(F,id),p=profile(id),a=TOPICS[t].a[i],g=a[2]===p.temper?11:6;k.n++;k.l=[...k.l,t].slice(-6);k.b=clamp(k.b+g,0,100);return{reply:a[1],gain:g}}
 export const gift=(F,id,item)=>{const k=met(F,id),g=item===profile(id).loves?12:5;k.b=clamp(k.b+g,0,100);return g};
-export const ready=(F,id)=>{const k=F.know[id];return!F.sp&&!F.ask&&!!k&&k.b>=BOND&&k.n>=TALKS};
+export const ready=(F,id,f)=>{const k=F.know[id];return(f===undefined||suits(id,f))&&!F.sp&&!F.ask&&!!k&&k.b>=BOND&&k.n>=TALKS};
 export const wants=(id,s)=>profile(id).wish.map(x=>({k:x,t:WISH[x][0],ok:!!WISH[x][1](s)}));
 export const mahrOf=id=>MAHR[(profile(id).age+profile(id).name.length)%2?0:1];
 /* ---------- together ---------- */

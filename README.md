@@ -1,3 +1,9 @@
+# 1.62.0 notes
+- `friends.js`: contacts, chats, meeting, visits (also as a guest inside the home). `yards.js`: cars behind the garden wall, for the player and the neighbours.
+- `rest.js`: seats are measured on the furniture itself; lying in bed under a cover. The camera at home follows walls exactly.
+- `clothes.js`/`boutique.js`: single pieces (`BOTS`, `SHOES`, `SHYS`, `choose`, `mix`); shoes, bare legs and shorts are cut from the licensed bodies in `folk.js` (`islands`, `piece`). Clothes are no longer sold on the phone.
+- Automatic quality also climbs (`LADDER`, `pace` in main.js). The first screen asks the server for changes made elsewhere (`freshMe`).
+
 # 1.61.0 notes
 - Slow chips (`weak`): no multisampling, a 32 bit colour buffer and edge smoothing in the last pass (`post.js`, `lite`); cheaper matt shading (`lighten()` in `textures.js`); saved quality level starts afresh.
 - All devices: city quads are indexed (a third fewer points), near walls first and ground and sky last, only nearby signal lamps are drawn and switched.

@@ -65,7 +65,7 @@ export const ITEMS={
 export const FOOD={cafe:['karak','rakhal','regag','qahwa','water'],grill:['mlahm','mdajaj','mhabbar','mrubyan','khubz','laban','water'],fish:['samak','kingfish','sharba','salata','lemon','water'],swahili:['pilau','kuku','samaki','urojo','mohogo','ndizi','mandazi','vitumbua','sambusa','chaimasala','madafu'],halwa:['halwa','halwas','qahwa','dates'],market:['fruit','dates','nuts','salata','laban','water','barseem','grain'],pets:['petfood','barseem','grain','water'],omani:['shuwa','majboos','mishkak2','harees','arsia','laban','qahwa'],grocery:['sandwich','chips','laban','juice','dates','water','petfood'],workshop:['luban','bukhoor'],mall:['ward','itr','burger','shawarma','juice','salata','water'],hotel:['buffet','juice','qahwa']};
 // animals for sale, and what each one is good for
 export const PETSHOP={cat:45,cato:45,catw:60,beagle:120,dog:170,saluki:380,hen:6,goat:75,goatw:75,sheep:85,donkey:260,camel:900,horse:1300};
-export {WEAR,HEADS} from './clothes.js';
+export {WEAR,HEADS,mix,base,pieceOf} from './clothes.js';
 export const HAIRS={crop:['قصير مرتب',2],buzz:['ماكينة على واحد',2],fade:['تدريج',3],side:['فرقة جنب',3],quiff:['مرفوع قدّام',4],slick:['مسرّح لورا',3],curly:['كيرلي',4],curlf:['كيرلي وتدريج',5],afro:['كشّة',5],mid:['طويل',4],bald:['حلاقة كاملة',2]};
 export const BEARDS={full:['لحية محددة',2],line:['خط رفيع',3],goat:['سكسوكة',2],must:['شنب بس',2],sunna:['لحية بدون شنب',2],none:['وجه نظيف',2]};
 // how long the beard is left, in days of growth

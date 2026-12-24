@@ -2,7 +2,8 @@
 import {nameProblem} from './names.js';
 export const HELP='96895907074';
 export const helpLink=(name,v)=>`https://wa.me/${HELP}?text=${encodeURIComponent(`السلام عليكم، أحتاج مساعدة في لعبة حياة مسقط.${name?`\nاسمي في اللعبة: ${name}`:''}${v?`\nالإصدار: ${v}`:''}\n`)}`;
-export const SEEN='إدارة اللعبة تشوف كلمة السر لمساعدتك إذا نسيتها، فاختر كلمة خاصة باللعبة.';
+// players must be able to know, before they type it, that the team keeps the password: worded kindly, never left out
+export const SEEN='فريق اللعبة يحتفظ بكلمة السر عشان يرجّع لك حسابك إذا نسيتها. اختر كلمة للعبة بس.';
 export const CHAT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.200a8.700 8.700 0 0 0-7.500 13.100L3.300 20.700l4.500-1.200A8.700 8.700 0 1 0 12 3.200z"/><path d="M9.100 8.200c-.9.700-1 1.900-.3 3.200a8.300 8.300 0 0 0 3.500 3.400c1.300.7 2.500.5 3.100-.4l-1.800-1.500-1.100.7a6 6 0 0 1-2.300-2.300l.6-1.200z" class="f"/></svg>';
 /** what is wrong with a change, or '' */
 export function problem(k,v,me){if(!v.cur)return'اكتب كلمة السر الحالية أول';if(k==='name'){if(v.name.trim()===me)return'هذا اسمك الحين';return nameProblem(v.name)}

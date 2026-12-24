@@ -29,9 +29,42 @@ const M=(n,p,c)=>[n,p,{massar:c}],K=(n,c)=>[n,8,{stitch:c}];
 export const HEADS={kumma:['كمّة',0,{}],k_blue:K('كمّة زرقاء','#2f4a7a'),k_green:K('كمّة خضراء','#1d6b63'),k_wine:K('كمّة عنابية','#7d2b3a'),k_gold:K('كمّة ذهبية','#b8862f'),k_black:K('كمّة سوداء','#2a2a2e'),k_purple:K('كمّة بنفسجية','#5a3a7a'),k_orange:K('كمّة برتقالية','#c2621f'),
  m_wine:M('مصرّ عنابي',14,'#7d2b3a'),m_green:M('مصرّ أخضر',14,'#1d6b63'),m_gold:M('مصرّ ذهبي',16,'#c9a45a'),m_blue:M('مصرّ أزرق',14,'#2f4a7a'),m_sky:M('مصرّ سماوي',14,'#24568f'),m_teal:M('مصرّ بحري',14,'#1d4a63'),m_forest:M('مصرّ زيتي',14,'#3a5a3a'),m_purple:M('مصرّ بنفسجي',16,'#3a2f6a'),
  cap:['كاب رياضي',6,{hat:'cap',capC:'#1b1d22'}],none:['بدون غطاء راس',0,{hat:'none'}]};
-// what a shop carries; the phone sells everything
-export const STOCKS={tailor:['dish','bisht','abaya','omani'],mall:['shirt','tee','sport','set','open','abaya'],online:null};
+/* ---------- single pieces: every shirt also hangs without trousers, and trousers, shorts, shoes, skirts and shaylas are sold on their own ---------- */
+const B=(n,p,pants,sh)=>[n,p,sh?{pants,sh:1}:{pants}],Sk=(n,p,p1)=>[n,p,{p1}];
+export const BOTS={m:{
+ j_blue:B('جينز أزرق',11,'#2f3f5c'),j_light:B('جينز فاتح',11,'#6a86a6'),j_dark:B('جينز كحلي غامق',11,'#262f44'),j_black:B('جينز أسود',12,'#24262b'),j_grey:B('جينز رمادي',11,'#6f757c'),
+ p_beige:B('بنطلون بيج',10,'#b6a27e'),p_cream:B('بنطلون سكري',10,'#d8cbb0'),p_navy:B('بنطلون كحلي',10,'#27324a'),p_brown:B('بنطلون بني',10,'#4f4032'),p_olive:B('بنطلون زيتي',10,'#565b42'),p_black:B('بنطلون أسود',10,'#1d1f23'),p_grey:B('بنطلون رمادي',10,'#8d949a'),
+ s_beige:B('شورت بيج',7,'#c2ae88',1),s_navy:B('شورت كحلي',7,'#27324a',1),s_olive:B('شورت زيتي',7,'#5d6640',1),s_grey:B('شورت رمادي',7,'#7c8288',1),s_black:B('شورت رياضي أسود',8,'#1b1d22',1),s_blue:B('شورت رياضي أزرق',8,'#1f4f9c',1),s_red:B('شورت رياضي أحمر',8,'#a5262e',1),s_jean:B('شورت جينز',9,'#41587c',1)},
+f:{k_navy:Sk('تنورة كحلية',12,'#27324a'),k_beige:Sk('تنورة بيج',12,'#c4af88'),k_black:Sk('تنورة سوداء',12,'#1e1d23'),k_brown:Sk('تنورة بنية',12,'#5b4231'),k_olive:Sk('تنورة زيتية',12,'#5b6146'),k_grey:Sk('تنورة رمادية',12,'#5a5d66'),k_white:Sk('تنورة عاجية',12,'#e9e3d5'),k_rose:Sk('تنورة وردية',12,'#c99a9d'),k_green:Sk('تنورة خضراء',12,'#24594a'),k_wine:Sk('تنورة عنابية',12,'#5f2436')}};
+// what goes on the feet: kind, colour, colour of the sole
+const F=(n,p,...a)=>[n,p,a];
+export const SHOES={m:{
+ n_brown:F('نعال جلد بني',6,'sandal','#4a2c1a'),n_tan:F('نعال جلد عسلي',6,'sandal','#8a5a30'),n_black:F('نعال جلد أسود',6,'sandal','#1c1a1a'),n_white:F('نعال أبيض',7,'sandal','#d8d2c6'),n_wine:F('نعال عنابي',7,'sandal','#5a1f26'),
+ g_white:F('جوتي رياضي أبيض',14,'sneaker','#c4c6c9'),g_black:F('جوتي رياضي أسود',14,'sneaker','#1b1c20'),g_grey:F('جوتي رياضي رمادي',14,'sneaker','#6d737a'),g_blue:F('جوتي رياضي أزرق',15,'sneaker','#22488c'),g_red:F('جوتي رياضي أحمر',15,'sneaker','#a3242c'),g_green:F('جوتي رياضي أخضر',15,'sneaker','#23694c'),g_sand:F('جوتي رملي',14,'sneaker','#b1946a'),g_night:F('جوتي أسود كامل',15,'sneaker','#1b1c20','#26272b'),
+ h_black:F('جوتي جلد أسود',18,'shoe','#141416'),h_brown:F('جوتي جلد بني',18,'shoe','#4b2b18'),h_tan:F('جوتي جلد عسلي',18,'shoe','#8a5630'),h_navy:F('جوتي جلد كحلي',18,'shoe','#1d2740')},
+f:{n_black:F('نعال أسود',6,'sandal','#1c1a1a'),n_gold:F('نعال ذهبي',8,'sandal','#b8903f'),n_silver:F('نعال فضي',8,'sandal','#a9adb3'),n_brown:F('نعال بني',6,'sandal','#54331f'),n_rose:F('نعال وردي',7,'sandal','#c58f90'),n_wine:F('نعال عنابي',7,'sandal','#5a1f2b'),
+ g_white:F('جوتي رياضي أبيض',14,'sneaker','#c4c6c9'),g_black:F('جوتي رياضي أسود',14,'sneaker','#1b1c20'),g_rose:F('جوتي رياضي وردي',15,'sneaker','#c98f97'),g_teal:F('جوتي رياضي فيروزي',15,'sneaker','#25827c'),h_black:F('جوتي جلد أسود',16,'shoe','#141416'),h_cream:F('جوتي جلد سكري',16,'shoe','#b9a78a')}};
+const Sh=(n,c)=>[n,5,c];
+export const SHYS={y_black:Sh('شيلة سوداء','#1a191e'),y_white:Sh('شيلة بيضاء','#efece4'),y_beige:Sh('شيلة بيج','#dccbb0'),y_rose:Sh('شيلة وردية','#d9aeb0'),y_sky:Sh('شيلة سماوية','#b9cfe0'),y_grey:Sh('شيلة رمادية','#8f949c'),y_brown:Sh('شيلة بنية','#6b4d39'),y_wine:Sh('شيلة عنابية','#5a2234'),y_green:Sh('شيلة خضراء','#1f5650'),y_gold:Sh('شيلة ذهبية','#b8862f'),y_navy:Sh('شيلة كحلية','#26324a'),y_mauve:Sh('شيلة موف','#8d7389')};
+// a shirt without what is worn under it
+export const isTop=(f,l)=>f?l.pat==='two':!!l.pants;
+export const topOnly=(f,q)=>[q[0].replace(/ (وبنطلون|وجينز|وتنورة) .*$| وجينز$/,'').replace(/^بدلة رياضة/,'جاكيت رياضي'),Math.round(q[1]*.6)];
+/** what is worn after a choice. w: {top,bot,shoe,shy,head,own(k)}; a: kind and key ('t' outfit, 'p' shirt alone, 'b' trousers or skirt, 'f' shoes, 'y' shayla, 'h' headwear) */
+export function choose(f,w,c,k){const S=WEAR[f?'f':'m'],r={top:w.top,bot:w.bot||'',shoe:w.shoe||'',shy:w.shy||'',head:w.head},ok=isTop(f,S[base(r.top)]?.[2]||{}),mine=(w.list||[]).find(x=>isTop(f,S[x]?.[2]||{}));
+  if(c==='t'){r.top=k;r.bot='';r.shy=''}else if(c==='p'){if(!r.bot)r.bot=ok?'@'+base(r.top):mine?'@'+mine:f?'k_black':'j_blue';r.top='~'+k}else if(c==='b'){r.bot=k;if(!ok)r.top='~'+(mine||(f?'q_white':'t_white'));else if(r.top[0]!=='~')r.top='~'+r.top}
+  else if(c==='f')r.shoe=k;else if(c==='y')r.shy=k;else if(c==='h')r.head=k;return r}
+export const base=k=>k?.[0]==='~'?k.slice(1):k;
+/** the pieces a set of clothes is made of, as keys of ownership */
+export const parts=(r)=>[r.top[0]==='~'?'p:'+base(r.top):'t:'+r.top,...(r.bot?[r.bot[0]==='@'?'t:'+r.bot.slice(1):'b:'+r.bot]:[]),...(r.shoe?['f:'+r.shoe]:[]),...(r.shy?['y:'+r.shy]:[])];
+export function pieceOf(f,id){const c=id[0],k=id.slice(2),s=f?'f':'m',q=c==='t'||c==='p'?WEAR[s][k]:c==='b'?BOTS[s][k]:c==='f'?SHOES[s][k]:c==='y'?SHYS[k]:null;return!q?null:c==='p'?topOnly(f,q):[q[0],q[1]]}
+/** the look of the whole: an outfit with the pieces changed */
+export function mix(f,o,look){const s=f?'f':'m',l={...look};if(o.bot){const b=o.bot[0]==='@'?WEAR[s][o.bot.slice(1)]?.[2]:BOTS[s][o.bot]?.[2];if(b&&f&&l.pat==='two')l.p1=b.p1,l.trim=b.p1;else if(b&&!f&&l.pants){l.pants=b.pants;if(b.sh)l.sh=1}}
+  if(o.shoe&&SHOES[s][o.shoe])l.shoe=SHOES[s][o.shoe][2];if(f&&o.shy&&SHYS[o.shy]&&!l.trad)l.hj=l.hat=SHYS[o.shy][2];return l}
+// what a shop carries
+export const STOCKS={tailor:['dish','bisht','abaya','omani'],mall:['shirt','tee','sport','set','open','abaya']};
+export const PIECES={tailor:{m:['shoe'],f:['shy','shoe']},mall:{m:['top','bot','short','shoe'],f:['top','bot','shy','shoe']}};
+export const PNAME={m:{top:'قمصان بروحها',bot:'بنطلونات',short:'شورتات',shoe:'جواتي ونعل'},f:{top:'قمصان بروحها',bot:'تنانير',shy:'شيلات',shoe:'جواتي ونعل'}};
 export const onShelf=(sex,shop)=>Object.keys(SHELF[sex]).filter(k=>!STOCKS[shop]||STOCKS[shop].includes(k));
 // passers-by choose from the same racks
-export const streetTop=n=>{const L=Object.values(WEAR.m).filter(q=>q[3]==='shirt'||q[3]==='tee');return L[n%L.length][2]};
+export const streetTop=n=>{const L=Object.values(WEAR.m).filter(q=>q[3]==='shirt'||q[3]==='tee');const l=L[n%L.length][2],k=Object.keys(SHOES.m);return{...l,shoe:SHOES.m[k[n*7%k.length]][2],...(n%5===3?{sh:1,shoe:SHOES.m[n%2?'n_brown':'g_white'][2]}:{})}};
 export const streetAbaya=n=>{const L=Object.values(WEAR.f).filter(q=>q[3]!=='sport'&&!q[2].trad);return L[n%L.length][2]};
