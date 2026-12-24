@@ -1,3 +1,10 @@
+# 1.55.0 notes
+- `src/springs.js`: every car has a stock set (`stockOf`) and may carry a kit (`look.jm`, height `dh` in cm, stiffness `jh`, camber `cb`). `ride()` puts each wheel on its own ground (`W.ground`) in `c.wy` and moves the body with `c.bh`, `c.bpt`, `c.br`. (`c.gw` and `c.bp` belong to the traffic and the reversing beep.)
+- `src/lamps.js` is written by `scripts/models/lamps.py`: rectangles read from pictures of every nose and tail. `src/tail.js` lays the lens on the body by rays. A new car needs an entry; `tests/lamps.test.js` checks it. Take the pictures with the camera near, the far model has no bumpers or grilles.
+- Clear glass far behind the nose is dead (`bakeLamp`): mirrors used to light up with the headlamps.
+- Window film: `tn` how dark, `gk` which kind, `gw` the windscreen.
+- `src/pace.js`: even steps for the world, and a steady 30 for machines that cannot hold more.
+
 # 1.54.0 notes
 - `src/pool.js`: the street carries a few kinds at a time and swaps one a minute (`turnPool`), without repeats until all have been out. A new car needs an entry in `RARE`, a bike or lorry one in `ai.js`; `tests/pool.test.js` checks it.
 

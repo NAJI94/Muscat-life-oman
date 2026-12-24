@@ -1,5 +1,6 @@
 // Arcade-realistic car handling. Pure functions so they can be tested without a renderer.
 import {clamp,damp,hyp} from './util.js';
+import {spring} from './springs.js';
 const GEARS=[0,8,16,26,36,52];
 export const newCar=(x,z,h=0)=>({x,z,h,vx:0,vz:0,steer:0,yaw:0,pitch:0,roll:0,spin:0,fwd:0,lat:0,slip:0,acc:0});
 // c = spec {vmax,acc,brake,grip,wb,off}, inp = {gas:0..1, brake:0..1, steer:-1(left)..1(right), hand}
@@ -23,7 +24,8 @@ export function stepCar(s,c,inp,dt,surface=1){
   const wx=f*sn-l*cs,wz=f*cs+l*sn,keep=Math.exp(-grip*1.15*dt);let F=wx*n+wz*m,L=(-wx*m+wz*n)*keep;const tot=hyp(f,l),now=hyp(F,L);if(now>1e-4&&!inp.hand){const k=Math.min(1.04,tot/now);F*=k}
   s.vx=F*n-L*m;s.vz=F*m+L*n;s.x+=s.vx*dt;s.z+=s.vz*dt;
   s.fwd=F;s.lat=L;s.slip=Math.abs(L);s.acc=damp(s.acc,(F-old)/Math.max(dt,1e-3),8,dt);s.spin+=F*dt;
-  s.pitch=damp(s.pitch,clamp(-s.acc*(c.boxy?.0085:.0062),-.075,.085),7,dt);s.roll=damp(s.roll,clamp(s.yaw*F*(c.boxy?.0092:.0066),-.12,.12),7,dt);return s;
+  // the body leans and dives on its springs, each car on its own set
+  const J=c.sus,soft2=J?J.roll:1,tp=clamp(-s.acc*(c.boxy?.0085:.0062)*soft2,-.085,.095),tr=clamp(s.yaw*F*(c.boxy?.0092:.0066)*soft2,-.13,.13);if(J){[s.pitch,s.pV]=spring(tp,s.pitch,s.pV||0,J.f*1.05,J.z+.12,dt);[s.roll,s.rV]=spring(tr,s.roll,s.rV||0,J.f*1.1,J.z+.14,dt)}else{s.pitch=damp(s.pitch,tp,7,dt);s.roll=damp(s.roll,tr,7,dt)}return s;
 }
 export const kmh=v=>Math.round(Math.abs(v)*3.6);
 // two cars touching at (x,z), n points from b to a: an off-centre hit turns them, metal drags along metal. Returns how fast they closed in (negative)

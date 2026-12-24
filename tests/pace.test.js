@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {evenly,halver} from '../src/pace.js';
+test('steps are even though the clock is not, and no time is lost',()=>{const e=evenly();let real=0,sum=0;const S=[];for(let i=0;i<1200;i++){const raw=1/60+Math.sin(i*7.3)*.0016;real+=raw;const s=e(raw);sum+=s;if(i>60)S.push(s)}assert.ok(Math.abs(real-sum)<.03);const dev=Math.max(...S)-Math.min(...S);assert.ok(dev<.0031*.75,'spread '+dev)});
+test('a dropped frame moves the world two refreshes',()=>{const e=evenly();for(let i=0;i<100;i++)e(1/60);assert.ok(Math.abs(e(.0334)-2/60)<.002);assert.ok(Math.abs(e(1/60)-1/60)<.002)});
+test('long stalls pass through',()=>{const e=evenly();assert.equal(e(.5),.5)});
+test('half rate only for a machine on its last level that wanders under 43',()=>{const h=halver();for(let i=0;i<400;i++)h.watch(38,false,.026);assert.equal(h.on,false);let hit=false;for(let i=0;i<400;i++)hit=h.watch(38,true,.026)||hit;assert.ok(hit&&h.on);assert.equal(h.skip(100),false);assert.equal(h.skip(116),true);assert.equal(h.skip(133),false)});
