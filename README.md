@@ -1,3 +1,9 @@
+# 1.50.0 notes
+- Safari loses the colour under alpha 0. Any picture with a mask in alpha goes through `scripts/models/splitalpha.py` (colour above, mask below, `*.s.webp`), its name into `SPLIT` in `src/rgba.js`.
+- `src/glsafe.js` rewrites `pow` and `smoothstep` in every shader (Metal gives NaN for a negative base).
+- `CityGeo.give()` drops its builder arrays; cars drop the arrays the graphics card has (`slim` in `realcars.js`), so do not read `color`, `normal` or `uv` of a loaded car later. One renderer only.
+- Weak devices: `G.q` is trimmed in `applyQ`, shadows every third frame, `W.pace` is the time a frame may spend on building the city.
+
 # 1.46.0 notes
 - 50 vehicles (eighth batch), 196 for sale. `cars.py` learned `mc` (colours for untextured materials), `rimr` (rim told by its radius) and `wv` (wheel parts face outwards); `skins.py ... 8` makes the pictures of the Crown Victoria and the Uno.
 - `moto.py`: `tint` finds a green body in a baked picture; spokes must be in the wheel group or thinning tears them. A new bike needs a row in `moto_pose.py` (output goes to `SIT`) and in `LIE`.

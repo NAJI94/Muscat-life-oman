@@ -37,7 +37,7 @@ const free=function(){this.array=null},pool=[];
 export class CityGeo extends Geo{
   constructor(uv=false){super();this.uv=uv;this.k=0;this.cap=0;this.top=1;this.p=this.n=this.c=this.u=null}
   need(n){if(this.k+n<=this.cap)return;const old=this.b,c=Math.max(this.cap*2,6144);let i=pool.findIndex(b=>b.cap>=c);const b=i>=0?pool.splice(i,1)[0]:{cap:c,p:new Float32Array(c*3),n:new Float32Array(c*3),c:new Float32Array(c*3),u:new Float32Array(c*2)};if(old){const k=this.k;b.p.set(old.p.subarray(0,k*3));b.n.set(old.n.subarray(0,k*3));b.c.set(old.c.subarray(0,k*3));if(this.uv)b.u.set(old.u.subarray(0,k*2));this.give()}this.b=b;this.cap=b.cap;this.p=b.p;this.n=b.n;this.c=b.c;this.u=b.u}
-  give(){const b=this.b;if(b&&pool.length<14&&pool.reduce((a,q)=>a+q.cap,b.cap)<7e5)pool.push(b);this.b=null;this.cap=0}
+  give(){const b=this.b;if(b&&pool.length<14&&pool.reduce((a,q)=>a+q.cap,b.cap)<7e5)pool.push(b);this.b=this.p=this.n=this.c=this.u=null;this.cap=0}
   get len(){return this.k*3}
   get count(){return this.k}
   v(x,y,z,nx,ny,nz,c,q=1,u=0,w=0){if(this.k>=this.cap)this.need(1);const{cs,sn,p,n,c:C,k}=this,j=k*3;p[j]=this.ox+x*cs+z*sn;p[j+1]=this.oy+y;p[j+2]=this.oz-x*sn+z*cs;n[j]=nx*cs+nz*sn;n[j+1]=ny;n[j+2]=nz*cs-nx*sn;const r=C[j]=c[0]*q,g=C[j+1]=c[1]*q,b=C[j+2]=c[2]*q;if(r>this.top||g>this.top||b>this.top)this.top=Math.max(r,g,b);if(this.uv){this.u[k*2]=u;this.u[k*2+1]=w}this.k=k+1}

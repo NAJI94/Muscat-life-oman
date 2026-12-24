@@ -2,11 +2,13 @@
 // reduced by scripts/models/cars.py and fetched the first time one of them is about to be drawn.
 import * as THREE from 'three';
 import {CARS} from './cars.js';
+import {SPLIT,loadSplit} from './rgba.js';
+export const CARPIC={k:1};
 import {bakeLamp,bakeWheel} from './finish.js';
 let FILES=null;try{FILES=import.meta.glob('./assets/cars/*.bin',{eager:true,query:'?url',import:'default'})}catch{}
 const url=n=>FILES?FILES[`./assets/cars/${n}.bin`]:new URL(`./assets/cars/${n}.bin`,import.meta.url).href;
 let PICS=null;try{PICS=import.meta.glob('./assets/cars/*.webp',{eager:true,query:'?url',import:'default'})}catch{}
-const pic=n=>new THREE.TextureLoader().loadAsync(PICS?PICS[`./assets/cars/${n}.webp`]:new URL(`./assets/cars/${n}.webp`,import.meta.url).href).then(t=>{t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;t.wrapS=t.wrapT=THREE.RepeatWrapping;return t});
+const pic=n=>(SPLIT.has(n)?loadSplit(PICS?PICS[`./assets/cars/${n}.s.webp`]:new URL(`./assets/cars/${n}.s.webp`,import.meta.url).href,CARPIC.k):new THREE.TextureLoader().loadAsync(PICS?PICS[`./assets/cars/${n}.webp`]:new URL(`./assets/cars/${n}.webp`,import.meta.url).href)).then(t=>{t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;t.wrapS=t.wrapT=THREE.RepeatWrapping;return t});
 // a painted body that also wears a picture: the chosen colour goes only where the picture is marked as paint (its alpha)
 export function pictured(m,tex){if(!tex)return m;const o=m.onBeforeCompile,k=m.customProgramCacheKey?.()||'';m.map=tex;m.onBeforeCompile=(h,r)=>{o?.call(m,h,r);h.fragmentShader=h.fragmentShader.replace('#include <map_fragment>','vec4 tx=texture2D(map,vMapUv);').replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=mix(tx.rgb,tx.rgb*diffuseColor.rgb,tx.a);\n#ifdef HAS_AP\naP=tx.a;\n#endif')};m.customProgramCacheKey=()=>'pic'+k;return m}
 const lin=new Uint16Array(256);for(let i=0;i<256;i++){const c=i/255;lin[i]=(c<=.04045?c/12.92:((c+.055)/1.055)**2.4)*65535+.5}
@@ -17,7 +19,9 @@ async function load(id){const r=await fetch(url(id));if(!r.ok)throw new Error(id
 // one download per model, however many kinds of car wear it
 // the outer door hinges of these two came out white: they are black iron
 const hinges=G=>{for(const k of['nint','fint','ndet','fdet']){const g=G[k],c=g?.attributes.color,q=g?.attributes.position;if(!c)continue;for(let i=0;i<c.count;i++)if(Math.abs(q.getX(i))>.7&&q.getY(i)<1.25&&Math.min(c.getX(i),c.getY(i),c.getZ(i))>.6)c.setXYZ(i,.03,.03,.032);c.needsUpdate=true}};
-const files=new Map;export function loadCar(id){if(!files.has(id)){const p=load(id).then(r=>{if(id==='wrangler'||id==='rubicon')hinges(r.G);return r});p.catch(()=>files.delete(id));files.set(id,p)}return files.get(id)}
+// after the graphics card has a model, only what is still read here stays: positions, and the order of the painted panels
+const gone=function(){this.array=null};function slim(G){for(const k in G){const g=G[k];if(!g?.isBufferGeometry)continue;const c=g.attributes.color;c?.data?c.data.onUpload(gone):c?.onUpload(gone);g.attributes.normal?.onUpload(gone);g.attributes.uv?.onUpload(gone);if(!['npaint','ndet','nchr','nglass'].includes(k))g.index?.onUpload(gone)}return G}
+const files=new Map;export function loadCar(id){if(!files.has(id)){const p=load(id).then(r=>{if(id==='wrangler'||id==='rubicon')hinges(r.G);slim(r.G);return r});p.catch(()=>files.delete(id));files.set(id,p)}return files.get(id)}
 // another car's view of the same buffers, with room for its own per-car data
 export const share=g=>{const n=new THREE.BufferGeometry;for(const k in g.attributes)if(k!=='dmg'&&k!=='dim'&&k!=='rvf')n.setAttribute(k,g.attributes[k]);n.setIndex(g.index);n.boundingSphere=g.boundingSphere;return n};
 // which models have arrived; the street only uses those, so nobody sees a car change shape
