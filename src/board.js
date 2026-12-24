@@ -14,7 +14,7 @@ export const stand=t=>{const q=seatOf(t),d=doorGeo(t);if(t.bus)return[-t.W/2-.55
 /** the way round the car to its left side, corners included */
 export function wayRound(t,x,z){if(t.bus)return wayRound({...t,bus:null,big:1,at:stand(t)},-x,z).map(p=>[-p[0],p[1]]);const D=t.at?[-t.at[0],t.at[1]]:stand(t),w=t.W/2+.55,l=t.L/2+.55;if(x>t.W/2-.1)return[D];const f=Math.abs(l-z)+Math.abs(l-D[1])<=Math.abs(-l-z)+Math.abs(-l-D[1])?l:-l,o=[];if(Math.abs(z)<t.L/2+.2)o.push([x<0?Math.min(x,-w):-w,f]);o.push([w,f],D);return o}
 /* ---------- the plan ---------- */
-const key=(K,e)=>{let i=0;while(i<K.length-2&&e>K[i+1][0])i++;const a=K[i],b=K[i+1],p=K[i-1]||a,n=K[i+2]||b,h=b[0]-a[0],u=clamp((e-a[0])/h,0,1),u2=u*u,u3=u2*u,o=[];for(let q=1;q<a.length;q++){const m=i?(b[q]-p[q])/(b[0]-p[0])*h:0,M=K[i+2]?(n[q]-a[q])/(n[0]-a[0])*h:0;o.push(a[q]*(2*u3-3*u2+1)+m*(u3-2*u2+u)+b[q]*(3*u2-2*u3)+M*(u3-u2))}return o};
+export const key=(K,e)=>{let i=0;while(i<K.length-2&&e>K[i+1][0])i++;const a=K[i],b=K[i+1],p=K[i-1]||a,n=K[i+2]||b,h=b[0]-a[0],u=clamp((e-a[0])/h,0,1),u2=u*u,u3=u2*u,o=[];for(let q=1;q<a.length;q++){const m=i?(b[q]-p[q])/(b[0]-p[0])*h:0,M=K[i+2]?(n[q]-a[q])/(n[0]-a[0])*h:0;o.push(a[q]*(2*u3-3*u2+1)+m*(u3-2*u2+u)+b[q]*(3*u2-2*u3)+M*(u3-u2))}return o};
 // a step: from one place over a point in the air to another
 const step=(a,m,b,u)=>{u=smooth(0,1,u);const v=1-u,c=[0,1,2].map(i=>2*m[i]-(a[i]+b[i])/2);return[0,1,2].map(i=>v*v*a[i]+2*u*v*c[i]+u*u*b[i])};
 const mixp=(a,b,k)=>[lerp(a[0],b[0],k),lerp(a[1],b[1],k),lerp(a[2],b[2],k)];

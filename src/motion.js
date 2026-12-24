@@ -58,6 +58,8 @@ function ragPose(r,J,bones){const x=r.x,k=r.k,g=(a,b)=>[x[a*3]-x[b*3],x[a*3+1]-x
   for(const b of RB){const q=PARENT[b];q<0?bones[b].quaternion.copy(WQ[b]):bones[b].quaternion.copy(qB.copy(WQ[q]).invert().multiply(WQ[b]))}bones[21].quaternion.identity();bones[0].position.set(x[0]/k,x[1]/k,x[2]/k)}
 // a body bent to a plan (board.js): hips, chest, feet and hands are given in the car's metres, elbows and knees follow
 const Q9=new THREE.Quaternion,E9=new THREE.Euler,X9=Array.from({length:24},()=>new THREE.Vector3),W9=new THREE.Vector3;
+// the hand laid on something level: fingers away from the body, palm down
+const HANDQ=[1,-1].map(s=>new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0,s,0),new THREE.Vector3(0,0,-1),new THREE.Vector3(-s,0,0))));
 function limbs(o,J,bones,rs,k){const c=Math.cos(o.h),s=Math.sin(o.h),loc=(v,p)=>{const x=p[0]-o.x,z=p[2]-o.z;return v.set((x*c-z*s)/rs,p[1]/rs,(x*s+z*c)/rs)},rot=(q,x,y,z)=>q.setFromEuler(E9.set(x,y,z,'YXZ')),at=(b,a)=>X9[b].set(J[b][0]-J[a][0],J[b][1]-J[a][1],J[b][2]-J[a][2]).applyQuaternion(WQ[a]).add(X9[a]);
   let bend=o.bend,lean=o.lean;const trunk=()=>{rot(WQ[0],bend*.42,0,lean*.4);rot(WQ[1],bend*.7,0,lean*.7);rot(WQ[20],bend,0,lean);rot(WQ[2],bend*.75,0,lean*.6);rot(WQ[13],bend*.45-.02,0,lean*.35);X9[0].set(0,o.y/rs,0);at(20,0);at(2,20);at(13,2)};
   trunk();
@@ -66,19 +68,23 @@ function limbs(o,J,bones,rs,k){const c=Math.cos(o.h),s=Math.sin(o.h),loc=(v,p)=>
   for(const b of[3,5])at(b,20);for(const b of[7,9])at(b,0);
   const two=(a,m,e,par,T,pole)=>{const A=Math.hypot(J[m][0]-J[a][0],J[m][1]-J[a][1],J[m][2]-J[a][2]),C=Math.hypot(J[e][0]-J[m][0],J[e][1]-J[m][1],J[e][2]-J[m][2]);vC.copy(T).sub(X9[a]);const d=clamp(vC.length(),Math.abs(A-C)+.03,A+C-.003);vC.normalize();const x=(A*A-C*C+d*d)/(2*d),h=Math.sqrt(Math.max(0,A*A-x*x));W9.set(...pole).addScaledVector(vC,-W9.set(...pole).dot(vC)).normalize();X9[m].copy(X9[a]).addScaledVector(vC,x).addScaledVector(W9,h);X9[e].copy(X9[a]).addScaledVector(vC,d);
     for(const[f,g,p]of[[a,m,par],[m,e,a]]){vA.set(J[g][0]-J[f][0],J[g][1]-J[f][1],J[g][2]-J[f][2]).normalize().applyQuaternion(WQ[p]);vB.copy(X9[g]).sub(X9[f]).normalize();WQ[f].setFromUnitVectors(vA,vB).multiply(WQ[p])}};
-  const F=new THREE.Vector3;[[7,8,11,1],[9,10,12,-1]].forEach(([a,m,e,sd],i)=>{loc(F,o.f[i]);F.y+=J[e][1];two(a,m,e,0,F,[.16*sd,.35,1]);const up=clamp((o.f[i][1]-.02)*1.2,0,.25);rot(WQ[e],up,o.fy[i]-o.h,0)});
-  [[3,4,14,1],[5,6,15,-1]].forEach(([a,m,e,sd],i)=>{const[p,w]=o.hd[i];F.set(X9[a].x+.05*sd,X9[a].y-(J[3][1]-J[14][1])*.985,X9[a].z+.07);if(w>.001){loc(vA,p);F.lerp(vA,w)}two(a,m,e,20,F,[.55*sd,-.75,-.65]);WQ[e].copy(WQ[m])});
+  const F=new THREE.Vector3,fd=o.fr;[[7,8,11,1],[9,10,12,-1]].forEach(([a,m,e,sd],i)=>{loc(F,o.f[i]);F.y+=J[e][1];two(a,m,e,0,F,[.16*sd,.35,1]);const up=clamp((o.f[i][1]-.02)*1.2,0,.25);rot(WQ[e],fd?fd[i]:up,o.fy[i]-o.h,0)});
+  [[3,4,14,1],[5,6,15,-1]].forEach(([a,m,e,sd],i)=>{const[p,w]=o.hd[i];F.set(X9[a].x+.05*sd,X9[a].y-(J[3][1]-J[14][1])*.985,X9[a].z+.07);if(w>.001){loc(vA,p);F.lerp(vA,w)}two(a,m,e,20,F,o.el?[o.el[i][0]*sd,o.el[i][1],o.el[i][2]]:[.55*sd,-.75,-.65]);WQ[e].copy(WQ[m]);const hw=o.hw?.[i]||0;if(hw>0){Q9.copy(HANDQ[i]).premultiply(qB.setFromEuler(E9.set(o.ht?.[i]||0,0,0)));WQ[e].slerp(Q9,hw)}});
   for(const b of RB){const q=PARENT[b];Q9.copy(WQ[b]);if(q>=0)Q9.premultiply(qB.copy(WQ[q]).invert());bones[b].quaternion.slerp(Q9,k)}
   // the robe folds over the thighs
   const th=(X9[0].y-(X9[8].y+X9[10].y)/2),fold=clamp(1-th/.42,0,1);bones[21].quaternion.slerp(rot(Q9,-fold*.95-bend*.42,0,-lean*.4),k);
   const B=bones[0].position;B.x+=(X9[0].x-B.x)*k;B.y+=(X9[0].y-B.y)*k;B.z+=(X9[0].z-B.z)*k}
 /* ---------- the person who moves ---------- */
+// how far the hands close: 0 flat, 1 a fist. Left and right
+const GRIP={carry:[.95,.95],hose:[1,1],film:[.8,.35],eat:[.75,.3],phone:[.8,.8],text:[.75,.75],pic:[.75,.75],wave:[.2,-.12],clap:[-.08,-.08],talk:[.12,.16],work:[.9,.9],ride:[1.05,1.05],door:[.3,.8]};
+const fingers=(bones,g)=>{for(let h=0;h<2;h++){const o=24+h*3,s=h?1:-1,c=g[h],a=bones[o];if(!a)return;const k=clamp(c,-.2,1.2);a.quaternion.setFromAxisAngle(vA.set(0,0,1),s*(.10+k*1.12));bones[o+1].quaternion.setFromAxisAngle(vA,s*(.12+Math.max(0,k)*1.45));bones[o+2].quaternion.setFromEuler(E9.set(-.06+.50*Math.max(0,k),s*.25*Math.max(0,k),s*.72*Math.max(0,k),'XYZ'))}};
 // the arm that holds an umbrella
 const UMB=[[5,-.62,.12,-.16],[6,-1.62,.3,0],[15,0,0,0]];
 export function createMover(p,mesh,bones,root){const s={Q:new Float32Array(NB*4),L:new Float32Array(NB*4),M:new Float32Array(NB*4),N:new Float32Array(NB*4),O:new Float32Array(NB*4),R:new Float32Array(NB*4),P:[0,0,0],PL:[0,0,0],PM:[0,0,0],PN:[0,0,0],run:0,PO:[0,0,0],PR:[0,0,0],ot:9,od:.4,ph:Math.random(),mv:0,seed:Math.random(),hx:0,hz:0,hvx:0,hvz:0,hold:0,legacy:true,cat:'',v:0,blink:1+Math.random()*3,bl:-1,sx:0,sy:0,st:0,jaw:0,sm:0,eyx:0,eyy:0};
   for(let i=0;i<NB;i++)s.R[i*4+3]=1;p.hipH=()=>MO.C&&MO.on&&p.real&&p.J?p.J[0][1]*root.scale.x:0;
   const pick=(cat,sex)=>{const L=POOL[sex][cat]||POOL.m[cat]||POOL[sex].idle;let k=L[Math.random()*L.length|0];if(L.length>1&&k===s.clip?.k)k=L[(L.indexOf(k)+1)%L.length];return MO.C[k]};
   // take the old pose along and let it melt into the new one, so nothing ever jumps
+  const gr=[.25,.25],grip=(dt,l,r,q=11)=>{if(hyp(p.x-MO.cam.x,p.z-MO.cam.z)>16)return;const n=p.near??0,w=Math.sin((s.gt=(s.gt||s.seed*20)+dt)*.55)*.05;gr[0]=damp(gr[0],l+w,q,dt);gr[1]=damp(gr[1],r-w*.7,q,dt);fingers(bones,gr)};
   const melt=(d=.4)=>{s.fresh=1;s.od=d;s.ot=0};
   const face=(dt,time,talking,mood)=>{const J=p.J,d=hyp(p.x-MO.cam.x,p.z-MO.cam.z);if(d>18){if(s.fa){s.fa=0;for(const b of[16,17,18,19])bones[b].quaternion.identity();for(const b of[22,23])bones[b].position.set(J[b][0]-J[13][0],J[b][1]-J[13][1],J[b][2]-J[13][2])}return}s.fa=1;
     if((s.blink-=dt)<0){s.blink=Math.random()<.18?.28:1.6+Math.random()*4.2;s.bl=0}let lid=0;if(s.bl>=0){s.bl+=dt/.2;lid=s.bl<.35?s.bl/.35:Math.max(0,1-(s.bl-.35)/.65);if(s.bl>1)s.bl=-1}if(s.rag)lid=1;
@@ -95,8 +101,8 @@ export function createMover(p,mesh,bones,root){const s={Q:new Float32Array(NB*4)
     // true when it has posed the body; false leaves the work to the older way of moving
     step(dt,speed,time){const C=MO.C;if(!C||!MO.on||!p.real||!p.J)return false;
       if(p.pose==='fall'){if(!s.rag){s.rag=ragStart(p,p.J,bones,root);p.kx=p.kz=0;p.av=null;p.ay=0}ragStep(s.rag,Math.min(dt,.05),p);ragPose(s.rag,p.J,bones);p.fell=1;s.legacy=true;face(dt,time,0,-.6);return true}
-      if(p.bd){limbs(p.bd,p.J,bones,root.scale.x,p.snap?1:1-Math.exp(-dt*(s.bdT=Math.min(26,(s.bdT||9)+dt*60))));p.snap=0;s.rag=null;s.legacy=true;s.cat='';s.mv=0;s.run=0;s.v=0;s.h=p.h;face(dt,time,0,.1);return true}s.bdT=0;
-      const pose=p.pose||'idle';if(p.act||LEGACY[pose]||pose==='work'&&p.f){s.rag=null;if(!s.legacy){s.legacy=true}for(const b of[13,14,15,20,21])bones[b].quaternion.slerp(qA.set(0,0,0,1),1-Math.exp(-12*dt));bones[0].position.z=damp(bones[0].position.z,0,12,dt);face(dt,time,0,0);s.cat='';return false}
+      const bd=p.bd||p.mv3;if(bd){limbs(bd,p.J,bones,root.scale.x,p.snap?1:1-Math.exp(-dt*(s.bdT=bd.q?Math.min(60,(s.bdT||16)+dt*260):Math.min(26,(s.bdT||9)+dt*60))));grip(dt,...(bd.g||[.45+.4*(bd.hd?.[0]?.[1]||0),.45+.4*(bd.hd?.[1]?.[1]||0)]),18);p.snap=0;s.rag=null;s.legacy=true;s.cat='';s.mv=0;s.run=0;s.v=0;s.h=p.h;face(dt,time,0,.1);return true}s.bdT=0;
+      const pose=p.pose||'idle';if(p.act||LEGACY[pose]||pose==='work'&&p.f){s.rag=null;if(!s.legacy){s.legacy=true}for(const b of[13,14,15,20,21])bones[b].quaternion.slerp(qA.set(0,0,0,1),1-Math.exp(-12*dt));bones[0].position.z=damp(bones[0].position.z,0,12,dt);face(dt,time,0,0);s.cat='';{const G=p.act?p.act==='balance'?[.05,.05]:p.act==='air'?[.1,.1]:[.5,.5]:GRIP[pose]||[.3,.3];grip(dt,G[0],G[1])}return false}
       const sex=p.folk?.f||p.fem?'f':'m',B=p.body||NBODY,J=p.J,rs=root.scale.x,size=J[0][1]/.895*rs,v=speed/size;
       if(s.rag){s.rag=null;s.up=1}
       // what is this person doing?
@@ -128,6 +134,7 @@ export function createMover(p,mesh,bones,root){const s={Q:new Float32Array(NB*4)
       if(p.folk?.st&&!H&&cat!=='rise'){const sw=Math.sin(s.ph*TAU)*.2*w;mix(s.Q,IX[5]*4,eul(-.12+sw,0,-.05),0,.9);mix(s.Q,IX[6]*4,eul(-.08-Math.max(0,sw)*.4,0,0),0,.9);mix(s.Q,IX[15]*4,eul(-sw*.6,0,0),0,.92)}
       if(p.umK>.02&&!H)for(const[b,x,y,z]of UMB)mix(s.Q,IX[b]*4,eul(x,y,z),0,p.umK);
       if(p.ph)p.ph.visible=pose==='film';if(pose==='film'&&!p.ph)p.phone?.();
+      {const G=GRIP[pose]||GRIP[cat],R=s.run*w,b=.24+.16*s.mv+R*.62;grip(dt,H||G?(G||[b,b])[0]:b,p.folk?.st||p.umK>.3?1.05:H||G?(G||[b,b])[1]:b)}
       write();const g=J[0][1]/.895;bones[0].position.set(s.P[0]*g,J[0][1]+s.P[1]*g,s.P[2]*g);hem(dt,s.acc,s.turn,v);
       face(dt,time,pose==='talk',smile[cat]??(p.look&&cat==='idle'?.35:p.mood==='sad'?-.8:.1));return true}}}
 MO.lid=.62;MO.jaw=.12;

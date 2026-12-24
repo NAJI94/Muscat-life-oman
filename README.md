@@ -1,3 +1,9 @@
+# 1.61.0 notes
+- Slow chips (`weak`): no multisampling, a 32 bit colour buffer and edge smoothing in the last pass (`post.js`, `lite`); cheaper matt shading (`lighten()` in `textures.js`); saved quality level starts afresh.
+- All devices: city quads are indexed (a third fewer points), near walls first and ground and sky last, only nearby signal lamps are drawn and switched.
+- Climbing and vaulting follow a plan of hands, hips and feet (`climbPlan`, `vaultPlan` in `parkour.js`); hands have finger joints (`people.js`, `folk.js`, `motion.js`).
+- Skin weights under the arms were evened out in the clothing files.
+
 # 1.60.2 notes
 - `sendName` in `src/main.js`: a name changed on the first screen was lost for the record when the server held a newer copy, because only a running game tried again.
 
