@@ -1,3 +1,8 @@
+# 1.56.0 notes
+- `scripts/models/heal.py` closes small holes that thinning left in a body, with the corners already in the file. Run it once on a new car (`--dry` counts).
+- `PL` in `src/cars.js` moves number plates that sat inside a bumper; `cut` in `src/realcars.js` removes foreign plates and lettering of a model.
+- Open cars have their own `seat` in `src/cars.js`.
+
 # 1.55.0 notes
 - `src/springs.js`: every car has a stock set (`stockOf`) and may carry a kit (`look.jm`, height `dh` in cm, stiffness `jh`, camber `cb`). `ride()` puts each wheel on its own ground (`W.ground`) in `c.wy` and moves the body with `c.bh`, `c.bpt`, `c.br`. (`c.gw` and `c.bp` belong to the traffic and the reversing beep.)
 - `src/lamps.js` is written by `scripts/models/lamps.py`: rectangles read from pictures of every nose and tail. `src/tail.js` lays the lens on the body by rays. A new car needs an entry; `tests/lamps.test.js` checks it. Take the pictures with the camera near, the far model has no bumpers or grilles.

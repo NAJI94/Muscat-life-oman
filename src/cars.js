@@ -235,8 +235,13 @@ Object.assign(CARS,{
   esaaf:{...CARS.van,name:'إسعاف',svc:1,price:undefined,wear:'esaaf',vmax:50,acc:9,bar:['#ff2418','#2a5cff'],barZ:1.0},
   siyana:{...CARS.hilux,name:'صيانة الطرق',model:'hilux',svc:1,price:undefined,wear:'siyana',bar:['#ffa21a','#ffa21a'],barZ:.35}
 });
-for(const k in CARS){CARS[k].real=1;if(CARS[k].cab)CARS[k].seat=[.38,CARS[k].roof-(k==='van'||CARS[k].model==='sprinter'?1.42:.93),(CARS[k].B+CARS[k].A)/2-(CARS[k].boxy?.5:.62),1.18]}
+for(const k in CARS){CARS[k].real=1;if(CARS[k].cab)CARS[k].seat=[.38,CARS[k].roof-(k==='van'||CARS[k].model==='sprinter'?1.42:k==='sprint19'?1.3:.93),(CARS[k].B+CARS[k].A)/2-(CARS[k].boxy?.5:.62),1.18]}
+// open cars: the driver sits where the seat of the model is
+for(const[k,v]of Object.entries({s800:[.3,.4,-.5,1.08],must65:[.36,.4,-.06,1.18],modelt:[.36,.98,-.32,1.15],mx5:[.36,.33,-.14,1.18]}))CARS[k].seat=v;
 // the showroom list, always from the cheapest to the dearest
+// number plates moved off a bumper or out of the body: [height, z], in front (f) or behind (r)
+const PL={creta:{r:[.8,-2.142]},r8:{r:[.62,-2.306]},evan:{r:[.5,-2.374]},qallab:{r:[.525,-3.626]},citybus:{f:[.62,6.118],r:[.9,-6.152]},cyber2:{r:[.88,-2.779]},def90:{f:[.655,2.01]},luaz:{f:[.55,1.72]},delorean:{r:[.83,-2.172]},bmw326:{f:[.42,2.306]},stepvan:{f:[.55,2.786]},sprint19:{f:[.47,3.03]},bongo:{r:[.535,-2.37]},frvan:{r:[.6,-2.1]},crv17:{f:[.5,2.33],r:[.745,-2.282]}};
+for(const k in PL)CARS[k].plate=PL[k];
 export const CARS_FOR_SALE=Object.keys(CARS).filter(k=>CARS[k].price!==undefined).sort((a,b)=>CARS[a].price-CARS[b].price);
 // designs of earlier versions and the real car that took the place of each; saved games keep working through this list
 export const OLD={saif:'civic',najma:'corolla',sadaf:'eclass',wadi:'creta',hisn:'lcgr',jabal:'fj',rimal:'fj',rimal4:'fj',sahra:'hilux',barq:'supra',sultana:'amggt',sarookh:'r8',asifa:'r34',faras:'chall',waseet:'turbos',saqr:'a5',nimr:'x5',layth:'gclass',shihab:'civic',amwaj:'a5',saif_m:'civic',najma_m:'corolla',sahra_m:'raptor',rimal_m:'raptor'};
