@@ -28,7 +28,8 @@ function jamea(nodes,edges){const R=edges.filter(e=>e.kind==='round'&&hyp(e.a.x-
   for(const a of W)for(const b of W){if(a===b)continue;const A=a.q.n,B=b.o.n,L=hyp(A.x-B.x,A.z-B.z)*.42,P=[],n=10;for(let i=0;i<=n;i++){const t=i/n,u=1-t,c0=u*u*u,c1=3*u*u*t,c2=3*u*t*t,c3=t*t*t;P.push([c0*A.x+c1*(A.x-a.q.dx*L)+c2*(B.x-b.o.dx*L)+c3*B.x,c0*A.z+c1*(A.z-a.q.dz*L)+c2*(B.z-b.o.dz*L)+c3*B.z])}const e={id:edges.length,a:A,b:B,kind:'link',w:8.6,oneway:true,bridge:false,name:'تقاطع الجامع',x:1};setPts(e,P);edges.push(e);A.edges.push(e);B.edges.push(e)}}
 function setPts(e,P){e.pts=P;e.cum=[0];for(let i=1;i<P.length;i++)e.cum.push(e.cum[i-1]+Math.max(.01,hyp(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1])));e.len=e.cum[e.cum.length-1]}
 // unit direction of travel leaving node n along edge e
-export function edgeDir(e,n){const p=e.a===n?[e.pts[0],e.pts[1]]:[e.pts[e.pts.length-1],e.pts[e.pts.length-2]],l=hyp(p[1][0]-p[0][0],p[1][1]-p[0][1]);return[(p[1][0]-p[0][0])/l,(p[1][1]-p[0][1])/l]}
+const dirAt=(e,n)=>{const p=e.a===n?[e.pts[0],e.pts[1]]:[e.pts[e.pts.length-1],e.pts[e.pts.length-2]],l=hyp(p[1][0]-p[0][0],p[1][1]-p[0][1]);return[(p[1][0]-p[0][0])/l,(p[1][1]-p[0][1])/l]}
+export const edgeDir=(e,n)=>e.a===n?e.dA??=dirAt(e,n):e.dB??=dirAt(e,n);
 // 'g' | 'y' | 'r' for traffic arriving at node n along edge e
 export function signalState(n,e,t){if(!n.signal)return'g';if(n.signal.k!==undefined){if(e.x)return'g';const p=(t+n.signal.k*9)%36;return p<6.5?'g':p<8?'y':'r'}const d=edgeDir(e,n),same=Math.abs(d[0]*n.signal.ax+d[1]*n.signal.az)>.7,p=(t+n.signal.off+(same?0:12))%24;return p<9?'g':p<11?'y':'r'}
 

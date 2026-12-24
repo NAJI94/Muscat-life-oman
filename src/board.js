@@ -3,9 +3,12 @@
 import {clamp,lerp,smooth,hyp,angDiff} from './util.js';
 export const local=(s,x,z)=>[s.x+Math.cos(s.h)*x+Math.sin(s.h)*z,s.z-Math.sin(s.h)*x+Math.cos(s.h)*z];
 const toLocal=(s,X,Z)=>{const dx=X-s.x,dz=Z-s.z;return[dx*Math.cos(s.h)-dz*Math.sin(s.h),dx*Math.sin(s.h)+dz*Math.cos(s.h)]};
-export const seatOf=t=>t.bus?[t.W*.24,t.bus[4]||1.2,t.L/2-1.35]:t.big?[t.W*.24,Math.min(t.seat?.[1]??9,1.62,t.doorY?t.doorY[1]-.95:9),(t.A??t.L/2)-(t.truck?1.4:1.25)]:t.seat?[t.seat[0],t.seat[1],t.seat[2]]:t.moto?[0,.78,-.1]:t.truck?[t.W*.24,1.2,t.L/2-1.4]:[t.W*.2,.5,.1];
+// a van whose driver sits above the front wheel: the door is up there too
+const sit=t=>t.seat||(t.fwd?[t.W*.2,Math.max(.62,t.belt-.6),(t.A+t.B)/2-.55]:null);
+const over=t=>{const q=!t.moto&&!t.big&&!t.bus&&t.wb&&sit(t);return !!q&&t.A-t.zf>.55&&q[2]>t.zf-t.wr*1.2-.35};
+export const seatOf=t=>{if(t.bus)return[t.W*.24,t.bus[4]||1.2,t.L/2-1.35];if(t.big)return[t.W*.24,Math.min(t.seat?.[1]??9,1.62,t.doorY?t.doorY[1]-.95:9),(t.A??t.L/2)-(t.truck?1.4:1.25)];const q=sit(t);if(q)return[q[0],q[1],over(t)||!t.wb||t.moto?q[2]:Math.min(q[2],t.zf-t.wr*1.2-.5)];return t.moto?[0,.78,-.1]:t.truck?[t.W*.24,1.2,t.L/2-1.4]:[t.W*.2,.5,.1]};
 /** the driver's door: hinge, far edge, waist line, how wide it opens (radians) */
-export const doorGeo=t=>{if(t.bus){const[zr,zf,y0,y1]=t.bus;return{zf,zr,len:zf-zr,hx:0,belt:1.5,open:0,side:-1,y0,y1}}if(t.moto||t.truck||!t.wb||t.big&&!t.doorY)return null;if(t.big)return{zf:t.A-.42,len:1.12,zr:t.A-1.54,hx:t.W/2-.09,belt:Math.min(1.62,t.doorY[2]),open:1.12};const zf=t.zf-t.wr*1.2,len=t.cls==='s'?1.3:1.1;return{zf,len,zr:zf-len,hx:t.W/2-.09,belt:t.belt||.9,open:1.12}};
+export const doorGeo=t=>{if(t.bus){const[zr,zf,y0,y1]=t.bus;return{zf,zr,len:zf-zr,hx:0,belt:1.5,open:0,side:-1,y0,y1}}if(t.moto||t.truck||!t.wb||t.big&&!t.doorY)return null;if(t.big)return{zf:t.A-.42,len:1.12,zr:t.A-1.54,hx:t.W/2-.09,belt:Math.min(1.62,t.doorY[2]),open:1.12};if(over(t)){const zf=sit(t)[2]+.52,len=t.dlen||1.05;return{zf,len,zr:zf-len,hx:t.W/2-.09,belt:t.belt||1.3,open:1.12,y0:t.wr*2+.1}}const zf=t.zf-t.wr*1.2,len=t.cls==='s'?1.3:1.1;return{zf,len,zr:zf-len,hx:t.W/2-.09,belt:t.belt||.9,open:1.12}};
 // where to stand for the driver's door (left-hand drive): behind the edge of the door, clear of its swing
 export const stand=t=>{const q=seatOf(t),d=doorGeo(t);if(t.bus)return[-t.W/2-.55,(d.zr+d.zf)/2];return d?[t.W/2+.46,t.big?d.zr+.02:Math.min(d.zr-.06,q[2]-.12)]:[t.W/2+(t.moto?.36:.5),q[2]+(t.moto?.02:-.12)]};
 /** the way round the car to its left side, corners included */

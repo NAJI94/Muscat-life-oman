@@ -1,3 +1,9 @@
+# 1.53.0 notes
+- A city cell is built (`CityGeo.builds`, `emits`) and sent to the graphics card in shares of about 45 000 points per frame; `make` yields 1 when the rest must wait for the next frame.
+- `edgeDir` is remembered on the edge: do not change the array it returns.
+- `fleet.trim(cars,max)` lets go of car models nobody uses (20 on weak devices, 30 on touch, 80 otherwise); the last three made for the showroom stay.
+- `fwd:1` in `cars.js`: a van without a modelled cabin whose driver sits over or near the front wheel; `dlen` is a shorter door.
+
 # 1.52.0 notes
 - Traffic (`src/ai.js`): the front axle follows the route and the rear axle is drawn after it, so the car's place is the only state. A route point holds `[x, z, road speed, rank, dir x, dir z, signal, bend speed]`. `Route.plan` picks the road after next early, so that `lane(e,n,k,k2)` can move over in time; `side` tells left from right.
 - At a dead end (`Route.home`) a car parks at the side instead of turning on the spot.

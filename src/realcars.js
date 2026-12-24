@@ -20,6 +20,7 @@ async function load(id){const r=await fetch(url(id));if(!r.ok)throw new Error(id
 // the outer door hinges of these two came out white: they are black iron
 const hinges=G=>{for(const k of['nint','fint','ndet','fdet']){const g=G[k],c=g?.attributes.color,q=g?.attributes.position;if(!c)continue;for(let i=0;i<c.count;i++)if(Math.abs(q.getX(i))>.7&&q.getY(i)<1.25&&Math.min(c.getX(i),c.getY(i),c.getZ(i))>.6)c.setXYZ(i,.03,.03,.032);c.needsUpdate=true}};
 const files=new Map;export function loadCar(id){if(!files.has(id)){const p=load(id).then(r=>{if(id==='wrangler'||id==='rubicon')hinges(r.G);return r});p.catch(()=>files.delete(id));files.set(id,p)}return files.get(id)}
+export const forgetCar=id=>files.delete(id);
 // another car's view of the same buffers, with room for its own per-car data
 export const share=g=>{const n=new THREE.BufferGeometry;for(const k in g.attributes)if(k!=='dmg'&&k!=='dim'&&k!=='rvf')n.setAttribute(k,g.attributes[k]);n.setIndex(g.index);n.boundingSphere=g.boundingSphere;return n};
 // which models have arrived; the street only uses those, so nobody sees a car change shape
