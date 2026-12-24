@@ -1,3 +1,8 @@
+# 1.59.0 notes
+- `src/crossings.js` places every pedestrian crossing (lights, roundabouts, street mouths, public places, humps, long stretches), says on which side of a road people may walk, how they go round a corner, and when a crossing is clear. `crossGeo` in `src/world.js` draws them.
+- `over`, `claims` and `updatePeds` in `src/ai.js` walk people over; drivers read `G.xa` and stop at the line. The player on foot counts too.
+- `arch` in `src/realcars.js` cuts rough wheel arches round again (used for must65).
+
 # 1.58.0 notes
 - Signals are lit inside the lamp glass: `SIGNAL` and `bakeLamp` in `src/finish.js`, `src/tail.js` for drawn lamps, `src/moto.js` for motorcycles. One number per car: reverse 1, signal on +x 2, on -x 4.
 - `LAMPS` and `BIKES` in `src/lamps.js` hold the lamps a model lacked; `TRACK` in `src/realcars.js` corrects the wheel track of a few models.

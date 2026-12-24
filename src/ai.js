@@ -2,6 +2,7 @@
 import {clamp,damp,hyp,angDiff,lerp,thrown} from './util.js';
 import {aside,pass,within} from './aside.js';
 import {signalState,roadPath,nearestRoad,edgeDir,heightOn} from './map.js';
+import {crossings,walkable,corner,start,lane as quiet,clear,pave,OFF} from './crossings.js';
 import {newCar,idm,stepCar} from './physics.js';
 import {TYPES} from './vehicles.js';import {PAINTS} from './cars.js';
 import {realPick,turnStreet,READY,ASK} from './realcars.js';
@@ -26,7 +27,7 @@ class Route{
   // the road after this one is chosen on entering it, so that there is time to get into the right lane
   plan(e){this.nx=nextEdge(this.n,e,this.big);const L=lanes(e);if(L.length<2||!this.nx||e.len<60)return this.k;const w=side(e,this.nx,this.n);return this.k2=w>0?L.length-1:w<0?0:this.k}
   idx(s){let i=0,j=this.c.length-1;while(j-i>1){const m=i+j>>1;this.c[m]<=s?i=m:j=m}return i}
-  mark(){if(this.n.signal)this.stops.push({s:this.len,n:this.n,e:this.e})}
+  mark(){if(this.n.signal){const x=this.e.xs?.find(q=>q.X.n===this.n&&q.X.kind==='signal'),d=x?Math.abs((this.e.b===this.n?this.e.len:0)-x.s)-this.n.r+2.6:2.4;this.stops.push({s:this.len-Math.max(0,d),n:this.n,e:this.e})}}
   extend(){const e=this.nx;if(!e||e===this.e){this.end=true;this.home=e===this.e;return}const n0=this.n,k0=this.k;this.n=e.a===n0?e.b:e.a;const k2=this.plan(e);const L=lane(e,n0,k0,k2),m=this.p.length,a=this.p[m-1],a0=this.p[m-2],b=L[0],b1=L[1]||L[0],d=hyp(b[0]-a[0],b[1]-a[1]),u=hyp(a[0]-a0[0],a[1]-a0[1])||1,v=hyp(b1[0]-b[0],b1[1]-b[1])||1,ux=(a[0]-a0[0])/u,uz=(a[1]-a0[1])/u,vx=(b1[0]-b[0])/v,vz=(b1[1]-b[1])/v,k=d*.42,turn=ux*vx+uz*vz,sp=turn>.9?Math.min(SPEED[this.e.kind],b[2]):turn>.4?10:8,B=[],way=turn<.8&&e.kind!=='round'?Math.sign(ux*vz-uz*vx):0;
     // coming out onto a bigger road or a roundabout: slow enough to look
     if(!n0.signal&&rank(e)>rank(this.e)+1.5&&this.e.kind!=='link'&&this.e.kind!=='round')a[7]=Math.min(a[7]??99,e.kind==='round'?4.6:3.4);
@@ -85,6 +86,11 @@ export function createAI(G){
     for(const o of cars){if(o===c||Math.abs((o.y||0)-(c.y||0))>3)continue;const dx=o.s.x-s.x,dz=o.s.z-s.z,d2=dx*dx+dz*dz;if(d2>3600)continue;const f0=dx*sn+dz*cs;if(f0<-1)continue;let f=f0,l=dz*sn-dx*cs;const lo=l;if(d2<784){along(c,o.s.x,o.s.z,AL);f=AL[0];l=AL[1]-(c.po||0)}if(f<=.5)continue;
       const q=Math.abs(Math.cos(o.s.h-s.h)),half=o.t.L/2*q+o.t.W/2*(1-q*q)**.5,wide=o.t.W/2*q+o.t.L/2*(1-q*q)**.5,sh=back-(c.po||0),L=Math.min(Math.abs(l-sh),f<t.L/2+half+2?Math.min(Math.abs(l),Math.abs(lo)):99);if(L>t.W/2+Math.min(wide,q>.7?1.3:3)+.22)continue;if(c.ghost>0&&o!==G.player.car)continue;const gap=f-t.L/2-half;if(gap<-t.L*.5)continue;go(gap,Math.max(0,o.s.vx*sn+o.s.vz*cs))}
     if(!G.player.car&&Math.abs((G.player.y||0)-(c.y||0))<3)see(G.player.x,G.player.z,.45);if(!c.flee)for(const p of G.peds)if(p.pose!=='fall'&&p.root.visible!==false)see(p.x,p.z,.35);
+    // somebody waits at a crossing or walks over it: stop at the line, unless it is too late to do so gently
+    c.yx=null;if(!c.flee&&G.xa)for(const L of G.xa){const dx=L.x-s.x,dz=L.z-s.z,d2=dx*dx+dz*dz;if(d2>4200||Math.abs(c.y||0)>1.5)continue;let f=dx*sn+dz*cs;if(f<t.L/2-1||f>62)continue;let q=r.at(r.s+f);f+=(L.x-q[0])*sn+(L.z-q[1])*cs;q=r.at(r.s+f);const q2=r.at(r.s+f+1),ux=q2[0]-q[0],uz=q2[1]-q[1],m=hyp(ux,uz)||1;if(Math.abs((L.x-q[0])*uz-(L.z-q[1])*ux)/m>L.w/2+.3||Math.abs((L.x-q[0])*ux+(L.z-q[1])*uz)/m>2.5||Math.abs(ux*L.dx+uz*L.dz)/m<.75)continue;
+      const g=f-t.L/2-2.7;if(g<-1.6)continue;if(!L.on.length&&L.X.kind==='signal'&&signalState(L.X.n,L.e,G.time)==='g')continue;
+      // those who have walked past this lane no longer hold it up
+      if(L.on.length&&L.on.every(w=>(q[0]-w.p.x)*w.x+(q[1]-w.p.z)*w.z<-(t.W/2+.8)))continue;const need=c.v*c.v/(2*Math.max(g,.3));if(need>(L.on.length?7.5:3.1)&&c.v>1)continue;c.yx=L;near=Math.min(near,Math.max(g,1));acc=Math.min(acc,Math.max(idm(N,c.v,lim,Math.max(.3,g+N.s0-.4),0),-Math.max(2.6,need*1.15)),need>N.B*.9?-need*1.05:9)}
     if(!c.flee&&!(c.ghost>0)){if((c.gt=(c.gt??Math.random()*.15)-dt)<0){c.gt=.14;c.gw=giveWay(c)}else c.gw-=c.v*dt;if(c.gw<60)acc=Math.min(acc,idm(N,c.v,lim,Math.max(.3,c.gw+N.s0-.4),0),c.gw<c.v*c.v/8?-c.v*c.v/(2*Math.max(c.gw,.5)):9);c.gwt=c.gw<60&&c.v<.6?(c.gwt||0)+dt:Math.max(0,(c.gwt||0)-dt*2)}else c.to=null;
     if(hard<99)acc=Math.min(acc,(Math.min(lim,hard)-c.v)*2.6);
     // the end of the road: he is home. Off the road at the side, stop, and the car stays there
@@ -122,7 +128,7 @@ export function createAI(G){
       if((turnT-=dt)<0)turn();if((tT-=dt)<0){tT=.35;for(let i=cars.length-1;i>=0;i--){const c=cars[i];if(c===P.car||c.keep)continue;const d=hyp(c.s.x-near.x,c.s.z-near.z);if(c.auto&&(d>330||c.gone&&(d>60||c.route?.end))||c.left&&d>250)cars.splice(i,1)}
         const n=cars.filter(c=>c.mode==='route'&&c.auto).length;if(n<cap){const cop=G.wanted<1&&!cars.some(c=>c.t.police)&&Math.random()<.3;spawnTraffic(near,75,250,cop?'police':null,G.cam.yaw)}
         // neighbours' cars outside their houses
-        if(cars.filter(c=>c.curb).length<cap*.8)for(let i=0;i<5;i++){const L=pool.filter(e=>e.kind==='street'&&!e.h);if(!L.length)break;const e=pick(L),s=rnd(e.a.r+6,Math.max(e.a.r+7,e.len-e.b.r-6)),sd=Math.random()<.5?1:-1,q=edgeAt(e,s,sd*(e.w/2+2.9)),d=hyp(q[0]-near.x,q[1]-near.z);if(d<70||d>230||surf.at(q[0],q[1])===1||cars.some(c=>hyp(c.s.x-q[0],c.s.z-q[1])<7)||[-1.8,0,1.8].some(k=>col.resolve({x:q[0]+q[2]*k,z:q[1]+q[3]*k},1.05)))continue;const c=makeCar(realPick(t=>!t.wear)||'camry',q[0],q[1],Math.atan2(q[2],q[3])+(sd>0?0:Math.PI));c.curb=true;c.left=true;cars.push(c)}
+        if(cars.filter(c=>c.curb).length<cap*.8)for(let i=0;i<5;i++){const L=pool.filter(e=>e.kind==='street'&&!e.h);if(!L.length)break;const e=pick(L),s=rnd(e.a.r+6,Math.max(e.a.r+7,e.len-e.b.r-6)),sd=Math.random()<.5?1:-1,q=edgeAt(e,s,sd*(e.w/2+2.9)),d=hyp(q[0]-near.x,q[1]-near.z);if(d<70||d>230||e.xs?.some(x=>Math.abs(x.s-s)<6)||surf.at(q[0],q[1])===1||cars.some(c=>hyp(c.s.x-q[0],c.s.z-q[1])<7)||[-1.8,0,1.8].some(k=>col.resolve({x:q[0]+q[2]*k,z:q[1]+q[3]*k},1.05)))continue;const c=makeCar(realPick(t=>!t.wear)||'camry',q[0],q[1],Math.atan2(q[2],q[3])+(sd>0?0:Math.PI));c.curb=true;c.left=true;cars.push(c)}
         const w=Math.floor(G.wanted),ps=police();if(w>0){for(const c of cars)if(c.t.police&&c.mode==='route'){c.mode='chase';c.siren=true;c.auto=true;c.path=null}if(ps.length<Math.min(5,w+(w>2?1:0))&&(pT-=.35)<0){pT=2.6;const c=spawnTraffic(near,85,190,'police',G.cam.yaw);if(c){c.mode='chase';c.siren=true;c.s.vx=Math.sin(c.s.h)*12;c.s.vz=Math.cos(c.s.h)*12}}}else for(const c of ps){c.siren=false;rejoin(c)}}
     }};
 }
@@ -143,33 +149,63 @@ function react(G,p,dt,near,P){const c=P.car,s=c?c.s:P,dx=s.x-p.x,dz=s.z-p.z,d=hy
   if(c&&d<11&&v<9&&(c.t.lux||c.t.cls==='s'||c.t.moto)&&Math.random()<dt*.9){tell(G,p,c.t.moto?'bike':'wow',3);p.act2={k:!p.fem&&Math.random()<.45?'film':'look',t:4};p.wait=4;return again(40)}
   if(!c&&d<4.2&&Math.abs(a)<1.25&&!P.down){const h=G.hour;tell(G,p,h>16||h<4?'eve':'hi');p.act2={k:p.fem?'look':'wave',t:1.8};p.wait=1.9;return again(55)}
   if(G.world.rain>.4&&Math.random()<dt*.03){tell(G,p,'rain');again(30)}}
+// who is at which crossing: drivers read G.xa. The player on foot counts like anybody else
+function claims(G,M){const L=G.xa||(G.xa=[]);for(const l of L){l.on.length=0;l.up=0}L.length=0;const add=(S,p,ux,uz,on)=>{for(const l of S.legs){l.on??=[];if(!l.up){l.up=1;L.push(l)}if(on)l.on.push({p,x:ux,z:uz})}};
+  for(const p of G.peds){const c=p.cr;if(!c||!c.st||p.root.visible===false)continue;const S=seg(c),l=hyp(S.b[0]-S.a[0],S.b[1]-S.a[1])||1;add(S,p,(S.b[0]-S.a[0])/l*c.d,(S.b[1]-S.a[1])/l*c.d,c.st===2)}
+  const P=G.player,still=P.xs??={x:0,z:0,t:0};if(hyp(P.x-still.x,P.z-still.z)>.6){still.x=P.x;still.z=P.z;still.t=G.time}
+  // the player who just stands there is let go by after a while
+  if(!P.car&&!(P.down>0)&&(P.y||0)<1&&G.time-still.t<12)for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const X of M.near.at(P.x+i*30,P.z+j*30).xg||[])for(const S of X.segs){if(S.legs.some(l=>l.on?.some(w=>w.p===P)))continue;const l=hyp(S.b[0]-S.a[0],S.b[1]-S.a[1])||1,ux=(S.b[0]-S.a[0])/l,uz=(S.b[1]-S.a[1])/l,u=(P.x-S.a[0])*ux+(P.z-S.a[1])*uz,v=Math.abs((P.x-S.a[0])*uz-(P.z-S.a[1])*ux);if(v>1.9||u<-.7||u>l+.7)continue;const on=u>OFF-.1&&u<l-OFF+.1,k=(P.vx||0)*ux+(P.vz||0)*uz;P.xd=Math.abs(k)>.2?Math.sign(k):P.xd||(u<l/2?1:-1);
+    // standing near the kerb and looking elsewhere is not waiting to cross
+    if(on||Math.abs(angDiff(Math.atan2(ux,uz)+(u<l/2?0:Math.PI),P.h||0))<.75)add(S,P,ux*P.xd,uz*P.xd,on)}
+  return L}
+const seg=c=>c.X.segs[c.d>0?c.i:c.X.segs.length-1-c.i];
+// one step of crossing: st 0 going to the kerb, 1 waiting there, 2 walking over
+function over(G,p,dt){const c=p.cr,X=c.X,S=seg(c),A=c.d>0?S.a:S.b,B=c.d>0?S.b:S.a,l=hyp(B[0]-A[0],B[1]-A[1])||1,ux=(B[0]-A[0])/l,uz=(B[1]-A[1])/l,o=c.o,a=[A[0]-uz*o,A[1]+ux*o],b=[B[0]-uz*o,B[1]+ux*o];c.face=[ux,uz];c.t+=dt;
+  if(c.st===0){if(hyp(a[0]-p.x,a[1]-p.z)<.45){c.st=1;c.t=0;c.look=X.kind==='quiet'?rnd(.2,.7):rnd(.5,1.3)}else{if(c.t>30)leave(p);return{t:a,hold:false,pace:1}}}
+  if(c.st===1){const E=S.legs.find(l=>X.kind==='signal'&&(l.e.a===X.n||l.e.b===X.n)&&X.n?.signal),ok=c.t>c.look&&S.legs.every(L=>clear(L,G.cars,G.time,E&&L===E?t=>signalState(X.n,E.e,t):null,0,l-OFF*2));if(ok){c.st=2;c.t=0}else{if(c.t>45&&c.i===0){leave(p);p.xk=X}return{t:a,hold:true,pace:0}}}
+  // nobody strolls over a road
+  if((p.x-B[0])*ux+(p.z-B[1])*uz>-.35){if(++c.i<X.segs.length){c.st=0;c.t=0;return over(G,p,0)}const E=c.d>0?X.B:X.A,n=X.n;p.cr=null;p.e=E.e;p.sd=E.sd;p.s=E.s;p.xk=X;p.to=null;const to=n&&(E.e.a===n||E.e.b===n)?(E.e.b===n?1:-1):0;p.dir=X.kind==='quiet'?to:to&&Math.random()<.72?to:Math.random()<.5?1:-1;return{t:pave(p.e,p.s+p.dir*1.2,p.sd),hold:false,pace:1}}
+  return{t:b,hold:false,pace:Math.max(1,(X.kind==='signal'?1.55:1.38)/p.walk)}}
+// gives up a corner he cannot get round: back along the pavement he came from
+function back(p){[p.e,p.sd,p.s,p.dir]=p.pe;p.pe=null;p.xk=null}
+// gives up crossing: back to the pavement he came from or the one he is nearer to
+function leave(p){const X=p.cr.X,q=E=>{const w=pave(E.e,E.s,E.sd);return hyp(w[0]-p.x,w[1]-p.z)},E=q(X.A)<q(X.B)?X.A:X.B;p.cr=null;p.e=E.e;p.sd=E.sd;p.s=E.s;p.xk=X;p.to=null}
 export function updatePeds(G,dt){
   const{map:M,col}=G.world,P=G.player,near=P.car?P.car.s:P,E=nearEdges(M,near);
-  const place=p=>{for(let i=0;i<14&&E.length;i++){const e=pick(E),sd=Math.random()<.5?1:-1,s=rnd(e.a.r+4,e.len-e.b.r-4),q=edgeAt(e,s,sd*(e.w/2+.95)),d=hyp(q[0]-near.x,q[1]-near.z);if(d<(p.fresh?12:38)||d>125)continue;Object.assign(p,{x:q[0],z:q[1],e,sd,s,dir:Math.random()<.5?1:-1,to:null,pose:'idle',v:0,down:0,fresh:0,wait:0,walk:rnd(1.05,1.6),y:0});p.h=Math.atan2(q[2]*p.dir,q[3]*p.dir);return true}return false};
-  for(const p of G.peds){if(p.self&&!(p.down>0))continue;
+  const place=p=>{for(let i=0;i<14&&E.length;i++){const e=pick(E),sd=Math.random()<.5?1:-1,x=Math.random()<.35&&e.xs?.length?pick(e.xs):null,s=x?clamp(x.s+rnd(-16,16),Math.min(e.a.r+4,e.len/2),Math.max(e.len-e.b.r-4,e.len/2)):rnd(e.a.r+4,e.len-e.b.r-4),q=pave(e,s,sd),d=hyp(q[0]-near.x,q[1]-near.z);if(d<(p.fresh?12:38)||d>125)continue;if(!walkable(M,e,sd))continue;Object.assign(p,{x:q[0],z:q[1],e,sd,s,dir:Math.random()<.5?1:-1,to:null,cr:null,xk:null,pose:'idle',v:0,down:0,fresh:0,wait:0,walk:rnd(1.05,1.6),y:0});p.h=Math.atan2(q[2]*p.dir,q[3]*p.dir);return true}return false};
+  claims(G,M);
+  for(const p of G.peds){if(p.self&&!(p.down>0)){p.cr=null;continue}
     if(p.fixed){p.v=0}
     else{const d=hyp(p.x-near.x,p.z-near.z);if(!p.e||d>140){if(G.swap&&(p.e||p.fresh&&Math.random()<.55))G.swap(p);if(!place(p)){p.root.visible=false;continue}p.root.visible=true}}
-    if(p.down>0){thrown(p,dt);p.down-=dt;p.kx*=Math.exp(-3*dt);p.kz*=Math.exp(-3*dt);p.x+=p.kx*dt;p.z+=p.kz*dt;col.resolve(p,.35);p.pose=p.down>.4?'fall':'idle';if(p.down<=0&&P!==p){tell(G,p,'up',3);p.wait=3.2}p.animate(dt,0,G.time);p.sync();continue}
+    if(p.down>0){thrown(p,dt);p.down-=dt;p.kx*=Math.exp(-3*dt);p.kz*=Math.exp(-3*dt);p.x+=p.kx*dt;p.z+=p.kz*dt;col.resolve(p,.35);p.pose=p.down>.4?'fall':'idle';p.cr=null;if(p.down<=0&&P!==p){tell(G,p,'up',3);p.wait=3.2}p.animate(dt,0,G.time);p.sync();continue}
     react(G,p,dt,near,P);
-    if(p.act2?.k==='run'&&!p.fixed){p.v=damp(p.v,3.6,6,dt);p.x+=p.act2.x*p.v*dt;p.z+=p.act2.z*p.v*dt;p.h+=angDiff(Math.atan2(p.act2.x,p.act2.z),p.h)*Math.min(1,dt*8);col.resolve(p,.35);p.pose='idle';p.to=null;const q=edgeAt(p.e,p.s,p.sd*(p.e.w/2+.95));p.to=q;p.animate(dt,p.v,G.time);p.sync();continue}
+    if(p.act2?.k==='run'&&!p.fixed){p.cr=null;p.v=damp(p.v,3.6,6,dt);p.x+=p.act2.x*p.v*dt;p.z+=p.act2.z*p.v*dt;p.h+=angDiff(Math.atan2(p.act2.x,p.act2.z),p.h)*Math.min(1,dt*8);col.resolve(p,.35);p.pose='idle';p.to=null;const q=pave(p.e,p.s,p.sd);p.to=q;p.animate(dt,p.v,G.time);p.sync();continue}
     // danger check
-    let dodge=null;for(const c of G.cars){const v=hyp(c.s.vx,c.s.vz);if(v<3)continue;const dx=p.x-c.s.x,dz=p.z-c.s.z,d=hyp(dx,dz);if(d>13)continue;const f=(dx*c.s.vx+dz*c.s.vz)/v,l=(-dx*c.s.vz+dz*c.s.vx)/v;if(f>-1&&f<v*1.1+3&&Math.abs(l)<2.4)dodge=[(l>0?-1:1)*c.s.vz/v,(l>0?1:-1)*c.s.vx/v]}
+    let dodge=null;for(const c of G.cars){const v=hyp(c.s.vx,c.s.vz);if(v<3)continue;const dx=p.x-c.s.x,dz=p.z-c.s.z,d=hyp(dx,dz);if(d>13)continue;const f=(dx*c.s.vx+dz*c.s.vz)/v,l=(-dx*c.s.vz+dz*c.s.vx)/v;if(f>-1&&f<v*1.1+3&&Math.abs(l)<2.4&&!(p.cr&&c.yx&&c.yx.X===p.cr.X&&v*v/(2*Math.max(.2,f-1))<6.5))dodge=[(l>0?-1:1)*c.s.vz/v,(l>0?1:-1)*c.s.vx/v]}
     if(dodge&&!p.fixed){p.v=damp(p.v,5,8,dt);p.x+=dodge[0]*p.v*dt;p.z+=dodge[1]*p.v*dt;p.h+=angDiff(Math.atan2(dodge[0],dodge[1]),p.h)*Math.min(1,dt*10);col.resolve(p,.35);if((p.rt||0)<G.time){tell(G,p,'near');p.rt=G.time+7}p.scare=1.5;p.pose='idle';p.animate(dt,p.v,G.time);p.sync();continue}
     if(p.talk>0){p.talk-=dt;p.v=0;p.h+=angDiff(Math.atan2(P.x-p.x,P.z-p.z),p.h)*Math.min(1,dt*6);p.pose='talk';if(p.talk<=0)p.pose=p.base||'idle';p.animate(dt,0,G.time);p.sync();continue}
     if(p.fixed){p.animate(dt,0,G.time);p.sync();continue}
     if(p.wait>0){p.wait-=dt;p.v=damp(p.v,0,6,dt);if(p.act2){const s=P.car?P.car.s:P;p.h+=angDiff(Math.atan2(s.x-p.x,s.z-p.z),p.h)*Math.min(1,dt*4.5)}}
-    else{let t=p.to,far=null;if(!t){const on=edgeAt(p.e,p.s,p.sd*(p.e.w/2+.95));const ahead=((p.x-on[0])*on[2]+(p.z-on[1])*on[3])*p.dir;if(ahead>-2.2)p.s+=p.dir*(p.walk*dt+Math.max(0,ahead));const lo=Math.min(p.e.a.r+2,p.e.len*.45),hi=p.e.len-Math.min(p.e.b.r+2,p.e.len*.45);if(p.s<lo||p.s>hi){const n=p.s<lo?p.e.a:p.e.b,o=n.edges.filter(e=>E.includes(e)),e=o.length?pick(o):p.e;p.dir=e.a===n?1:-1;p.e=e;p.sd=Math.random()<.5?1:-1;p.s=p.dir>0?Math.min(e.a.r+2,e.len*.45):e.len-Math.min(e.b.r+2,e.len*.45);if(Math.random()<.3)p.wait=rnd(1,4);const q=edgeAt(e,p.s,p.sd*(e.w/2+.95));if(hyp(q[0]-p.x,q[1]-p.z)>2)p.to=q}t=p.to||edgeAt(p.e,p.s+p.dir*1.2,p.sd*(p.e.w/2+.95));// the place he looks at must itself be free
-        if(!p.to)for(let f=3.4;f<16;f+=1.1){const s=p.s+p.dir*f;far=edgeAt(p.e,clamp(s,0,p.e.len),p.sd*(p.e.w/2+.95));if(s<0||s>p.e.len||!G.cars.some(c=>within(c,far[0],far[1])))break}}
-      const w=aside(p,far||t,G.cars,(x,z)=>{const q={x,z};col.resolve(q,.28);return hyp(q.x-x,q.z-z)>.16?Infinity:G.world.surf.at(x,z)===1?1.6:0});let pace=p.walk*(G.world.rain>.4?1.7:1);
+    else{let t=p.to,far=null,hold=false,brisk=1;if(p.cr){const w=over(G,p,dt);t=w.t;hold=w.hold;brisk=w.pace;p.to=null}
+      if(!p.cr&&!t){const on=pave(p.e,p.s,p.sd);const ahead=((p.x-on[0])*on[2]+(p.z-on[1])*on[3])*p.dir,s0=p.s;if(ahead>-2.2)p.s+=p.dir*(p.walk*dt+Math.max(0,ahead));
+        // passing a crossing: over to the other side, or straight on
+        if(p.e.xs)for(const q of p.e.xs){if(q.X===p.xk||(q.s-s0)*(q.s-p.s)>0)continue;p.xk=q.X;const A=q.X.A.e===p.e&&q.X.A.sd===p.sd,B=q.X.B.e===p.e&&q.X.B.sd===p.sd;if(!A&&!B)continue;const X=q.X,k=X.n&&(p.dir>0?p.e.b:p.e.a)!==X.n?.68:X.kind==='signal'?.4:.36;if(Math.random()<k)p.cr={X,d:A?1:-1,i:0,st:0,t:0,o:rnd(-.8,.8)}}
+        if(!p.cr){const lo=Math.min(p.e.a.r+2,p.e.len*.45),hi=p.e.len-Math.min(p.e.b.r+2,p.e.len*.45);if(p.s<lo&&p.dir<0||p.s>hi&&p.dir>0){const n=p.dir<0?p.e.a:p.e.b,k=corner(M,p.e,n,p.sd);p.xk=null;
+          if(!k||!k.ok){p.dir*=-1;p.s=clamp(p.s,lo,hi);if(Math.random()<.3)p.wait=rnd(1,4)}
+          else{// round the corner; or, across a quiet lane that has no crossing, straight over its mouth
+            const f=k.e,e=n.edges.length>2&&k.turn>.6&&k.turn<2.6&&Math.random()<.6?quiet(M,f,n):null;p.pe=[p.e,p.sd,clamp(p.s,lo,hi),-p.dir];p.e=f;p.sd=k.sd;p.dir=k.dir;p.s=start(f,n);const q=pave(f,p.s,p.sd);if(e){p.cr={X:e,d:p.sd<0?1:-1,i:0,st:0,t:0,o:0}}else if(hyp(q[0]-p.x,q[1]-p.z)>1.2)p.to=q}}}
+        if(p.cr){const w=over(G,p,0);t=w.t;hold=w.hold}else t=p.to||pave(p.e,p.s+p.dir*1.2,p.sd);// the place he looks at must itself be free
+        if(!p.to&&!p.cr)for(let f=3.4;f<16;f+=1.1){const s=p.s+p.dir*f;far=pave(p.e,clamp(s,0,p.e.len),p.sd);if(s<0||s>p.e.len||!G.cars.some(c=>within(c,far[0],far[1])))break}}
+      const mid=p.cr?.st===2,w=hold||p.cr&&!mid&&hyp(t[0]-p.x,t[1]-p.z)<.8?null:aside(p,far||t,G.cars,(x,z)=>{const q={x,z};col.resolve(q,.28);return hyp(q.x-x,q.z-z)>.16?Infinity:G.world.surf.at(x,z)===1?1.6:0});let pace=hold?0:p.walk*(G.world.rain>.4?1.7:1)*brisk;
       if(w){const c=w.c;p.av.t+=dt;
         // he sees it, slows, looks at the driver, then goes round
-        if(w.near<2.6)pace*=.8;if((p.seen||0)<G.time&&w.near<1.5){p.seen=G.time+12;p.wait=w.moving?.9:rnd(.35,.8);if((c===P.car||c.driver&&c.mode!=='parked')&&(p.rt||0)<G.time&&Math.random()<.6){tell(G,p,'block');p.rt=G.time+9}}
-        if(w.moving&&w.near<1.1)pace=0;if(w.at)t=w.at;else if(w.near<1.4){p.dir*=-1;p.to=null;p.av=null;p.wait=rnd(.5,1);t=[p.x,p.z]}}
-      const dx=t[0]-p.x,dz=t[1]-p.z,d=hyp(dx,dz);if(p.to&&d<1)p.to=null;if(d>.05){const e=pass(p,P.car?G.peds:[...G.peds,P],Math.atan2(dx,dz)),ux=dx/d+e[0]*.8,uz=dz/d+e[1]*.8,n=hyp(ux,uz)||1,k=Math.min(p.v*dt,Math.max(d,.02));p.x+=ux/n*k;p.z+=uz/n*k;p.h+=angDiff(Math.atan2(ux,uz),p.h)*Math.min(1,dt*6)}p.v=damp(p.v,pace,5,dt);col.resolve(p,.3);
+        if(w.near<2.6&&!mid)pace*=.8;if(!mid&&(p.seen||0)<G.time&&w.near<1.5){p.seen=G.time+12;p.wait=w.moving?.9:rnd(.35,.8);if((c===P.car||c.driver&&c.mode!=='parked')&&(p.rt||0)<G.time&&Math.random()<.6){tell(G,p,'block');p.rt=G.time+9}}
+        if(w.moving&&w.near<1.1)pace=0;if(w.at)t=w.at;else if(w.near<1.4){if(p.cr)leave(p);else if(p.to&&p.pe)back(p);else p.dir*=-1;p.to=null;p.av=null;p.wait=rnd(.5,1);t=[p.x,p.z]}}
+      const dx=t[0]-p.x,dz=t[1]-p.z,d=hyp(dx,dz);if(p.to&&hyp(p.to[0]-p.x,p.to[1]-p.z)<1){p.to=null;p.pe=null}if(hold){const f=p.cr?.face;if(f)p.h+=angDiff(Math.atan2(f[0],f[1]),p.h)*Math.min(1,dt*5);p.look=damp(p.look||0,Math.sin(G.time*1.1+p.x)*.9,4,dt)}else if(d>.05){const e=pass(p,P.car?G.peds:[...G.peds,P],Math.atan2(dx,dz)),ux=dx/d+e[0]*.8,uz=dz/d+e[1]*.8,n=hyp(ux,uz)||1,k=Math.min(p.v*dt,Math.max(d,.02));p.x+=ux/n*k;p.z+=uz/n*k;p.h+=angDiff(Math.atan2(ux,uz),p.h)*Math.min(1,dt*6)}p.v=damp(p.v,pace,5,dt);col.resolve(p,.3);
       // held up by something he cannot pass: he thinks again and goes back the other way
-      {const m=hyp(p.x-(p.lx??p.x),p.z-(p.lz??p.z));p.lx=p.x;p.lz=p.z;p.held=p.v>.4&&m<p.v*dt*.3?(p.held||0)+dt:Math.max(0,(p.held||0)-dt*2);if(p.held>1.1){p.held=0;p.dir*=-1;p.to=null;p.av=null;p.seen=G.time+8;p.s=clamp(p.s+p.dir*1.5,0,p.e.len);p.wait=rnd(.4,1)}}
-      if(!w&&Math.random()<dt*.02){p.idler=[null,'phone',p.fem?null:'text',null,'think'][Math.random()*5|0];p.wait=p.idler?rnd(6,13):rnd(2,5)}}
-    p.y=G.world.surf.at(p.x,p.z)===2?.17:.04;p.pose=p.act2&&p.v<.6&&(p.act2.k==='wave'||p.act2.k==='film')?p.act2.k:p.wait>.6&&p.v<.2&&p.idler&&!p.act2?p.idler:'idle';p.animate(dt,p.v,G.time);p.sync();
+      {const m=hyp(p.x-(p.lx??p.x),p.z-(p.lz??p.z));p.lx=p.x;p.lz=p.z;p.held=p.v>.4&&m<p.v*dt*.3?(p.held||0)+dt:Math.max(0,(p.held||0)-dt*2);if(p.held>1.1){p.held=0;if(p.cr)leave(p);else if(p.to&&p.pe)back(p);else p.dir*=-1;p.to=null;p.av=null;p.seen=G.time+8;p.s=clamp(p.s+p.dir*1.5,0,p.e.len);p.wait=rnd(.4,1)}}
+      if(!w&&!p.cr&&Math.random()<dt*.02){p.idler=[null,'phone',p.fem?null:'text',null,'think'][Math.random()*5|0];p.wait=p.idler?rnd(6,13):rnd(2,5)}}
+    p.y=G.world.surf.at(p.x,p.z)===2?.17:p.cr?.st===2&&p.cr.X.kind==='hump'&&hyp((p.x-p.cr.X.legs[0].x)*p.cr.X.legs[0].dx+(p.z-p.cr.X.legs[0].z)*p.cr.X.legs[0].dz,0)<1?.1:.04;p.pose=p.act2&&p.v<.6&&(p.act2.k==='wave'||p.act2.k==='film')?p.act2.k:p.wait>.6&&p.v<.2&&p.idler&&!p.act2?p.idler:'idle';p.animate(dt,p.v,G.time);p.sync();
   }
 }
 export const chat=p=>p.line||p.lines&&Math.random()<.8&&pick(p.lines)||pick(LINES);

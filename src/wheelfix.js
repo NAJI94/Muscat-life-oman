@@ -5,7 +5,7 @@ export const TYRE=/*T*/{a1:0.3217,a4n:0.3239,a7:0.3646,ae86:0.3209,amggt:0.3693,
 // rubber starts at this share of the radius
 const BLACK={a4:.795,s15:.78,lc70:.595,cyber2:.8,garb1:.72};
 // [inner x, outer x, rim share, drop the old tyre]: a whole tyre laid just under what is left of the old one
-export const WHOLE={e90:[-.11,.115,.735,1],fordgt:[-.13,.135,.8,1],eqe:[-.21,.012,.79],ecolin:[-.2,.19,.6],sprinter:[-.115,.112,.6],r8:[-.2,.13,.72],rav4:[-.12,.105,.72],seagull:[-.1,.092,.72],taxi58:[-.13,.13,.66],lcgr:[-.14,.14,.7],truck90:[-.14,.18,.7]};
+export const WHOLE={e90:[-.11,.115,.735,1],fordgt:[-.13,.135,.8,1],eqe:[-.21,.012,.79],ecolin:[-.2,.19,.6],sprinter:[-.115,.112,.6],r8:[-.2,.13,.72],rav4:[-.12,.105,.72],seagull:[-.1,.092,.72],taxi58:[-.13,.13,.66],lcgr:[-.14,.14,.7],truck90:[-.14,.18,.7],must65:[-.115,.125,.64,1]};
 const SEG=44;
 export function ring(R,[xi,xo,rim]){const h=R*(1-rim),P=[[xo-.012,R*rim],[xo,R*rim+h*.35],[xo-.004,R-h*.22],[xo-.028,R],[xi+.028,R],[xi+.004,R-h*.22],[xi,R*rim+h*.35],[xi+.012,R*rim]],p=[],n=[],t=[],m=P.length;
   const N=P.map((q,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(m-1,i+1)],dx=b[0]-a[0],dr=b[1]-a[1],l=Math.hypot(dx,dr)||1;return[dr/l,-dx/l]});

@@ -1,0 +1,9 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {buildMap} from '../src/map.js';import {crossings,walkable,corner,start,on,clear,OFF} from '../src/crossings.js';
+const M=buildMap(),L=crossings(M);
+test('there are crossings all over the map, of every sort',()=>{assert.ok(L.length>2500,L.length);for(const k of['signal','mouth','ring','place','hump','mid'])assert.ok(L.some(X=>X.kind===k),k)});
+test('both ends stand on a pavement, clear of every road',()=>{for(const X of L)for(const p of[X.pts[0],X.pts[X.pts.length-1]])for(const e of M.near.at(...p).e){if(e.kind==='service'||e.h)continue;let d=1e9;for(let s=0;s<=e.len;s+=1){const q=on(e,s);d=Math.min(d,Math.hypot(q[0]-p[0],q[1]-p[1]))}assert.ok(d>e.w/2-.4,`${X.kind} ${p} ${d} ${e.w}`)}});
+test('a crossing lies straight over its road',()=>{for(const X of L)for(const S of X.segs){const l=S.legs[0],a=Math.atan2(S.b[1]-S.a[1],S.b[0]-S.a[0]),b=Math.atan2(l.dz,l.dx);assert.ok(Math.abs(Math.cos(a-b))<.55,X.kind)}});
+test('round most corners there is a way on, and it is the same way back',()=>{let n=0,ok=0;for(const e of M.edges.filter(e=>e.kind==='arterial'))for(const sd of[1,-1])if(walkable(M,e,sd))for(const v of[e.a,e.b]){const k=corner(M,e,v,sd);n++;if(!k?.ok)continue;ok++;assert.ok(start(k.e,v)>=0)}assert.ok(ok/n>.8,ok/n)});
+test('nobody steps out in front of a car, and a stopped one lets him go',()=>{const X=L.find(X=>X.kind==='place'),l=X.legs[0],car=(d,v,o={})=>({s:{x:l.x-l.dx*d,z:l.z-l.dz*d,vx:l.dx*v,vz:l.dz*v},t:{L:4.8},...o});
+  assert.ok(clear(l,[],0));assert.ok(!clear(l,[car(25,12)],0));assert.ok(clear(l,[car(6,0)],0));assert.ok(!clear(l,[car(1,0)],0));assert.ok(clear(l,[car(20,4,{yx:l})],0));assert.ok(clear(l,[car(-12,10)],0));assert.ok(!clear(l,[],0,()=>'g'));assert.ok(clear(l,[],0,()=>'r'))});
