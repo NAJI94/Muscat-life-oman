@@ -18,9 +18,9 @@ export function createBank(A,out,light){
     async load(){try{const[b,j]=await Promise.all([read('shots.mp3'),fetch(url('shots.json')).then(r=>r.json())]);strip=b;index=j}catch{}},
     warm:n=>{fetchBed(n)},
     // how loud a bed is now; k = seconds to get there, f = how much of the treble comes through
-    bed(n,v,k=.8,f=20000,rate=1){const t=A.currentTime,e=beds[n];if(!(v>.0015)){if(e){e.g.gain.setTargetAtTime(0,t,k);if((e.q??=t)<t-k*6-2){try{e.s.stop()}catch{}e.g.disconnect();delete beds[n]}}return}
-      if(!buf[n])return fetchBed(n);let b=e;if(!b){const s=A.createBufferSource(),l=A.createBiquadFilter(),g=A.createGain();s.buffer=buf[n];s.loop=true;l.type='lowpass';l.frequency.value=f;g.gain.value=0;s.connect(l);l.connect(g);g.connect(out);s.start(0,Math.random()*buf[n].duration);b=beds[n]={s,l,g}}
-      b.q=undefined;b.g.gain.setTargetAtTime(v,t,k);b.l.frequency.setTargetAtTime(Math.min(f,A.sampleRate*.45),t,Math.min(k,.3));b.s.playbackRate.setTargetAtTime(rate,t,k)},
+    bed(n,v,k=.8,f=20000,rate=1,pan=0){const t=A.currentTime,e=beds[n];if(!(v>.0015)){if(e){e.g.gain.setTargetAtTime(0,t,k);if((e.q??=t)<t-k*6-2){try{e.s.stop()}catch{}e.g.disconnect();delete beds[n]}}return}
+      if(!buf[n])return fetchBed(n);let b=e;if(!b){const s=A.createBufferSource(),l=A.createBiquadFilter(),g=A.createGain();s.buffer=buf[n];s.loop=true;l.type='lowpass';l.frequency.value=f;g.gain.value=0;s.connect(l);l.connect(g);const p=n==='waves'&&A.createStereoPanner?A.createStereoPanner():null;if(p){g.connect(p);p.connect(out)}else g.connect(out);s.start(0,Math.random()*buf[n].duration);b=beds[n]={s,l,g,p}}
+      b.q=undefined;b.g.gain.setTargetAtTime(v,t,k);b.p?.pan.setTargetAtTime(pan,t,.4);b.l.frequency.setTargetAtTime(Math.min(f,A.sampleRate*.45),t,Math.min(k,.3));b.s.playbackRate.setTargetAtTime(rate,t,k)},
     // one sound off the strip. pan -1..1, d = metres away, far = distance at which it is half as loud
     shot(n,v=1,o={}){const L=index?.[n];if(!strip||!L)return false;let i=o.i??(Math.random()*L.length|0);if(o.i===undefined&&L.length>1&&i===L.last)i=(i+1)%L.length;L.last=i;const[a,d]=L[i%L.length],t=A.currentTime+(o.at||0),s=A.createBufferSource(),g=A.createGain(),m=o.d||0;let x=s;s.buffer=strip;s.playbackRate.value=(o.rate||1)*(1+(Math.random()-.5)*(o.vary??.1));
       if(m>12||o.lp){const l=A.createBiquadFilter();l.type='lowpass';l.frequency.value=Math.min(o.lp||20000,18000/(1+m*.016));x.connect(l);x=l}

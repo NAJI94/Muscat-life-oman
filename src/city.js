@@ -84,7 +84,6 @@ void main(){vec2 p=u*2.-vec2(1.,0.);p.y*=.5;float q=fb(vec2(p.x*2.6+sd*7.,p.y*3.
   const api={smash,dentWall,charge,decide,tow,ambulance,get claim(){return claim},get tasks(){return tasks},get ev(){return ev},sites,EV,start(k){ev=EV[k]()||null;return ev},LIMIT,
     hit(p,mine){p.down=1e4;p.hurt=1;const x=p.x,z=p.z;setTimeout(()=>{if(p.hurt)ambulance(p,p.x,p.z,()=>{p.hurt=0;p.down=0;p.e=null;p.fresh=0;if(p.fixed){[p.x,p.z]=p.home}else{p.root.visible=false;p.x=1e5}})||(p.hurt=0,p.down=2)},1800);if(mine)charge('person',x,z)},
     act:a=>ev?.act?.(a)||null,icons(){const o=[];if(ev&&ev.icon)o.push([ev.x,ev.z,...ev.icon]);for(const t of tasks)o.push([t.c.s.x,t.c.s.z,t.c.t.id==='esaaf'?'+':t.c.t.id==='satha'?'ر':'ص',t.c.t.id==='esaaf'?'#c8202f':'#c98a2b']);return o},
-    noise(x,z){let d=999;for(const c of cars)if(c.siren&&c.t.bar&&!c.beacon&&(c.mode==='script')&&c.t.id!=='satha'&&(c.v>1||0))d=Math.min(d,hyp(c.s.x-x,c.s.z-z));return d},
     // a car whose engine is gone burns a little
     burn(c){carFire.visible=!!c;if(c){const s=c.s,k=c.t.L*.34;carFire.position.set(s.x+Math.sin(s.h)*k,(c.y||0)+(c.t.hood||.9)-.12,s.z+Math.cos(s.h)*k);if(!ev?.bright){light.position.set(carFire.position.x,1.8,carFire.position.z);light.intensity=40+14*Math.sin(G.time*15)}}else if(!ev?.bright)light.intensity=0},
     update(dt,quiet){FM.uniforms.t.value=G.time;falling(dt);const n=near();

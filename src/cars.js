@@ -101,7 +101,7 @@ export const CARS={
   sl300:{...S,name:'مرسيدس 300SL جناح النورس',price:182000,L:4.52,W:1.79,wr:.354,wb:2.543,ax:.22,roof:1.3,A:.46,B:.19,C:-1.01,D:-1.45,belt:.87,hood:.89,deck:.78,sill:.17,vmax:72,acc:12,brake:16,grip:9.4,off:.5,mass:1.3,lux:1},
   testa:{...S,name:'فيراري تستاروسا',price:79000,L:4.49,W:1.9,wr:.311,wb:2.581,ax:-.119,roof:1.12,A:.98,B:.25,C:-1.05,D:-1.98,belt:.74,hood:.71,deck:.78,sill:.25,vmax:81,acc:15,brake:19.5,grip:10.6,off:.46,mass:1.6,lux:1},
   gto288:{...S,name:'فيراري 288 GTO',price:268000,L:4.29,W:1.91,wr:.322,wb:2.498,ax:-.076,roof:1.13,A:.91,B:.35,C:-.75,D:-.75,belt:.72,hood:.7,deck:.81,sill:.14,vmax:84,acc:16,brake:20,grip:10.8,off:.46,mass:1.25,cab:1,lux:1},
-  fordgt:{...S,name:'فورد GT',price:172000,L:4.76,W:2,wr:.345,wb:2.875,ax:-.03,roof:1.06,A:1.28,B:.62,C:-.98,D:-1.55,belt:.72,hood:.63,deck:.79,sill:.2,vmax:96,acc:18.6,brake:23.5,grip:12.4,off:.45,mass:1.5,lux:1},
+  fordgt:{...S,name:'فورد GT',price:172000,L:4.76,W:2,wr:.345,wb:2.712,ax:-.034,roof:1.06,A:1.28,B:.62,C:-.98,D:-1.55,belt:.72,hood:.63,deck:.79,sill:.2,vmax:96,acc:18.6,brake:23.5,grip:12.4,off:.45,mass:1.5,lux:1},
   aventador:{...S,name:'لمبرجيني أفينتادور',price:148000,L:4.78,W:2.03,wr:.32,wb:2.698,ax:-.124,roof:1.07,A:1.41,B:.66,C:-1.36,D:-1.36,belt:.7,hood:.65,deck:1.12,sill:.13,vmax:95,acc:18.4,brake:23.5,grip:12.2,off:.45,mass:1.6,lux:1},
   revuelto:{...S,name:'لمبرجيني ريفويلتو',price:224000,L:4.95,W:2.03,wr:.371,wb:2.908,ax:-.129,roof:1.23,A:1.3,B:.52,C:-.94,D:-.94,belt:.78,hood:.72,deck:.97,sill:.19,vmax:97,acc:20,brake:24,grip:12.5,off:.45,mass:1.75,cab:1,lux:1},
   chiron2:{...S,name:'بوجاتي شيرون',price:690000,L:4.54,W:2.04,wr:.372,wb:2.754,ax:-.059,roof:1.23,A:1.25,B:.48,C:-.57,D:-.57,belt:.85,hood:.82,deck:.89,sill:.16,vmax:108,acc:21,brake:24.5,grip:12.4,off:.45,mass:2,cab:1,lux:1},
@@ -114,9 +114,9 @@ export const CARS={
   // fifth batch
   esteem:{...F,name:'سوزوكي إستيم 1998',price:1900,L:4.2,W:1.69,wr:.282,wb:2.518,ax:.062,roof:1.42,A:1.06,B:.4,C:-1.2,D:-1.61,belt:.92,hood:.85,deck:1.05,sill:.2,vmax:47,acc:7.4,brake:14,grip:8,off:.55,mass:1,cab:1},
   e34:{...F,name:'بي إم دبليو الفئة الخامسة E34',price:3900,L:4.72,W:1.76,wr:.329,wb:2.797,ax:.154,roof:1.44,A:1.02,B:.44,C:-1.16,D:-1.76,belt:.96,hood:.93,deck:1,sill:.22,vmax:62,acc:9.2,brake:15.5,grip:8.6,off:.55,mass:1.6},
-  e90:{...F,name:'بي إم دبليو 320i E90',price:5600,L:4.52,W:1.82,wr:.319,wb:2.884,ax:.175,roof:1.43,A:1.07,B:.39,C:-1.21,D:-1.83,belt:.93,hood:.89,deck:.95,sill:.17,vmax:63,acc:9.6,brake:16.5,grip:9.2,off:.55,mass:1.5},
+  e90:{...F,name:'بي إم دبليو 320i E90',price:5600,L:4.52,W:1.82,wr:.319,wb:2.762,ax:.114,roof:1.43,A:1.07,B:.39,C:-1.21,D:-1.83,belt:.93,hood:.89,deck:.95,sill:.17,vmax:63,acc:9.6,brake:16.5,grip:9.2,off:.55,mass:1.5},
   ae86:{...S,name:'تويوتا AE86 ترينو',price:9400,L:4.2,W:1.63,wr:.313,wb:2.408,ax:.067,roof:1.28,A:.81,B:.3,C:-1.15,D:-1.6,belt:.85,hood:.82,deck:.97,sill:.32,vmax:55,acc:9.6,brake:16.5,grip:10,off:.5,mass:.95,cab:1},
-  p408:{...F,name:'بيجو 408 2024',price:12900,L:4.69,W:1.85,wr:.378,wb:2.855,ax:.006,roof:1.57,A:1.17,B:.35,C:-1.6,D:-2.16,belt:1.07,hood:.98,deck:1.36,sill:.32,vmax:58,acc:9.2,brake:16.5,grip:9,off:.6,mass:1.45,cab:1},
+  p408:{...F,name:'بيجو 408 2024',price:12900,L:4.69,W:1.85,wr:.378,wb:2.805,ax:-.019,roof:1.57,A:1.17,B:.35,C:-1.6,D:-2.16,belt:1.07,hood:.98,deck:1.36,sill:.32,vmax:58,acc:9.2,brake:16.5,grip:9,off:.6,mass:1.45,cab:1},
   lc70:{...U,name:'لاندكروزر FJ55 كلاسيك',price:17500,L:4.45,W:1.75,wr:.386,wb:2.71,ax:.274,roof:1.8,A:.72,B:.4,C:-2.1,D:-2.15,belt:1.26,hood:1.28,deck:1.76,sill:.32,vmax:39,acc:6.4,brake:12,grip:7.2,off:1.05,mass:1.9,cab:1},
   modelt:{...F,name:'فورد موديل تي 1912',price:19500,L:3.4,W:1.68,wr:.414,wb:2.692,ax:.112,roof:2.04,A:.55,B:.1,C:-1.2,D:-1.5,belt:1,hood:1.22,deck:1.2,sill:.32,vmax:19,acc:3.4,brake:8,grip:6,off:.8,mass:.75},
   quattro:{...S,name:'أودي كواترو سبورت',price:58000,L:4.4,W:1.73,wr:.344,wb:2.561,ax:.034,roof:1.38,A:.87,B:.3,C:-1.25,D:-1.78,belt:.91,hood:.92,deck:1.17,sill:.28,vmax:69,acc:14,brake:18,grip:10.6,off:.7,mass:1.3,lux:1},
@@ -147,7 +147,7 @@ export const CARS={
   modely:{...U,name:'تسلا موديل Y 2021',price:18900,L:4.75,W:1.92,wr:.368,wb:2.888,ax:.021,roof:1.55,A:1.29,B:.37,C:-1.38,D:-2.21,belt:1.03,hood:.98,deck:1.2,sill:.24,vmax:69,acc:13.8,brake:17,grip:9.4,off:.6,mass:2,cab:1},
   deville:{...F,name:'كاديلاك كوبيه ديفيل كلاسيكية',price:16500,L:5.7,W:2,wr:.331,wb:3.326,ax:.303,roof:1.43,A:1.16,B:.8,C:-1.05,D:-1.39,belt:.96,hood:.95,deck:.95,sill:.28,vmax:52,acc:10,brake:13.5,grip:7.4,off:.5,mass:2.1},
   fleet80:{...F,name:'كاديلاك فليتوود الثمانينات',price:7900,L:5.61,W:1.94,wr:.365,wb:3.225,ax:.248,roof:1.48,A:.99,B:.59,C:-1.36,D:-1.53,belt:.96,hood:.95,deck:.94,sill:.3,vmax:49,acc:9,brake:13.5,grip:7.4,off:.5,mass:1.8,cab:1},
-  z280:{...S,name:'داتسون 280Z كلاسيكية',price:14200,L:4.42,W:1.63,wr:.351,wb:2.412,ax:-.074,roof:1.32,A:.32,B:-.06,C:-1.26,D:-1.93,belt:.91,hood:.9,deck:.95,sill:.23,vmax:58,acc:11,brake:15,grip:8.8,off:.5,mass:1.3},
+  z280:{...S,name:'داتسون 280Z كلاسيكية',price:14200,L:4.42,W:1.63,wr:.351,wb:2.412,ax:-.021,roof:1.32,A:.32,B:-.06,C:-1.26,D:-1.93,belt:.91,hood:.9,deck:.95,sill:.23,vmax:58,acc:11,brake:15,grip:8.8,off:.5,mass:1.3},
   delorean:{...S,name:'ديلوريان DMC-12',price:38000,L:4.27,W:1.99,wr:.354,wb:2.568,ax:.004,roof:1.27,A:.8,B:.16,C:-1.04,D:-1.6,belt:.87,hood:.83,deck:.88,sill:.37,vmax:58,acc:10.4,brake:15.5,grip:8.8,off:.5,mass:1.25},
   golf2:{...F,name:'فولكس واجن جولف 2',price:2100,L:3.99,W:1.66,wr:.335,wb:2.547,ax:-.005,roof:1.46,A:.91,B:.41,C:-1.54,D:-1.87,belt:.97,hood:.93,deck:1,sill:.36,vmax:48,acc:10.4,brake:14.5,grip:8.2,off:.55,mass:.95,cab:1},
   e2200:{...U,name:'مازدا E2200 بيك أب',price:2700,L:4.7,W:1.69,wr:.335,wb:2.583,ax:.128,roof:2.02,A:2.17,B:.95,C:.75,D:-1.6,belt:1.76,hood:1.31,deck:.8,sill:.52,vmax:33,acc:15,brake:12.5,grip:7.2,off:.65,mass:1.7,cab:1},
@@ -231,9 +231,9 @@ export const CARS={
 Object.assign(CARS,{
   taxi:{...CARS.camry,name:'تاكسي',model:'camry',taxi:1,price:8500,wear:'taxi',vmax:52,acc:8.4},
   hafila:{...CARS.van,name:'حافلة صغيرة',wear:'bus',price:12000},
-  police:{...CARS.lcgr,name:'دورية',model:'lcgr',police:1,price:undefined,wear:'police',vmax:64,acc:12.4,grip:9.4,off:.95,lux:0,bar:['#ff2418','#2a5cff'],barZ:.1},
-  esaaf:{...CARS.van,name:'إسعاف',svc:1,price:undefined,wear:'esaaf',vmax:50,acc:9,bar:['#ff2418','#2a5cff'],barZ:1.0},
-  siyana:{...CARS.hilux,name:'صيانة الطرق',model:'hilux',svc:1,price:undefined,wear:'siyana',bar:['#ffa21a','#ffa21a'],barZ:.35}
+  police:{...CARS.lcgr,name:'دورية',model:'lcgr',police:1,price:undefined,wear:'police',vmax:64,acc:12.4,grip:9.4,off:.95,lux:0,bar:['#ff2418','#2a5cff'],barZ:.1,barY:1.99},
+  esaaf:{...CARS.van,name:'إسعاف',svc:1,price:undefined,wear:'esaaf',vmax:50,acc:9,bar:['#ff2418','#2a5cff'],barZ:1.0,barY:2.68},
+  siyana:{...CARS.hilux,name:'صيانة الطرق',model:'hilux',svc:1,price:undefined,wear:'siyana',bar:['#ffa21a','#ffa21a'],barZ:.35,barY:1.915}
 });
 for(const k in CARS){CARS[k].real=1;if(CARS[k].cab)CARS[k].seat=[.38,CARS[k].roof-(k==='van'||CARS[k].model==='sprinter'?1.42:k==='sprint19'?1.3:.93),(CARS[k].B+CARS[k].A)/2-(CARS[k].boxy?.5:.62),1.18]}
 // open cars: the driver sits where the seat of the model is

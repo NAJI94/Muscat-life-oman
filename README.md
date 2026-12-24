@@ -1,3 +1,9 @@
+# 1.57.0 notes
+- `src/clothes.js` holds every garment as data (name, price, look, shelf); `look.pat` is one of `PAT`, drawn by `CLOTH` in `src/folk.js`. `src/boutique.js` is the shop, the phone shop and the wardrobe.
+- `src/soundscape.js` decides what is heard at a place; `src/siren.js` gives each service its own siren with direction and distance.
+- `src/wheelfix.js` puts wheels right on loading; `python3 scripts/models/wheels.py` measures the tyres again after a new car is added.
+- The first screen flies over `TTL` in `src/main.js`; the update sign and the news page are `verShow` and `drawNews`.
+
 # 1.56.0 notes
 - `scripts/models/heal.py` closes small holes that thinning left in a body, with the corners already in the file. Run it once on a new car (`--dry` counts).
 - `PL` in `src/cars.js` moves number plates that sat inside a bumper; `cut` in `src/realcars.js` removes foreign plates and lettering of a model.

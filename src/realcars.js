@@ -7,6 +7,7 @@ import {CARS} from './cars.js';
 import {SPLIT,loadSplit} from './rgba.js';
 export const CARPIC={k:1};
 import {bakeLamp,bakeWheel} from './finish.js';
+import {fixWheel} from './wheelfix.js';
 let FILES=null;try{FILES=import.meta.glob('./assets/cars/*.bin',{eager:true,query:'?url',import:'default'})}catch{}
 const url=n=>FILES?FILES[`./assets/cars/${n}.bin`]:new URL(`./assets/cars/${n}.bin`,import.meta.url).href;
 let PICS=null;try{PICS=import.meta.glob('./assets/cars/*.webp',{eager:true,query:'?url',import:'default'})}catch{}
@@ -16,7 +17,7 @@ export function pictured(m,tex){if(!tex)return m;const o=m.onBeforeCompile,k=m.c
 const lin=new Uint16Array(256);for(let i=0;i<256;i++){const c=i/255;lin[i]=(c<=.04045?c/12.92:((c+.055)/1.055)**2.4)*65535+.5}
 async function load(id){const r=await fetch(url(id));if(!r.ok)throw new Error(id);const b=await r.arrayBuffer(),n=new DataView(b).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),o=4+n,G={},S=h.s||3.2;
   for(const k in h.g){const[nv,ni,p,q,c,i,big,uv]=h.g[k],g=new THREE.BufferGeometry,P=new Int16Array(b,o+p,nv*3),N=new Int8Array(b,o+q,nv*3),C=new Uint8Array(b,o+c,nv*3),a=new Float32Array(nv*3),col=new Uint16Array(nv*4),nn=new Int8Array(nv*4);for(let j=0;j<nv*3;j++)a[j]=P[j]/32767*S;for(let j=0,q=0,w=0;j<nv;j++,q+=3,w+=4)for(let e=0;e<3;e++){col[w+e]=lin[C[q+e]];nn[w+e]=N[q+e]}
-    g.setAttribute('position',new THREE.BufferAttribute(a,3));g.setAttribute('normal',new THREE.BufferAttribute(nn,4,true));g.setAttribute('color',new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(col,4),3,0,true));if(uv!==undefined)g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(b,o+uv,nv*2),2));g.setIndex(new THREE.BufferAttribute(big?new Uint32Array(b,o+i,ni).slice():new Uint16Array(b,o+i,ni).slice(),1));g.computeBoundingSphere();if(/wheel/.test(k))bakeWheel(g);G[k]=g}
+    let ix=big?new Uint32Array(b,o+i,ni).slice():new Uint16Array(b,o+i,ni).slice(),F={a,nn,col,ix};if(/wheel/.test(k)&&uv===undefined)F=fixWheel(id,h.wr,a,nn,col,ix);g.setAttribute('position',new THREE.BufferAttribute(F.a,3));g.setAttribute('normal',new THREE.BufferAttribute(F.nn,4,true));g.setAttribute('color',new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(F.col,4),3,0,true));if(uv!==undefined)g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(b,o+uv,nv*2),2));g.setIndex(new THREE.BufferAttribute(F.ix,1));g.computeBoundingSphere();if(/wheel/.test(k))bakeWheel(g);G[k]=g}
   // foreign number plates, lettering and grilles that were painted as lamps in the original file
   const cut={rav4:[/front/,(x,y)=>x<.5||y<.6],odyssey:[/front/,(x,y)=>x<.42||y<.6],compass:[/front/,(x,y)=>x<.42],fire:[/front/,(x,y)=>y>1.35],crv17:[/det/,(x,y,z,c)=>x<.27&&(z<-2.2?y>.67&&y<.83:z>2.1&&y>.42&&y<.63&&c>.05)],evan:[/det|chr|front|int/,(x,y,z,c,b)=>x<.34&&z<-2.3&&y>.4&&y<.6&&b>c+.05]}[id];
   if(cut)for(const k in G)if(cut[0].test(k)){const g=G[k],a=g.attributes.position.array,q=g.attributes.color,ix=g.index.array,o=[];for(let i=0;i<ix.length;i+=3){const c=[ix[i],ix[i+1],ix[i+2]],m=e=>(a[c[0]*3+e]+a[c[1]*3+e]+a[c[2]*3+e])/3;if(!cut[1](Math.abs(m(0)),m(1),m(2),q?q.getX(c[0]):0,q?q.getZ(c[0]):0))o.push(...c)}g.setIndex(new THREE.BufferAttribute(new ix.constructor(o),1))}
@@ -25,7 +26,12 @@ async function load(id){const r=await fetch(url(id));if(!r.ok)throw new Error(id
 // one download per model, however many kinds of car wear it
 // the outer door hinges of these two came out white: they are black iron
 const hinges=G=>{for(const k of['nint','fint','ndet','fdet']){const g=G[k],c=g?.attributes.color,q=g?.attributes.position;if(!c)continue;for(let i=0;i<c.count;i++)if(Math.abs(q.getX(i))>.7&&q.getY(i)<1.25&&Math.min(c.getX(i),c.getY(i),c.getZ(i))>.6)c.setXYZ(i,.03,.03,.032);c.needsUpdate=true}};
-const files=new Map;export function loadCar(id){if(!files.has(id)){const p=load(id).then(r=>{if(id==='wrangler'||id==='rubicon')hinges(r.G);return r});p.catch(()=>files.delete(id));files.set(id,p)}return files.get(id)}
+// this one's wheel arches were lined in white
+const arches=(G,h)=>{for(const k of['ndet','fdet']){const q=G[k]?.attributes.position,c=G[k]?.attributes.color;if(!c)continue;for(let i=0;i<c.count;i++){if(Math.abs(q.getX(i))<.55)continue;const y=q.getY(i)-h.wr;for(const z of[h.zf,h.zr]){const r=Math.hypot(y,q.getZ(i)-z);if(r>.29&&r<.56&&c.getX(i)>.6&&c.getY(i)>.6)c.setXYZ(i,.012,.012,.013)}}c.needsUpdate=true}};
+// torn pieces of tyre that were left in the body of these two
+const SHARD={e90:[1.495,-1.267,.34],fordgt:[1.322,-1.39,.42,1]};
+const shards=(G,h,W)=>{for(const k of['ndet','fdet']){const g=G[k];if(!g)continue;const q=g.attributes.position,c=g.attributes.color,x=g.index.array,o=[],on=i=>Math.abs(q.getX(i))>h.wx-.16&&(W[3]||c.getX(i)<.06)&&[W[0],W[1]].some(z=>Math.hypot(q.getY(i)-h.wr,q.getZ(i)-z)<W[2]);for(let i=0;i<x.length;i+=3)if(!(on(x[i])&&on(x[i+1])&&on(x[i+2])))o.push(x[i],x[i+1],x[i+2]);g.setIndex(new THREE.BufferAttribute(new x.constructor(o),1))}};
+const files=new Map;export function loadCar(id){if(!files.has(id)){const p=load(id).then(r=>{if(id==='wrangler'||id==='rubicon')hinges(r.G);if(id==='w211')arches(r.G,r.h);if(SHARD[id])shards(r.G,r.h,SHARD[id]);return r});p.catch(()=>files.delete(id));files.set(id,p)}return files.get(id)}
 export const forgetCar=id=>files.delete(id);
 // another car's view of the same buffers, with room for its own per-car data
 export const share=g=>{const n=new THREE.BufferGeometry;for(const k in g.attributes)if(k!=='dmg'&&k!=='dim'&&k!=='rvf')n.setAttribute(k,g.attributes[k]);n.setIndex(g.index);n.boundingSphere=g.boundingSphere;return n};
