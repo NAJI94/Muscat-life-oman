@@ -1,7 +1,7 @@
 # 1.50.0 notes
 - Safari loses the colour under alpha 0. Any picture with a mask in alpha goes through `scripts/models/splitalpha.py` (colour above, mask below, `*.s.webp`), its name into `SPLIT` in `src/rgba.js`.
 - `src/glsafe.js` rewrites `pow` and `smoothstep` in every shader (Metal gives NaN for a negative base).
-- `CityGeo.give()` drops its builder arrays; cars drop the arrays the graphics card has (`slim` in `realcars.js`), so do not read `color`, `normal` or `uv` of a loaded car later. One renderer only.
+- `CityGeo.give()` drops its builder arrays. Never drop the arrays of car geometries after upload: they are shared, and disposing one copy makes three.js upload them again.
 - Weak devices: `G.q` is trimmed in `applyQ`, shadows every third frame, `W.pace` is the time a frame may spend on building the city.
 
 # 1.46.0 notes
