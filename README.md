@@ -1,3 +1,7 @@
+# 1.60.1 notes
+- The owner's page can set a new password for a player whose current one is known (`resetPass` in `src/admin.js`).
+- Signing in again keeps the newer copy on the device when the server has not changed since.
+
 # 1.60.0 notes
 - `src/account.js` is the account page (new name, new password, WhatsApp help). The first name stays the sign-in id at Firebase; a later name is an entry in `names` that leads to the same account, and an empty account holds the new name so nobody else can register it.
 - `accounts` keeps the game password for the owner's page and `events` who changed what; only the owner can read them. **`firestore.rules` changed: paste it into Firestore > Rules and publish.** Until then saving works as before, a new name is shown but signing in stays with the first one, and the owner's page says what is missing.
