@@ -1,3 +1,8 @@
+# 1.52.0 notes
+- Traffic (`src/ai.js`): the front axle follows the route and the rear axle is drawn after it, so the car's place is the only state. A route point holds `[x, z, road speed, rank, dir x, dir z, signal, bend speed]`. `Route.plan` picks the road after next early, so that `lane(e,n,k,k2)` can move over in time; `side` tells left from right.
+- At a dead end (`Route.home`) a car parks at the side instead of turning on the spot.
+- Buses: `bus:[z0,z1,y0,y1,seat]` in `cars.js` is the front door on the right; it slides (`custom.js`) and `plan` in `board.js` has its own walk to the seat.
+
 # 1.51.0 notes
 - Boarding: `plan(t,e,a,r,H)` in `src/board.js` gives hips, feet and hands in car metres for a moment `e` (0 beside the car, 1 seated); `limbs` in `src/motion.js` solves the body. Getting out plays the same plan backwards. `doorGeo` is the one source for the door, `custom.js` cuts the same box; lorries need `doorY:[sill, top, belt]` in `cars.js`. `p.bd` marks a person who is boarding: nothing else may push him.
 - `roadLight` in `src/vehicles.js` draws the light on the road; the blending ignores alpha, so the picture must fade to black. Row 0 is the near end in front, the far end behind.

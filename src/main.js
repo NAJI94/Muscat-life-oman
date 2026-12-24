@@ -28,6 +28,7 @@ import {realPlaces,boards,KIND} from './realplaces.js';
 import {gig,fill,rankOf,nextRank,bonus} from './gigs.js';
 import {createSignals} from './signals.js';
 import {createBoard,local as inCar} from './board.js';
+import {local as standAt,stand as standOf} from './board.js';
 import * as DEAL from './cardeal.js';
 import {createGuide,COL as GC} from './guide.js';
 import {createPumpman} from './pumpman.js';
@@ -213,7 +214,7 @@ const mayEnter=c=>{if(c.show)return false;if(c.t.police&&!c.mission)return void 
 // on foot: go round to the driver's door, open it and sit down. Whoever was driving stops and steps out first
 function boardCar(c){if(BD.on||P.down>0||!mayEnter(c))return;pk.clear();if(P.mount)pets.dismount();const busy=c.mode==='route'||c.mode==='loose';if(busy){c.mode='hold';c.v=0;c.s.vx=c.s.vz=c.s.fwd=0;c.running=1;c.hz=true;audio.horn(.12,1.1)}BD.start(c,()=>{const r=c.running;if(busy)c.mode='route';enter(c,1);if(r)stepOut(c)});BD.busy=busy}
 function stepOut(c){const p=cine.actor('m:owner',LOOKS[[0,3,4,9,11][Math.random()*5|0]],1),[x,z]=inCar(c.s,c.t.W/2+1.7,-c.t.L*.22);Object.assign(p,{x,z,y:surf.at(x,z)===2?.17:.04,h:c.s.h-Math.PI/2,pose:'wave'});p.root.visible=true;p.sync();owner={p,t:11}}
-function exitCar(){const c=P.car;if(!c||BD.on)return;const v=Math.abs(c.s.fwd);leaveCar(1);const dx=P.x-c.s.x,dz=P.z-c.s.z,lx=dx*Math.cos(c.s.h)-dz*Math.sin(c.s.h);if(lx>c.t.W/2&&v<5)BD.leave(c,()=>{if(c.mine)setTimeout(()=>{if(P.car!==c&&G.mode==='play'){audio.lock();c.fl=G.time+.5}},900)});else audio.door()}
+function exitCar(){const c=P.car;if(!c||BD.on)return;const v=Math.abs(c.s.fwd);leaveCar(1);const dx=P.x-c.s.x,dz=P.z-c.s.z,lx=dx*Math.cos(c.s.h)-dz*Math.sin(c.s.h);let room=lx>c.t.W/2;if(c.t.bus){const[bx,bz]=standAt(c.s,...standOf(c.t)),q={x:bx,z:bz};col.resolve(q,.3);room=hyp(q.x-bx,q.z-bz)<.25&&!G.cars.some(o=>o!==c&&hyp(o.s.x-bx,o.s.z-bz)<1.6)}if(room&&v<5)BD.leave(c,()=>{if(c.mine)setTimeout(()=>{if(P.car!==c&&G.mode==='play'){audio.lock();c.fl=G.time+.5}},900)});else audio.door()}
 function enter(c,quiet){if(c.show)return;pk.clear();if(P.mount)pets.dismount();if(c.t.police&&!c.mission)return toast('هذا موتر الشرطة، ما يتسلّف');const mis=c.mission||run?.cars.includes(c);c.borrow=!c.mine&&!mis;if(c.borrow){const r=L.borrowRate(c.t);if(S.money<r)return toast(`تبا على الأقل ${r} ر.ع عشان تتسلّف الموتر`);if(c.mode==='route')toast('راعي الموتر: شلّه، بس ردّه سالم. ينخصم '+r+' ر.ع كل دقيقة',4200);c.hp0=c.hp;c.meter=0;c.broke=0}
   P.car=c;c.mode='player';c.parked=false;c.auto=false;c.siren=false;c.left=false;c.route=null;if(!quiet)audio.door();SG.reset();c.hz=false;c.braking=false;G.ign=c.dead||c.running?0:audio.starter(isEV(c),!!c.t.big||!!c.t.truck);c.running=0;$('#carname').textContent=c.t.name+(c.borrow?` · سلف ${L.borrowRate(c.t)} ر.ع/د`:'');pads();if(!G.tipCar){G.tipCar=1;if(!c.borrow)toast(touch?'العصا للسكان، دووس للسرعة، هاند للتفحيط.':'W دووس، S بريك، المسافة هاند بريك، H هرن، R راديو.',3600)}}
 // a hard hit throws the rider off; the helmet takes the worst of it
