@@ -1,3 +1,8 @@
+# 1.60.0 notes
+- `src/account.js` is the account page (new name, new password, WhatsApp help). The first name stays the sign-in id at Firebase; a later name is an entry in `names` that leads to the same account, and an empty account holds the new name so nobody else can register it.
+- `accounts` keeps the game password for the owner's page and `events` who changed what; only the owner can read them. **`firestore.rules` changed: paste it into Firestore > Rules and publish.** Until then saving works as before, a new name is shown but signing in stays with the first one, and the owner's page says what is missing.
+- `admin.html` refreshes itself every half minute with a few reads.
+
 # 1.59.0 notes
 - `src/crossings.js` places every pedestrian crossing (lights, roundabouts, street mouths, public places, humps, long stretches), says on which side of a road people may walk, how they go round a corner, and when a crossing is clear. `crossGeo` in `src/world.js` draws them.
 - `over`, `claims` and `updatePeds` in `src/ai.js` walk people over; drivers read `G.xa` and stop at the line. The player on foot counts too.

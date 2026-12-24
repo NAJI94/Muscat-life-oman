@@ -4,13 +4,18 @@ import cfg from './cloud-config.js';
 import {nameProblem} from './names.js';
 export const enabled=!!(cfg.apiKey&&cfg.projectId);
 const ID='https://identitytoolkit.googleapis.com/v1/accounts:',TK='https://securetoken.googleapis.com/v1/token',DB=()=>`https://firestore.googleapis.com/v1/projects/${cfg.projectId}/databases/(default)/documents`;
-const MSG={OPERATION_NOT_ALLOWED:'التسجيل غير مفعّل في الخادم بعد',CONFIGURATION_NOT_FOUND:'التسجيل غير مفعّل في الخادم بعد',PERMISSION_DENIED:'الخادم رفض الوصول إلى الحساب',EMAIL_EXISTS:'الاسم مستخدم. اختر اسمًا آخر أو ادخل بحسابك',EMAIL_NOT_FOUND:'لا يوجد لاعب بهذا الاسم',INVALID_PASSWORD:'كلمة السر غير صحيحة',INVALID_LOGIN_CREDENTIALS:'الاسم أو كلمة السر غير صحيحة',WEAK_PASSWORD:'كلمة السر قصيرة. اكتب 6 أحرف أو أكثر',TOO_MANY_ATTEMPTS_TRY_LATER:'محاولات كثيرة. انتظر قليلًا ثم جرّب',USER_DISABLED:'هذا الحساب موقوف',TOKEN_EXPIRED:'انتهت الجلسة. ادخل من جديد',INVALID_REFRESH_TOKEN:'انتهت الجلسة. ادخل من جديد'};
+const MSG={OPERATION_NOT_ALLOWED:'التسجيل غير مفعّل في الخادم بعد',CONFIGURATION_NOT_FOUND:'التسجيل غير مفعّل في الخادم بعد',PERMISSION_DENIED:'الخادم رفض الوصول إلى الحساب',EMAIL_EXISTS:'الاسم مستخدم. اختر اسمًا آخر أو ادخل بحسابك',EMAIL_NOT_FOUND:'لا يوجد لاعب بهذا الاسم',INVALID_PASSWORD:'كلمة السر غير صحيحة',INVALID_LOGIN_CREDENTIALS:'الاسم أو كلمة السر غير صحيحة',WEAK_PASSWORD:'كلمة السر قصيرة. اكتب 6 أحرف أو أكثر',TOO_MANY_ATTEMPTS_TRY_LATER:'محاولات كثيرة. انتظر قليلًا ثم جرّب',USER_DISABLED:'هذا الحساب موقوف',TOKEN_EXPIRED:'انتهت الجلسة. ادخل من جديد',INVALID_REFRESH_TOKEN:'انتهت الجلسة. ادخل من جديد',WRONG_NOW:'كلمة السر الحالية غير صحيحة',NAME_TAKEN:'الاسم مستخدم. اختر اسمًا ثاني'};
 export class CloudError extends Error{constructor(code){super(MSG[code]||'تعذّر الاتصال بالخادم. جرّب بعد قليل');this.code=code}}
 async function call(url,opt){let r,j;try{r=await fetch(url,opt);j=r.status===204?{}:await r.json()}catch{throw new CloudError('NETWORK')}if(!r.ok){const m=url.startsWith('https://firestore')?String(j?.error?.status||r.status):String(j?.error?.message||r.status).split(' ')[0];throw new CloudError(r.status===403?'PERMISSION_DENIED':m)}return j}
 const post=(url,b)=>call(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
 // player names may be Arabic; sign-in ids must be ASCII
 export const nameKey=n=>n.trim().replace(/\s+/g,' ').normalize('NFC').toLowerCase();
 export const idFor=n=>'u'+[...new TextEncoder().encode(nameKey(n))].map(b=>b.toString(16).padStart(2,'0')).join('')+'@players.muscat-life.example';
+// the first name of an account, read back from its sign-in id
+export const nameOf=id=>{try{return new TextDecoder().decode(Uint8Array.from(id.split('@')[0].slice(1).match(/../g).map(h=>parseInt(h,16))))}catch{return''}};
+// the sign-in id inside a token (only read, never trusted: the server checks the token itself)
+export const mailOf=t=>{try{return JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).email||''}catch{return''}};
+const keyOf=n=>idFor(n).split('@')[0],BADPASS=/INVALID_LOGIN|INVALID_PASSWORD|EMAIL_NOT_FOUND/;
 export const enc=o=>({fields:Object.fromEntries(Object.entries(o).map(([k,v])=>[k,typeof v==='string'?{stringValue:v}:typeof v==='boolean'?{booleanValue:v}:{doubleValue:v}]))});
 export const dec=d=>{const o={};for(const k in d?.fields||{}){const v=d.fields[k];o[k]=v.stringValue??v.booleanValue??Number(v.doubleValue??v.integerValue)}if(d?.updateTime)Object.defineProperty(o,'ut',{value:d.updateTime});return o};
 export function createCloud(session,onSession){
@@ -18,9 +23,23 @@ export function createCloud(session,onSession){
   const fromAuth=j=>set({uid:j.localId||j.user_id,refresh:j.refreshToken||j.refresh_token,token:j.idToken||j.id_token,exp:Date.now()+(+(j.expiresIn||j.expires_in||3600)-120)*1000});
   async function token(){if(!s)throw new CloudError('TOKEN_EXPIRED');if(!s.token||Date.now()>s.exp)fromAuth(await call(`${TK}?key=${cfg.apiKey}`,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:`grant_type=refresh_token&refresh_token=${encodeURIComponent(s.refresh)}`}));return s.token}
   const auth=async(path,opt={})=>call(DB()+path,{...opt,headers:{Authorization:'Bearer '+await token(),'Content-Type':'application/json'}});
-  return{get signedIn(){return!!s},get uid(){return s?.uid},
+  const signIn=(email,password)=>post(`${ID}signInWithPassword?key=${cfg.apiKey}`,{email,password,returnSecureToken:true});
+  const nameDoc=async n=>{try{return dec(await call(`${DB()}/names/${keyOf(n)}?key=${cfg.apiKey}`))}catch(e){if(e.code==='NOT_FOUND'||e.code==='404')return null;throw e}};
+  // a changed name leads to the same account: the first name stays its id at the server, every later name points to it
+  async function alias(n){const id=mailOf(await token());if(!id)throw new CloudError('TOKEN_EXPIRED');if(idFor(n)===id)return true;const d=await nameDoc(n);if(d){if(d.uid===s.uid)return true;throw new CloudError('NAME_TAKEN')}
+    // an empty account holds the new name, so that nobody else can register it
+    let hold;try{const rnd=[...crypto.getRandomValues(new Uint8Array(24))].map(b=>b.toString(16).padStart(2,'0')).join('');hold=await post(`${ID}signUp?key=${cfg.apiKey}`,{email:idFor(n),password:rnd,returnSecureToken:true})}catch(e){throw e.code==='EMAIL_EXISTS'?new CloudError('NAME_TAKEN'):e}
+    try{await auth(`/names/${keyOf(n)}?currentDocument.exists=false`,{method:'PATCH',body:JSON.stringify(enc({uid:s.uid,id,at:Date.now()}))})}catch(e){await post(`${ID}delete?key=${cfg.apiKey}`,{idToken:hold.idToken}).catch(()=>{});throw e}return true}
+  return{alias,
+    /** the player proves who he is before anything about the account changes */
+    async confirm(pass){try{fromAuth(await signIn(mailOf(await token()),pass))}catch(e){throw BADPASS.test(e.code)?new CloudError('WRONG_NOW'):e}},
+    async newPass(pass){const j=await post(`${ID}update?key=${cfg.apiKey}`,{idToken:await token(),password:pass,returnSecureToken:true});if(j.idToken)fromAuth(j);else fromAuth(await signIn(mailOf(s.token),pass))},
+    // what the owner's page shows. Players can write their own entry and read nobody's
+    async keep(pass){const t=await token();await auth(`/accounts/${s.uid}?updateMask.fieldPaths=pw&updateMask.fieldPaths=first&updateMask.fieldPaths=at`,{method:'PATCH',body:JSON.stringify(enc({pw:pass,first:nameOf(mailOf(t)),at:Date.now()}))})},
+    async tell(e){await auth('/events',{method:'POST',body:JSON.stringify(enc({uid:s.uid,...e}))})},
+    get signedIn(){return!!s},get uid(){return s?.uid},
     async register(name,pass){fromAuth(await post(`${ID}signUp?key=${cfg.apiKey}`,{email:idFor(name),password:pass,returnSecureToken:true}))},
-    async login(name,pass){fromAuth(await post(`${ID}signInWithPassword?key=${cfg.apiKey}`,{email:name.includes('@')?name:idFor(name),password:pass,returnSecureToken:true}))},
+    async login(name,pass){if(name.includes('@'))return fromAuth(await signIn(name,pass));try{fromAuth(await signIn(idFor(name),pass))}catch(e){if(!BADPASS.test(e.code))throw e;let d=null;try{d=await nameDoc(name)}catch{}if(!d?.id)throw e;fromAuth(await signIn(d.id,pass))}},
     logout(){set(null)},
     async pull(){try{return dec(await auth('/players/'+s.uid))}catch(e){if(e.code==='NOT_FOUND'||e.code==='404')return null;throw e}},
     // only the listed fields are written, so an admin's pending edit is never overwritten; the reply carries it back
@@ -28,8 +47,10 @@ export function createCloud(session,onSession){
     async push(f,ut,keep){return dec(await auth(`/players/${s.uid}?${ut?'currentDocument.updateTime='+encodeURIComponent(ut)+'&':'currentDocument.exists=false&'}`+Object.keys(f).map(k=>'updateMask.fieldPaths='+k).join('&'),{method:'PATCH',body:JSON.stringify(enc(f)),keepalive:!!keep}))},
     // admin side
     async list(){const out=[];let t='';do{const j=await auth(`/players?pageSize=200${t?'&pageToken='+encodeURIComponent(t):''}`);for(const d of j.documents||[])out.push({uid:d.name.split('/').pop(),...dec(d)});t=j.nextPageToken}while(t&&out.length<5000);return out},
+    // everything in a collection that is newer than a moment, newest first
+    async since(col,field,t,max=300){const j=await auth(':runQuery',{method:'POST',body:JSON.stringify({structuredQuery:{from:[{collectionId:col}],where:{fieldFilter:{field:{fieldPath:field},op:'GREATER_THAN',value:{doubleValue:t}}},orderBy:[{field:{fieldPath:field},direction:'DESCENDING'}],limit:max}})});return j.filter(q=>q.document).map(q=>{const id=q.document.name.split('/').pop();return{doc:id,uid:id,...dec(q.document)}})},
     async patch(uid,f){return dec(await auth(`/players/${uid}?currentDocument.exists=true&`+Object.keys(f).map(k=>'updateMask.fieldPaths='+k).join('&'),{method:'PATCH',body:JSON.stringify(enc(f))}))},
-    async remove(uid){await auth('/players/'+uid,{method:'DELETE'})}};
+    async remove(uid){await auth('/players/'+uid,{method:'DELETE'});await auth('/accounts/'+uid,{method:'DELETE'}).catch(()=>{})}};
 }
 // an admin edit is {id,set:{...},msg}; only known fields and sane values are applied
 export function applyEdit(S,raw,lists){let e;try{e=JSON.parse(raw)}catch{return null}if(!e||typeof e.id!=='string'||e.id===S.ack)return null;const v=e.set||{},num=(k,lo,hi,o=S)=>{if(Number.isFinite(v[k]))o[k]=Math.min(hi,Math.max(lo,v[k]))};

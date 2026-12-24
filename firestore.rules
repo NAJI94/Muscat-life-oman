@@ -17,5 +17,33 @@ service cloud.firestore {
             && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['edit', 'ban']));
       allow delete: if admin();
     }
+    // a changed name leads to the account it belongs to; it can only be pointed at one's own account
+    match /names/{key} {
+      allow get: if true;
+      allow list, delete: if admin();
+      allow create: if key.matches('u[0-9a-f]+') && request.auth != null
+        && request.resource.data.keys().hasOnly(['uid', 'id', 'at'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.id == request.auth.token.email;
+    }
+    // what only the owner of the game reads: a player writes his own entry and cannot read it back
+    match /accounts/{uid} {
+      allow get, list, delete: if admin();
+      allow create, update: if own(uid)
+        && request.resource.data.keys().hasOnly(['pw', 'first', 'at'])
+        && request.resource.data.pw is string && request.resource.data.pw.size() <= 64
+        && request.resource.data.first is string && request.resource.data.first.size() <= 40
+        && request.resource.data.at is number;
+    }
+    // who changed a name or a password, and when
+    match /events/{id} {
+      allow get, list, delete: if admin();
+      allow create: if admin() || (own(request.resource.data.uid)
+        && request.resource.data.keys().hasOnly(['uid', 'k', 'from', 'to', 'by', 'at'])
+        && request.resource.data.by == 'player' && request.resource.data.k in ['name', 'pass']
+        && request.resource.data.from is string && request.resource.data.from.size() <= 20
+        && request.resource.data.to is string && request.resource.data.to.size() <= 20
+        && request.resource.data.at is number);
+    }
   }
 }
