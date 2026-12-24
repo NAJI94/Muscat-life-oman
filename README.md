@@ -1,3 +1,6 @@
+# 1.60.2 notes
+- `sendName` in `src/main.js`: a name changed on the first screen was lost for the record when the server held a newer copy, because only a running game tried again.
+
 # 1.60.1 notes
 - The owner's page can set a new password for a player whose current one is known (`resetPass` in `src/admin.js`).
 - Signing in again keeps the newer copy on the device when the server has not changed since.
