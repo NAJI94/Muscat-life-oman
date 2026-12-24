@@ -1,3 +1,9 @@
+# 1.58.0 notes
+- Signals are lit inside the lamp glass: `SIGNAL` and `bakeLamp` in `src/finish.js`, `src/tail.js` for drawn lamps, `src/moto.js` for motorcycles. One number per car: reverse 1, signal on +x 2, on -x 4.
+- `LAMPS` and `BIKES` in `src/lamps.js` hold the lamps a model lacked; `TRACK` in `src/realcars.js` corrects the wheel track of a few models.
+- The touch layout is sized by CSS variables at the top of the touch rules in `src/style.css`; cards and dialogs replace the action buttons.
+- Fonts are bundled in `src/assets/fonts`.
+
 # 1.57.0 notes
 - `src/clothes.js` holds every garment as data (name, price, look, shelf); `look.pat` is one of `PAT`, drawn by `CLOTH` in `src/folk.js`. `src/boutique.js` is the shop, the phone shop and the wardrobe.
 - `src/soundscape.js` decides what is heard at a place; `src/siren.js` gives each service its own siren with direction and distance.

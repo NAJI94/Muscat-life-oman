@@ -1,3 +1,12 @@
+/* the two typefaces travel with the game: nothing jumps when they arrive, and they are there without a connection */
+@font-face{font-family:"Readex Pro";font-weight:400;font-display:swap;src:url(./assets/fonts/readex-pro-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Readex Pro";font-weight:400;font-display:swap;src:url(./assets/fonts/readex-pro-arabic-400-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:"Readex Pro";font-weight:500;font-display:swap;src:url(./assets/fonts/readex-pro-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Readex Pro";font-weight:500;font-display:swap;src:url(./assets/fonts/readex-pro-arabic-500-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:"Readex Pro";font-weight:700;font-display:swap;src:url(./assets/fonts/readex-pro-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Readex Pro";font-weight:700;font-display:swap;src:url(./assets/fonts/readex-pro-arabic-700-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:"Lalezar";font-weight:400;font-display:swap;src:url(./assets/fonts/lalezar-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Lalezar";font-weight:400;font-display:swap;src:url(./assets/fonts/lalezar-arabic-400-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
 :root{--ink:#241228;--cream:#fff3dc;--sun:#ff8a24;--sea:#1fa79a;--glass:rgba(36,18,40,.66);--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px);color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
 html,body{margin:0;height:100%;overflow:hidden;background:#d98a5c;color:var(--cream);font:16px/1.6 "Readex Pro","Geeza Pro",Tahoma,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
@@ -134,29 +143,46 @@ body.pad #tune button:focus{outline:3px solid var(--sea);outline-offset:2px}
 .kv{display:grid;gap:2px;padding:10px 12px;margin:8px 0;border-radius:12px;background:rgba(255,243,220,.08)}.kv span{font-size:14px;opacity:.86}
 .gl{display:block;height:26px;border-radius:7px;color:#fff;font:700 13px/26px Arial,sans-serif;text-shadow:0 1px 3px #000;border:1px solid rgba(255,255,255,.3)}
 
-/* hands-on screens: nothing sits on anything else. Left: map and buttons, middle: the task, right: money; thumbs keep the lower corners */
-body.touch #street{left:calc(14px + var(--l));top:calc(128px + var(--t));bottom:auto;max-width:min(46vw,300px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px}
-body.touch #goal{left:calc(248px + var(--l));right:calc(196px + var(--r));width:auto;max-width:400px;margin-inline:auto;transform:none;top:calc(10px + var(--t))}
-body.touch #acts{left:calc(170px + var(--l));right:calc(238px + var(--r));transform:none;max-width:none;justify-content:center;flex-wrap:wrap-reverse}
-body.touch #hud:has(#speedo:not([hidden])) #acts{right:calc(384px + var(--r))}
-body.touch #speedo{right:calc(246px + var(--r))}
-#toast{top:max(24%,calc(104px + var(--t)));z-index:4}
-@media(orientation:portrait){body.touch #btnMenu{left:calc(132px + var(--l))}body.touch #btnPhone{left:calc(132px + var(--l));top:calc(68px + var(--t))}
-body.touch #street{max-width:calc(100vw - 28px - var(--l) - var(--r))}body.touch #goal{left:calc(10px + var(--l));right:calc(10px + var(--r));top:calc(156px + var(--t))}#toast{top:calc(244px + var(--t))}
-body.touch #acts,body.touch #hud:has(#speedo:not([hidden])) #acts{left:calc(16px + var(--l));right:auto;bottom:calc(192px + var(--b));max-width:58vw;flex-wrap:nowrap;justify-content:flex-start}body.touch #speedo{right:calc(26px + var(--r))}}
-@media(orientation:portrait) and (max-width:389px){body.touch #stick{width:116px;height:116px;left:calc(14px + var(--l))}body.touch #pads{width:186px;right:calc(10px + var(--r))}body.touch #pads .big{width:84px;height:84px}body.touch #pads button:not(.big){width:56px;height:56px}#money{font-size:28px}.need{width:32px;height:32px}#needs{gap:5px}}
-@media(max-height:460px){body.touch #mapbox{width:100px;height:100px}body.touch #street{top:calc(114px + var(--t))}body.touch #goal{padding:6px 12px 8px}#goal b{font-size:18px}#goal span{font-size:13px}body.touch #btnMenu{left:calc(118px + var(--l))}body.touch #btnPhone{left:calc(174px + var(--l))}body.touch #goal{left:calc(232px + var(--l))}body.touch #acts{gap:7px}#toast{top:calc(112px + var(--t));padding:7px 18px}}
+/* Hands-on screens: one set of measures, and every piece is placed from its neighbours, so nothing can sit on anything else.
+   Left: map with the two buttons beside it, street under it. Middle: the task. Right: money. Thumbs keep the lower corners */
+body.touch{--mp:120px;--big:92px;--sm:62px;--sk:132px;--sp:122px;--ed:18px;--bw:48px;--st:150px;--pw:calc(var(--big)*2 + 10px);--ph:calc(var(--big) + var(--sm) + 10px)}
+@media(max-height:460px){body.touch{--mp:96px;--big:84px;--sm:56px;--sk:120px;--sp:112px;--ed:14px;--bw:46px}}
+@media(max-height:350px),(max-height:460px) and (max-width:740px){body.touch{--mp:84px;--big:74px;--sm:50px;--sk:108px;--sp:100px;--ed:12px;--bw:44px;--st:138px}}
+@media(orientation:portrait) and (max-width:500px){body.touch{--mp:104px;--big:86px;--sm:56px;--sk:122px;--sp:112px;--ed:14px;--bw:46px}}
+@media(orientation:portrait) and (max-width:389px),(orientation:portrait) and (max-height:690px){body.touch{--mp:92px;--big:78px;--sm:52px;--sk:108px;--sp:102px;--ed:12px;--bw:42px}}
+body.touch #mapbox{left:calc(10px + var(--l));top:calc(10px + var(--t));bottom:auto;width:var(--mp);height:var(--mp)}
+body.touch #btnMenu,body.touch #btnPhone{width:var(--bw);min-height:var(--bw);height:var(--bw);top:calc(10px + var(--t));left:calc(20px + var(--mp) + var(--l))}body.touch #btnPhone{left:calc(28px + var(--mp) + var(--bw) + var(--l))}
+body.touch #street{left:calc(12px + var(--l));top:calc(14px + var(--mp) + var(--t));bottom:auto;width:auto;max-width:calc(var(--mp) + var(--bw)*2 + 14px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;line-height:1.3}
+body.touch #stat{right:calc(14px + var(--r));top:calc(8px + var(--t))}body.touch #money{font-size:30px}body.touch #stars{font-size:19px;min-height:0;line-height:1.15}body.touch .need{width:32px;height:32px}body.touch #needs{gap:5px}
+body.touch #goal{top:calc(10px + var(--t));left:calc(40px + var(--mp) + var(--bw)*2 + var(--l));right:calc(26px + var(--st) + var(--r));width:auto;max-width:400px;margin-inline:auto;transform:none;padding:7px 12px 8px}body.touch #goal b{font-size:19px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}body.touch #goal span{font-size:13px;line-height:1.4;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+body.touch #stick{width:var(--sk);height:var(--sk);left:calc(var(--ed) + 4px + var(--l));bottom:calc(var(--ed) + 4px + var(--b))}
+body.touch #pads{width:var(--pw);right:calc(var(--ed) + var(--r));bottom:calc(var(--ed) + var(--b))}body.touch #pads button{width:var(--sm);height:var(--sm)}body.touch #pads .big{width:var(--big);height:var(--big);font-size:16px}
+body.touch #speedo{width:var(--sp);right:calc(var(--ed) + var(--pw) + 14px + var(--r));bottom:calc(var(--ed) - 2px + var(--b));padding:calc(var(--sp)*.23) 0 calc(var(--sp)*.15)}body.touch #gauge{width:calc(var(--sp) + 6px);height:calc(var(--sp) + 6px)}body.touch #speedo #kmh{font-size:calc(var(--sp)*.32)}body.touch #carname{max-width:var(--sp);overflow:hidden;text-overflow:ellipsis;font-size:12px}
+body.touch #acts{left:calc(var(--ed) + var(--sk) + 18px + var(--l));right:calc(var(--ed) + var(--pw) + 14px + var(--r));bottom:calc(var(--ed) + var(--b));transform:none;max-width:none;justify-content:center;flex-wrap:wrap-reverse;gap:8px}body.touch #hud:has(#speedo:not([hidden])) #acts{right:calc(var(--ed) + var(--pw) + var(--sp) + 28px + var(--r))}
+body.touch #acts button{max-width:100%;min-width:0;min-height:44px;padding:6px 14px;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#toast{top:max(24%,calc(104px + var(--t)));z-index:4}#toast{width:max-content}body.touch #sg{gap:5px;top:-32px}body.touch #sg button{width:calc((var(--sp) + 6px - 10px)/3);height:32px}body.touch #toast{top:calc(38px + var(--mp) + var(--t));padding:7px 18px;font-size:15px}
+@media(orientation:portrait){body.touch #btnPhone{left:calc(20px + var(--mp) + var(--l));top:calc(18px + var(--bw) + var(--t))}
+body.touch #street{max-width:calc(100vw - var(--st) - 26px - var(--l) - var(--r))}body.touch #goal{left:calc(10px + var(--l));right:calc(10px + var(--r));top:calc(40px + var(--mp) + var(--t))}body.touch #toast{top:calc(118px + var(--mp) + var(--t))}
+body.touch #speedo{right:calc(var(--ed) + (var(--pw) - var(--sp))/2 + var(--r));bottom:calc(var(--ed) + var(--ph) + 8px + var(--b))}
+body.touch #acts,body.touch #hud:has(#speedo:not([hidden])) #acts{left:calc(var(--ed) + var(--l));right:auto;bottom:calc(var(--ed) + var(--sk) + 18px + var(--b));flex-direction:column-reverse;flex-wrap:nowrap;align-items:flex-start;max-width:calc(100vw - var(--ed)*2)}body.touch #hud:has(#speedo:not([hidden])) #acts{max-width:calc(100vw - var(--ed)*2 - var(--pw) - 4px)}
+body.touch #hud:has(#speedo:not([hidden])) #acts button{white-space:normal;line-height:1.3;font-size:14px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+}
+/* a message or an offer takes the place of the action buttons instead of lying on top of them */
+body.touch #hud:has(:is(#card,#dialog):not([hidden])) #acts{display:none}
+body.touch:not(.cine) :is(#card:not(.ask),#dialog){left:calc(var(--ed) + var(--sk) + 18px + var(--l));right:calc(var(--ed) + var(--pw) + var(--sp) + 28px + var(--r));bottom:calc(var(--ed) + var(--b));width:auto;max-width:560px;margin-inline:auto;transform:none;background:rgba(36,18,40,.9)}
+@media(max-height:460px){body.touch:not(.cine) #hud:has(:is(#card,#dialog):not([hidden])) #speedo{display:none}body.touch:not(.cine) :is(#card:not(.ask),#dialog){right:calc(var(--ed) + var(--pw) + 14px + var(--r));padding:9px 14px}body.touch #dialog p{font-size:15px;line-height:1.5}}
+@media(orientation:portrait){body.touch:not(.cine) #hud:has(:is(#card,#dialog):not([hidden])) #speedo{display:none}body.touch:not(.cine) :is(#card:not(.ask),#dialog){left:calc(10px + var(--l));right:calc(10px + var(--r));bottom:calc(var(--ed) + var(--ph) + 12px + var(--b))}body.touch #dialog p{font-size:16px;line-height:1.55}}
 #btnMenu.dot::after{top:-4px;right:-4px}
 .nw{display:flex;align-items:center;gap:12px;padding:12px 16px;margin:0 0 14px;border-radius:14px;background:var(--sun);color:var(--ink)}.nw>div{flex:1}.nw b{display:block;font:400 21px/1.3 Lalezar,sans-serif}.nw button{background:var(--ink);color:var(--cream);flex:none}.nl{margin:0 0 18px}.nl h3{margin:0 0 6px;font:400 21px/1.3 Lalezar,sans-serif;color:#a84d00}.nl ul{margin:0;padding-inline-start:20px;line-height:1.8}
 #lead{text-shadow:0 1px 8px rgba(36,18,40,.9)}
-@media(orientation:portrait) and (max-width:700px){#logo{justify-content:center}.en,#lead,#heroes.reg label{display:none}#heroes.reg:has(>canvas)>canvas{grid-row:1/3}body.touch #street{top:calc(138px + var(--t))}body.touch #goal{top:calc(166px + var(--t))}}
-@media(orientation:portrait) and (max-width:700px) and (max-height:700px){#dock button{min-height:50px}.reg>div>*{margin:0}#heroes.reg{row-gap:7px;padding:10px}.reg input{padding:7px 12px}.seg button,.reg .sws button:not(.sw){min-height:42px}#play,#start .ghost{min-height:50px}body.touch #speedo{bottom:calc(214px + var(--b))}#toast{top:calc(250px + var(--t))}}
+@media(orientation:portrait) and (max-width:700px){#logo{justify-content:center}.en,#lead,#heroes.reg label{display:none}#heroes.reg:has(>canvas)>canvas{grid-row:1/3}}
+@media(orientation:portrait) and (max-width:700px) and (max-height:700px){#dock button{min-height:50px}.reg>div>*{margin:0}#heroes.reg{row-gap:7px;padding:10px}.reg input{padding:7px 12px}.seg button,.reg .sws button:not(.sw){min-height:42px}#play,#start .ghost{min-height:50px}}
 @media(max-height:500px) and (orientation:landscape){.reg>div{grid-template-columns:1fr 1.3fr}.reg input::placeholder{font-size:13px}.reg .sw{width:30px;height:30px}}
 @media(max-width:700px) and (max-height:500px) and (orientation:landscape){#heroes.reg>canvas{width:84px}.reg .sw{width:26px;height:26px}.reg>div{grid-template-columns:1fr 1.45fr}.seg button,.reg .sws button:not(.sw){padding:4px;font-size:13px}}
 body:not(.touch) #street{max-width:calc(50vw - 420px);min-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:1200px){body:not(.touch) #street{bottom:calc(92px + var(--b))}}
 @media(min-width:1500px) and (min-height:850px){#stHead,#stCard,#stFoot{zoom:1.22}}
-#tabs{scrollbar-width:none;position:relative}#tabs .x{position:sticky;inset-inline-end:0;background:#4a3352;box-shadow:0 0 0 8px var(--ink)}
+#tabs{overflow:visible;gap:8px;align-items:center}#tabs .tb{display:flex;gap:4px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;border-radius:12px;touch-action:pan-x}#tabs .x{background:#4a3352;margin:0}
 .pg{grid-auto-rows:max-content}
 /* the clothes shop: the figure on one side, racks on the other */
 .gb{display:grid;grid-template-columns:minmax(230px,300px) 1fr;gap:18px;height:100%;min-height:0}.gs{display:flex;flex-direction:column;gap:10px;min-height:0}#pane #gFig{flex:1;min-height:0;width:100%;max-height:none;object-fit:contain;margin:0;border-radius:18px;background:radial-gradient(ellipse at 50% 92%,rgba(36,18,40,.28),transparent 46%),linear-gradient(#d9c7a8,#b99f7d);cursor:grab}.gi{display:grid;grid-template-columns:1fr auto;gap:8px}#gInfo{grid-column:1/-1}#gInfo b,#gInfo small{display:block}#gInfo small{font-size:14px;opacity:.8}.gi button{min-height:48px}.gi .gx{background:rgba(36,18,40,.14);color:var(--ink)}
@@ -172,3 +198,5 @@ body.touch .reg .sw{position:relative}body.touch .reg .sw::after{content:"";posi
 @media(max-height:700px) and (orientation:portrait){.pg{gap:7px 6px;padding:8px 12px}.pg i{width:52px;height:52px}}
 @media(max-height:520px) and (orientation:landscape){#deBox .tf button{padding:8px 4px;font-size:13px;min-width:0}}
 @media(min-width:701px) and (max-width:1000px) and (orientation:portrait){#logo h1{font-size:58px}.en{font-size:14px}#dock{gap:8px}}
+@media(max-height:360px){.pw{display:none}}@media(orientation:portrait) and (max-height:600px){.pw span{display:none}.pw{padding:0}.pw b{font-size:26px}.pg i{width:46px;height:46px;margin-bottom:2px}}
+@media(max-height:500px) and (orientation:landscape){.seg button,.reg .sws button:not(.sw){padding:4px 6px;font-size:13px;white-space:nowrap}.reg .sws{gap:4px;flex-wrap:nowrap}.reg .sw{width:27px;height:27px;flex:none}}
