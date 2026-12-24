@@ -1,3 +1,6 @@
+# 1.54.0 notes
+- `src/pool.js`: the street carries a few kinds at a time and swaps one a minute (`turnPool`), without repeats until all have been out. A new car needs an entry in `RARE`, a bike or lorry one in `ai.js`; `tests/pool.test.js` checks it.
+
 # 1.53.0 notes
 - A city cell is built (`CityGeo.builds`, `emits`) and sent to the graphics card in shares of about 45 000 points per frame; `make` yields 1 when the rest must wait for the next frame.
 - `edgeDir` is remembered on the edge: do not change the array it returns.
