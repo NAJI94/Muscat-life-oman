@@ -1,5 +1,6 @@
 // Traffic, pedestrians and police. Cars follow lane routes built from the road graph.
 import {clamp,damp,hyp,angDiff,lerp,thrown} from './util.js';
+import {aside,pass,within} from './aside.js';
 import {signalState,roadPath,nearestRoad,edgeDir,heightOn} from './map.js';
 import {newCar,idm,stepCar} from './physics.js';
 import {TYPES} from './vehicles.js';import {PAINTS} from './cars.js';
@@ -117,7 +118,7 @@ const LINES=['حياك الله، نوّرت الموالح.','السلام عل
 export const NAMES=['سالم','ناصر','حمد','سعيد','خميس','مريم','شيخة','عائشة','كومار','ياسر','سيف','أيمن'];
 let pe=[],pt=0,pxx=1e9,pzz=0;function nearEdges(M,n){if(pt--<0||hyp(pxx-n.x,pzz-n.z)>45){pt=90;pxx=n.x;pzz=n.z;pe=M.edges.filter(e=>(e.kind==='arterial'||e.kind==='street')&&e.len>36&&!e.h&&hyp(e.pts[e.pts.length>>1][0]-n.x,e.pts[e.pts.length>>1][1]-n.z)<210)}return pe}
 // what people around the player say and do about it
-const SAY={hi:['السلام عليكم','هلا والله','كيف حالك؟','صباح النور','حياك الله'],eve:['مساء الخير','السلام عليكم','هلا والله'],wow:['ما شاء الله على الموتر!','أوه! شوف الموتر','موتر يفتح النفس','كم حصانه هذا؟'],bike:['ما شاء الله على الدراجة!','البس خوذتك دوم','صوتها حلو'],horn:['خير؟ إيش فيك؟','زين زين، سمعناك','شوي شوي!'],near:['انتبه!','هيه! شوي شوي','كدت تدعمني!'],bang:['الله يستر!','حد تعوّر؟','اتصلوا بالشرطة!'],up:['آخ… انتبه يا أخي','الحمد لله سلامات'],rain:['المطر! الله يجعله خير','بنتبلل، يلا!']};
+const SAY={hi:['السلام عليكم','هلا والله','كيف حالك؟','صباح النور','حياك الله'],eve:['مساء الخير','السلام عليكم','هلا والله'],wow:['ما شاء الله على الموتر!','أوه! شوف الموتر','موتر يفتح النفس','كم حصانه هذا؟'],bike:['ما شاء الله على الدراجة!','البس خوذتك دوم','صوتها حلو'],horn:['خير؟ إيش فيك؟','زين زين، سمعناك','شوي شوي!'],block:['لو سمحت، الطريق!','باركن غريب هذا!','عن إذنك','يا أخي سكّرت الدرب','ما عليه، ألف من هنا'],near:['انتبه!','هيه! شوي شوي','كدت تدعمني!'],bang:['الله يستر!','حد تعوّر؟','اتصلوا بالشرطة!'],up:['آخ… انتبه يا أخي','الحمد لله سلامات'],rain:['المطر! الله يجعله خير','بنتبلل، يلا!']};
 const tell=(G,p,k,t=2.6)=>{const L=SAY[k].filter(t=>t!==G.said);p.say={t:G.said=L[Math.random()*L.length|0],until:G.time+t}};
 function react(G,p,dt,near,P){const c=P.car,s=c?c.s:P,dx=s.x-p.x,dz=s.z-p.z,d=hyp(dx,dz),v=c?Math.abs(s.fwd):P.v||0,to=Math.atan2(dx,dz),a=angDiff(to,p.h),busy=(p.rt||0)>G.time;p.look=damp(p.look||0,d<9&&Math.abs(a)<1.9?clamp(a,-1.05,1.05):0,5,dt);
   if(p.act2&&(p.act2.t-=dt)<=0){if(p.act2.k!=='run')p.pose='idle';p.act2=null}
@@ -143,8 +144,17 @@ export function updatePeds(G,dt){
     if(p.talk>0){p.talk-=dt;p.v=0;p.h+=angDiff(Math.atan2(P.x-p.x,P.z-p.z),p.h)*Math.min(1,dt*6);p.pose='talk';if(p.talk<=0)p.pose=p.base||'idle';p.animate(dt,0,G.time);p.sync();continue}
     if(p.fixed){p.animate(dt,0,G.time);p.sync();continue}
     if(p.wait>0){p.wait-=dt;p.v=damp(p.v,0,6,dt);if(p.act2){const s=P.car?P.car.s:P;p.h+=angDiff(Math.atan2(s.x-p.x,s.z-p.z),p.h)*Math.min(1,dt*4.5)}}
-    else{let t=p.to;if(!t){p.s+=p.dir*p.walk*dt;const lo=Math.min(p.e.a.r+2,p.e.len*.45),hi=p.e.len-Math.min(p.e.b.r+2,p.e.len*.45);if(p.s<lo||p.s>hi){const n=p.s<lo?p.e.a:p.e.b,o=n.edges.filter(e=>E.includes(e)),e=o.length?pick(o):p.e;p.dir=e.a===n?1:-1;p.e=e;p.sd=Math.random()<.5?1:-1;p.s=p.dir>0?Math.min(e.a.r+2,e.len*.45):e.len-Math.min(e.b.r+2,e.len*.45);if(Math.random()<.3)p.wait=rnd(1,4);const q=edgeAt(e,p.s,p.sd*(e.w/2+.95));if(hyp(q[0]-p.x,q[1]-p.z)>2)p.to=q}t=p.to||edgeAt(p.e,p.s+p.dir*1.2,p.sd*(p.e.w/2+.95))}
-      const dx=t[0]-p.x,dz=t[1]-p.z,d=hyp(dx,dz);if(p.to&&d<1)p.to=null;p.v=damp(p.v,p.walk*(G.world.rain>.4?1.7:1),5,dt);if(d>.05){const k=Math.min(p.v*dt,d)/d;p.x+=dx*k;p.z+=dz*k;p.h+=angDiff(Math.atan2(dx,dz),p.h)*Math.min(1,dt*6)}col.resolve(p,.3);if(Math.random()<dt*.02){p.idler=[null,'phone',p.fem?null:'text',null,'think'][Math.random()*5|0];p.wait=p.idler?rnd(6,13):rnd(2,5)}}
+    else{let t=p.to,far=null;if(!t){const on=edgeAt(p.e,p.s,p.sd*(p.e.w/2+.95));const ahead=((p.x-on[0])*on[2]+(p.z-on[1])*on[3])*p.dir;if(ahead>-2.2)p.s+=p.dir*(p.walk*dt+Math.max(0,ahead));const lo=Math.min(p.e.a.r+2,p.e.len*.45),hi=p.e.len-Math.min(p.e.b.r+2,p.e.len*.45);if(p.s<lo||p.s>hi){const n=p.s<lo?p.e.a:p.e.b,o=n.edges.filter(e=>E.includes(e)),e=o.length?pick(o):p.e;p.dir=e.a===n?1:-1;p.e=e;p.sd=Math.random()<.5?1:-1;p.s=p.dir>0?Math.min(e.a.r+2,e.len*.45):e.len-Math.min(e.b.r+2,e.len*.45);if(Math.random()<.3)p.wait=rnd(1,4);const q=edgeAt(e,p.s,p.sd*(e.w/2+.95));if(hyp(q[0]-p.x,q[1]-p.z)>2)p.to=q}t=p.to||edgeAt(p.e,p.s+p.dir*1.2,p.sd*(p.e.w/2+.95));// the place he looks at must itself be free
+        if(!p.to)for(let f=3.4;f<16;f+=1.1){const s=p.s+p.dir*f;far=edgeAt(p.e,clamp(s,0,p.e.len),p.sd*(p.e.w/2+.95));if(s<0||s>p.e.len||!G.cars.some(c=>within(c,far[0],far[1])))break}}
+      const w=aside(p,far||t,G.cars,(x,z)=>{const q={x,z};col.resolve(q,.28);return hyp(q.x-x,q.z-z)>.16?Infinity:G.world.surf.at(x,z)===1?1.6:0});let pace=p.walk*(G.world.rain>.4?1.7:1);
+      if(w){const c=w.c;p.av.t+=dt;
+        // he sees it, slows, looks at the driver, then goes round
+        if(w.near<2.6)pace*=.8;if(!p.av.seen&&w.near<1.5){p.av.seen=1;p.wait=w.moving?.9:rnd(.35,.8);if((c===P.car||c.driver&&c.mode!=='parked')&&(p.rt||0)<G.time&&Math.random()<.6){tell(G,p,'block');p.rt=G.time+9}}
+        if(w.moving&&w.near<1.1)pace=0;if(w.at)t=w.at;else if(w.near<1.4){p.dir*=-1;p.to=null;p.av=null;p.wait=rnd(.5,1);t=[p.x,p.z]}}
+      const dx=t[0]-p.x,dz=t[1]-p.z,d=hyp(dx,dz);if(p.to&&d<1)p.to=null;if(d>.05){const e=pass(p,P.car?G.peds:[...G.peds,P],Math.atan2(dx,dz)),ux=dx/d+e[0]*.8,uz=dz/d+e[1]*.8,n=hyp(ux,uz)||1,k=Math.min(p.v*dt,Math.max(d,.02));p.x+=ux/n*k;p.z+=uz/n*k;p.h+=angDiff(Math.atan2(ux,uz),p.h)*Math.min(1,dt*6)}p.v=damp(p.v,pace,5,dt);col.resolve(p,.3);
+      // held up by something he cannot pass: he thinks again and goes back the other way
+      {const m=hyp(p.x-(p.lx??p.x),p.z-(p.lz??p.z));p.lx=p.x;p.lz=p.z;p.held=p.v>.4&&m<p.v*dt*.3?(p.held||0)+dt:Math.max(0,(p.held||0)-dt*2);if(p.held>1.1){p.held=0;p.dir*=-1;p.to=null;p.av=null;p.s=clamp(p.s+p.dir*1.5,0,p.e.len);p.wait=rnd(.4,1)}}
+      if(Math.random()<dt*.02){p.idler=[null,'phone',p.fem?null:'text',null,'think'][Math.random()*5|0];p.wait=p.idler?rnd(6,13):rnd(2,5)}}
     p.y=G.world.surf.at(p.x,p.z)===2?.17:.04;p.pose=p.act2&&p.v<.6&&(p.act2.k==='wave'||p.act2.k==='film')?p.act2.k:p.wait>.6&&p.v<.2&&p.idler&&!p.act2?p.idler:'idle';p.animate(dt,p.v,G.time);p.sync();
   }
 }

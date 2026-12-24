@@ -1,3 +1,8 @@
+# 1.51.0 notes
+- Boarding: `plan(t,e,a,r,H)` in `src/board.js` gives hips, feet and hands in car metres for a moment `e` (0 beside the car, 1 seated); `limbs` in `src/motion.js` solves the body. Getting out plays the same plan backwards. `doorGeo` is the one source for the door, `custom.js` cuts the same box; lorries need `doorY:[sill, top, belt]` in `cars.js`. `p.bd` marks a person who is boarding: nothing else may push him.
+- `roadLight` in `src/vehicles.js` draws the light on the road; the blending ignores alpha, so the picture must fade to black. Row 0 is the near end in front, the far end behind.
+- `src/aside.js`: pedestrians go round standing cars and each other (`tests/aside.test.js`).
+
 # 1.50.0 notes
 - Safari loses the colour under alpha 0. Any picture with a mask in alpha goes through `scripts/models/splitalpha.py` (colour above, mask below, `*.s.webp`), its name into `SPLIT` in `src/rgba.js`.
 - `src/glsafe.js` rewrites `pow` and `smoothstep` in every shader (Metal gives NaN for a negative base).
