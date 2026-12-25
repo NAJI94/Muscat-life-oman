@@ -1,3 +1,8 @@
+# 1.72.1 notes
+
+- realcars.js `RHD`: cabins modelled with the wheel on the right are mirrored on load; `INSIDE` does the same for two cars that keep the cabin among the trim.
+- folk.js `SEAT`: the figure in a car ends at the cabin floor (`floorOf` in driver.js, `fl` in cars.js where the guess is off).
+
 # 1.72.0 notes
 
 - physics.js: the player's car pivots about its rear axle (`s.lt`), yaw response and cornering grip follow the mass.

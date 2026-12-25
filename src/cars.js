@@ -237,7 +237,9 @@ Object.assign(CARS,{
 });
 for(const k in CARS){CARS[k].real=1;if(CARS[k].cab)CARS[k].seat=[.38,CARS[k].roof-(k==='van'||CARS[k].model==='sprinter'?1.42:k==='sprint19'?1.3:.93),(CARS[k].B+CARS[k].A)/2-(CARS[k].boxy?.5:.62),1.18]}
 // open cars: the driver sits where the seat of the model is
-for(const[k,v]of Object.entries({s800:[.3,.4,-.5,1.08],must65:[.36,.4,-.06,1.18],modelt:[.36,.98,-.32,1.15],mx5:[.36,.33,-.14,1.18]}))CARS[k].seat=v;
+for(const[k,v]of Object.entries({s800:[.3,.47,-.5,1.08],must65:[.36,.4,-.06,1.18],modelt:[.24,1.02,-.32,1.1],mx5:[.36,.33,-.34,1.18],willys:[.25,.84,-.34,1.1],willysmb:[.25,.84,-.34,1.1],def110:[.38,1.12,.14,1.18]}))CARS[k].seat=v;
+// floor under the driver's feet and the place of the wheel, where the usual guess is off
+for(const k of['willys','willysmb'])Object.assign(CARS[k],{fl:.5,sw:[.1,-.06]});CARS.s800.fl=.33;CARS.lc70.fl=.56;CARS.modelt.fl=.72;CARS.mx5.sw=[0,.07];
 // the showroom list, always from the cheapest to the dearest
 // number plates moved off a bumper or out of the body: [height, z], in front (f) or behind (r)
 const PL={creta:{r:[.8,-2.142]},r8:{r:[.62,-2.306]},evan:{r:[.5,-2.374]},qallab:{r:[.525,-3.626]},citybus:{f:[.62,6.118],r:[.9,-6.152]},cyber2:{r:[.88,-2.779]},def90:{f:[.655,2.01]},luaz:{f:[.55,1.72]},delorean:{r:[.83,-2.172]},bmw326:{f:[.42,2.306]},stepvan:{f:[.55,2.786]},sprint19:{f:[.47,3.03]},bongo:{r:[.535,-2.37]},frvan:{r:[.6,-2.1]},crv17:{f:[.5,2.33],r:[.745,-2.282]}};
