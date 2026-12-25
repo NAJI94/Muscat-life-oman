@@ -1,3 +1,12 @@
+# 1.71.0 notes
+
+- Home: `prep(b)` in interior.js builds the rooms, uploads pictures one by one and compiles shaders while the player is within 75 m; `enter` only swaps the scene (a short curtain `#veil` if it is not ready). Leaving keeps the rooms (`made` signature).
+- Places: `inPlace(id)` (main.js) accepts the yard and the edge of the building, `placeNear` picks the nearest door. `G.more` holds everything that can be done here; `choices.js` lists it (button, Y key, d-pad right).
+- goods.js: sections of 100+ things per shop. Ids are section + index, so lines are only appended. notice.js: `say` and `got` replace the old toast. wants.js: three small wishes.
+- steer.js: look-ahead steering, body collision and a trail of the player's steps, used by pets and friends.
+- exhaust.js: 29 voices have an equaliser fitted to the tone balance measured in a clip the owner sent. No recorded sound is in the game.
+- variants.js: finishes, sizes and colours that fill the workshop lists. decor.js: finishes and sizes of the same licensed models (`of`, `tn`, `sz`).
+
 # 1.70.0 notes
 
 - Self-driving: `roadWay` (map.js) gives the roads, `pilot` (ai.js) puts the car on the same route follower as the traffic, `film.js` films it. Any steering, throttle or brake hands the car back. The taxi uses the same code (`cabRide`).
