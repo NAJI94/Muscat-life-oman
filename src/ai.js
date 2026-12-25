@@ -1,7 +1,7 @@
 // Traffic, pedestrians and police. Cars follow lane routes built from the road graph.
 import {clamp,damp,hyp,angDiff,lerp,thrown} from './util.js';
 import {aside,pass,within} from './aside.js';
-import {signalState,roadPath,roadWay,nearestRoad,edgeDir,heightOn,local,CELL} from './map.js';import {slot,way as yardWay,start as startYard,run as runYard} from './yards.js';
+import {signalState,roadPath,roadWay,nearestRoad,edgeDir,heightOn,local,CELL} from './map.js';import {slot,way as yardWay,start as startYard,run as runYard,free as yardFree} from './yards.js';
 import {crossings,walkable,corner,start,lane as quiet,clear,pave,OFF} from './crossings.js';
 import {newCar,idm,stepCar} from './physics.js';
 import {TYPES} from './vehicles.js';import {PAINTS} from './cars.js';
@@ -162,7 +162,7 @@ export function createAI(G){
         // somebody arrives home: a passing car slows down and turns in at a gate
         if((inT-=.35)<0){inT=2;for(const c of cars){if(c.mode!=='route'||!c.auto||c.flee||c.scare||c.v>9.5||c.t.police||c.t.svc||c.route?.e?.kind!=='street'||hyp(c.s.x-near.x,c.s.z-near.z)>150||Math.random()>.5)continue;const v=c.v;toYard(c);if(c.yd){c.yd.v=Math.min(v,3.4);inT=16+Math.random()*16;break}}}
         // neighbours' cars in their yards
-        if(cars.filter(c=>c.yard).length<(G.light?3:cap*.45)){const a=Math.random()*6.283,r=70+Math.random()*90,L=yards(near.x+Math.sin(a)*r,near.z+Math.cos(a)*r,60).slice(0,12),b=L.length&&pick(L);if(b&&!full(b)){const t=realPick(t=>!t.wear&&!t.truck&&!t.moto&&t.L<5.3)||'camry',q=slot(b,TYPES[t].L);if(q&&hyp(q.x-near.x,q.z-near.z)>62&&!cars.some(c=>hyp(c.s.x-q.x,c.s.z-q.z)<4)){const c=makeCar(t,q.x,q.z,q.h+Math.PI);c.yard=b;c.left=true;cars.push(c)}}}
+        if(cars.filter(c=>c.yard).length<(G.light?3:cap*.45)){const a=Math.random()*6.283,r=70+Math.random()*90,L=yards(near.x+Math.sin(a)*r,near.z+Math.cos(a)*r,60).slice(0,12),b=L.length&&pick(L);if(b&&!full(b)){const t=realPick(t=>!t.wear&&!t.truck&&!t.moto&&t.L<5.3)||'camry',q=slot(b,TYPES[t].L);if(q&&yardFree(b,TYPES[t],col)&&hyp(q.x-near.x,q.z-near.z)>62&&!cars.some(c=>hyp(c.s.x-q.x,c.s.z-q.z)<4)){const c=makeCar(t,q.x,q.z,q.h+Math.PI);c.yard=b;c.left=true;cars.push(c)}}}
         // neighbours' cars outside their houses
         if(cars.filter(c=>c.curb).length<cap*.8)for(let i=0;i<5;i++){const L=pool.filter(e=>e.kind==='street'&&!e.h);if(!L.length)break;const e=pick(L),s=rnd(e.a.r+6,Math.max(e.a.r+7,e.len-e.b.r-6)),sd=Math.random()<.5?1:-1,q=edgeAt(e,s,sd*(e.w/2+2.9)),d=hyp(q[0]-near.x,q[1]-near.z);if(d<70||d>230||e.xs?.some(x=>Math.abs(x.s-s)<6)||surf.at(q[0],q[1])===1||cars.some(c=>hyp(c.s.x-q[0],c.s.z-q[1])<7)||[-1.8,0,1.8].some(k=>col.resolve({x:q[0]+q[2]*k,z:q[1]+q[3]*k},1.05)))continue;const c=makeCar(realPick(t=>!t.wear)||'camry',q[0],q[1],Math.atan2(q[2],q[3])+(sd>0?0:Math.PI));c.curb=true;c.left=true;cars.push(c)}
         const w=Math.floor(G.wanted),ps=police();if(w>0){for(const c of cars)if(c.t.police&&c.mode==='route'){c.mode='chase';c.siren=true;c.auto=true;c.path=null}if(ps.length<Math.min(5,w+(w>2?1:0))&&(pT-=.35)<0){pT=2.6;const c=spawnTraffic(near,85,190,'police',G.cam.yaw);if(c){c.mode='chase';c.siren=true;c.s.vx=Math.sin(c.s.h)*12;c.s.vz=Math.cos(c.s.h)*12}}}else for(const c of ps){c.siren=false;rejoin(c)}}

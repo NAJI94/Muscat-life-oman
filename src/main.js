@@ -21,7 +21,7 @@ import {createShop} from './shop.js';
 import {createSalon} from './salon.js';
 import {createBoutique} from './boutique.js';
 import {validLooks,rubOf} from './looks.js';
-import {makeCreature} from './creatures.js';import {FOLK,DAY,dressUp} from './folk.js';import {GROUND,lighten} from './textures.js';import {createCinema,FACES,KID} from './cinema.js';import * as F from './family.js';import {slot,tidy,start as startYard,run as runYard} from './yards.js';import {createFriends,friendly,KNOWN,whereIs,reply} from './friends.js';import {EVENTS,byId,nextEvent,repaid,cleanLoans,FUND} from './calls.js';
+import {makeCreature} from './creatures.js';import {FOLK,DAY,dressUp} from './folk.js';import {GROUND,lighten} from './textures.js';import {createCinema,FACES,KID} from './cinema.js';import * as F from './family.js';import {free as yardFree,slot,tidy,start as startYard,run as runYard} from './yards.js';import {createFriends,friendly,KNOWN,whereIs,reply} from './friends.js';import {EVENTS,byId,nextEvent,repaid,cleanLoans,FUND} from './calls.js';
 import {MISSIONS,PARTS,progress,DOORS,SHOPS,CARS_FOR_SALE,JOBS,RANKS,DEGREES,FOOD,ITEMS,PETSHOP,WEAR,HEADS,mix,base,pieceOf,HAIRS,BEARDS,BDAYS,MODS} from './missions.js';
 import {createCity,WINDOWS} from './city.js';
 import {createParkour} from './parkour.js';
@@ -169,7 +169,7 @@ function kerb(x,z,t=TYPES[S.cur?.type]||{L:4.8,W:1.9}){
   const q=nearestRoad(M,x,z,['street','arterial','link','service'])||nearestRoad(M,x,z),e=q.e,pref=Math.sign((x-q.x)*-q.dz+(z-q.z)*q.dx)||1,o=e.w/2-1.1;return{x:q.x-q.dz*o*pref,z:q.z+q.dx*o*pref,h:Math.atan2(q.dx*pref,q.dz*pref)}}
 // the house as a building with a garden; the family house of the start is drawn by hand (world.js), so its garden is described here
 const FAM0=(()=>{const p=M.poi('home'),c=Math.cos(p.rot),s=Math.sin(p.rot);return{x:p.x-c,z:p.z+s,rot:p.rot+Math.PI/2,w:15,d:12,y:[7,3,5,5],gate:7.2,fenced:true,ty:0,pts:[[-7.5,-6],[7.5,-6],[7.5,6],[-7.5,6]]}})(),homeB=()=>G.homeB=HOME.b||FAM0;
-const yardSlot=t=>{const b=homeB(),q=!t.truck&&slot(b,t.L);return q&&!G.cars.some(c=>c!==myCar&&hyp(c.s.x-q.x,c.s.z-q.z)<3.4)?q:null},inYard=c=>{const q=slot(homeB(),Math.min(c.t.L,5.4));return!!q&&hyp(c.s.x-q.x,c.s.z-q.z)<3.2};
+const yardSlot=t=>{const b=homeB(),q=!t.truck&&slot(b,t.L);return q&&yardFree(b,t,col)&&!G.cars.some(c=>c!==myCar&&hyp(c.s.x-q.x,c.s.z-q.z)<3.4)?q:null},inYard=c=>{const q=slot(homeB(),Math.min(c.t.L,5.4));return!!q&&hyp(c.s.x-q.x,c.s.z-q.z)<3.2};
 // his own car waits behind the gate, nose to the street; at the kerb when the garden is too small
 function homeCar(){const q=yardSlot(TYPES[S.cur.type]||{L:4.8});if(q){const c=giveCar(q.x,q.z,q.h);if(c&&yardSlot(c.t))return c}const k=kerb(HOME.x,HOME.z);return giveCar(k.x,k.z,k.h)}homeCar();
 // drives itself in or out while he sits in it

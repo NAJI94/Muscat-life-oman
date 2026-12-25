@@ -15,19 +15,19 @@ export function stepCar(s,c,inp,dt,surface=1){
   a-=f*.045+Math.sign(f)*(g||b?.1:Math.min(Math.abs(f)*2,1.1));if(f>vmax)a-=(f-vmax)*1.4;
   if(inp.hand)a-=Math.sign(f)*Math.min(Math.abs(f)*4,7);
   f+=a*dt;if(!g&&!b&&Math.abs(f)<.12)f=0;
-  const load=pro?Math.min(1,Math.abs(a)/c.brake):0,grip=c.grip*wetG*(soft?.55:1)*(inp.hand?.2:1)*(1-.34*load*load);l*=Math.exp(-grip*dt);
+  const load=pro?Math.min(1,Math.abs(a)/c.brake):0,grip=c.grip*wetG*(soft?.55:1)*(inp.hand?.2:1)*(1-.34*load*load);{/* a car turns about its rear axle: the middle is carried a little to the side, less as speed builds */const lt=pro&&!inp.hand?(s.yaw||0)*(c.lr??c.wb*.5)*(1-Math.min(1.25,(f/21)**2)):0;s.lt=lt;l=lt+(l-lt)*Math.exp(-grip*dt)}
   // how hard the tyres can pull it round: the player's car holds more, and good rubber holds more still
-  const V=Math.abs(f),side=(inp.hand?17:pro?clamp(15.2+(c.grip-8)*.45,13.2,18.5):11.5)*(soft?.75:1)*wetG*(pro&&b>.2&&b<.9?1.09:1),lim=side/Math.max(V,3);
+  const V=Math.abs(f),side=(inp.hand?17:pro?clamp(11.9+(c.grip-8)*.7-Math.max(0,(c.mass||1.5)-2.4)*.55,6.2,15.5):11.5)*(soft?.75:1)*wetG*(pro&&b>.2&&b<.9?1.09:1),lim=side/Math.max(V,3);
   // at speed the whole travel of the stick stays useful: full lock asks for just over what the tyres can give
-  let max=.62/(1+V*.052)*(pro&&g>.6&&f>12?.97:1);if(pro&&!inp.hand&&V>6)max=Math.min(max,Math.atan(side*1.14*c.wb/(V*V)));s.steer=damp(s.steer,clamp(inp.steer||0,-1,1)*max,pro?inp.steer?(s.steer*inp.steer<0?15:10):14:inp.steer?7:10,dt);
+  let max=(pro?.59:.62)/(1+V*(pro?.047:.052))*(pro&&g>.6&&f>12?.97:1);if(pro&&!inp.hand&&V>6)max=Math.min(max,Math.atan(side*1.14*c.wb/(V*V)));s.steer=damp(s.steer,clamp(inp.steer||0,-1,1)*max,pro?inp.steer?(s.steer*inp.steer<0?15:10):14:inp.steer?7:10,dt);
   let yaw=f*Math.tan(s.steer)/c.wb;yaw=clamp(yaw,-lim,lim)*(inp.hand&&Math.abs(f)>5?1.45:1);
-  s.yaw=damp(s.yaw,yaw,inp.hand?5:pro?15:11,dt);s.h-=s.yaw*dt; // steering right turns clockwise
+  s.yaw=damp(s.yaw,yaw,inp.hand?5:pro?clamp(15.5-(c.mass||1.5)*1.5,5,14):11,dt);s.h-=s.yaw*dt; // steering right turns clockwise
   const n=Math.sin(s.h),m=Math.cos(s.h);
   // carry momentum in world space through the rotation so the tail can step out
-  const wx=f*sn-l*cs,wz=f*cs+l*sn,keep=Math.exp(-grip*1.15*dt);let F=wx*n+wz*m,L=(-wx*m+wz*n)*keep;const tot=hyp(f,l),now=hyp(F,L);if(now>1e-4&&!inp.hand){const k=Math.min(1.04,tot/now);F*=k}
+  const wx=f*sn-l*cs,wz=f*cs+l*sn,keep=Math.exp(-grip*1.15*dt);let F=wx*n+wz*m,L=(s.lt||0)+((-wx*m+wz*n)-(s.lt||0))*keep;const tot=hyp(f,l),now=hyp(F,L);if(now>1e-4&&!inp.hand){const k=Math.min(1.04,tot/now);F*=k}
   s.vx=F*n-L*m;s.vz=F*m+L*n;s.x+=s.vx*dt;s.z+=s.vz*dt;
   if(pro&&V>9&&!inp.hand){const k=1-dt*.055*Math.min(1,Math.abs(s.yaw)/lim);F*=k;s.vx*=k;s.vz*=k}
-  s.fwd=F;s.lat=L;s.slip=Math.abs(L);s.acc=damp(s.acc,(F-old)/Math.max(dt,1e-3),8,dt);s.spin+=F*dt;
+  s.fwd=F;s.lat=L;s.slip=Math.abs(L-(s.lt||0));s.acc=damp(s.acc,(F-old)/Math.max(dt,1e-3),8,dt);s.spin+=F*dt;
   // the body leans and dives on its springs, each car on its own set
   const J=c.sus,soft2=J?J.roll:1,tp=clamp(-s.acc*(c.boxy?.0085:.0062)*soft2,-.085,.095),tr=clamp(s.yaw*F*(c.boxy?.0092:.0066)*soft2,-.13,.13);if(J){[s.pitch,s.pV]=spring(tp,s.pitch,s.pV||0,J.f*1.05,J.z+.12,dt);[s.roll,s.rV]=spring(tr,s.roll,s.rV||0,J.f*1.1,J.z+.14,dt)}else{s.pitch=damp(s.pitch,tp,7,dt);s.roll=damp(s.roll,tr,7,dt)}return s;
 }
