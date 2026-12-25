@@ -1,7 +1,7 @@
 // Body, needs, shifts and income. Pure state functions: no rendering, no DOM.
 import {clamp} from './util.js';
 import {RANKS,JOBS,SHOPS,DEGREES} from './missions.js';
-export const BODY0={health:100,food:78,water:74,energy:85,fit:22,fat:42,beard:2,day:1,str:18,hair:2,clean:80};
+export const BODY0={health:100,food:78,water:74,energy:85,fit:22,fat:42,beard:2,day:1,str:18,hair:2,clean:80,mood:60};
 const c=v=>clamp(v,0,100);
 // h = game hours elapsed, effort = 0 rest, 1 walk, 2 run
 export function live(b,h,effort){b.food=c(b.food-h*(2.3+effort*.9));b.water=c(b.water-h*(3+effort*1.6));b.energy=c(b.energy-h*(2.2+effort*1.5));b.beard+=h/24;b.hair+=h/24;b.clean=c(b.clean-h*(.9+effort*1.3));
@@ -9,13 +9,18 @@ export function live(b,h,effort){b.food=c(b.food-h*(2.3+effort*.9));b.water=c(b.
   const bad=(b.food<=0?1:0)+(b.water<=0?1.6:0);b.health=c(b.health+(bad?-bad*h*7:b.food>35&&b.water>35?h*5:0));return b}
 export function consume(b,e){for(const k in e)b[k]=c(b[k]+e[k]);return b}
 export const runSpeed=b=>(4.7+b.fit*.022-Math.max(0,b.fat-55)*.012)*(b.energy<12?.72:1);
-export const stamina=b=>5+b.fit*.16;
+// spirits: a fine home, company, food in the stomach and a wash lift them; hunger, dirt and tiredness pull them down
+export const moodGoal=(b,o={})=>c(46+(o.home?6+(o.comfort||0)*.26:0)+(o.pal?20:0)+(o.pet?8:0)+(b.food<20?-18:4)+(b.water<20?-14:3)+(b.energy<20?-16:4)+(b.clean<25?-14:b.clean>70?6:0));
+export const moodStep=(b,h,o)=>{const g=moodGoal(b,o),m=b.mood??60;b.mood=c(m+(g-m)*(1-Math.exp(-h*(g>m?.9:.22))));return b};
+export const moodName=v=>v>=80?'رايق على الآخر':v>=62?'مبسوط':v>=42?'عادي':v>=25?'متضايق شوي':'مزاجك مش زين';
+export const stamina=b=>(5+b.fit*.16)*(.92+((b.mood??60)-60)*.002+.08);
 // how the body looks and moves: fatness from -1 (very thin) to 1, muscle, and the way of walking
 export const shape=b=>({fat:Math.round(clamp((b.fat-42)/(b.fat>42?46:34)-(b.food<12?.3:0),-1,1)*4)/4,mus:Math.round(clamp((b.str-25)/65,0,1)*3)/3});
 export const worn=b=>b.health<35||b.clean<18||b.energy<9||b.food<6||b.water<6;
 export const gait=b=>{const weak=b.health<30||b.food<5||b.water<5,tired=b.energy<14;return{slouch:weak?1:tired?.7:b.clean<10?.35:0,heavy:b.fat>78?1:0,limp:b.health<22?1:0,k:(weak?.62:tired?.78:1)*(b.fat>78?.85:1)*(b.fat<8?.88:1)}};
-/* belongings: at most 12 things carried */
-export const BAG=12,bagCount=bag=>Object.values(bag).reduce((a,n)=>a+n,0);
+/* belongings: what is carried */
+// what fits in the bag: fifty things, and fifty more each time it is made bigger; every step costs fifty riyals more than the last
+export const BAG=50,BAGTOP=9,bagSize=n=>BAG*(1+(n||0)),bagPrice=n=>50*((n||0)+1),bagCount=bag=>Object.values(bag).reduce((a,n)=>a+n,0);
 export function addItem(bag,id,max=BAG){if(bagCount(bag)>=max)return false;bag[id]=(bag[id]||0)+1;return true}
 export function useItem(bag,id){if(!bag[id])return false;if(--bag[id]<=0)delete bag[id];return true}
 /* fines and debts to the city */

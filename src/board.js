@@ -55,7 +55,7 @@ export function createBoard({P,col,audio,time,max=4.5,walk=0}){let b=null;
           const v=Math.min(walk||(d>1.6||!last?4.3:Math.max(.9,d*2.2)),d/dt*.9);P.v=v;P.x+=(gx-P.x)/d*v*dt;P.z+=(gz-P.z)/d*v*dt;P.h+=angDiff(last&&d<.55&&!t.moto?face:Math.atan2(gx-P.x,gz-P.z),P.h)*Math.min(1,dt*(last&&d<.55?7:11));P.pose='idle';P.animate(dt,v,time());return true}
         if(b.ph===1){const k=b.t/T(t,'reach'),o=T(t,'open'),a=o?clamp((b.t-T(t,'reach'))/o,0,1):0;if(k>=1&&!b.h){b.h=1;if(geo)audio.handle?.()}door(a*a*(3-2*a));pose(0,c.door||0,clamp(k,0,1),dt);if(k>=1&&a>=(o?1:0)){b.ph=2;b.t=0}return true}
         if(b.ph===2){const k=clamp(b.t/T(t,'go'),0,1);b.e=k;if(geo)door(1-(t.bus?0:.3)*smooth(.78,1,k));pose(k,c.door||0,1,dt);if(k>=1){b.ph=3;b.t=0}return true}
-        const S=T(t,'shut'),k=S?clamp(b.t/S,0,1):1;if(push||k>=1){if(!b.gone){b.gone=1;P.bd=null;P.pose='idle';b.done?.()}if(k>=1){shut();b=null}else door((t.bus?1:.7)*(1-k*k));return false}
+        if(b.gone)b.t+=dt*2;const S=T(t,'shut'),k=S?clamp(b.t/S,0,1):1;if(push||k>=1){if(!b.gone){b.gone=1;P.bd=null;P.pose='idle';b.done?.()}if(k>=1){shut();b=null}else door((t.bus?1:.7)*(1-k*k));return false}
         if(b.gone){door((t.bus?1:.7)*(1-k*k));return false}door((t.bus?1:.7)*(1-k*k));pose(1,c.door,1,dt,smooth(.75,1,k));return true}
       // out: the door is pushed open from inside, feet first, then he stands up, turns round and shuts it
       if(b.ph===0){const S=T(t,'shut')*.9,k=S?clamp(b.t/S,0,1):1;if(!b.h){b.h=1;if(geo)audio.handle?.()}door(k*(2-k));pose(1,c.door||0,1,dt,1-smooth(0,.3,k));if(k>=1){b.ph=1;b.t=0}return true}

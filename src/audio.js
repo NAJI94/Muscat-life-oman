@@ -10,7 +10,9 @@ export function createAudio(){
   function init(){if(A){if(A.state!=='running')A.resume();return}const C=window.AudioContext||window.webkitAudioContext;if(!C)return;A=new C;const lim=A.createDynamicsCompressor();lim.connect(A.destination);out=g(on?vol:0,lim);mus=g(.0,out);
     const b=A.createBuffer(1,A.sampleRate*2,A.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;noise=b;
     const loop=(type,f,q)=>{const s=A.createBufferSource();s.buffer=b;s.loop=true;const l=A.createBiquadFilter();l.type=type;l.frequency.value=f;l.Q.value=q;const v=g(0,out);s.connect(l);l.connect(v);s.start();return{v:v.gain,f:l.frequency}};
-    skid=loop('bandpass',1150,3);sea=loop('lowpass',420,.4);wind=loop('bandpass',500,.4);
+    // rubber on asphalt: three close tones that waver, over a soft scrub
+    function squeal(b){const v=g(0,out),F=[[760,26,.9],[1140,30,.55],[1620,24,.22],[420,1.2,.5]].map(([f,q,a],i)=>{const s=A.createBufferSource(),l=A.createBiquadFilter(),k=g(a*(q>9?2.6:.5),v),o=A.createOscillator(),d=A.createGain();s.buffer=b;s.loop=true;s.playbackRate.value=.9+i*.07;l.type='bandpass';l.frequency.value=f;l.Q.value=q;if(q>9){o.frequency.value=5.3+i*1.7;d.gain.value=f*.035;o.connect(d);d.connect(l.frequency);o.start()}s.connect(l);l.connect(k);s.start(0,i*.37);return l});return{v:v.gain,F}}
+    skid=squeal(b);sea=loop('lowpass',420,.4);wind=loop('bandpass',500,.4);
     eng=createEngines(A,out,b);birds=g(0,out);town=loop('lowpass',240,.3);crick=loop('bandpass',4300,14);
     siren=createSirens(A,out,light?2:3);bank=createBank(A,out,light);bank.load()}
   const env=(p,a,d,t=A.currentTime)=>{p.setValueAtTime(.0001,t);p.exponentialRampToValueAtTime(a,t+.008);p.exponentialRampToValueAtTime(.0001,t+d)};
@@ -39,7 +41,7 @@ export function createAudio(){
       const fire=eng.drive(o.car?{t:o.t,look:o.look,hand:o.hand,rev:o.s?.gear?o.s.rev*(o.s.sh>0?.82:1)+(v<1?o.gas*.3:0):revs(v,o.t.vmax),gas:o.gas||0,v}:null,t,o.dt);if(o.cars)eng.traffic(o.cars,o.ear,t,o.voices||5);
       // the place itself: a far hum of town by day, crickets by night, birds in the morning and before sunset
       const n=o.night||0,out2=o.car?.4:1;for(const q in b)B.bed(q,b[q][0],b[q][1],b[q][2],b[q][3],b[q][4]);s(town.v,B.has('town')?0:(.05+.05*(1-n))*out2,.5);s(crick.v,B.has('night')?0:(b.night?.[0]>.02?1:0)*n*.022*out2*(.6+.4*Math.sign(Math.sin(t*38))),.01);if(!B.has('birds')&&(birdT-=o.dt||.016)<0){birdT=1.4+Math.random()*5;if(b.birds?.[0]>.03&&!o.car)chirp()}
-      s(skid.v,o.car?clamp((o.slip-2.6)*.055,0,.24):0,.04);s(wind.v,clamp((v-14)*.0035,0,.12));s(sea.v,B.has('waves')?0:o.sea*.16*(.7+.3*Math.sin(t*.7)),.3);
+      s(skid.v,o.car&&!o.air?clamp((o.slip-2.9)*.06,0,.24)*(o.soft?.15:1):0,o.slip>2.9?.05:.09);s(wind.v,o.car?clamp((v-16)*.0018,0,.055):0,.3);s(sea.v,B.has('waves')?0:o.sea*.16*(.7+.3*Math.sin(t*.7)),.3);
       if(o.cars&&o.ear)siren.update(o.cars,{...o.ear,in:o.car},t,o.dt||.016);if(radio&&o.car)music();mus.gain.setTargetAtTime(radio&&o.car?.5:0,t,.12);return fire},
     hear(t,look){if(A)eng.demo(t,look)},show(dt){return A?eng.show(dt):0},quiet(){if(A)eng.stop()},get playing(){return!!eng?.playing},
     hush(b={}){if(A){if(!eng.playing)eng.hush(A.currentTime);siren.hush(A.currentTime);for(const q of[skid,wind,town,crick])q.v.setTargetAtTime(0,A.currentTime,.1);for(const q of BEDS)bank.bed(q,b[q]?.[0]||0,.5,b[q]?.[1]||20000)}},

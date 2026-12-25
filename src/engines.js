@@ -14,49 +14,51 @@ const GEAR=[0,8,16,26,36,52];
 export function revs(v,vmax,n=5){const k=vmax/50;let g=1;while(g<n&&v>GEAR[g]*k*.93)g++;const lo=GEAR[g-1]*k*.62,hi=GEAR[g]*k;return clamp((v-lo)/(hi-lo),0,1)}
 const TURBO=/^(evo|sti|legacy|supra|r34|rx7|rx7fc|s15|e90|m4|m3e46x|a7|octavia|a4|a4n|passat|p930|turbos|f40|gt500|m5cs|x5m|e63|v8wag|brabus|mc720|fordgt|quattro|raptor|hilux|navara|lc70)$/;
 // pop tunes: gap between shots, how long after lifting, sizes to draw from, loudness, a shot on each gear change
-export const POPS=[null,{gap:[.05,.17],dur:.9,z:[0],v:.34},{gap:[.06,.2],dur:1.3,z:[0,1,1],v:.62,shift:1},{gap:[.07,.24],dur:1.8,z:[1,1,2],v:.95,shift:2,fire:1}];
+// dead: how fast the shots thin out; volley: strong ones one after the other right after the lift; even: a steady beat; idle: goes on while the throttle is shut
+export const POPS=[null,{gap:[.05,.17],dur:1,z:[0],v:.4},{gap:[.07,.2],dur:1.6,z:[0,1,1],v:.7,shift:1,volley:2},{gap:[.08,.25],dur:2.2,z:[1,1,2],v:1,shift:2,fire:1,volley:3},
+  {gap:[.2,.34],dur:2.6,z:[3],v:1.25,shift:3,fire:1,volley:4,even:1},{gap:[.045,.062],dur:1.3,z:[4,0,4],v:.72,shift:4,volley:6,even:1,fire:1},{gap:[.06,.3],dur:4.5,z:[1,3,2,0,3],v:1.1,shift:2,fire:1,volley:2,idle:1},{gap:[.1,.13],dur:1.7,z:[3,1,1,3,1,1],v:1,shift:3,fire:1,volley:3,even:1}];
 let PF=null;try{PF=import.meta.glob('./assets/snd/pipes.bin',{eager:true,query:'?url',import:'default'})}catch{}
 const purl=()=>PF?PF['./assets/snd/pipes.bin']:new URL('./assets/snd/pipes.bin',import.meta.url).href;
 export function createEngines(A,out,noise){
   /* ---- the bank: loops are made one at a time by a worker, or between frames where there is none ---- */
   const bank=new Map,want=[];let W=null,P=null,busy=null,ready=false,shots=null,n0=0;
   const buffer=d=>{const b=A.createBuffer(1,d.length,RATE);b.copyToChannel?b.copyToChannel(d,0):b.getChannelData(0).set(d);return b};
-  const done=m=>{const j=busy;busy=null;if(!j)return;if(j.pop){shots=[0,1,2].map(z=>m.data.filter((q,i)=>j.pop[i][0]===z).map(buffer))}else{const e=bank.get(j.key);if(e){e[j.hi?'b':'a']=buffer(m.data[0]);e[j.hi?'rb':'ra']=m.rpm}}pump()};
+  const done=m=>{const j=busy;busy=null;if(!j)return;if(j.pop){shots=[0,1,2,3,4].map(z=>m.data.filter((q,i)=>j.pop[i][0]===z).map(buffer))}else{const e=bank.get(j.key);if(e){const q='abc'[+j.hi];e[q]=buffer(m.data[0]);e['r'+q]=m.rpm}}pump()};
   function pump(){if(busy||!ready||!want.length)return;busy=want.shift();busy.id=++n0;if(W)W.postMessage(busy);else{const j=busy;setTimeout(()=>{const r=j.pop?{data:j.pop.map(([z,q])=>pop(P,z,q))}:(q=>({data:[q.data],rpm:q.rpm}))(engineLoop(P,j.kind,j.o,j.rpm));done(r)},30)}}
-  const list=[0,1,2].flatMap(z=>[1,2,3,4,5].map(s=>[z,s]));
+  const list=[0,1,2,3,4].flatMap(z=>[1,2,3,4,5].map(s=>[z,s]));
   fetch(purl()).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{const main=()=>{W=null;P??=pipes(b.slice(0));ready=true;if(busy){want.unshift(busy);busy=null}pump()};
     try{W=new Worker(new URL('./exhaust.worker.js',import.meta.url),{type:'module'});W.onmessage=e=>done(e.data);W.onerror=main;W.postMessage({pipes:b.slice(0)});ready=true;pump()}catch{main()}}).catch(()=>{});
   want.push({pop:list});
   // the two loops of an engine with its exhaust; asked for once, kept while there is room
-  function loops(kind,sys,head,seed){const key=kind+sys+head+'_'+seed;let e=bank.get(key);if(!e){e={t:0};bank.set(key,e);const K=KIND[kind],o={sys,head,seed};for(const hi of K.ev?[0]:[0,1])want.push({key,kind,o,hi,rpm:hi?Math.min(4600,K.hi*.62):1500});if(bank.size>26){let old=null;for(const[q,v]of bank)if(q!==key&&(!old||v.t<bank.get(old).t))old=q;bank.delete(old);for(let i=want.length-1;i>=0;i--)if(want[i].key===old)want.splice(i,1)}pump()}e.t=A.currentTime;return e}
-  const whole=(e,ev)=>e.a&&(e.b||ev);
+  function loops(kind,sys,head,seed,near){const key=kind+sys+head+'_'+seed+(near?'n':'');let e=bank.get(key);if(!e){e={t:0};bank.set(key,e);const K=KIND[kind],o={sys,head,seed};for(const hi of K.ev?[0]:near&&K.hi>6000?[0,1,2]:[0,1])want.push({key,kind,o,hi,rpm:hi===2?K.hi*.93:hi?Math.min(4600,K.hi*.62):1500});if(near&&K.hi>6000)e.top=1;if(bank.size>26){let old=null;for(const[q,v]of bank)if(q!==key&&(!old||v.t<bank.get(old).t))old=q;bank.delete(old);for(let i=want.length-1;i>=0;i--)if(want[i].key===old)want.splice(i,1)}pump()}e.t=A.currentTime;return e}
+  const whole=(e,ev)=>e.a&&(e.b||ev)&&(e.c||!e.top);
   /* ---- one voice: exhaust through a filter that opens with the throttle, intake air, tyres, and the shots in the pipe ---- */
   function voice(space){const lp=A.createBiquadFilter(),g=A.createGain(),hs=A.createBufferSource(),hf=A.createBiquadFilter(),hg=A.createGain(),road=A.createBufferSource(),rf=A.createBiquadFilter(),rg=A.createGain();lp.type='lowpass';lp.Q.value=.4;g.gain.value=hg.gain.value=rg.gain.value=0;hs.buffer=road.buffer=noise;hs.loop=road.loop=true;hf.type='bandpass';hf.Q.value=.7;rf.type='bandpass';rf.frequency.value=700;rf.Q.value=.35;
     let to=out,pan=null,air=null;if(space){pan=A.createPanner();pan.panningModel=space>1?'HRTF':'equalpower';pan.distanceModel='inverse';pan.refDistance=5;pan.rolloffFactor=1.15;pan.maxDistance=400;air=A.createBiquadFilter();air.type='lowpass';air.frequency.value=9000;air.connect(pan);pan.connect(out);to=air}
     lp.connect(g);g.connect(to);hs.connect(hf);hf.connect(hg);hg.connect(to);road.connect(rf);rf.connect(rg);rg.connect(to);hs.start(0,Math.random());road.start(0,Math.random()*1.5);
-    let cur=null,k='',S=SYSTEM[0],pp=0,lc=0,key='',ask=null,over=0,gap=0,armed=0,pr=0,cutT=0,cut=false,turbo=false;
-    const start=e=>{const t=A.currentTime,old=cur;cur={kind:k};for(const q of['a','b'])if(e[q]){const n=A.createBufferSource(),v=A.createGain();n.buffer=e[q];n.loop=true;v.gain.value=0;n.connect(v);v.connect(lp);n.start(0,Math.random());cur[q]=n;cur['g'+q]=v;cur['r'+q]=e['r'+q]}if(old)for(const q of['a','b'])if(old[q]){old['g'+q].gain.setTargetAtTime(0,t,.05);old[q].stop(t+.35);const v=old['g'+q];old[q].onended=()=>v.disconnect()}};
+    let cur=null,k='',S=SYSTEM[0],pp=0,lc=0,key='',ask=null,over=0,gap=0,armed=0,pr=0,cutT=0,cut=false,turbo=false,nr=0,full=1,vol0=0,pi=0;
+    const start=e=>{const t=A.currentTime,old=cur;cur={kind:k};for(const q of['a','b','c'])if(e[q]){const n=A.createBufferSource(),v=A.createGain();n.buffer=e[q];n.loop=true;v.gain.value=0;n.connect(v);v.connect(lp);n.start(0,Math.random());cur[q]=n;cur['g'+q]=v;cur['r'+q]=e['r'+q]}if(old)for(const q of['a','b','c'])if(old[q]){old['g'+q].gain.setTargetAtTime(0,t,.05);old[q].stop(t+.35);const v=old['g'+q];old[q].onended=()=>v.disconnect()}};
     const V={pan,air,get wait(){return!cur||!!ask},
       // look: what the workshop fitted {xs system, hh headers, pp pops, lc limiter}
-      kind(t,L,near){const q=kindOf(t),xs=L?.xs||0,hh=L?.hh||0;pp=L?.pp||0;lc=L?.lc||0;turbo=TURBO.test(t.id);const id=near?hash(t.id)%997:hash(t.id)%3,n=q+xs+hh+id;if(n!==key){key=n;k=q;S=SYSTEM[xs];ask=loops(q,xs,hh,id)}if(ask){ask=loops(k,xs,hh,id);if(whole(ask,KIND[k].ev)){start(ask);ask=null}}},
+      kind(t,L,near){const q=kindOf(t),xs=L?.xs||0,hh=L?.hh||0;pp=L?.pp||0;lc=L?.lc||0;turbo=TURBO.test(t.id);const id=near?hash(t.id)%997:hash(t.id)%3,n=q+xs+hh+id;if(n!==key){key=n;k=q;S=SYSTEM[xs];nr=near;ask=loops(q,xs,hh,id,near)}if(ask){ask=loops(k,xs,hh,id,nr);if(whole(ask,KIND[k].ev)){start(ask);ask=null}}},
       shot(z,v,at=0){const L=shots?.[z];if(!L)return;const n=A.createBufferSource(),q=A.createGain();n.buffer=L[Math.random()*L.length|0];n.playbackRate.value=.84+Math.random()*.38;q.gain.value=v;n.connect(q);q.connect(to);n.start(A.currentTime+at);n.onended=()=>q.disconnect()},
       sigh(v){const t=A.currentTime,n=A.createBufferSource(),f=A.createBiquadFilter(),q=A.createGain();n.buffer=noise;f.type='bandpass';f.Q.value=1.1;f.frequency.setValueAtTime(4200,t);f.frequency.exponentialRampToValueAtTime(1500,t+.28);q.gain.setValueAtTime(.0001,t);q.gain.exponentialRampToValueAtTime(v,t+.015);q.gain.exponentialRampToValueAtTime(.0001,t+.32);n.connect(f);f.connect(q);q.connect(to);n.start(t,Math.random());n.stop(t+.35);n.onended=()=>q.disconnect()},
       // r revs 0..1, load 0..1, v metres a second, dop pitch bend; lim: revs at which the limiter cuts. Returns the size of a flame, 0 for none
       set(t,r,load,v,vol,dop=1,rub=0,dt=.016,lim=2){const K=KIND[cur?.kind];if(!K)return 0;const s=(p,x,q=.05)=>p.setTargetAtTime(Number.isFinite(x)?x:0,t,q);let fire=0;
-        if(K.ev){s(cur.a.playbackRate,clamp((.18+v*.045)*dop,.05,4));s(cur.ga.gain,1);s(lp.frequency,2600);s(g.gain,vol*K.v*clamp(v/9,0,1)*(.05+load*.1));s(hg.gain,0)}
+        if(K.ev){s(cur.a.playbackRate,clamp((.3+v*.022)*dop,.05,1.35));s(cur.ga.gain,1);s(lp.frequency,1500);s(g.gain,vol*K.v*clamp(v/9,0,1)*(.025+load*.07));s(hg.gain,0)}
         else{const T=POPS[pp],nat=!T&&K.pop&&S.open>1?K.pop*.7:0,say=(z,x,at)=>{V.shot(z,vol*x*(.7+.6*Math.random())*(.55+.25*S.v),at);if(T?.fire&&z)fire=Math.max(fire,z)};
-          if(load>.45&&r>.32)armed=Math.min(1,armed+dt*3);else if(load<.16){if(armed>.35&&r>.28){over=(T?T.dur:nat?.5:0)*(.5+r*.6);gap=.03;if(turbo&&r>.35)V.sigh(vol*(.05+.05*pp)*r)}armed=0}
-          if(load>.3)over=0;if(over>0){over-=dt;if((gap-=dt)<0&&r>.12){const G=T?T.gap:[.09,.26];gap=lerp(G[0],G[1],Math.random()**1.5);if(T){const z=T.z[Math.random()*T.z.length|0];say(z,T.v*(z===2?1.15:1));if(Math.random()<.4)say(0,T.v*.6,.025+Math.random()*.04)}else say(0,.2*nat)}}
+          if(load>.45&&r>.32)armed=Math.min(1,armed+dt*3);else if(load<.16){if(armed>.35&&r>.28){over=full=(T?T.dur:nat?.5:0)*(.55+r*.6);vol0=T?.volley||0;pi=0;gap=.03;if(turbo&&r>.35)V.sigh(vol*(.05+.05*pp)*r)}armed=0}
+          if(load>.3)over=0;if(over>0){over-=dt;if((gap-=dt)<0&&(r>.12||T?.idle)){const G=T?T.gap:[.09,.26],u=1-clamp(over/full,0,1);gap=T?.even?lerp(G[0],G[1],Math.random()*.5)*(1+u*.7):vol0>0?lerp(G[0],G[1],.25+Math.random()*.2):lerp(G[0],G[1],Math.random()**1.5)*(1+u*.9);if(T){const z=vol0>0?Math.max(...T.z):T.z[T.even?pi++%T.z.length:Math.random()*T.z.length|0];vol0--;say(z,T.v*(z===2||z===3?1.15:1)*(1-u*.45));if(!T.even&&Math.random()<.4)say(0,T.v*.6,.025+Math.random()*.04)}else say(0,.2*nat)}}
           if(T?.shift&&pr-r>.12&&load>.5&&pr>.6)say(T.shift,T.v*.9);pr=r;
           if(r>=lim&&load>.4){if((cutT-=dt)<0){cut=!cut;cutT=cut?.05:.038;if(cut&&(T||lc)&&Math.random()<.75)say(T?T.z[Math.random()*T.z.length|0]:0,(T?T.v:.4)*.8)}}else{cut=false;cutT=0}
           const rpm=lerp(K.low,K.hi,r)*(cut?.965:1),x=clamp((rpm/1500-1.35)/1.15,0,1),shut=S.valve?1-clamp(load*1.5+r*.9-.75,0,1):0,op=lerp(S.open,.75,shut),loud=lerp(S.v,.72,shut);
-          s(cur.a.playbackRate,rpm/cur.ra*dop,.03);s(cur.b.playbackRate,rpm/cur.rb*dop,.03);s(cur.ga.gain,Math.cos(x*Math.PI/2));s(cur.gb.gain,Math.sin(x*Math.PI/2));
+          s(cur.a.playbackRate,rpm/cur.ra*dop,.03);s(cur.b.playbackRate,rpm/cur.rb*dop,.03);const y=cur.gc?clamp((rpm/cur.rb-1.12)/.4,0,1):0;s(cur.ga.gain,Math.cos(x*Math.PI/2));s(cur.gb.gain,Math.sin(x*Math.PI/2)*Math.cos(y*Math.PI/2));if(cur.gc){s(cur.c.playbackRate,rpm/cur.rc*dop,.03);s(cur.gc.gain,Math.sin(y*Math.PI/2))}
           s(lp.frequency,clamp((420+r*2900*(1.15-K.dark)+load*2500*(1.2-K.dark))*op*dop,200,13000));s(g.gain,vol*K.v*loud*(cut?.3:1)*(.17+r*.15+load*.2),cut?.008:.04);s(hf.frequency,900+rpm*.32);s(hg.gain,vol*K.hiss*load*(.01+r*.05))}
-        s(rf.frequency,(420+v*18)*dop);s(rg.gain,vol*clamp(v/34,0,1)**1.5*(rub||.16));return fire},
+        s(rf.frequency,(260+v*7)*dop);s(rg.gain,vol*clamp(v/34,0,1)**1.5*(rub||.16));return fire},
       hush(t){over=armed=0;for(const q of[g,hg,rg])q.gain.setTargetAtTime(0,t,.08)}};return V}
   let mine=null,street=[],fly=0,demo=null;const near=[];
   // some of the young drivers have been to the workshop too
-  const fitted=c=>{if(c.look)return c.look;if(c.snd===undefined){const q=Math.random(),s=c.t.cls==='s',m=c.t.cls==='m';c.snd=c.t.truck||c.t.wear||c.t.svc?null:s&&q<.3||q<.05?{xs:1+(Math.random()*4|0),hh:Math.random()*4|0,pp:1+(Math.random()*3|0)}:(s||m)&&q<.7?{xs:1,hh:0,pp:0}:null}return c.snd};
+  const fitted=c=>{if(c.look)return c.look;if(c.snd===undefined){const q=Math.random(),s=c.t.cls==='s',m=c.t.cls==='m';c.snd=c.t.truck||c.t.wear||c.t.svc?null:s&&q<.5||q<.13?{xs:1+(Math.random()*7|0),hh:Math.random()*4|0,pp:1+(Math.random()*7|0)}:(s||m)&&q<.7?{xs:1,hh:0,pp:0}:null}return c.snd};
   return{KIND,
     // o: car, revs, throttle, speed, look, hand brake. Standing on the hand brake the engine spins free, up to the limiter
     drive(o,t,dt=.016){mine??=voice(0);if(!o){mine.hush(t);fly=0;return 0}mine.kind(o.t,o.look,1);const free=o.v<1.6,lim=free?(o.look?.lc?.58:.9):1.01,to=free&&o.hand?o.gas*1.05:o.rev;fly+=clamp(to-fly,-dt*(free?1.5:7),dt*(free?2.6+(o.look?.hh?.6:0):6));if(free&&fly>lim)fly=lim-Math.random()*.02;

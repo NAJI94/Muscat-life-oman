@@ -1,3 +1,9 @@
+# 1.63.0 notes
+- Home: bathroom (4th room of `planOf`), wardrobe, water, training mat and treadmill, floating signs (`signs` in `interior.js`); `basics()` upgrades rooms saved before. The cover is draped over the real body (`drape`).
+- Workshop: 16 tabs, new add-on keys `fb,bn,ra,sk,rr` and wheel fit `of,or,tw`; tuning only inside the garage.
+- Street: `poles.js` keeps signals, lamps and cameras off every carriageway; `radar.js` speed and red-light cameras.
+- Driving: grip-limited steering for the player's car in `physics.js`. Friends ride along (`friends.js`), mood in `life.js`.
+
 # 1.62.0 notes
 - `friends.js`: contacts, chats, meeting, visits (also as a guest inside the home). `yards.js`: cars behind the garden wall, for the player and the neighbours.
 - `rest.js`: seats are measured on the furniture itself; lying in bed under a cover. The camera at home follows walls exactly.
