@@ -11,12 +11,12 @@ export const ICON={
 // a label seen twice is one choice; the ones without a purpose of their own go last
 export const tidy=L=>{const s=new Set;return L.filter(q=>q&&q.l&&!s.has(q.l)&&s.add(q.l))};
 export function createChoices({esc,here,onOpen}){
-  const el=document.createElement('section');el.id='pick';el.hidden=true;el.setAttribute('aria-label','وش تبي تسوي؟');document.body.append(el);let L=[],at=null;
+  const el=document.createElement('section');el.id='pick';el.hidden=true;el.setAttribute('aria-label','وش تبي تسوي؟');document.body.append(el);let L=[],W=[],at=null;
   const close=()=>{el.hidden=true;L=[]};
-  function open(near,more=[]){L=[...tidy([...near,null,...more])];if(!L.length)return;at=here();const n=tidy(near).length,b=(q,i)=>`<button data-i="${i}"><i>${ICON[q.ic]||ICON.door}</i><span>${esc(q.l)}</span>${i<9?`<kbd>${i+1}</kbd>`:''}</button>`;
-    el.innerHTML=`<header><b>وش تبي تسوي؟</b><button class="px" data-x aria-label="إغلاق">✕</button></header><div class="pl">${n?`<h3>قريب منك</h3>${L.slice(0,n).map(b).join('')}`:''}${L.length>n?`<h3>وتقدر بعد</h3>${L.slice(n).map((q,i)=>b(q,i+n)).join('')}`:''}</div>`;el.hidden=false;el.querySelector('.pl').scrollTop=0;onOpen?.()}
+  function open(near,more=[],wants=[]){W=wants;L=[...tidy([...near,null,...more])];if(!L.length)return;at=here();const n=tidy(near).length,b=(q,i)=>`<button data-i="${i}"><i>${ICON[q.ic]||ICON.door}</i><span>${esc(q.l)}</span>${i<9?`<kbd>${i+1}</kbd>`:''}</button>`;
+    el.innerHTML=`<header><b>وش تبي تسوي؟</b><button class="px" data-x aria-label="إغلاق">✕</button></header><div class="pl">${n?`<h3>قريب منك</h3>${L.slice(0,n).map(b).join('')}`:''}${L.length>n?`<h3>وتقدر بعد</h3>${L.slice(n).map((q,i)=>b(q,i+n)).join('')}`:''}${W.length?`<h3>في خاطرك الحين</h3>${W.map((q,i)=>`<button class="wn" ${q.go?`data-w="${i}"`:'disabled'}><i>💛</i><span>${esc(q.t)}${q.n?`<small>${q.n}</small>`:''}</span>${q.go?'<small>دلّني</small>':''}</button>`).join('')}`:''}</div>`;el.hidden=false;el.querySelector('.pl').scrollTop=0;onOpen?.()}
   const go=i=>{const q=L[i];if(!q)return;close();q.fn()};
-  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;b.dataset.x!==undefined?close():go(+b.dataset.i)});
+  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.w!==undefined){const q=W[+b.dataset.w];close();return q.go()}b.dataset.x!==undefined?close():go(+b.dataset.i)});
   return{el,open,close,go,get on(){return!el.hidden},
     // it goes away by itself when he walks off
     step(ok){if(el.hidden)return;const p=here();if(!ok||p.k!==at.k||Math.hypot(p.x-at.x,p.z-at.z)>4)close()}}}

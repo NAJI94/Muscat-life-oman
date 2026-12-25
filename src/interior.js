@@ -96,7 +96,7 @@ export function createInterior(renderer,api){
     $('#deMoney').textContent=`${fmt(api.money())} ر.ع`;p.scrollTop=y}
   el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,r=R(),ri=plan?Math.max(0,roomAt(plan,cam.x,cam.z)):0;
     if(b.id==='deOut')return store?closeStore():setEdit(0);if(b.id==='deL')return turn(TAU/24*3);if(b.id==='deR')return turn(-TAU/24*3);if(b.id==='deStow')return stow();
-    if(b.id==='deBuy'){const it=ITEMS3D[store.id];if(!api.pay(it.p,it.n))return;const k=store.id;r.s[k]=(r.s[k]||0)+1;if(it.col&&store.c)(r.col??={})[k]=store.c;api.save();audio.win();toast('مبروك! بتوصل لمخزن بيتك');return ui()}
+    if(b.id==='deBuy'){const it=ITEMS3D[store.id];if(!api.pay(it.p,it.n))return;api.did?.('buy');const k=store.id;r.s[k]=(r.s[k]||0)+1;if(it.col&&store.c)(r.col??={})[k]=store.c;api.save();audio.win();toast('مبروك! بتوصل لمخزن بيتك');return ui()}
     if(d.cat!==undefined){store.cat=d.cat;$('#dePane').scrollTop=0;const L=listOf(store.kind,d.cat);audio.tick();return L.includes(store.id)?ui():show(L[0])}if(d.it){audio.tick();return show(d.it)}if(d.col){store.c=d.col;return show(store.id)}
     if(d.tab){tab=d.tab;return ui()}if(d.put)return place(d.put);if(d.sc&&sel){sel.c=d.sc;const q=sel;sc.remove(q.g);put(q).then(()=>{sc.add(q.g);shade()});dirty=1;return ui()}
     if(d.fl&&r.fl[ri]!==d.fl){if(!api.pay(FLOORS[d.fl][2],'أرضية جديدة'))return;r.fl[ri]=d.fl;build(r);shade();setTimeout(env,500);dirty=1;audio.win();return ui()}if(d.wl&&r.wl[ri]!==d.wl){if(!api.pay(15,'صبغ الغرفة'))return;r.wl[ri]=d.wl;build(r);shade();env();dirty=1;audio.tick();return ui()}});
@@ -151,13 +151,13 @@ export function createInterior(renderer,api){
     p.mv3={...o,q:1,x,z,h:a.h,f:o.f.map(w),fy:[a.h+.1,a.h-.1],hd:o.hd.map(([v,m])=>[w(v),m])}}
   function stand(){if(!sit)return;const P=api.P;P.mv3=null;P.asleep=0;P.root.rotation.x=0;P.y=0;P.pose='idle';[P.x,P.z]=[sit.bx,sit.bz];if(sit.cover){sc.remove(sit.cover);sit.cover.geometry.dispose()}sit=null;shade()}
   const rise=()=>{if(!sit)return;if(sit.lie){sit.t=Math.max(sit.t,sit.end-.01);return}if(sit.way.length)return stand();sit.out=1};
-  function toSeat(q){const P=api.P,a=sitOn(q,P,mt?.sit?.q===q?mt.sit.lx:null),s=sizeOf(q.i),c=Math.cos(q.r),n=Math.sin(q.r),dx=P.x-q.x,dz=P.z-q.z,lx=dx*c-dz*n,lz=dx*n+dz*c,way=[[a.x,a.z]];
+  function toSeat(q){api.did?.('sit');const P=api.P,a=sitOn(q,P,mt?.sit?.q===q?mt.sit.lx:null),s=sizeOf(q.i),c=Math.cos(q.r),n=Math.sin(q.r),dx=P.x-q.x,dz=P.z-q.z,lx=dx*c-dz*n,lz=dx*n+dz*c,way=[[a.x,a.z]];
     // from behind or from the side he walks round the corner first
     if(lz<a.st.front-.05){const e=lx>a.lx?s.hi[0]+.3:s.lo[0]-.3;way.unshift(a.at(e,s.hi[2]+.28));if(lz<s.lo[2])way.unshift(a.at(e,s.lo[2]-.1))}
     sit={...a,way,k:0,bx:a.x,bz:a.z,t:0};audio.step?.(2)}
   /* the bed: under the cover, on the side he came from */
   const DOWN=new THREE.Vector3(0,-1,0);
-  function toBed(q,h2=8){const P=api.P,s=sizeOf(q.i),c=Math.cos(q.r),n=Math.sin(q.r),dx=P.x-q.x,dz=P.z-q.z,lx=dx*c-dz*n,mx=(s.lo[0]+s.hi[0])/2,rs=P.root.scale.x,tall=(P.J[13][1]+.24)*rs,at=(x,z)=>[q.x+x*c+z*n,q.z-x*n+z*c];q.g.updateMatrixWorld(true);
+  function toBed(q,h2=8){api.did?.('sleep');const P=api.P,s=sizeOf(q.i),c=Math.cos(q.r),n=Math.sin(q.r),dx=P.x-q.x,dz=P.z-q.z,lx=dx*c-dz*n,mx=(s.lo[0]+s.hi[0])/2,rs=P.root.scale.x,tall=(P.J[13][1]+.24)*rs,at=(x,z)=>[q.x+x*c+z*n,q.z-x*n+z*c];q.g.updateMatrixWorld(true);
     const long=s.size[2]>=s.size[0]*.92||s.size[2]>1.75,x=mx+(long&&s.size[0]>1.4?Math.sign(lx-mx||1)*.43:0),mid=(s.lo[2]+s.hi[2])/2,H=[];for(let i=-3;i<4;i++)for(const d of[-.12,.12])H.push(long?downAt(q,x+d,mid+.12+i*.13):downAt(q,mx+i*.13,mid+d+.05));H.sort((a,b)=>a-b);const y=H[H.length>>1];
     // a day bed is lain on along its length
     const h=long?q.r:q.r+Math.PI/2,foot=long?at(x,Math.min(s.hi[2]-.05,s.lo[2]+.09+tall)):at(mx+tall/2,mid+.06);sit={q,lie:1,t:0,end:5.2,bx:P.x,bz:P.z,x:foot[0],z:foot[1],h,y:y+.105*rs,top:y,done:0,side:long?Math.sign(lx-x||1):-1,tall,hours:h2};
