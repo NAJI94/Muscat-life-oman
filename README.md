@@ -1,3 +1,8 @@
+# 1.64.0 notes
+- Camera: yards were marked 1.75 m high all over, which pushed the camera onto the roof of a car standing in one. Only the wall is high now, L-shaped houses use their real outline (`high(...,has)` in `world.js`), and the camera swings to the open side (`C.sw` in `cam`).
+- `entry()` in `buildings.js`: glass door portals. New karak kiosk (`cafe`). Lot lamps keep 8 m from place doors.
+- Place cards: header with icon, money and close (`panel(html,acts,ico)`), treatment at the hospital.
+
 # 1.63.0 notes
 - Home: bathroom (4th room of `planOf`), wardrobe, water, training mat and treadmill, floating signs (`signs` in `interior.js`); `basics()` upgrades rooms saved before. The cover is draped over the real body (`drape`).
 - Workshop: 16 tabs, new add-on keys `fb,bn,ra,sk,rr` and wheel fit `of,or,tw`; tuning only inside the garage.

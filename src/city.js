@@ -11,7 +11,7 @@ import {COSTS} from './missions.js';
 import {clamp,damp,hyp,angDiff,lerp,rng,TAU} from './util.js';
 const REAL={crew:['crew1','crew2'],medic:['medic'],fireman:['fireman']};
 // cars with a cabin to look into, for the officer who bends to the open window
-const WINDOWS=['x5','gt500','hilux','fj','lcgr','m4','m3e46','rx7','a5','eclass'];
+export const WINDOWS=['x5','gt500','hilux','fj','lcgr','m4','m3e46','rx7','a5','eclass'];
 const any=a=>a[Math.random()*a.length|0],DR=['arterial','street'];
 export const LIMIT={lamp:7.5,palm:10.5,tree:9,bin:5,acacia:6,end:4.5,xsign:3}; // speed into it, m/s, that brings it down
 
