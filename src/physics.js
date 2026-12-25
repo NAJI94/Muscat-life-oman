@@ -17,7 +17,7 @@ export function stepCar(s,c,inp,dt,surface=1){
   f+=a*dt;if(!g&&!b&&Math.abs(f)<.12)f=0;
   const load=pro?Math.min(1,Math.abs(a)/c.brake):0,grip=c.grip*wetG*(soft?.55:1)*(inp.hand?.2:1)*(1-.34*load*load);{/* a car turns about its rear axle: the middle is carried a little to the side, less as speed builds */const lt=pro&&!inp.hand?(s.yaw||0)*(c.lr??c.wb*.5)*(1-Math.min(1.25,(f/21)**2)):0;s.lt=lt;l=lt+(l-lt)*Math.exp(-grip*dt)}
   // how hard the tyres can pull it round: the player's car holds more, and good rubber holds more still
-  const V=Math.abs(f),side=(inp.hand?17:pro?clamp(11.9+(c.grip-8)*.7-Math.max(0,(c.mass||1.5)-2.4)*.55,6.2,15.5):11.5)*(soft?.75:1)*wetG*(pro&&b>.2&&b<.9?1.09:1),lim=side/Math.max(V,3);
+  const V=Math.abs(f),side=(inp.hand?17:pro?clamp(12.9+(c.grip-8)*.7-Math.max(0,(c.mass||1.5)-2.4)*.7,6.2,16):11.5)*(soft?.75:1)*wetG*(pro&&b>.2&&b<.9?1.09:1),lim=side/Math.max(V,3);
   // at speed the whole travel of the stick stays useful: full lock asks for just over what the tyres can give
   let max=(pro?.59:.62)/(1+V*(pro?.047:.052))*(pro&&g>.6&&f>12?.97:1);if(pro&&!inp.hand&&V>6)max=Math.min(max,Math.atan(side*1.14*c.wb/(V*V)));s.steer=damp(s.steer,clamp(inp.steer||0,-1,1)*max,pro?inp.steer?(s.steer*inp.steer<0?15:10):14:inp.steer?7:10,dt);
   let yaw=f*Math.tan(s.steer)/c.wb;yaw=clamp(yaw,-lim,lim)*(inp.hand&&Math.abs(f)>5?1.45:1);
