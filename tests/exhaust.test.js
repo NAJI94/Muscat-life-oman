@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
 import {KIND,SYSTEM,HEADER,VOICES,SIZE,RATE,fft,pipes,engineLoop,pop} from '../src/exhaust.js';import {PARTS} from '../src/looks.js';
 const f=readFileSync(new URL('../src/assets/snd/pipes.bin',import.meta.url)),P=pipes(f.buffer.slice(f.byteOffset,f.byteOffset+f.length)),rms=d=>Math.sqrt(d.reduce((s,v)=>s+v*v,0)/d.length);
-const POPN=(readFileSync(new URL('../src/engines.js',import.meta.url),'utf8').match(/export const POPS=\[null,([\s\S]*?)\];/)[1].match(/gap:/g)||[]).length+1;
+const POPN=(readFileSync(new URL('../src/engines.js',import.meta.url),'utf8').match(/export const POPS=\[null,([\s\S]*?)\];/)[1].match(/gap:/g)||[]).length+1+20;
 // loudness in decibels in third-octave bands
 const bands=d=>{const re=new Float64Array(SIZE),im=new Float64Array(SIZE);re.set(d);fft(re,im);const o=[];for(let f=40;f<9000;f*=1.26){let e=1e-9;for(let i=Math.ceil(f*SIZE/RATE);i<f*1.26*SIZE/RATE;i++)e+=re[i]**2+im[i]**2;o.push(10*Math.log10(e))}return o};
 test('every engine closes on itself at an even loudness',()=>{for(const k in KIND){const e=engineLoop(P,k,{sys:0,head:0,seed:5});assert.equal(e.data.length,SIZE);assert.ok(e.data.every(Number.isFinite),k);const r=rms(e.data);assert.ok(k==='ev'||r>.2&&r<.3,k+r);let j=0;for(let i=1;i<SIZE;i++)j=Math.max(j,Math.abs(e.data[i]-e.data[i-1]));assert.ok(Math.abs(e.data[0]-e.data[SIZE-1])<=j*1.01,k)}});

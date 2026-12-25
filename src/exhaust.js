@@ -35,6 +35,42 @@ export const KIND={
   drag:{fire:[0,1.3,2,2.95,4.3,5,6,7.3],n:8,low:900,hi:7800,body:[45,115,900],dark:.3,growl:1.5,hiss:.35,v:1.4,pop:1.4,lope:.7},
   ev:{ev:1,low:0,hi:12000,v:.5}
 };
+// The balance of tone, in decibels per third of an octave from 40 Hz up, measured on recordings of real modified cars and put on the computed pulses.
+// REAL is the middle of all of them and is used for every other petrol engine
+const REAL=[6,6,9,9,9,7,3,-1,-2,-3,-3,-3,-2,1,1,-1,0,1,-2,-7,-8,-6,-6,-7,-8],EQ0=40,
+ HEARD={
+  jz:['i6t',{pop:0.59},[6,6,12,12,12,10,12,12,3,-6,-8,-3,2,3,-1,-3,-1,1,1,-3,-6,-5,-2,-2,-3]],
+  gt3:['f6g',{pop:0.56},[6,0,1,12,12,10,10,12,12,1,-11,-11,-7,0,-2,-10,-12,-12,-13,-14,-13,-8,-7,-7,-8]],
+  v6s:['v6',{pop:0.98},[6,6,12,12,12,10,2,-4,-3,-3,-1,1,2,6,9,11,12,12,9,4,6,12,12,12,12]],
+  s2k:['i4v',{pop:1.3,hi:9000},[6,6,12,12,12,12,3,-3,0,7,-3,-11,-2,2,-5,-10,-9,-7,-11,-17,-17,-15,-15,-16,-17]],
+  urus:['v8t',{pop:0.91},[4,6,12,12,9,8,7,-3,-12,-17,-21,-21,-14,-5,-4,-4,-1,0,-6,-13,-15,-13,-11,-14,-19]],
+  cupra:['i4s',{pop:0.82,hi:7000,whine:[14,.03]},[6,6,12,12,12,5,5,6,3,-4,-6,-4,-5,-5,-8,-9,-5,-2,-6,-13,-15,-13,-13,-16,-17]],
+  r33s:['i6t',{pop:1.26},[6,6,12,12,12,12,12,11,0,-11,-14,-7,-1,-2,-8,-9,-5,-2,-4,-9,-9,-5,-3,-3,-4]],
+  f40s:['v8f',{pop:0.85},[6,6,12,12,12,12,11,12,3,-4,-6,-6,2,11,7,0,1,3,1,-4,-4,1,4,1,-2]],
+  avent:['v12f',{pop:0.4},[6,6,12,12,12,12,10,7,9,10,1,-5,-7,-3,-1,-6,-11,-17,-21,-22,-22,-18,-16,-17,-18]],
+  e60:['v10',{pop:0.43,hi:8300},[3,6,12,12,12,12,8,9,12,6,-3,-8,-4,3,-3,-12,-12,-10,-11,-14,-15,-16,-14,-16,-17]],
+  stang:['v8',{pop:1.23},[6,6,12,6,1,-5,-11,-6,-1,-2,-4,-5,1,11,12,12,12,12,11,4,3,5,6,4,1]],
+  ttrs:['i5',{pop:1.04},[6,6,12,12,12,0,-1,1,-1,-5,-7,0,7,8,5,3,10,12,6,-5,-8,-4,-2,-5,-9]],
+  hura:['v10l',{pop:0.4},[6,6,12,12,12,7,8,10,11,-5,-22,-22,-22,-17,-15,-22,-22,-22,-22,-22,-22,-19,-16,-17,-18]],
+  vr6:['v6',{pop:0.82,fire:[0,.9,2,2.9,4,4.9]},[6,6,12,12,12,10,3,-4,-5,-5,-4,-5,-4,-4,-6,-6,-2,0,-6,-14,-13,-8,-4,-3,-2]],
+  z350:['v6',{pop:0.4},[6,6,12,12,12,12,3,-5,-5,-2,0,0,1,5,7,8,11,11,8,0,0,4,6,3,1]],
+  rx7s:['rotb',{pop:0.46},[6,6,12,12,12,10,-3,-9,-10,-13,-19,-22,-21,-17,-18,-22,-22,-22,-22,-22,-22,-22,-22,-22,-22]],
+  r32s:['v6',{pop:0.91,fire:[0,.9,2,2.9,4,4.9]},[5,6,6,5,8,8,6,-2,-4,0,3,-2,-6,-1,4,3,5,5,-1,-9,-10,-7,-7,-8,-10]],
+  m3v8:['v8f',{pop:0.43,hi:8400},[6,6,12,12,12,12,10,9,-2,-11,-12,-11,-6,-5,-16,-22,-20,-16,-20,-22,-22,-19,-17,-21,-22]],
+  quat:['i5',{pop:0.56},[6,6,12,12,12,8,-2,-5,-4,-4,-6,-6,-4,-4,-11,-18,-16,-12,-16,-19,-18,-15,-10,-12,-15]],
+  m4s:['i6',{pop:1.01,hi:7600},[6,6,12,12,8,5,3,4,5,5,7,4,2,7,10,10,12,12,12,11,12,12,12,12,12]],
+  m5f:['v8t',{pop:0.88},[2,6,12,12,10,11,10,-1,-3,-4,-6,-5,2,12,12,11,10,11,8,3,1,2,5,6,4]],
+  gt86s:['h4',{pop:0.53},[2,6,12,12,8,11,6,-6,-11,-8,-2,1,0,-1,-2,-2,-1,1,-3,-8,-9,-8,-8,-9,-10]],
+  c63s:['v8t',{pop:1.2},[6,6,12,12,12,12,12,1,-8,-12,-14,-12,-7,1,6,4,4,2,-3,-9,-12,-13,-11,-11,-11]],
+  cla:['i4s',{pop:1.5,hi:7000,whine:[14,.03]},[5,6,12,12,8,1,-5,-1,7,1,-4,2,8,12,10,7,11,12,12,6,6,9,9,4,2]],
+  is200:['i6t',{pop:0.5},[6,6,12,12,9,10,12,10,-1,-13,-17,-13,-10,-11,-12,-12,-8,-7,-11,-16,-17,-14,-13,-16,-18]],
+  s14s:['i4s',{pop:0.59,hi:7000,whine:[14,.03]},[6,6,12,12,9,5,3,-2,-7,-17,-22,-19,-13,-7,-5,-7,-7,-7,-10,-15,-17,-18,-16,-15,-17]],
+  stis:['h4x',{pop:0.4},[6,6,12,10,5,3,-4,-9,-8,0,4,-1,-2,7,8,4,4,3,-3,-9,-9,-6,-5,-8,-10]],
+  r35:['v6',{pop:0.46,hi:7200,whine:[15,.03]},[6,6,12,12,7,5,-2,-4,-4,-4,5,6,1,7,12,12,10,6,-1,-9,-8,-2,2,1,0]],
+  lbgt:['v6',{pop:1.3,hi:7200,whine:[15,.03]},[6,6,12,12,10,8,0,-4,0,3,5,4,2,4,4,4,9,12,8,-2,-2,3,4,3,2]]};
+for(const k in KIND)if(!/^(ev|trk|dsl|drag|v10f)$/.test(k))KIND[k].eq=REAL.map(v=>v*.6);
+for(const k in HEARD){const[b,o,eq]=HEARD[k];KIND[k]={...KIND[b],...o,eq}}
+const eqAt=(q,f)=>{if(!q)return 1;const x=Math.max(0,Math.min(q.length-1.001,Math.log2(f/EQ0)*3)),i=x|0;return 10**((q[i]+(q[i+1]-q[i])*(x-i))/20)};
 // systems: how much of each recorded pipe (quiet silencer, sport silencer, short pipe, open pipe, reference), edge, loudness, treble let through
 export const SYSTEM=[{mix:[.8,.35,0,0,.35],edge:.6,v:1,open:1,hi:1.05},{mix:[.35,1,.12,0,.1],edge:1.1,v:1.3,open:1.35,hi:1},{mix:[.2,.75,.7,.1,0],edge:1.5,v:1.55,open:1.8,hi:.92},{mix:[.1,.75,.7,.12,0],edge:1.5,v:1.5,open:1.75,hi:.9,valve:1},{mix:[0,.35,.75,.9,0],edge:2.1,v:1.95,open:2.7,hi:.9},
   // titanium race pipe: thin and bright; big chambered boxes: deep and round; side pipes under the sills: raw and close
@@ -42,9 +78,10 @@ export const SYSTEM=[{mix:[.8,.35,0,0,.35],edge:.6,v:1,open:1,hi:1.05},{mix:[.35
   // an extra box that hushes everything; one big Japanese can; thin race alloy; a straight pipe from the turbo; tuned silencer with a hum
   {mix:[1,.12,0,0,.3],edge:.5,v:.7,open:.68,hi:1.25},{mix:[.15,.8,.2,.65,.1],edge:1.9,v:1.8,open:1.75,hi:1.16},{mix:[0,.15,1,.5,0],edge:2.1,v:1.7,open:3.1,hi:.62},{mix:[0,0,.45,1,.12],edge:2.9,v:2.05,open:3,hi:.98},{mix:[.75,.3,.35,0,.1],edge:1.2,v:1.35,open:1.45,hi:1.1}];
 // the famous voices the workshop offers, in its order; the first is the car's own
-export const VOICES=['','i6t','v10l','v12f','v8f','v8x','v8s','v8t','f6g','w16','rotb','i5','h4x','i4v','v10f','drag'];
+export const VOICES=['','i6t','v10l','v12f','v8f','v8x','v8s','v8t','f6g','w16','rotb','i5','h4x','i4v','v10f','drag',
+  'jz','r33s','is200','rx7s','s2k','s14s','stis','gt86s','r35','lbgt','z350','m3v8','e60','m5f','m4s','c63s','cla','urus','avent','hura','gt3','f40s','stang','quat','ttrs','cupra','vr6','r32s','v6s'];
 // headers: reflection in the first pipe (metres, strength), how far apart the cylinders arrive (ms), sharpness of each pulse
-export const HEADER=[{L:.22,k:.12,gap:.35,snap:1},{L:.42,k:.42,gap:.1,snap:1.35},{L:.92,k:.6,gap:0,snap:1.55},{L:.7,k:.4,gap:2.4,snap:1.4,un:.3},{L:.58,k:.5,gap:.7,snap:1.42,un:.1},{L:.66,k:.62,gap:0,snap:1.8}];
+export const HEADER=[{L:.22,k:.12,gap:.35,snap:1},{L:.42,k:.42,gap:.1,snap:1.35},{L:.92,k:.6,gap:0,snap:1.55},{L:.7,k:.4,gap:2.4,snap:1.4,un:.3},{L:.58,k:.5,gap:.7,snap:1.42,un:.1},{L:.66,k:.62,gap:0,snap:1.8},{L:.74,k:.3,gap:.5,snap:1.05},{L:1.15,k:.5,gap:3.2,snap:1.2,un:.35},{L:.34,k:.66,gap:0,snap:2},{L:1.05,k:.68,gap:.15,snap:1.6}];
 let COS=null,SIN=null,REV=null;
 function table(){if(COS)return;const n=SIZE;COS=new Float64Array(n/2);SIN=new Float64Array(n/2);for(let i=0;i<n/2;i++){COS[i]=Math.cos(2*Math.PI*i/n);SIN[i]=Math.sin(2*Math.PI*i/n)}REV=new Uint32Array(n);const b=Math.log2(n);for(let i=0;i<n;i++){let r=0;for(let k=0;k<b;k++)r|=(i>>k&1)<<(b-1-k);REV[i]=r}}
 export function fft(re,im,inv){table();const n=SIZE;for(let i=0;i<n;i++){const j=REV[i];if(j>i){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}
@@ -69,7 +106,7 @@ export function engineLoop(P,kind,{sys=0,head=0,seed=1}={},rpm=1500){
   const d=Math.max(2,Math.round(2*H.L/430*RATE)),x=new Float64Array(N);for(let z=0;z<2*N;z++){const i=z%N;x[i]=p[i]-H.k*x[(i-d+N)%N]*.82}
   let m=0;for(const v of x)m+=v;m/=N;for(let i=0;i<N;i++)x[i]-=m;
   const tune=.88+.24*((q0%97)/96),B=K.body.map((f,i)=>[f*tune,[1.5+K.growl,1.1,1.1-K.dark][i],[.5,.45,.6][i]]),top=(1900+3900*(1-K.dark))*(.6+.4*S.open);
-  const y=through(P,S.mix,f=>{if(f<18)return 0;let g=.32;for(const[b,k,w]of B){const u=Math.log2(f/b)/w;g+=k*Math.exp(-u*u)}return g*Math.max(.5,f/140)**(S.hi*(1.12-.4*K.dark))/(1+(f/top)**4)**.5*(f<45?(f-18)/27:1)},x);
+  const y=through(P,S.mix,f=>{if(f<18)return 0;let g=.32;for(const[b,k,w]of B){const u=Math.log2(f/b)/w;g+=k*Math.exp(-u*u)}return g*eqAt(K.eq,f)*Math.max(.5,f/140)**(S.hi*(1.12-.4*K.dark))/(1+(f/top)**4)**.5*(f<45?(f-18)/27:1)},x);
   let r=0;for(const v of y)r+=v*v;r=Math.sqrt(r/N)||1;
   // blower or turbine: a tone that turns a whole number of times in the loop, stronger with the revs
   if(K.whine){const w=Math.round(K.whine[0]*2*C),g=r*1.41*K.whine[1]*Math.min(3,.6+rpm/2200);for(let i=0;i<N;i++){const u=6.283185307*w*i/N;y[i]+=g*(Math.sin(u)+.35*Math.sin(2*u))}}

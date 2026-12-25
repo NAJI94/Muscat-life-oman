@@ -29,7 +29,9 @@ export function addDebt(S,w,cost){const o=S.debts.find(x=>x.w===w&&x.d===S.body.
 // unpaid for more than three days: a tenth is added once, and the police start asking
 export function ageDebts(S){let late=0;for(const x of S.debts)if(S.body.day-x.d>3&&!x.l){x.l=1;x.c=Math.round(x.c*1.1);late++}return late}
 /* tuning: level 0-3 of each part */
-export const tuned=(t,m={})=>({...t,vmax:t.vmax*(1+.05*(m.eng||0)),acc:t.acc*(1+.1*(m.eng||0)),brake:t.brake*(1+.09*(m.brk||0)),grip:t.grip*(1+.06*(m.tyre||0)),off:Math.min(1.2,t.off*(1+.05*(m.tyre||0)))});
+// thousandths gained with each stage: speed, pull, brakes, grip, sand
+export const GAIN={eng:[50,100],brk:[0,0,90],tyre:[0,0,0,60,50],turbo:[14,28],intake:[3,8],ecu:[8,12],cool:[4,6],fuel:[4,10],cam:[12,6],spark:[2,5],gear:[4,16],clutch:[0,12],diff:[0,8,0,8,8],shaft:[3,8],pads:[0,0,18],lines:[0,0,10],discs:[0,0,16],bars:[0,0,0,10],bush:[0,0,3,6],brace:[0,0,0,8],light:[6,14,10,6],aero:[12,0,0,8],sand:[0,0,0,0,28],seat:[0,0,4,5]};
+export const tuned=(t,m={})=>{const s=[0,0,0,0,0];for(const k in GAIN)if(m[k])GAIN[k].forEach((v,i)=>s[i]+=v*m[k]/1000);return{...t,vmax:t.vmax*(1+s[0]),acc:t.acc*(1+s[1]),brake:t.brake*(1+s[2]),grip:t.grip*(1+s[3]),off:Math.min(1.2,t.off*(1+s[4]))}};
 export const beardStage=b=>b.beard<.35?0:b.beard<1.2?.5:b.beard<7?1:b.beard<18?2:3;
 export const rank=h=>{let r=0;RANKS.forEach((x,i)=>{if(h>=x[0])r=i});return r};
 // shifts use the wall clock, so they keep running while the game is closed

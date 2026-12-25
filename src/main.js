@@ -20,7 +20,7 @@ import {createPost} from './post.js';
 import {createShop} from './shop.js';
 import {createSalon} from './salon.js';
 import {createBoutique} from './boutique.js';
-import {validLooks,RUB} from './looks.js';
+import {validLooks,rubOf} from './looks.js';
 import {makeCreature} from './creatures.js';import {FOLK,DAY,dressUp} from './folk.js';import {GROUND,lighten} from './textures.js';import {createCinema,FACES,KID} from './cinema.js';import * as F from './family.js';import {slot,tidy,start as startYard,run as runYard} from './yards.js';import {createFriends,friendly,KNOWN,whereIs,reply} from './friends.js';import {EVENTS,byId,nextEvent,repaid,cleanLoans,FUND} from './calls.js';
 import {MISSIONS,PARTS,progress,DOORS,SHOPS,CARS_FOR_SALE,JOBS,RANKS,DEGREES,FOOD,ITEMS,PETSHOP,WEAR,HEADS,mix,base,pieceOf,HAIRS,BEARDS,BDAYS,MODS} from './missions.js';
 import {createCity,WINDOWS} from './city.js';
@@ -279,7 +279,7 @@ function crashes(){const L=G.cars,phys=L.filter(c=>!c.yd&&(c.mode==='player'||c.
 /* ---------- player ---------- */
 let stepAcc=0,camSide=0,jumpHeld=0;const pk=createParkour({P,col,M,fx,audio,toast,body:()=>S.body,hurtBody:h=>{S.body.health=Math.max(0,S.body.health-h);if(h>12)toast('هبطة قوية! دحرج وأنت تركض تخف الضربة')}});
 // tuning, the driver's own skill and the state of the car decide how it goes
-function specOf(c){const h=Math.round(c.hp/10),k=h+(c.mine?'m':'');if(c.spk!==k||c.spL!==c.look){c.spk=k;c.spL=c.look;const t=L.tuned(c.t,(c.mine&&S.mods[c.t.id])||{}),q=c.hp>70?1:.55+.45*c.hp/70;const J=susOf(c);c.spec={...t,pro:1,sus:J,vmax:t.vmax*q,acc:t.acc*q,rub:RUB[c.look?.ty||0]||RUB[0],grip:t.grip*J.g*(RUB[c.look?.ty||0]||RUB[0])[0]*(is('drive')?1.14:1)*(c.hp<30?.9:1),off:Math.min(1.35,t.off*J.o*(RUB[c.look?.ty||0]||RUB[0])[1])}}return c.spec}
+function specOf(c){const h=Math.round(c.hp/10),k=h+(c.mine?'m':'');if(c.spk!==k||c.spL!==c.look){c.spk=k;c.spL=c.look;const t=L.tuned(c.t,(c.mine&&S.mods[c.t.id])||{}),q=c.hp>70?1:.55+.45*c.hp/70;const J=susOf(c);c.spec={...t,pro:1,sus:J,vmax:t.vmax*q,acc:t.acc*q,rub:rubOf(c.look),grip:t.grip*J.g*rubOf(c.look)[0]*(is('drive')?1.14:1)*(c.hp<30?.9:1),off:Math.min(1.35,t.off*J.o*rubOf(c.look)[1])}}return c.spec}
 // springs: the body floats over the wheels, more on sand and in tall cars
 const susOf=c=>{const l=c.look;if(c.susL!==l||!c.sus){c.susL=l;c.sus=setOf(c.t,l)}return c.sus};let scrT=0;
 function springs(dt){const n=P.car?P.car.s:P;scrT-=dt;for(const c of G.cars){const s=c.s,v=Math.abs(s.fwd),d2=(s.x-n.x)**2+(s.z-n.z)**2;if(d2>8100||c.mode==='carried')continue;const J=susOf(c),low=c.air?0:ride(c,J,W.ground,dt,c!==P.car&&v<.3);

@@ -17,7 +17,7 @@ export const solids=b=>b.fuel.isl.flatMap(i=>[-1.5,0,1.5].map(o=>[...at(b,b.fuel
 export const EV='ev',tankOf=(t,kind)=>kind===EV?75:t.moto?12:t.big?160:t.cls==='u'?80:t.cls==='s'?60:48;
 // litres (or kWh) for a stretch driven: heavier and harder driven cars drink more
 export const burn=(t,kind,metres,gas,dt)=>{const m=Math.sqrt(t.mass||1.4);return kind===EV?metres/1000*.85*m*(.7+.6*gas):metres/1000*(t.moto?.28:.95)*m*(.65+.75*gas)+dt*.0004*m};
-export const fuelPrice=kind=>kind===EV?PRICE.ev:/dsl|trk/.test(kind)?PRICE.dsl:/v10|v12|v8f|w16|drag/.test(kind)?PRICE.m98:/v8|f6|i6t|i4v|h4x|i5/.test(kind)?PRICE.m95:PRICE.m91;
+export const fuelPrice=kind=>kind===EV?PRICE.ev:/dsl|trk/.test(kind)?PRICE.dsl:/v10|v12|v8f|w16|drag|avent|hura|e60|urus|f40s|gt3/.test(kind)?PRICE.m98:/v8|f6|i6|i4v|h4x|i5|c63|m4s|m5f|jz|r3|stis|quat|ttrs|rx7s|lbgt|stang|s2k/.test(kind)?PRICE.m95:PRICE.m91;
 // what a part of a tank comes to: never more than there is room for or money for
 export const serve=(have,part,T,price,money)=>{const l=Math.max(0,Math.min((1-have)*T,part*T,money/price));return{l,cost:Math.round(l*price*1000)/1000,full:l>=(1-have)*T-.01}};
-export const fuelName=kind=>kind===EV?'كهرباء':/dsl|trk/.test(kind)?'ديزل':/v10|v12|v8f|w16|drag/.test(kind)?'ممتاز ٩٨':/v8|f6/.test(kind)?'ممتاز ٩٥':'ممتاز ٩١';
+export const fuelName=kind=>kind===EV?'كهرباء':/dsl|trk/.test(kind)?'ديزل':/v10|v12|v8f|w16|drag|avent|hura|e60|urus|f40s|gt3/.test(kind)?'ممتاز ٩٨':/v8|f6/.test(kind)?'ممتاز ٩٥':'ممتاز ٩١';
