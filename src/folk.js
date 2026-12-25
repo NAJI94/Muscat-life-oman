@@ -128,7 +128,7 @@ export const HAIR={
   mid:{t:.030,f:.040,s:.052,b:.062,up:.3,c:'m'},
   crew:{t:.015,f:.019,s:.003,b:.004,up:.92,c:'f'},
   skin:{t:.005,f:.005,s:0,b:0,up:1,c:'f',sh:1},
-  french:{t:.020,f:.032,s:.001,b:.002,up:.38,c:'f',sh:1},
+  french:{t:.020,f:.032,s:.001,b:.002,up:.52,c:'f',sh:1},
   spiky:{t:.034,f:.036,s:.007,b:.010,up:1,c:'n',spk:1},
   hawk:{t:.034,f:.038,s:.002,b:.006,up:1,c:'q',mo:.55,sh:1},
   mohawk:{t:.052,f:.050,s:0,b:.030,up:1.05,c:'n',mo:1,sh:1},
@@ -198,8 +198,8 @@ function strands(H,m,g,at,hm,tips){const n0=m.p.length/3,T=[],id=new Int32Array(
 // a real beard: thin shells over the skin, each strand cut to its own length, falling a little with its weight
 function bristle(H,s,m,g,at){const n0=m.p.length/3,M=new Float32Array(H.n);for(let i=0;i<H.n;i++)M[i]=beardAt(H.p[i*3],H.p[i*3+1],H.p[i*3+2],s.style||0,s.bz);const T=[],id=new Int32Array(H.n).fill(-1),V=[];for(let i=0;i<H.t;i+=3){const a=H.I[i],b=H.I[i+1],c=H.I[i+2];if(Math.max(M[a],M[b],M[c])<.12||Math.min(H.p[a*3+2],H.p[b*3+2],H.p[c*3+2])<.02)continue;for(const v of[a,b,c]){if(id[v]<0){id[v]=V.length;V.push(v)}T.push(id[v])}}
   const nv=V.length,N1=n0+nv*SHELLS;if(!nv||N1>65000)return{...m,fur:null};const p=new Float32Array(N1*3),N=new Int8Array(N1*4),U=new Float32Array(N1*2),si=new Uint8Array(N1*4),sw=new Uint8Array(N1*4),I=new Uint16Array(m.ti+T.length*SHELLS),fur=new Uint8Array(N1*2);p.set(m.p);N.set(m.N);U.set(m.U);si.set(m.si);sw.set(m.sw);I.set(m.I);
-  const len=.0024+.0045*Math.max(0,s.beard-.4)+.011*(s.long||0)*(s.long>1?1.3:1);for(let k=0;k<SHELLS;k++){const h=(k+1)/SHELLS;V.forEach((v,j)=>{const a=m.o+v,b=n0+k*nv+j,y=H.p[v*3+1]-1.668,x=Math.abs(H.p[v*3]),low=smooth(-.055,-.09,y),fl=s.bf==='duck'?1+1.5*smooth(.032,.006,x)*low:s.bf&&y>-.062?s.bf==='walrus'?4.6:2.2:1,l=(.0026+(len-.0026)*Math.max(low,s.bf==='duck'||!s.bf?.1:.5))*Math.min(1,M[v]*1.3)*fl,nx=m.N[a*4]/127,ny=m.N[a*4+1]/127,nz=m.N[a*4+2]/127,d=h*h*l*(.35+.75*low);
-      const hb=s.bf==='handle'&&y>-.062?smooth(.012,.034,x)*h*.026:0,sg=H.p[v*3]<0?-1:1;p[b*3]=m.p[a*3]+nx*l*h*(1-.35*low*(x>.03?1:0))+sg*hb;p[b*3+1]=m.p[a*3+1]+ny*l*h*(ny<0?1:.5)-d*(s.bf==='walrus'?1.8:1)+hb*h*.55;p[b*3+2]=m.p[a*3+2]+nz*l*h+d*.18*low;for(let c=0;c<4;c++){N[b*4+c]=m.N[a*4+c];si[b*4+c]=m.si[a*4+c];sw[b*4+c]=m.sw[a*4+c]}U[b*2]=m.U[a*2];U[b*2+1]=m.U[a*2+1];fur[b*2]=h*255;fur[b*2+1]=Math.min(1,M[v])*255});for(let i=0;i<T.length;i++)I[m.ti+k*T.length+i]=n0+k*nv+T[i]}
+  const len=.0024+.0045*Math.max(0,s.beard-.4)+.011*(s.long||0)*(s.long>1?1.3:1);for(let k=0;k<SHELLS;k++){const h=(k+1)/SHELLS;V.forEach((v,j)=>{const a=m.o+v,b=n0+k*nv+j,y=H.p[v*3+1]-1.668,x=Math.abs(H.p[v*3]),low=smooth(-.055,-.09,y),fl=s.bf==='duck'?1+1.5*smooth(.032,.006,x)*low:s.bf&&y>-.062&&x<.05?s.bf==='walrus'?4.6:2.2:1,l=(.0026+(len-.0026)*Math.max(low,s.bf==='duck'||!s.bf?.1:.5))*Math.min(1,M[v]*1.3)*fl,nx=m.N[a*4]/127,ny=m.N[a*4+1]/127,nz=m.N[a*4+2]/127,d=h*h*l*(.35+.75*low);
+      const hb=s.bf==='handle'&&y>-.062&&x<.05?smooth(.012,.034,x)*h*.026:0,sg=H.p[v*3]<0?-1:1;p[b*3]=m.p[a*3]+nx*l*h*(1-.35*low*(x>.03?1:0))+sg*hb;p[b*3+1]=m.p[a*3+1]+ny*l*h*(ny<0?1:.5)-d*(s.bf==='walrus'&&x<.05?1.8:1)+hb*h*.55;p[b*3+2]=m.p[a*3+2]+nz*l*h+d*.18*low;for(let c=0;c<4;c++){N[b*4+c]=m.N[a*4+c];si[b*4+c]=m.si[a*4+c];sw[b*4+c]=m.sw[a*4+c]}U[b*2]=m.U[a*2];U[b*2+1]=m.U[a*2+1];fur[b*2]=h*255;fur[b*2+1]=Math.min(1,M[v])*255});for(let i=0;i<T.length;i++)I[m.ti+k*T.length+i]=n0+k*nv+T[i]}
   g.addGroup(m.ti,T.length*SHELLS,at);return{p,N,U,si,sw,I,ti:I.length,fur}}
 const lin=c=>{const q=new THREE.Color().setRGB(...c,THREE.SRGBColorSpace);return[q.r,q.g,q.b]};
 export async function folkOf(s){const r=await build(s),K=FOLK.size,H=r.Q[1],hs=lin(H.sk),bs=lin(r.Q[0].sk),want=s.skin?C(s.skin):null,tg=(q=>{const y=q[0]*.3+q[1]*.59+q[2]*.11;return q.map(v=>+(y+(v-y)*.9).toFixed(4))})(want?[want.r,want.g,want.b]:hs),tone=[1,1,1],gone=e=>null;
