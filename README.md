@@ -1,3 +1,8 @@
+# 1.69.0 notes
+- main.js `pace()`: tells a 30 Hz cap (battery saver) from a slow chip, touch devices no longer drop below full CSS resolution, a context lost in the background does not lower the quality.
+- glsafe.js: varyings are `centroid`. buildings.js: seeds are unsigned (`>>>`), or some fence panels had no colour.
+- ai.js: `into()` keeps bodies apart, `round1()` drives round whoever stands in the lane.
+
 # 1.68.0 notes
 - `src/drones.js`: nightly light show (20:00 to 22:00), pictures drawn on a small canvas and shared out among the drones. `src/camp.js`: the evening fire, seats and riddles. `src/studio.js`: photo mode; filters are CSS on screen and the same matrices in the saved picture.
 - `W.mark(x,z,h,draw,far)` places a small hand-built place in the world.

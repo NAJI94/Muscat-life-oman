@@ -93,14 +93,16 @@ const post=createPost(renderer,weak);const scene=new THREE.Scene,camera=new THRE
 MO.cam=camera.position;
 const Q={low:{pr:1,fx:0,mir:0,lights:0,detail:80,shadow:0,span:40,view:260,traffic:9,peds:7,hd:1},mid:{pr:1.6,fx:1,mir:.3,lights:2,detail:120,shadow:1024,span:42,view:330,traffic:14,peds:11,hd:3},high:{pr:2,fx:1,probe:4,mir:.45,lights:4,detail:190,shadow:2048,span:62,view:460,traffic:19,peds:14,hd:7},ultra:{pr:2,fx:1,probe:2,mir:.6,lights:6,detail:260,shadow:4096,span:84,view:640,traffic:24,peds:20,hd:12}},ORDER=['low','mid','high','ultra'];
 // laptops start at the top, tablets one step below, phones at medium; the result of the speed check is remembered per device
-const tablet=touch&&Math.min(screen.width,screen.height)>=700,GFX=touch?'muscat-life-gfx4':'muscat-life-gfx2',saved=store.get(GFX),
+const tablet=touch&&Math.min(screen.width,screen.height)>=700,GFX=touch?'muscat-life-gfx5':'muscat-life-gfx2',saved=store.get(GFX),
   first=weak?'mid':tablet?'high':touch?'mid':'ultra',auto={q:ORDER.includes(saved?.q)?saved.q:first,k:clamp(+saved?.k||(weak?.85:1),.55,1),cap:saved?.v===VERSION&&saved.cap>=0?saved.cap:99,v:VERSION},AIM=weak?27:44,PIX=weak?1.15e6:touch?2.6e6:9e6;
 // a session that never said goodbye was closed by the device: come back one step lighter
 // the steps of quality from lightest to finest; a device climbs as long as it stays smooth, and one that stumbled on a step does not try it again
 const LADDER=[['low',.55],['low',.75],['low',1],['mid',.72],['mid',.86],['mid',1],['high',.86],['high',1],['ultra',.86],['ultra',1]],rank=()=>{let b=0,d=9;LADDER.forEach(([q,k],i)=>{const e=Math.abs(ORDER.indexOf(q)-ORDER.indexOf(auto.q))*2+Math.abs(k-auto.k);if(e<d){d=e;b=i}});return b},TOP=weak?5:touch&&!tablet?7:touch?8:9,UP=weak?47:56;
-const RUNK='muscat-life-run',lighter=()=>{auto.cap=Math.max(0,rank()-1);const i=ORDER.indexOf(auto.q);if(i>0)auto.q=ORDER[i-1];auto.k=Math.max(.6,auto.k-.12);store.set(GFX,auto)};let crashed=false;if(touch&&store.get(RUNK)){crashed=true;lighter();}store.del(RUNK);
+const RUNK='muscat-life-run',lighter=()=>{auto.cap=Math.max(0,rank()-1);const i=ORDER.indexOf(auto.q);if(i>0)auto.q=ORDER[i-1];auto.k=Math.max(auto.q==='low'?weak?.75:1:.6,auto.k-.12);store.set(GFX,auto)};let crashed=false;if(touch&&store.get(RUNK)){crashed=true;lighter();}store.del(RUNK);
 const bye=()=>{store.del(RUNK);if(G.mode==='play')save()};addEventListener('pagehide',bye);document.addEventListener('visibilitychange',()=>{if(document.hidden)bye()});
-$('#view').addEventListener('webglcontextlost',e=>{e.preventDefault();G.paused=true;lighter();if(S.quality!=='auto')S.quality='auto';bye();try{sessionStorage.setItem('muscat-life-resume','1')}catch{}toast('كرت الشاشة تعب شوي. نرجّعك لنفس مكانك برسوم أخف…',6000);setTimeout(()=>location.reload(),1500)});
+// a phone also takes the picture away from a page that was put aside: that says nothing about its strength
+let aside0=-1e9;document.addEventListener('visibilitychange',()=>{aside0=performance.now()});
+$('#view').addEventListener('webglcontextlost',e=>{e.preventDefault();G.paused=true;const put=document.hidden||performance.now()-aside0<6000;if(!put)lighter();if(S.quality!=='auto')S.quality='auto';bye();try{sessionStorage.setItem('muscat-life-resume','1')}catch{}toast(put?'لحظة، نرجّعك لنفس مكانك…':'كرت الشاشة تعب شوي. نرجّعك لنفس مكانك برسوم أخف…',6000);setTimeout(()=>location.reload(),1500)});
 
 if(weak)lighten();const audio=createAudio();audio.light=weak;COAT.k=weak?1:0;CARPIC.k=weak?.5:1;audio.setOn(S.snd);
 // behind the first screen: a slow flight over a palm-lined street of Al Mawaleh, with its traffic
@@ -829,8 +831,14 @@ let shopWait=0;function enterShop(){clearTimeout(shopWait);if(run)return toast('
 const draw=()=>{if(G.mode==='home'||G.mode==='store'){mirror.off();inn.view();if(!inn.scene)return;G.q.fx||weak?post.render(inn.scene,camera,inn.env()):renderer.render(inn.scene,camera);return}if(G.mode==='tune'){mirror.off();const b=salon.on?salon:shop;b.env.t=G.time;G.q.fx||weak?post.render(b.scene,camera,b.env):renderer.render(b.scene,camera);return}if(G.q.mir&&(G.q.mir>.4||W.wet>.04)){camera.updateMatrixWorld();const v=W.view;mirror.render(camera,G.q.mir)}else mirror.off();if(G.q.probe){const c=P.car?P.car.s:P;shine.step(c,P.car?P.car.y||0:P.y||0,G.hour,G.q.probe)}else shine.off();G.q.fx||weak?post.render(scene,camera,{sun:W.sunDir,sunC:W.U.sunC.value,night:W.night,rain:W.rain,t:G.time,blur:P.car&&G.mode==='play'&&G.q!==Q.mid?clamp((Math.abs(P.car.s.fwd)-9)/30,0,1):0,focus:P.car?(G.cam.far===3?.2:G.cam.dist+P.car.t.L*.55):0}):renderer.render(scene,camera)};
 // speed check: below ~45 fps drop resolution a little, then a quality level
 let settle=4,good=0,rose=-99;const fell={};const setRank=r=>{[auto.q,auto.k]=LADDER[r];store.set(GFX,auto);applyQ();setPeds()};
-function pace(raw){if((settle-=raw)>0)return;const r=rank();if(fps<AIM){good=0;if((slow+=raw)>1.6){slow=0;settle=2.5;if(G.time-rose<30||(fell[r]=(fell[r]||0)+1)>1)auto.cap=Math.min(auto.cap,Math.max(0,r-1));const to=Math.max(0,r-(fps<AIM*.6?2:1));fps=60;if(to!==r)setRank(to)}}
-  else{slow=0;if(fps>UP&&!half.on){if((good+=raw)>12&&r<Math.min(auto.cap,TOP)){good=0;settle=3;rose=G.time;setRank(r+1)}}else good=Math.max(0,good-raw*2)}}
+// A phone that saves its battery shows thirty pictures a second whatever is drawn. Lighter pictures do not help there, so when a step down
+// changes nothing and the beat is a steady thirty, the quality goes back up and thirty is what is expected from then on.
+const beat=[];const LOW=weak?1:touch?2:0;let cap30=0,before=null,aim=AIM,up=UP;const steady=()=>{if(beat.length<40)return 0;const s=[...beat].sort((a,b)=>a-b),m=s[20];return m>.0315&&m<.0355&&s[33]<m*1.12&&s[6]>m*.88?1:0};
+function pace(raw){beat.push(raw);if(beat.length>40)beat.shift();if((settle-=raw)>0)return;const r=rank();
+  if(!cap30&&!half.on&&fps<AIM&&steady()&&(weak||before)){if(weak||(r<=before.r-2||r<=LOW)&&r<before.r&&Math.abs(fps-before.fps)<3){cap30=1;aim=24;up=28.5;if(before){auto.cap=99;for(const k in fell)delete fell[k];setRank(Math.max(before.r,r));settle=4;slow=good=0;before=null;return}}}
+  if(cap30&&fps>38){cap30=0;aim=AIM;up=UP}
+  if(fps<aim){good=0;if((slow+=raw)>1.6){slow=0;settle=2.5;before={r:Math.max(r,before?.r??0),fps};if(G.time-rose<30||(fell[r]=(fell[r]||0)+1)>1)auto.cap=Math.min(auto.cap,Math.max(0,r-1));const to=Math.max(LOW,r-(fps<aim*.6?2:1));fps=cap30?30:60;if(to!==r)setRank(to)}}
+  else{slow=0;if(fps>up&&!half.on){if((good+=raw)>(r<4?6:12)&&r<Math.min(auto.cap,TOP)){good=0;settle=3;rose=G.time;setRank(r+1)}}else good=Math.max(0,good-raw*2);if(good>4)before=null}}
 // a new place needs dozens of shaders: they are built while the last picture stays on the screen, instead of freezing the game
 renderer.debug.checkShaderErrors=location.search.includes('debug');
 let hold=0,round=1;const warmed=new WeakMap,PAR=!!renderer.extensions.has('KHR_parallel_shader_compile'),rewarm=()=>{round++};
