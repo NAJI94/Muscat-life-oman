@@ -1,3 +1,7 @@
+# 1.67.0 notes
+- `src/pitches.js`: football grounds from the map areas (kind 6), goals, lines, lamps. `src/match.js`: the match itself; `p.kick` in motion.js swings the leg.
+- world.js: lamps round the forecourts of the big places (`M.pois`), landmarks wait for their shaders (`stat.soft`, `g.wait`).
+
 # 1.66.0 notes
 - world.js `quit()`: a quarter left half built is given back (arrays after 17 places: 743 MB before, 382 MB after).
 - Shaders of a new scene are compiled ahead without blocking (`post.warm`, `ready()` in main.js); error checks only with `?debug`.

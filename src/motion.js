@@ -127,7 +127,7 @@ export function createMover(p,mesh,bones,root){const s={Q:new Float32Array(NB*4)
       if(s.ot<s.od){s.ot+=dt;const x=clamp(s.ot/s.od,0,1),k=1-x*x*x*(x*(x*6-15)+10);for(let q=0;q<NB;q++){const i=q*4;T2.set(ID);const y=[s.O[i],s.O[i+1],s.O[i+2],s.O[i+3]];mix(T2,0,y,0,k);const z=[s.Q[i],s.Q[i+1],s.Q[i+2],s.Q[i+3]];mul(s.Q,i,T2,0,z,0)}for(let q=0;q<3;q++)s.P[q]+=s.PO[q]*k}
       s.R.set(s.Q);for(let q=0;q<3;q++)s.PR[q]=s.P[q];
       // leaning into turns and speed; a full belly or tiredness shows
-      const sl=(B.slouch||0)+(p.old?.55:0);first(s.Q,0,clamp(s.acc*.016,-.12,.13)*w,0,clamp(-s.turn*Math.min(v,4)*.026,-.16,.16));if(sl)first(s.Q,20,sl*.22,0,0),first(s.Q,13,-sl*.16,0,0);if(cat==='idle'||cat==='hear'){const a=(sex==='m'?.085:.04)*(1-w*.6);first(s.Q,3,0,0,-a);first(s.Q,5,0,0,a)}if(B.heavy){first(s.Q,3,0,0,.12);first(s.Q,5,0,0,-.12)}
+      const sl=(B.slouch||0)+(p.old?.55:0);first(s.Q,0,clamp(s.acc*.016,-.12,.13)*w,0,clamp(-s.turn*Math.min(v,4)*.026,-.16,.16));if(p.kick>0){p.kick-=dt;const a=clamp(1-p.kick/.42,0,1),f=a<.3?.6*a/.3:a<.58?.6-1.75*(a-.3)/.28:-1.15*(1-(a-.58)/.42),k=a<.3?1.1*a/.3:a<.55?1.1-1.05*(a-.3)/.25:.05;first(s.Q,9,f,0,0);first(s.Q,10,k,0,0)}if(sl)first(s.Q,20,sl*.22,0,0),first(s.Q,13,-sl*.16,0,0);if(cat==='idle'||cat==='hear'){const a=(sex==='m'?.085:.04)*(1-w*.6);first(s.Q,3,0,0,-a);first(s.Q,5,0,0,a)}if(B.heavy){first(s.Q,3,0,0,.12);first(s.Q,5,0,0,-.12)}
       s.ly=damp(s.ly||0,p.look||0,7,dt);if(Math.abs(s.ly)>.01){first(s.Q,20,0,s.ly*.16,0);first(s.Q,2,0,s.ly*.32,0);first(s.Q,13,0,s.ly*.46,0)}
       // things held in the hands
       const H=HOLD[pose];if(H){s.hd=typeof H==='function'?H(time):H}s.hold=damp(s.hold,H?1:0,9,dt);if(s.hold>.01&&s.hd)for(const[b,x,y,z]of s.hd)mix(s.Q,IX[b]*4,eul(x,y,z),0,s.hold);
