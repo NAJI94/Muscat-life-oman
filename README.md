@@ -1,3 +1,7 @@
+# 1.71.1 notes
+
+- creatures.js: tails follow the mood (raised when happy, streaming in a run), a broken tabby coat. main.js `bubbles`: the two nearest voices only.
+
 # 1.71.0 notes
 
 - Home: `prep(b)` in interior.js builds the rooms, uploads pictures one by one and compiles shaders while the player is within 75 m; `enter` only swaps the scene (a short curtain `#veil` if it is not ready). Leaving keeps the rooms (`made` signature).
