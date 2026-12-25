@@ -118,7 +118,7 @@ export const CARS={
   ae86:{...S,name:'تويوتا AE86 ترينو',price:9400,L:4.2,W:1.63,wr:.313,wb:2.408,ax:.067,roof:1.28,A:.81,B:.3,C:-1.15,D:-1.6,belt:.85,hood:.82,deck:.97,sill:.32,vmax:55,acc:9.6,brake:16.5,grip:10,off:.5,mass:.95,cab:1},
   p408:{...F,name:'بيجو 408 2024',price:12900,L:4.69,W:1.85,wr:.378,wb:2.805,ax:-.019,roof:1.57,A:1.17,B:.35,C:-1.6,D:-2.16,belt:1.07,hood:.98,deck:1.36,sill:.32,vmax:58,acc:9.2,brake:16.5,grip:9,off:.6,mass:1.45,cab:1},
   lc70:{...U,name:'لاندكروزر FJ55 كلاسيك',price:17500,L:4.45,W:1.75,wr:.386,wb:2.71,ax:.274,roof:1.8,A:.72,B:.4,C:-2.1,D:-2.15,belt:1.26,hood:1.28,deck:1.76,sill:.32,vmax:39,acc:6.4,brake:12,grip:7.2,off:1.05,mass:1.9,cab:1},
-  modelt:{...F,name:'فورد موديل تي 1912',price:19500,L:3.4,W:1.68,wr:.414,wb:2.692,ax:.112,roof:2.04,A:.55,B:.1,C:-1.2,D:-1.5,belt:1,hood:1.22,deck:1.2,sill:.32,vmax:19,acc:3.4,brake:8,grip:6,off:.8,mass:.75},
+  modelt:{sw:[.2,.1],...F,name:'فورد موديل تي 1912',price:19500,L:3.4,W:1.68,wr:.414,wb:2.692,ax:.112,roof:2.04,A:.55,B:.1,C:-1.2,D:-1.5,belt:1,hood:1.22,deck:1.2,sill:.32,vmax:19,acc:3.4,brake:8,grip:6,off:.8,mass:.75},
   quattro:{...S,name:'أودي كواترو سبورت',price:58000,L:4.4,W:1.73,wr:.344,wb:2.561,ax:.034,roof:1.38,A:.87,B:.3,C:-1.25,D:-1.78,belt:.91,hood:.92,deck:1.17,sill:.28,vmax:69,acc:14,brake:18,grip:10.6,off:.7,mass:1.3,lux:1},
   cyber2:{...U,name:'تيسلا سايبرترك',price:47000,L:5.68,W:1.98,wr:.424,wb:3.773,ax:.095,roof:1.83,A:2,B:.45,C:-.6,D:-1.4,belt:1.31,hood:.43,deck:1.2,sill:.32,vmax:58,acc:15.4,brake:17.5,grip:8.4,off:.9,mass:3,lux:1},
   // ninth batch: off-roaders

@@ -1,0 +1,18 @@
+// At the wheel sits the player himself, not a stand-in: hips on the seat, feet on the pedals, both hands on the wheel as it turns.
+import * as THREE from 'three';
+import {plan} from './board.js';
+import {clamp,damp} from './util.js';
+/** how a body of sitting height `need` (hip to crown) fits under the roof: hip lowered first, then the back leans, then a smaller figure */
+export function fit(hip,roof,need=.97){const room=roof-.1-hip;let drop=clamp(need-room,0,Math.min(.2,Math.max(.05,hip-.25))),lean=.12;const left=need-room-drop;if(left>0)lean=clamp(.12+left*2.1,.12,.52);const k=clamp((room+drop)/(need*(1-(1-Math.cos(lean))*1.1)),.76,1);return{drop,lean,k}}
+export function createDriver(){const T=new THREE.Matrix4,V=new THREE.Vector3,Q=new THREE.Quaternion,E=new THREE.Euler,S=new THREE.Vector3;let on=null,sc=1,st=0,lk=0,t0=0;
+  function off(P){if(!on)return;on=null;P.bd=null;P.root.scale.setScalar(sc);P.root.rotation.set(0,P.h,0);P.pose='idle';P.snap=1}
+  return{off,get on(){return on},
+    // o: {hide: inside view or a ride as passenger}
+    update(P,car,time,o){const c=car&&!car.t.moto&&!o.hide&&car.mx&&P.hipH?.()?car:null;if(!c){off(P);return false}
+      if(!on){sc=P.root.scale.x;P.snap=1}on=c;const t=c.t,s=c.s,dt=clamp(time-t0,.001,.1);t0=time;P.root.scale.setScalar(sc);const H=P.hipH(),p=plan(t,1,0,1,H),R=t.seat&&!t.bus&&!t.big&&!t.truck?t.seat[1]+.69*t.seat[3]+.1:t.doorY?t.doorY[1]+.1:t.roof||1.5,f=fit(p.y,Math.min(R,t.big||t.truck||t.bus?p.y+1.3:R),.97*H/.9),k=f.k;
+      st=damp(st,clamp(-s.steer*2.3,-1.5,1.5),14,dt);lk=damp(lk,clamp(-s.steer*.9,-.45,.45)+(c.rev?1.1:0),5,dt);
+      const y=p.y-f.drop,cx=p.x,cy=y+.30*k+(t.sw?.[0]||0)+(t.big||t.bus||t.truck?.02:0),cz=p.z+(t.bus||t.truck?.46:.43)*k+(t.sw?.[1]||0),r=.17*k,wh=d=>[cx+Math.cos(st)*r*d,cy+Math.sin(st)*r*d*.86,cz-Math.sin(st)*r*d*.4];
+      Object.assign(p,{y,bend:-f.lean,lean:clamp(s.roll*.8,-.08,.08),roof:0,nod:f.lean*1.25,h:0,g:[.95,.95],hd:[[wh(1),1],[wh(-1),1]],el:[[.7,-.8,-.3],[.7,-.8,-.3]]});
+      const g=s.braking||c.braking?.03:0,fl=y-.33*k;const arch=!t.big&&!t.bus&&!t.truck&&!t.fwd?Math.max(p.z+.3,t.zf-t.wr*1.18-.2):9;p.f=[[cx+.04*k,Math.max(.14,Math.min(p.f[0][1],fl)),Math.min(arch,p.z+.62*k)],[cx-.15*k,Math.max(.14,Math.min(p.f[1][1],fl))+g,Math.min(arch,p.z+(.65-g)*k)]];p.fr=[-.35,-.45+g*3];
+      P.root.scale.setScalar(sc*k);P.bd=p;P.v=0;P.look=lk;const px=P.x,pz=P.z,ph=P.h;P.animate(dt,0,time);P.x=px;P.z=pz;P.h=ph;
+      T.makeTranslation(p.x,0,p.z).premultiply(c.mx).decompose(V,Q,S);P.root.position.copy(V);P.root.quaternion.copy(Q);P.root.visible=!(o.cam&&Math.hypot(o.cam.x-V.x,o.cam.y-V.y-y-.5,o.cam.z-V.z)<.95);return true}}}
