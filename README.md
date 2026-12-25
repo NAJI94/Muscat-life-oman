@@ -1,3 +1,11 @@
+# 1.70.0 notes
+
+- Self-driving: `roadWay` (map.js) gives the roads, `pilot` (ai.js) puts the car on the same route follower as the traffic, `film.js` films it. Any steering, throttle or brake hands the car back. The taxi uses the same code (`cabRide`).
+- `kerb()` finds a parking place by the real size of the car: every length is checked against walls, posts, hedges, cars, sea and asphalt.
+- Porches (`porch` in buildings.js) are as deep as the street allows and never stand inside a neighbour; a block of flats under the roof of a petrol station is cut back (map.js).
+- Engines: 14 new kinds and 5 systems in exhaust.js. All are computed from firing order and recorded pipes; none is a recording of a real car.
+- Tyres `ty` (RUB: grip, sand, wet), new rims and add-ons in looks.js; options are only ever appended.
+
 # 1.69.0 notes
 - main.js `pace()`: tells a 30 Hz cap (battery saver) from a slow chip, touch devices no longer drop below full CSS resolution, a context lost in the background does not lower the quality.
 - glsafe.js: varyings are `centroid`. buildings.js: seeds are unsigned (`>>>`), or some fence panels had no colour.
