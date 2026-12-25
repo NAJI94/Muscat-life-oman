@@ -1,3 +1,7 @@
+# 1.68.0 notes
+- `src/drones.js`: nightly light show (20:00 to 22:00), pictures drawn on a small canvas and shared out among the drones. `src/camp.js`: the evening fire, seats and riddles. `src/studio.js`: photo mode; filters are CSS on screen and the same matrices in the saved picture.
+- `W.mark(x,z,h,draw,far)` places a small hand-built place in the world.
+
 # 1.67.0 notes
 - `src/pitches.js`: football grounds from the map areas (kind 6), goals, lines, lamps. `src/match.js`: the match itself; `p.kick` in motion.js swings the leg.
 - world.js: lamps round the forecourts of the big places (`M.pois`), landmarks wait for their shaders (`stat.soft`, `g.wait`).
