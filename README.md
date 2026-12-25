@@ -1,3 +1,9 @@
+# 1.65.0 notes
+- `Collision.pad/low` in `world.js`: raised platforms that stop wheels and lift feet (`P.pads`). Used by villa porches (`porch`), City Centre planters and the college steps.
+- `normS` in `glsafe.js`: normalize() of a zero vector no longer gives NaN (black squares with a halo under bloom).
+- `tidy(M)` in `yards.js`: no car slot in a yard that another house is drawn into. `TUB` in `realcars.js` closes open wheel arches.
+- Classes `.pl-pi/.pl-pn/.pl-pm` replace `.pi/.pn/.pm`, which clashed with the phone's posts.
+
 # 1.64.0 notes
 - Camera: yards were marked 1.75 m high all over, which pushed the camera onto the roof of a car standing in one. Only the wall is high now, L-shaped houses use their real outline (`high(...,has)` in `world.js`), and the camera swings to the open side (`C.sw` in `cam`).
 - `entry()` in `buildings.js`: glass door portals. New karak kiosk (`cafe`). Lot lamps keep 8 m from place doors.

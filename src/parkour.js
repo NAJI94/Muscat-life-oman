@@ -8,7 +8,7 @@ export const reachOf=(b,running)=>2.35+.0075*(b.fit||0)+.004*(b.str||0)-.008*Mat
 // harm from a landing at speed v (m/s): nothing under a storey, a lot from a roof
 export const landing=(v,rolls)=>{const k=rolls?.55:1;return v<8?0:Math.round((v-8)*7*k)};
 // where a straight step from p along (dx,dz) meets a wall
-export function hitWall(list,p,dx,dz,reach){let r=null,best=reach;for(const o of list){if(o.off||o.top===undefined||o.top<=(p.y||0)+.35)continue;const ex=o.c-o.a,ez=o.d-o.b,D=dx*ez-dz*ex;if(Math.abs(D)<1e-5)continue;const qx=o.a-p.x,qz=o.b-p.z,t=(qx*ez-qz*ex)/D,u=(qx*dz-qz*dx)/D;if(t<0||t>best||u<-.02||u>1.02)continue;const l=hyp(ex,ez)||1;let nx=-ez/l,nz=ex/l;if(nx*dx+nz*dz>0){nx=-nx;nz=-nz}if(-(nx*dx+nz*dz)<.38)continue;best=t;r={o,t,u,x:p.x+dx*t,z:p.z+dz*t,nx,nz,top:o.top}}return r}
+export function hitWall(list,p,dx,dz,reach){let r=null,best=reach;for(const o of list){if(o.off||o.low||o.top===undefined||o.top<=(p.y||0)+.35)continue;const ex=o.c-o.a,ez=o.d-o.b,D=dx*ez-dz*ex;if(Math.abs(D)<1e-5)continue;const qx=o.a-p.x,qz=o.b-p.z,t=(qx*ez-qz*ex)/D,u=(qx*dz-qz*dx)/D;if(t<0||t>best||u<-.02||u>1.02)continue;const l=hyp(ex,ez)||1;let nx=-ez/l,nz=ex/l;if(nx*dx+nz*dz>0){nx=-nx;nz=-nz}if(-(nx*dx+nz*dz)<.38)continue;best=t;r={o,t,u,x:p.x+dx*t,z:p.z+dz*t,nx,nz,top:o.top}}return r}
 /* ---------- where the body is during a move ----------
    s: metres past the face of the wall (minus: before it), y: metres above the ground the move starts from */
 const arc=(a,b,u,h)=>{u=smooth(0,1,u);return[lerp(a[0],b[0],u),lerp(a[1],b[1],u)+h*4*u*(1-u)]};
