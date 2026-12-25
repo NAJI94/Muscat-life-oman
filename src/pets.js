@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import {makeCreature,KINDS,ready,flocks} from './creatures.js';
 import {nearestRoad,local,LIM,toEdge} from './map.js';
 import {ITEMS} from './missions.js';
+import {COATS,coatName} from './coats.js';
 import {dietClass} from './goods.js';
 import {createSteer,createTrail} from './steer.js';
 import {clamp,damp,hyp,angDiff,rng,TAU} from './util.js';
@@ -10,7 +11,9 @@ const any=a=>a[Math.random()*a.length|0],MEAT=['petfood','mlahm','mdajaj','samak
 export const dietOf=k=>/dog|beagle|saluki|cat/.test(k)?MEAT:/hen|sparrow/.test(k)?GRAIN:HERB;
 export const MAX=8,WITH=3,isDog=k=>!!KINDS[k].guard,isCat=k=>!!KINDS[k].cat,rides=k=>k==='horse'||k==='camel';
 export const USE=k=>isDog(k)?'يحرسك من السرقة، ويحرس البيت، ويدوّر المباخر':isCat(k)?'يريّح أعصابك فتتحسن صحتك، ويلقى أشياء صغيرة':k==='hen'?'بيضتين كل يوم في البيت':/goat|sheep/.test(k)?'لبن كل يوم في البيت':rides(k)?'تركبه وتتنقل عليه'+(k==='camel'?'، ويزيد أغراضك 8':''):'رفيق درب'+(k==='donkey'?'، ويزيد أغراضك 5':'');
-export const newPet=(k,n,a,x,z,at='home')=>({id:Date.now().toString(36)+(Math.random()*1e3|0),k,n,a,food:80,water:80,love:60,hp:100,at,x,z});
+
+export const kindName=(k,c)=>coatName(k,c)||KINDS[k].name;
+export const newPet=(k,n,a,x,z,at='home',c)=>({...(c===undefined?{}:{c}),id:Date.now().toString(36)+(Math.random()*1e3|0),k,n,a,food:80,water:80,love:60,hp:100,at,x,z});
 export const grown=p=>clamp(.52+p.a*.048,.52,1);
 // hours pass: hunger and thirst, then health; returns true when the animal has died of neglect
 export function needs(p,h){p.food=clamp(p.food-h*1.5,0,100);p.water=clamp(p.water-h*2.1,0,100);p.a+=h/24;p.love=clamp(p.love-h*(p.food<20||p.water<20?1.1:.12),0,100);const bad=(p.food<=0?1:0)+(p.water<=0?1.5:0);p.hp=clamp(p.hp+(bad?-bad*h*1.15:p.food>30&&p.water>30?h*2:0),0,100);return p.hp<=0}
@@ -40,7 +43,7 @@ export function createPets({G,scene,audio,fx,toast,S,home,hooks}){
   /* ---------- wild animals by habitat ---------- */
   let wt=2;function spawnWild(){const p=pos();for(let i=0;i<18;i++){const a=Math.random()*TAU,D=45+Math.random()*75,x=p.x+Math.sin(a)*D,z=p.z+Math.cos(a)*D;if(toEdge(x,z)<12||W.sea(x,z)>-3||col.height(x,z)>.2)continue;const v=surf.at(x,z),n=nearestRoad(M,x,z),far=!n||n.d>n.e.w/2+55,B=M.near.at(x,z).b.length;let k=null,num=1;if(v===1||v===8)continue;const r=Math.random();
       if(W.sea(x,z)>-130&&r<.4){k='sparrow';num=3}else if(far&&B<3)k=r<.42?'camel':r<.7?any(['goat','goatw']):r<.82?'donkey':r<.9?'sheep':null,num=k==='camel'?1+(Math.random()*3|0):k==='donkey'?1:2+(Math.random()*3|0);else if(v===3||v===6)k=r<.5?'sparrow':r<.75?any(['cat','cato','catw']):any(['dog','beagle']),num=k==='sparrow'?5:1;else if(B)k=r<.5?any(['cat','cato','catw','cat']):r<.68?any(['saluki','dog','beagle']):r<.86?'sparrow':'hen',num=k==='sparrow'?4:k==='hen'?3:1;
-      if(!k)continue;for(let j=0;j<num&&wild.length<13;j++){const c=makeCreature(k,k==='sparrow'||k==='hen'?1:.82+Math.random()*.2);c.x=x+(Math.random()-.5)*num*2.2;c.z=z+(Math.random()-.5)*num*2.2;{const q=nav.free(c.x,c.z,radOf(c)+lenOf(c)*.6,3);if(!q){c.free();continue}[c.x,c.z]=q}c.h=Math.random()*TAU;c.y=gy(c.x,c.z);c.trust=0;c.home=[x,z];c.wt=Math.random()*4;scene.add(c.root);wild.push(c)}return}}
+      if(!k)continue;for(let j=0;j<num&&wild.length<13;j++){const L=COATS[k],c=makeCreature(k,k==='sparrow'||k==='hen'?1:.82+Math.random()*.2,L&&live.size+wild.length<9&&Math.random()<.3?(Date.now()/9e5|0)%L.length:undefined);c.x=x+(Math.random()-.5)*num*2.2;c.z=z+(Math.random()-.5)*num*2.2;{const q=nav.free(c.x,c.z,radOf(c)+lenOf(c)*.6,3);if(!q){c.free();continue}[c.x,c.z]=q}c.h=Math.random()*TAU;c.y=gy(c.x,c.z);c.trust=0;c.home=[x,z];c.wt=Math.random()*4;scene.add(c.root);wild.push(c)}return}}
   function wildUp(c,dt){const p=pos(),me=P(),dx=c.x-p.x,dz=c.z-p.z,d=hyp(dx,dz),sp=me.car?Math.abs(me.car.s.fwd):me.v||0,small=c.k==='sparrow';c.look=d<9&&c.pose!=='eat'?clamp(angDiff(Math.atan2(-dx,-dz),c.h),-1.1,1.1):0;
     if(c.fed>0){c.fed-=dt;still(c,dt,'eat');c.wag=1;if(c.fed<=0){c.pose='stand';heart(c,c.trust>=100?10:3)}return}
     if(small&&(d<(sp>3?9:4.2))||c.up){c.up=(c.up||0)+dt;c.y+=dt*(3.5+c.up);c.x+=Math.sin(c.h)*dt*6;c.z+=Math.cos(c.h)*dt*6;c.v=0;if(c.up===dt)c.h=Math.atan2(dx,dz);c.root.visible=c.up<.9;if(c.up<.9)c.animate(dt);return c.up>1.4}
@@ -53,7 +56,7 @@ export function createPets({G,scene,audio,fx,toast,S,home,hooks}){
   const withMe=()=>S().pets.filter(p=>p.at==='with');
   function ownUp(p,dt){const q=pos(),me=P();let c=live.get(p.id);const tx=p.at==='home'?kx:p.x,tz=p.at==='home'?kz:p.z,inCar=me.car&&p.at==='with'&&!KINDS[p.k].big,show=p.at==='with'?!inCar:hyp(tx-q.x,tz-q.z)<130;
     if(inCar){p.x=q.x;p.z=q.z}if(!show||me.mount===p){if(c&&me.mount!==p){c.free();live.delete(p.id)}return}
-    if(!c){c=makeCreature(p.k,grown(p));c.p=p;if(p.at==='with'&&hyp(p.x-q.x,p.z-q.z)>40){p.x=q.x-Math.sin(me.h)*3;p.z=q.z-Math.cos(me.h)*3}[c.x,c.z]=p.at==='home'?homeOf(p):[p.x,p.z];if(c.K.big&&p.at==='home')c.h=kh+Math.PI/2;c.scale=grown(p);{const q=nav.free(c.x,c.z,radOf(c)+lenOf(c)*.6,5);if(q)[c.x,c.z]=q}c.y=gy(c.x,c.z);c.wt=0;scene.add(c.root);live.set(p.id,c)}
+    if(!c){c=makeCreature(p.k,grown(p),COATS[p.k]?.[p.c]?p.c:undefined);c.p=p;if(p.at==='with'&&hyp(p.x-q.x,p.z-q.z)>40){p.x=q.x-Math.sin(me.h)*3;p.z=q.z-Math.cos(me.h)*3}[c.x,c.z]=p.at==='home'?homeOf(p):[p.x,p.z];if(c.K.big&&p.at==='home')c.h=kh+Math.PI/2;c.scale=grown(p);{const q=nav.free(c.x,c.z,radOf(c)+lenOf(c)*.6,5);if(q)[c.x,c.z]=q}c.y=gy(c.x,c.z);c.wt=0;scene.add(c.root);live.set(p.id,c)}
     c.scale=grown(p);c.wag=p.love>50?1:.2;const dx=q.x-c.x,dz=q.z-c.z,d=hyp(dx,dz);
     if(c.job){c.job(dt)}
     else if(p.at==='with'){if(me.car){if(KINDS[p.k].big&&d>70){p.at='stay';p.x=c.x;p.z=c.z;toast(`${p.n} تم في مكانه. ناده من هاتفك`)}still(c,dt)}else{const i=withMe().indexOf(p),a=me.h+Math.PI+(i-1)*.75,r=c.K.big?2.8:1.6,gx=q.x+Math.sin(a)*r,gz=q.z+Math.cos(a)*r,D=hyp(gx-c.x,gz-c.z);if(D>45||c.stk>3.5&&d>9){/* out of sight behind him, on free ground */const s=nav.free(q.x-Math.sin(G.cam.yaw)*8,q.z-Math.cos(G.cam.yaw)*8,radOf(c)+lenOf(c)*.6,6);if(s)[c.x,c.z]=s;c.stk=0;c.via=null}if(D>(c.on?.5:1.5)){c.on=1;c.pose='stand';c.idle=0;{/* straight to his side when the way is open, else along his own steps */if((c.vt=(c.vt||0)-dt)<0){c.vt=.35;const R=radOf(c);c.via=nav.sees(c,gx,gz,R)?null:nav.sees(c,q.x,q.z,R)?q:trail.next(c,nav.sees,R)}}const T=c.via||{x:gx,z:gz};step(c,T.x,T.z,D>5?Math.max(4.4,(me.v||0)*1.25):Math.max(1.4,(me.v||0)*1.1),dt)}else{c.on=0;c.idle=(c.idle||0)+dt;still(c,dt,c.idle>4&&(isDog(p.k)||isCat(p.k))?'sit':'stand');c.look=clamp(angDiff(Math.atan2(dx,dz),c.h),-1,1)}}p.x=c.x;p.z=c.z}

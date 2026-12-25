@@ -1,6 +1,7 @@
 // Realistic Omani people: bodies, heads, headwear, dagger and stick baked from Microsoft Rocketbox (MIT) by scripts/models/folk.py,
 // put together, dyed and shaved here, and worn on the game's own walking rig.
 import * as THREE from 'three';
+import {growCuts,PARTS} from './cuts.js';
 import {clamp,smooth} from './util.js';
 let F=null;try{F=import.meta.glob('./assets/folk/*.{bin,webp,json}',{eager:true,query:'?url',import:'default'})}catch{}
 const url=n=>F?F['./assets/folk/'+n]:new URL('./assets/folk/'+n,import.meta.url).href;
@@ -144,6 +145,7 @@ export const HAIR={
   mullet:{t:.024,f:.022,s:.001,b:.072,up:.5,c:'f',low:1,sh:1},
   fluffy:{t:.040,f:.048,s:.010,b:.014,up:.72,c:'f',spk:.45},
   bald:{t:0,f:0,s:0,b:0,up:1,c:'f'}};
+growCuts(HAIR);
 const CUT={short:'crop',long:'mid'},masks=()=>once('hairmask',async()=>{const r=await fetch(url('hair.json'));if(!r.ok)throw new Error('hair');const j=await r.json(),o={};for(const k in j)o[k]=Uint8Array.from(atob(j[k]),c=>c.charCodeAt(0));return o});
 // where the tip of the hair that grows at this place ends up
 const hline=(ax,z)=>{const t=smooth(-.01,.03,z);return .045*(1-t)+t*(.086+.007*Math.exp(-(((ax-.036)/.012)**2))-1.5*Math.max(0,ax-.052))};
@@ -217,7 +219,7 @@ export function specOf(l){if(!l)return null;const seed=hashOf(JSON.stringify([l.
   if(l.kid==='g')return{b:'girl',t:l.robe,tr:l.trim||'#d9b36a',h:'reem'};
   if(l.kid)return{b:'dish',t:l.robe,h:l.kid===2?'bader':'mazin',hat:'kumma'+(seed%2||''),hc:['#f6f2e8',l.stitch||'#1f6f78','#5aa7ad'],ts:'#e9e2d2'};
   if(l.f){const trad=l.bride||l.trad;return feet({b:trad?'dress':'abaya',t:l.robe,tr:l.trim||'#c9a45a',h:l.hd||LADY[l.skin?(si+(l.face==='f1'?0:0))%5:seed%5],skin:own(skin,l),fm:l.fm,pat:l.pat,p1:l.p1,hj:l.hj},l)}
-  const s={h:l.hd||MEN[si],skin:own(skin,l),fat:l.fat,mus:l.mus},st=l.beard?l.vlong?1.25:l.long?1.1:.62:0;s.beard=st;s.long=l.vlong?1.5:l.long?.8:0;s.style=l.bs==='must'?2:l.bs==='goat'?1:0;if(l.bs==='line')s.style=-1;else if(l.bs==='sunna')s.style=-2;if(BZ[l.bs]){s.bz=BZ[l.bs];s.style=3}if(l.bs==='duck'||l.bs==='walrus'||l.bs==='handle')s.bf=l.bs;if(l.stub&&l.beard)s.beard=.3;if(l.bc)s.bc=l.bc;if(s.h==='saif'&&!l.hd&&(l.pl||l.hat==='none'))s.h='faris';s.cut=CUT[l.hair]||(l.hair in HAIR?l.hair:l.hat==='none'?'crop':'');if(l.hc2)s.hcl=l.hc2;s.hl=l.hl||1;const hs=HAIR[s.cut];s.shave=[l.beard?s.style?1:0:.95,s.cut==='bald'?1:hs?.sh?hs.sh*.72:0,hs?.sh?1:0];if(l.grey){s.bc='#bdb8ae';s.grey=1;s.beard=1.2;s.shave=[0,0,0]}
+  const s={h:l.hd||MEN[si],skin:own(skin,l),fat:l.fat,mus:l.mus},st=l.beard?l.vlong?1.25:l.long?1.1:.62:0;s.beard=st;s.long=l.vlong?1.5:l.long?.8:0;s.style=l.bs==='must'?2:l.bs==='goat'?1:0;if(l.bs==='line')s.style=-1;else if(l.bs==='sunna')s.style=-2;if(BZ[l.bs]){s.bz=BZ[l.bs];s.style=3}if(PARTS[l.bs]){s.bz=PARTS[l.bs].z;s.style=3;if(PARTS[l.bs].bf)s.bf=PARTS[l.bs].bf}if(l.bs==='duck'||l.bs==='walrus'||l.bs==='handle')s.bf=l.bs;if(l.stub&&l.beard)s.beard=.3;if(l.bc)s.bc=l.bc;if(s.h==='saif'&&!l.hd&&(l.pl||l.hat==='none'))s.h='faris';s.cut=CUT[l.hair]||(l.hair in HAIR?l.hair:l.hat==='none'?'crop':'');if(l.hc2)s.hcl=l.hc2;s.hl=l.hl||1;const hs=HAIR[s.cut];s.shave=[l.beard?s.style?1:0:.95,s.cut==='bald'?1:hs?.sh?hs.sh*.72:0,hs?.sh?1:0];if(l.grey){s.bc='#bdb8ae';s.grey=1;s.beard=1.2;s.shave=[0,0,0]}
   if(l.fm)s.fm=l.fm;if(l.own){s.beard=0;s.shave=[0,0,0]}
   if(l.pants){const L=luma(l.robe),work=l.vest&&/hair|cap/.test(l.hat||''),pol=l.pants==='#6f6248';if(pol)return{...s,b:'police',t:'#b9a57c',hat:'beret',hc:['#12182c'],shave:[0,0,0],beard:0};if(l.work)return{...s,b:'cover',t:l.robe,hat:'helmet',hc:[l.capC||'#f4f4f2']};
     s.b=l.short||l.stripe||seed%2&&!/shirt/.test(l.top||'')?'tee':'shirt';s.t=L<.03?'#1b1b1d':l.robe;s.pn=l.pants;if(l.pat){s.pat=l.pat;s.p1=l.p1;s.tr=l.trim}if(l.dye)s.dye=1;if(l.sh)s.sh=.52;feet(s,l);if(l.hat==='cap'){s.h=si===3||si===1?'hadi':'omar'}return s}

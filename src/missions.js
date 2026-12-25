@@ -1,4 +1,4 @@
-import {GOODS} from './goods.js';
+import {GOODS} from './goods.js';import {moreCuts,moreBeards,moreDyes} from './cuts.js';
 import {CHAPTERS,ORDER} from './story.js';
 import {PART2,PART3} from './saga1.js';import {PART4,PART5} from './saga2.js';
 export {PARTS} from './story.js';
@@ -68,13 +68,13 @@ export const FOOD={cafe:['karak','rakhal','regag','qahwa','water'],grill:['mlahm
 // animals for sale, and what each one is good for
 export const PETSHOP={cat:45,cato:45,catw:60,beagle:120,dog:170,saluki:380,hen:6,goat:75,goatw:75,sheep:85,donkey:260,camel:900,horse:1300};
 export {WEAR,HEADS,mix,base,pieceOf} from './clothes.js';
-export const HAIRS={crop:['قصير مرتب',2],buzz:['ماكينة على واحد',2],fade:['تدريج',3],side:['فرقة جنب',3],quiff:['مرفوع قدّام',4],slick:['مسرّح لورا',3],curly:['كيرلي',4],curlf:['كيرلي وتدريج',5],afro:['كشّة',5],mid:['طويل',4],bald:['حلاقة كاملة',2],
- crew:['كرو كت',3],skin:['زيرو من الجنب',3],french:['فرنسي بغرّة',4],spiky:['سبايكي',4],hawk:['نص موهوك',5],mohawk:['موهوك',6],over:['تدريج وتسريحة جنب',4],sider:['فرقة يمين',3],pomp:['بومبادور',5],under:['أندركت',5],wet:['جل ومبلول',3],curtain:['فرقة من النص',4],mane:['طويل على الكتف',6],curll:['كيرلي طويل',6],flat:['مسطّح',5],waves:['موج قصير',4],mullet:['موليت',5],fluffy:['منفوش عصري',4]};
-export const BEARDS={full:['لحية محددة',2],line:['خط رفيع',3],goat:['سكسوكة',2],must:['شنب بس',2],sunna:['لحية بدون شنب',2],none:['وجه نظيف',2],
- pencil:['خليجي محدد رفيع',4],vandyke:['فان دايك',3],anchor:['المرساة',4],balbo:['بالبو',4],strap:['حزام الفك',3],chin:['ذقن بس',2],soul:['شنب ونقطة',3],mutton:['سوالف عريضة',3],friend:['سوالف مع شنب',4],burns:['سوالف بس',2],walrus:['شنب كثيف',3],handle:['شنب مبروم',4],duck:['لحية مدببة',4]};
+export const HAIRS=moreCuts({crop:['قصير مرتب',2],buzz:['ماكينة على واحد',2],fade:['تدريج',3],side:['فرقة جنب',3],quiff:['مرفوع قدّام',4],slick:['مسرّح لورا',3],curly:['كيرلي',4],curlf:['كيرلي وتدريج',5],afro:['كشّة',5],mid:['طويل',4],bald:['حلاقة كاملة',2],
+ crew:['كرو كت',3],skin:['زيرو من الجنب',3],french:['فرنسي بغرّة',4],spiky:['سبايكي',4],hawk:['نص موهوك',5],mohawk:['موهوك',6],over:['تدريج وتسريحة جنب',4],sider:['فرقة يمين',3],pomp:['بومبادور',5],under:['أندركت',5],wet:['جل ومبلول',3],curtain:['فرقة من النص',4],mane:['طويل على الكتف',6],curll:['كيرلي طويل',6],flat:['مسطّح',5],waves:['موج قصير',4],mullet:['موليت',5],fluffy:['منفوش عصري',4]});
+export const BEARDS=moreBeards({full:['لحية محددة',2],line:['خط رفيع',3],goat:['سكسوكة',2],must:['شنب بس',2],sunna:['لحية بدون شنب',2],none:['وجه نظيف',2],
+ pencil:['خليجي محدد رفيع',4],vandyke:['فان دايك',3],anchor:['المرساة',4],balbo:['بالبو',4],strap:['حزام الفك',3],chin:['ذقن بس',2],soul:['شنب ونقطة',3],mutton:['سوالف عريضة',3],friend:['سوالف مع شنب',4],burns:['سوالف بس',2],walrus:['شنب كثيف',3],handle:['شنب مبروم',4],duck:['لحية مدببة',4]});
 // how long the beard is left, in days of growth
 export const BLEN={stub:['خفيفة',2],short:['قصيرة',2],mid:['متوسطة',2],long:['طويلة',2]},BDAYS={stub:.7,short:3,mid:10,long:20};
-export const DYES=[['','أسود طبيعي'],['#2e1b10','بني غامق'],['#43270f','كستنائي'],['#5c2a10','حناء'],['#6b6863','رمادي'],['#c4c0b8','أبيض']];
+export const DYES=moreDyes([['','أسود طبيعي'],['#2e1b10','بني غامق'],['#43270f','كستنائي'],['#5c2a10','حناء'],['#6b6863','رمادي'],['#c4c0b8','أبيض']]);
 // what breaking public property costs
 export const COSTS={lamp:['عمود إنارة',180],palm:['نخلة',120],tree:['شجرة',70],bin:['صندوق قمامة البلدية',35],acacia:['شجرة سمر',60],xsign:['لوحة عبور مشاة',40],end:['حاجز طريق',45],wall:['جدار مبنى',90],person:['دعم شخص',150],car:['صدم موتر',60]};
 export const MODS={eng:['المحرك',[180,420,900],'سرعة وتسارع أقوى'],brk:['البريكات',[90,200,420],'يوقف أسرع'],tyre:['التواير',[80,190,400],'ثبات في اللفّات والرمل'],body:['الحماية',[120,260,520],'خراب أقل في الحوادث'],

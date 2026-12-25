@@ -1,5 +1,6 @@
 // Real animals and people from Microsoft Rocketbox (MIT), baked small, loaded when first needed and moved by the game's own rigs.
 import * as THREE from 'three';
+import {painter} from './coats.js';
 import {clamp,damp,smooth,lerp,angDiff,TAU} from './util.js';
 // the build lists the files here; opened straight from the folder the call does not exist and plain addresses are used
 let FILES=null;try{FILES=import.meta.glob('./assets/*.{bin,webp}',{eager:true,query:'?url',import:'default'})}catch{}
@@ -37,12 +38,12 @@ export const KINDS={
   cat:{src:'dog',name:'قط رمادي',rig:'quad',shape:toCat,paint:(l,u,v)=>ramp(CATG,clamp(.12+l*1.2+tabby(u,v),0,1)),cat:1},cato:{src:'dog',name:'قط برتقالي',rig:'quad',shape:toCat,paint:(l,u,v)=>ramp(CATO,clamp(.3+l*.98+tabby(u,v),0,1)),cat:1},catw:{src:'dog',name:'قط أبيض',rig:'quad',shape:toCat,paint:l=>ramp(CATW,clamp(.34+l*.95,0,1)),cat:1},
   goat:{src:'goat',name:'ماعز بني',rig:'quad'},goatw:{src:'goatw',name:'ماعز أبيض',rig:'quad'},sheep:{src:'sheep',name:'نعجة',rig:'quad'},camel:{src:'camel',name:'جمل',rig:'quad',big:1},horse:{src:'horse',name:'حصان',rig:'quad',big:1},donkey:{src:'donkey',name:'حمار',rig:'quad',big:1},hen:{src:'hen',name:'دجاجة',rig:'bird'},sparrow:{src:'sparrow',name:'عصفور',rig:'bird',k:1.25}};
 const MEN={medic:1};
-export function ready(k){let m=models.get(k);if(!m)models.set(k,m={});if(m.geo||m.p)return m;const K=KINDS[k],src=K?.src||k;let raw=models.get('raw:'+src);if(!raw)models.set('raw:'+src,raw=load(src));m.p=raw.then(r=>{const q=K?.shape?K.shape(r):r;m.J=q.J;m.mat=skin(q.img,K?.paint,MEN[k]);m.geo=geometry(q===r?clone(r):q)}).catch(e=>{m.fail=1;console.warn('model',k,e.message)});return m}
+export function ready(k,coat){const id=k+(coat===undefined?'':'~'+coat);let m=models.get(id);if(!m)models.set(id,m={});if(m.geo||m.p)return m;const K=KINDS[k],src=K?.src||k;let raw=models.get('raw:'+src);if(!raw)models.set('raw:'+src,raw=load(src));m.p=raw.then(r=>{const q=K?.shape?K.shape(r):r;m.J=q.J;m.mat=skin(q.img,coat===undefined?K?.paint:painter(k,coat)||K?.paint,MEN[k]);m.geo=geometry(q===r?clone(r):q)}).catch(e=>{m.fail=1;console.warn('model',k,e.message)});return m}
 const PAR={quad:[-1,0,1,18,1,4,5,1,7,8,0,10,11,0,13,14,0,16,2],bird:[-1,0,1,2,0,4,5,0,7,8,0]};
 const ang=(a,b)=>Math.atan2(b[2]-a[2],a[1]-b[1]);
 /* ---------- one animal ---------- */
-export function makeCreature(k,scale=1){
-  const K=KINDS[k],M=ready(k),root=new THREE.Group,c={k,K,root,x:0,y:0,z:0,h:0,v:0,pose:'stand',scale,ph:Math.random(),t:Math.random()*9,ok:false,look:0,rate:1};let bones=null,J=null,lg=null;
+export function makeCreature(k,scale=1,coat){
+  const K=KINDS[k],M=ready(k,coat),root=new THREE.Group,c={k,K,coat,root,x:0,y:0,z:0,h:0,v:0,pose:'stand',scale,ph:Math.random(),t:Math.random()*9,ok:false,look:0,rate:1};let bones=null,J=null,lg=null;
   function build(){J=M.J;const par=PAR[K.rig];bones=J.map(()=>new THREE.Bone);J.forEach((q,i)=>{const p=par[i]<0?[0,0,0]:J[par[i]];bones[i].position.set(q[0]-p[0],q[1]-p[1],q[2]-p[2]);if(par[i]>=0)bones[par[i]].add(bones[i])});const m=new THREE.SkinnedMesh(M.geo,M.mat);m.add(bones[0]);m.bind(new THREE.Skeleton(bones,J.map(q=>new THREE.Matrix4().makeTranslation(-q[0],-q[1],-q[2]))),new THREE.Matrix4);m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false;root.add(m);c.mesh=m;
     if(K.rig==='quad')lg=[[4,5,6,0],[7,8,9,0],[10,11,12,1],[13,14,15,1]].map(([a,b,d,hind])=>{const A=J[a],B=J[b],C=J[d];return{a,b,d,hind,A,B,C,l1:Math.hypot(B[1]-A[1],B[2]-A[2]),l2:Math.hypot(C[1]-B[1],C[2]-B[2]),r1:ang(A,B),r2:ang(B,C),side:Math.sign((B[2]-A[2])*(C[1]-A[1])-(B[1]-A[1])*(C[2]-A[2]))||1}});c.H=J[0][1];c.ok=true}
   const set=(i,x,y=0,z=0,q=14,dt=.016)=>{const r=bones[i].rotation;r.x=damp(r.x,x,q,dt);r.y=damp(r.y,y,q,dt);r.z=damp(r.z,z,q,dt)};
