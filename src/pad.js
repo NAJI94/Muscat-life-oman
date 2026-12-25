@@ -35,11 +35,13 @@ export function keepFocus(root){const cur=document.activeElement,L=choices(root)
   const m=mem.get(root);let e=null;if(m){e=L.find(q=>tag(q)===m.t);if(!e){let d=1e9;for(const q of L){const r=q.getBoundingClientRect(),v=Math.hypot(r.left+r.width/2-m.x,(r.top+r.height/2-m.y)*2);if(v<d){d=v;e=q}}}}e??=L.find(q=>q.id==='play')||L.find(q=>q.matches('.mv canvas'))||L.find(q=>q.getAttribute('aria-selected')==='true')||L[0];show(e);return e}
 export const forget=root=>mem.delete(root);
 // moves the highlight: dir is [dx,dy]. False when nothing lies that way
+// a list that scrolls is walked to its end before the buttons outside it
+const scroller=(e,root)=>{for(let n=e.parentElement;n&&n!==root.parentElement;n=n.parentElement)if(n.scrollHeight>n.clientHeight+4&&/auto|scroll/.test(getComputedStyle(n).overflowY))return n;return null};
 export function moveFocus(root,dir){const L=choices(root);if(!L.length)return false;const cur=document.activeElement;if(!L.includes(cur)){keepFocus(root);return true}
-  const c=cur.getBoundingClientRect(),cx=c.left+c.width/2,cy=c.top+c.height/2;let best=null,bd=1e9;for(const e of L){if(e===cur)continue;const r=e.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;let u,v;
+  const c=cur.getBoundingClientRect(),cx=c.left+c.width/2,cy=c.top+c.height/2;let best=null,bd=1e9;const box=dir[1]?scroller(cur,root):null;for(const e of L){if(e===cur)continue;const r=e.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;let u,v;
     if(dir[0]){u=dir[0]>0?Math.max(r.left-c.right,(x-cx)*.3):Math.max(c.left-r.right,(cx-x)*.3);if((x-cx)*dir[0]<6)continue;v=Math.max(0,r.top-c.bottom,c.top-r.bottom);if(v>c.height*.9)continue;v+=Math.abs(y-cy)*.4}
     else{u=dir[1]>0?Math.max(r.top-c.bottom,(y-cy)*.3):Math.max(c.top-r.bottom,(cy-y)*.3);if((y-cy)*dir[1]<6)continue;v=Math.max(0,r.left-c.right,c.left-r.right)+Math.abs(x-cx)*.25}
-    const d=u+v*1.6;if(d<bd){bd=d;best=e}}if(!best)return false;show(best);return true}
+    const d=u+v*1.6+(box&&!box.contains(e)?4e3:0);if(d<bd){bd=d;best=e}}if(!best)return false;show(best);return true}
 // letters for a controller: opens over the page when a text box is chosen
 const SETS={ع:['ضصثقفغعهخحجد','شسيبلاتنمكطذ','ئءؤرىةوزظأإآ'],A:['QWERTYUIOP','ASDFGHJKL','ZXCVBNM'],a:['qwertyuiop','asdfghjkl','zxcvbnm'],'1':['1234567890','-_.@!?#+*','،؛:()/=&%']};
 export function createKeys(){const el=document.createElement('section');el.id='osk';el.hidden=true;document.body.append(el);let to=null,set='ع';

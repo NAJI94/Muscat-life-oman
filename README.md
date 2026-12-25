@@ -1,3 +1,10 @@
+# 1.66.0 notes
+- world.js `quit()`: a quarter left half built is given back (arrays after 17 places: 743 MB before, 382 MB after).
+- Shaders of a new scene are compiled ahead without blocking (`post.warm`, `ready()` in main.js); error checks only with `?debug`.
+- `TUB`, `FILL`, `hung` in realcars.js: closed wheel arches on 16 more cars, refilled tyres, stray liners removed.
+- `col.hedges`: verge hedges slow cars and walkers, rustle and shed leaves.
+- pad.js: a scrolling list is walked to its end before the buttons outside it.
+
 # 1.65.0 notes
 - `Collision.pad/low` in `world.js`: raised platforms that stop wheels and lift feet (`P.pads`). Used by villa porches (`porch`), City Centre planters and the college steps.
 - `normS` in `glsafe.js`: normalize() of a zero vector no longer gives NaN (black squares with a halo under bloom).
