@@ -1,10 +1,10 @@
 // The film camera for rides: a handful of shots that a cameraman would take of a moving car. Each one is tried before it is used, and left as soon as a wall comes in between.
 import {hyp,clamp,damp,angDiff,lerp} from './util.js';
 const R=(a,b)=>a+Math.random()*(b-a),any=a=>a[Math.random()*a.length|0];
-/** height: tallest thing at a place · solid: is there a wall, post or trunk within r · deck: road surface under y */
+/** height: tallest thing at a place · solid: is there a wall, post or trunk within r (.55 m unless told) · deck: road surface under y */
 export function createFilm({camera,height,solid,deck}){
   let c=null,S=null,h=0,t=0,bad=0,last='',cut=0;const eye={x:0,y:0,z:0},to={x:0,y:0,z:0};
-  const clear=(a,b,m=.25)=>{const d=hyp(b.x-a.x,b.z-a.z),n=Math.ceil(d/1.6);for(let i=0;i<n-1;i++){const k=i/n;if(height(lerp(a.x,b.x,k),lerp(a.z,b.z,k))>lerp(a.y,b.y,k)-m)return false}return true};
+  const clear=(a,b,m=.25)=>{const d=hyp(b.x-a.x,b.z-a.z),n=Math.ceil(d/1.1);for(let i=0;i<n-1;i++){const k=i/n;if(k*d<d-1.7&&d<45&&solid(lerp(a.x,b.x,k),lerp(a.z,b.z,k),lerp(a.y,b.y,k),.12))return false;if(height(lerp(a.x,b.x,k),lerp(a.z,b.z,k))>lerp(a.y,b.y,k)-m)return false}return true};
   const free=p=>height(p.x,p.z)<p.y-.35&&!solid(p.x,p.z,p.y);
   // right, up and forward of the car, seen from its smoothed heading
   const rel=(r,u,f)=>{const s=c.s,sn=Math.sin(h),cs=Math.cos(h);return{x:s.x-cs*r+sn*f,y:(c.y||0)+u,z:s.z+sn*r+cs*f}};
