@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import {makeCreature,KINDS,ready,flocks} from './creatures.js';
 import {nearestRoad,local,LIM,toEdge} from './map.js';
 import {ITEMS} from './missions.js';
+import {dietClass} from './goods.js';
 import {clamp,damp,hyp,angDiff,rng,TAU} from './util.js';
 const any=a=>a[Math.random()*a.length|0],MEAT=['petfood','mlahm','mdajaj','samak','kingfish','laban'],HERB=['barseem','fruit','dates','salata'],GRAIN=['grain','khubz','regag'];
 export const dietOf=k=>/dog|beagle|saluki|cat/.test(k)?MEAT:/hen|sparrow/.test(k)?GRAIN:HERB;
@@ -69,12 +70,12 @@ export function createPets({G,scene,audio,fx,toast,S,home,hooks}){
     if(s.money>150&&Math.random()<.16){const g=s.pets.find(p=>p.at==='home'&&isDog(p.k)&&p.love>25);g?hooks.homeSafe(g):hooks.homeRobbed(Math.min(80,Math.round(s.money*.04)))}}
   /* ---------- small help while walking together ---------- */
   let ht=20;function help(dt){if((ht-=dt)>0)return;ht=22+Math.random()*16;const s=S(),L=withMe().filter(p=>p.love>45);if(P().car)return;const dog=L.find(p=>isDog(p.k)),cat=L.find(p=>isCat(p.k));if(cat){s.body.health=clamp(s.body.health+4,0,100);s.body.energy=clamp(s.body.energy+2,0,100);if(Math.random()<.22)hooks.found(cat,1+Math.random()*4|0)}if(dog)hooks.sniff(dog,live.get(dog.id))}
-  const canFeed=k=>dietOf(k).find(id=>S().bag[id]>0);
+  const canFeed=k=>{const L=dietOf(k),b=S().bag,w=L===MEAT?'m':L===GRAIN?'g':'h';return L.find(id=>b[id]>0)||Object.keys(b).find(id=>b[id]>0&&(dietClass(id)===w||w==='h'&&/^(fr|vg)/.test(ITEMS[id]?.[6]||'')))};
   const api={wild,live,birds,place,hours,newDay,canFeed,get thief(){return thief},forceThief(){tt=0},
     add(p){S().pets.push(p);S().st.pets=(S().st.pets||0)+1;place()},
     // what can be done with the animal in front of the player
     act(at){let b=null,bd=3.1;for(const c of wild){if(c.k==='sparrow'||c.up)continue;const d=hyp(c.x-at.x,c.z-at.z)-(c.K.big?.9:0);if(d<bd&&!(c.fed>0)){bd=d;b=c}}
-      if(b){if(b.trust>=100)return{l:`❤ اقتنِ ${b.K.name}`,fn:()=>hooks.adopt(b)};const f=canFeed(b.k);return f?{l:`أطعمه ${ITEMS[f][0]} · ثقته ${Math.round(b.trust)}%`,fn(){hooks.useFood(f);const g=b.K.big?17:b.k==='hen'?50:f==='petfood'||f==='barseem'?28:34;b.trust=Math.min(100,b.trust+g);b.fed=3.4;b.run=0;b.h=Math.atan2(at.x-b.x,at.z-b.z);audio.tick();if(b.trust>=100)toast(`${b.K.name} صار مخلص لك! تقدر تقتنيه الحين`,4200)}}:{l:`${b.K.name} يبا أكل`,fn:()=>toast(`يحب: ${dietOf(b.k).slice(0,3).map(i=>ITEMS[i][0]).join('، ')}. من البقالة أو السوق أو بيت الأليف`,4200)}}
+      if(b){if(b.trust>=100)return{l:`❤ اقتنِ ${b.K.name}`,fn:()=>hooks.adopt(b)};const f=canFeed(b.k);return f?{l:`أطعمه ${ITEMS[f][0]} · ثقته ${Math.round(b.trust)}%`,fn(){hooks.useFood(f);const g=b.K.big?17:b.k==='hen'?50:f==='petfood'||f==='barseem'||dietClass(f)?28:34;b.trust=Math.min(100,b.trust+g);b.fed=3.4;b.run=0;b.h=Math.atan2(at.x-b.x,at.z-b.z);audio.tick();if(b.trust>=100)toast(`${b.K.name} صار مخلص لك! تقدر تقتنيه الحين`,4200)}}:{l:`${b.K.name} يبا أكل`,fn:()=>toast(`يحب: ${dietOf(b.k).slice(0,3).map(i=>ITEMS[i][0]).join('، ')}. من البقالة أو السوق أو بيت الأليف`,4200)}}
       let o=null,od=2.6;for(const[id,c]of live){const d=hyp(c.x-at.x,c.z-at.z)-(c.K.big?.9:0);if(d<od){od=d;o=c}}
       if(o){const p=o.p;const home=p.at==='with'&&!o.job?{l:`${p.n}، روح البيت`,fn:()=>api.walkHome(p)}:null;if(rides(p.k)&&p.a>8&&p.hp>30)return{l:`اركب ${p.n}`,fn:()=>api.mount(p),home};if(o.pet>G.time)return home;return{l:`داعب ${p.n}`,home,fn(){o.pet=G.time+12;p.love=clamp(p.love+7,0,100);heart(o,8);o.pose='sit';audio[isDog(p.k)?'bark':'tick']?.();P().pose='work';P().eat=1.6;P().h=Math.atan2(o.x-at.x,o.z-at.z)}}}return null},
     call(p){p.at='with';const L=withMe();if(L.length>WITH){const o=L.find(q=>q!==p);o.at='stay';toast(`${o.n} تم في مكانه، أقصى شي ${WITH} يمشوا معك`)}const c=live.get(p.id),q=pos();if(c&&hyp(c.x-q.x,c.z-q.z)<70)c.stk=0;else{if(c){c.free();live.delete(p.id)}p.x=q.x-Math.sin(G.cam.yaw)*9;p.z=q.z-Math.cos(G.cam.yaw)*9}audio.whistle?.();place()},

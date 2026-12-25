@@ -1,3 +1,4 @@
+import {GOODS} from './goods.js';
 import {CHAPTERS,ORDER} from './story.js';
 import {PART2,PART3} from './saga1.js';import {PART4,PART5} from './saga2.js';
 export {PARTS} from './story.js';
@@ -61,7 +62,8 @@ export const ITEMS={
  luban:['لبان حوجري',6,0,{},4],bukhoor:['بخور عماني',9,0,{},4],ward:['باقة ورد',5,0,{},4],itr:['عطر شرقي',22,0,{},4],
  petfood:['أكل كلاب وقطط',.8,0,{},3],barseem:['برسيم',.4,0,{},3],grain:['حب طيور ودجاج',.3,0,{},3],egg:['بيض بلدي',.2,140,{food:11,energy:6},0],
  burger:['برجر وبطاطس',2.8,980,{food:55,energy:14,fat:3.2},0],shawarma:['شاورما دجاج',.9,480,{food:30,energy:11,fat:1.2},0],buffet:['بوفيه مفتوح',11,1500,{food:100,water:55,energy:30,fat:3.2,health:6},0]};
-// who sells what
+Object.assign(ITEMS,GOODS);
+// who sells what: the favourites of each shop (its full shelves are in goods.js)
 export const FOOD={cafe:['karak','rakhal','regag','qahwa','water'],grill:['mlahm','mdajaj','mhabbar','mrubyan','khubz','laban','water'],fish:['samak','kingfish','sharba','salata','lemon','water'],swahili:['pilau','kuku','samaki','urojo','mohogo','ndizi','mandazi','vitumbua','sambusa','chaimasala','madafu'],halwa:['halwa','halwas','qahwa','dates'],market:['fruit','dates','nuts','salata','laban','water','barseem','grain'],pets:['petfood','barseem','grain','water'],omani:['shuwa','majboos','mishkak2','harees','arsia','laban','qahwa'],grocery:['sandwich','chips','laban','juice','dates','water','petfood'],workshop:['luban','bukhoor'],mall:['ward','itr','burger','shawarma','juice','salata','water'],hotel:['buffet','juice','qahwa']};
 // animals for sale, and what each one is good for
 export const PETSHOP={cat:45,cato:45,catw:60,beagle:120,dog:170,saluki:380,hen:6,goat:75,goatw:75,sheep:85,donkey:260,camel:900,horse:1300};
