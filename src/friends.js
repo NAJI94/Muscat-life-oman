@@ -32,7 +32,7 @@ export function createFriends(A){const{G,P,col}=A;let q=null;const at=()=>P.car?
   function drop(){if(!q)return;if(q.sc)q.p.root.scale.setScalar(q.sc);q.p.root.visible=false;q.p.root.removeFromParent();const id=q.id;q=null;A.peds(id)}
   const leave=()=>{if(!q)return;bubble(pick(GREET.bye));q.mode='go';q.t=0};
   // he walks to a point; true when he is there
-  function step(dt,x,z,stop,run){const p=q.p,dx=x-p.x,dz=z-p.z,d=hyp(dx,dz);if(d<stop){p.v=damp(p.v,0,9,dt);return true}const want=run?3.4:d>7?2.6:1.55;p.v=damp(p.v,Math.min(want,.5+(d-stop)*2.2),6,dt);p.h+=angDiff(Math.atan2(dx,dz),p.h)*Math.min(1,dt*7);const X=p.x,Z=p.z;p.x+=Math.sin(p.h)*p.v*dt;p.z+=Math.cos(p.h)*p.v*dt;col.resolve(p,.3);for(const c of G.cars)if(hyp(c.s.x-p.x,c.s.z-p.z)<c.t.L*.62){const e=hyp(c.s.x-p.x,c.s.z-p.z)||1;p.x-=(c.s.x-p.x)/e*dt*2.4;p.z-=(c.s.z-p.z)/e*dt*2.4}
+  function step(dt,x,z,stop,run){const p=q.p,dx=x-p.x,dz=z-p.z,d=hyp(dx,dz);if(d<stop){p.v=damp(p.v,0,9,dt);return true}const want=run?3.4:d>7?2.6:1.55;p.v=damp(p.v,Math.min(want,.5+(d-stop)*2.2),6,dt);p.h+=angDiff(A.nav?A.nav().heading(p,x,z,.3,dt):Math.atan2(dx,dz),p.h)*Math.min(1,dt*7);const X=p.x,Z=p.z;p.x+=Math.sin(p.h)*p.v*dt;p.z+=Math.cos(p.h)*p.v*dt;col.resolve(p,.3);for(const c of G.cars)if(hyp(c.s.x-p.x,c.s.z-p.z)<c.t.L*.62){const e=hyp(c.s.x-p.x,c.s.z-p.z)||1;p.x-=(c.s.x-p.x)/e*dt*2.4;p.z-=(c.s.z-p.z)/e*dt*2.4}
     q.st=hyp(p.x-X,p.z-Z)<p.v*dt*.35?q.st+dt:Math.max(0,q.st-dt);return false}
   const near=(m)=>{const a=at();return hyp(q.p.x-a.x,q.p.z-a.z)<m},met=n=>{if(q.met)return;q.met=1;A.bond(q.id,n)};
   const room=c=>!c.t.moto&&!c.t.big&&!c.t.truck&&!c.t.bus&&!!c.t.wb;
