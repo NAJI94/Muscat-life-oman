@@ -7,7 +7,7 @@ import {Geo,rgb,CityGeo} from './geo.js';
 import {pitches,drawPitch,posts} from './pitches.js';
 import {nearestRoad,buildMap,raster,BOUNDS,LIM,toEdge,edgeDir,signalState,local,topOf,WALK,CELL,ckey,heightOn,fenceH} from './map.js';
 import {createFlora} from './flora.js';
-import {building,porch,planters,landmarks,monument,signBoard,SIGNS} from './buildings.js';
+import {building,porch,lots,planters,landmarks,monument,signBoard,SIGNS} from './buildings.js';
 import {sights} from './sights.js';
 import {sahwaArt} from './sahwa.js';
 import {site,lot,plan} from './open.js';
@@ -98,7 +98,7 @@ export function createWorld(scene,renderer,q){
   const emit=(c,parent)=>{const J=emits(c,parent);for(;;){const q=J.next();if(q.done)return q.value}};
   function* emits(c,parent){const near=new THREE.Group;near.matrixAutoUpdate=false;parent.add(near);const flat=[];for(const k of BK){const g=c[k];if(!g.count)continue;stat.n+=g.count/3;const m=new THREE.Mesh(g.builds?yield* g.builds():g.build(),mat[k]);m.castShadow=k==='solid'||k==='glass'||k==='lit'||k==='leaf'||k==='leaf2';m.receiveShadow=k!=='sign'&&k!=='track'&&k!=='rail'&&k!=='glow';m.matrixAutoUpdate=false;(c.m??={})[k]=m;if(k==='glow'){m.layers.set(1);m.renderOrder=1}if(k==='road'||k==='mark'||k==='walk'){m.layers.set(1);flat.push(m)}(k==='det'||k==='leaf2'||k==='rail'?near:parent).add(m);yield}return near}
   /* ---- cells: walls first, then street furniture, both worked out when somebody comes near ---- */
-  const PIT=pitches(M.areas),PITL=PIT.flatMap(p=>posts(p));
+  lots(M.buildings);const PIT=pitches(M.areas),PITL=PIT.flatMap(p=>posts(p));
   const cells=M.near.cells,inB=(i,j)=>i*CH<BOUNDS.x1&&(i+1)*CH>BOUNDS.x0&&j*CH<BOUNDS.z1&&(j+1)*CH>BOUNDS.z0;
   // a rail is left out where another road joins the deck at the same level
   const railed=(e,s,sd,h)=>{const p=at(e,s,sd*(e.w/2+.5));for(const f of M.near.at(p[0],p[1]).r){if(f===e)continue;for(let q=0;q+1<f.pts.length;q++){const a=f.pts[q],b=f.pts[q+1],dx=b[0]-a[0],dz=b[1]-a[1],t=clamp(((p[0]-a[0])*dx+(p[1]-a[1])*dz)/(dx*dx+dz*dz||1),0,1);if(hyp(p[0]-a[0]-dx*t,p[1]-a[1]-dz*t)<f.w/2+.6&&Math.abs(f.h[q]+(f.h[q+1]-f.h[q])*t-h)<1.3)return false}}return true};
@@ -108,7 +108,7 @@ export function createWorld(scene,renderer,q){
   function stageA(c){if(c.A)return;c.A=1;
     for(const b of c.b){if(b.fuel)for(const q of solids(b))col.post(...q);if(b.ty>=7)continue;const P=b.pts.map(p=>local(b,...p)),h=topOf(b);b.roof=h+.03;const edge=h+(b.ty===3?.25:b.ty===5?0:1.02);P.forEach((p,i)=>{for(const o of col.wall(...p,...P[(i+1)%P.length]))o.top=edge});if(b.biz==='mall'){const V=b.pts,I=(x,z)=>{let q=false;for(let i=0,j=V.length-1;i<V.length;j=i++){const u=V[i],v=V[j];if(u[1]>z!==v[1]>z&&x<(v[0]-u[0])*(z-u[1])/(v[1]-u[1])+u[0])q=!q}return q};for(let x=-b.w/2+3;x<b.w/2;x+=6)for(let z=-b.d/2+3;z<b.d/2;z+=6)if(I(x,z))col.high(...local(b,x,z),7,7,b.rot,h)}else{const V=b.pts;col.high(b.x,b.z,b.w,b.d,b.rot,h,V.length>4?(x,z)=>{let q=false;for(let i=0,j=V.length-1;i<V.length;j=i++){const u=V[i],v=V[j];if(u[1]>z!==v[1]>z&&x<(v[0]-u[0])*(z-u[1])/(v[1]-u[1])+u[0])q=!q}return q}:null)}
       if(b.biz==='mall')for(const[u,v,a]of planters(b))col.pad(...local(b,u,v),2.7,1.2,b.rot+a,.5);
-      {const q=porch(b);if(q){const pd=(u,v,w,d,h)=>col.pad(...local(b,...q.at(u,v)),w,d,b.rot+q.a,h);pd(0,1.25,q.w+.6,2.7,.42);pd(0,2.85,q.w*.7,.6,.21);for(const s of[-1,1])col.post(...local(b,...q.at(s*(q.w/2-.08),2.23)),.22)}}
+      {const q=porch(b);if(q){const pd=(u,v,w,d,h)=>col.pad(...local(b,...q.at(u,v)),w,d,b.rot+q.a,h);pd(0,1.25*q.k,q.w+.6,2.7*q.k,.42);pd(0,2.85*q.k,q.w*.7,.6*q.k,.21);for(const s of[-1,1])col.post(...local(b,...q.at(s*(q.w/2-.08),2.23*q.k)),.22)}}
       if(b.fenced){const L0=-b.w/2-b.y[2],L1=b.w/2+b.y[3],D0=-b.d/2-b.y[1],D1=b.d/2+b.y[0],g=b.gate,ft=fenceH(b)+.1,W2=(a,c,d,e)=>{for(const o of col.wall(...local(b,a,c),...local(b,d,e)))o.top=ft};W2(L0,D0,L1,D0);W2(L0,D0,L0,D1);W2(L1,D0,L1,D1);if(g-2.2>L0)W2(L0,D1,g-2.2,D1);if(g+2.2<L1)W2(g+2.2,D1,L1,D1);const m=local(b,(L0+L1)/2,(D0+D1)/2);col.high(...m,L1-L0,D1-D0,b.rot,.5);
         // only the wall itself is high: the yard stays open for the camera of a car standing in it
         const Y=(a,c,w,d)=>{if(w>1&&d>1)col.high(...local(b,a,c),w,d,b.rot,1.75)},mx=(L0+L1)/2,mz=(D0+D1)/2;Y(mx,D0+.5,L1-L0,2);Y(L0+.5,mz,2,D1-D0);Y(L1-.5,mz,2,D1-D0);Y((L0+g-2.6)/2,D1-.5,g-2.6-L0,2);Y((g+2.6+L1)/2,D1-.5,L1-g-2.6,2)}}
@@ -153,7 +153,7 @@ export function createWorld(scene,renderer,q){
   const wind={value:.6},flora=createFlora(scene,{wind,time:SU.time,night:SU.night,push:SU.push});
   /* ---- landmarks and monuments: few, always resident ---- */
   const marks=[],build=m=>{const c=buckets(),g=new THREE.Group;m.fn(c);m.near=emit(c,g);m.g=g;if(c.flora.length){flora.lists.add({p:c.flora,on:()=>g.visible});flora.touch()}m.fn=null;scene.add(g);stat.soft?.(g)};const addMark=(x,z,fn,lazy,far=0)=>{const m={x,z,fn,g:null,near:null,far};marks.push(m);if(!lazy)build(m)};
-  for(const p of M.pois)addMark(p.x,p.z,c=>{const S2=rng(p.x*7+p.z|0);if(p.id==='home'){const h={id:0,ty:0,x:0,z:0,rot:0,w:15,d:12,fl:2,y:[7,3,5,5],pts:[[-7.5,-6],[7.5,-6],[7.5,6],[-7.5,6]],area:180,seed:4242,fenced:true,gate:7.2},k=kit(c,...local(p,-1,0),p.rot+Math.PI/2,S2,true);building(k,h,signBoard);{const q=porch(h);if(q){k.frame(...q.at(0,1.25),q.a);k.pad(0,0,q.w+.6,2.7,.42);k.pad(0,1.6,q.w*.7,.6,.21);for(const s of[-1,1])k.post(s*(q.w/2-.08),.98,.22)}}k.frame(0,0);k.rect(0,0,15,12,7);for(const w of[[-12.5,-9,12.5,-9],[-12.5,-9,-12.5,13],[12.5,-9,12.5,13],[-12.5,13,5,13],[9.4,13,12.5,13]])k.wall(...w)}else landmarks[p.id](kit(c,p.x,p.z,p.rot,S2,true),{...p,x:0,z:0})});
+  for(const p of M.pois)addMark(p.x,p.z,c=>{const S2=rng(p.x*7+p.z|0);if(p.id==='home'){const h={id:0,ty:0,x:0,z:0,rot:0,w:15,d:12,fl:2,y:[7,3,5,5],pts:[[-7.5,-6],[7.5,-6],[7.5,6],[-7.5,6]],area:180,seed:4242,fenced:true,gate:7.2},k=kit(c,...local(p,-1,0),p.rot+Math.PI/2,S2,true);building(k,h,signBoard);{h.pk=1;const q=porch(h);if(q){k.frame(...q.at(0,1.25),q.a);k.pad(0,0,q.w+.6,2.7,.42);k.pad(0,1.6,q.w*.7,.6,.21);for(const s of[-1,1])k.post(s*(q.w/2-.08),.98,.22)}}k.frame(0,0);k.rect(0,0,15,12,7);for(const w of[[-12.5,-9,12.5,-9],[-12.5,-9,-12.5,13],[12.5,-9,12.5,13],[-12.5,13,5,13],[9.4,13,12.5,13]])k.wall(...w)}else landmarks[p.id](kit(c,p.x,p.z,p.rot,S2,true),{...p,x:0,z:0})});
   for(const p of PIT)addMark(p.x,p.z,c=>{const k=kit(c,p.x,p.z,p.h,rng(p.x*3+p.z|0),true);k.frame(0,0);drawPitch(c,k,p)},true,240+p.l);
   // roundabout statues: a brass coffee pot turned here, and the licensed dhow of the story
   const pot=()=>{const g=new THREE.Group,m=new THREE.MeshStandardMaterial({color:'#c89a45',metalness:.92,roughness:.3,envMapIntensity:1.5,side:THREE.DoubleSide}),d=new THREE.MeshStandardMaterial({color:'#8a6326',metalness:.85,roughness:.45}),add=(q,k=m)=>{const o=new THREE.Mesh(q,k);g.add(o);return o},V=(x,y,z=0)=>new THREE.Vector3(x,y,z),V2=(x,y)=>new THREE.Vector2(x,y);

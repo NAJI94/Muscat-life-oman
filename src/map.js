@@ -53,6 +53,12 @@ export function roadPath(g,p,q,oneway=true,trace){const pa=trace?trace(p):[],pb=
   for(const n of[a.e.a,a.e.b]){if(oneway&&a.e.oneway&&n===a.e.a)continue;for(const m of[b.e.a,b.e.b]){if(oneway&&b.e.oneway&&m===b.e.b)continue;const r=route(g,n,m,oneway);if(!r)continue;const l=(n===a.e.a?a.s:a.e.len-a.s)+(m===b.e.a?b.s:b.e.len-b.s)+r.reduce((s,x)=>s+x.e.len,0);if(l<bl){bl=l;best={n,m,r}}}}
   if(!best)return[...pa,...tail];if(best.same)return[...pa,...slice(a.e,a.s,b.s),...tail];const o=pa;o.push(...slice(a.e,a.s,best.n===a.e.a?0:a.e.len));let n=best.n;for(const x of best.r){o.push(...slice(x.e,x.e.a===n?0:x.e.len,x.e.a===n?x.e.len:0).slice(1));n=x.n}o.push(...slice(b.e,best.m===b.e.a?0:b.e.len,b.s).slice(1),...tail);return o}
 
+/** the way as a list of roads, for a car that drives itself: the first road, the end it leaves from, the roads after it, and where on the last one to stop.
+    Turning round on the spot counts as a long detour (h: heading of the car) */
+export function roadWay(g,p,q,h){const a=nearestRoad(g,p.x,p.z,0,1),b=nearestRoad(g,q.x,q.z,0,1);if(!a||!b)return null;const back=n=>{const s=n===a.e.b?1:-1;return(Math.sin(h)*a.dx+Math.cos(h)*a.dz)*s<-.25?420:0},dst={e:b.e,x:b.x,z:b.z};let best=null,bl=1e9;
+  if(a.e===b.e)for(const n of[a.e.b,a.e.a]){const f=n===a.e.b;if(!f&&a.e.oneway||(f?b.s<a.s+6:b.s>a.s-6))continue;const l=Math.abs(a.s-b.s)+back(n);if(l<bl){bl=l;best={n,L:[]}}}
+  for(const n of[a.e.a,a.e.b]){if(a.e.oneway&&n===a.e.a)continue;for(const m of[b.e.a,b.e.b]){if(b.e.oneway&&m===b.e.b)continue;const r=route(g,n,m,true);if(!r||r[0]?.e===a.e||r.some((x,i)=>i&&r[i-1].e===x.e)||(r.length?r[r.length-1].e===b.e:a.e===b.e))continue;const l=(n===a.e.a?a.s:a.e.len-a.s)+(m===b.e.a?b.s:b.e.len-b.s)+r.reduce((s,x)=>s+x.e.len,0)+back(n);if(l<bl){bl=l;best={n,L:[...r.map(x=>x.e),b.e]}}}}
+  return best&&{e:a.e,from:best.n===a.e.a?a.e.b:a.e.a,x:a.x,z:a.z,off:a.d,way:best.L,dst,len:bl}}
 
 /* ---------- buildings ---------- */
 // ty: 0 villa 1 shops 2 flats 3 outbuilding 4 mosque 5 stadium stand 6 large public 7 canopy. y = yard margins front, back, left, right
@@ -81,7 +87,10 @@ function stationsOf(g){const near=(x,z,r)=>buildings.filter(b=>hyp(b.x-x,b.z-z)<
   for(const[t,n,x,z]of LABELS){if(t!=='fuel'||/الغاز/.test(n))continue;let b=near(x,z,48).filter(b=>b.ty===7&&!used.has(b)).sort((a,c)=>hyp(a.x-x,a.z-z)-hyp(c.x-x,c.z-z))[0];
     if(!b){const r=nearestRoad(g,x,z,['highway','arterial','link','street']),rot=r?Math.atan2(-r.dz,r.dx):0,all=near(x,z,95);let ok=null;for(const[w,d]of[[24,13],[17,11],[12,9]]){for(let q=0;q<90&&!ok;q++){const R=q*.42,a=q*2.4,X=x+Math.sin(a)*R,Z=z+Math.cos(a)*R,C=Math.cos(rot),S=Math.sin(rot),pt=[-1,-.5,0,.5,1].flatMap(i=>[-1,0,1].map(j=>[X+i*w/2*C+j*d/2*S,Z-i*w/2*S+j*d/2*C]));if(pt.every(p=>road(...p)>3.6&&hard(...p)>4)&&all.every(b=>{const c=Math.cos(b.rot),s=Math.sin(b.rot);return pt.every(p=>{const dx=p[0]-b.x,dz=p[1]-b.z;return Math.abs(dx*c-dz*s)>b.w/2+2.5||Math.abs(dx*s+dz*c)>b.d/2+2.5})}))ok=[X,Z,w,d]}if(ok)break}
       if(!ok)continue;const[X,Z,w,d]=ok;b={id:id++,ty:7,x:X,z:Z,rot,w,d,fl:1,y:[0,0,0,0],pts:[[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]],area:w*d,seed:Math.imul(id+11,2654435761)>>>0,gate:0,fenced:false};buildings.push(b)}
-    used.add(b);b.fuel={n:n.replace(/^محطة الها$/,'محطة المها'),brand:brandOf(n),...layout(b,road)}}}
+    used.add(b);b.fuel={n:n.replace(/^محطة الها$/,'محطة المها'),brand:brandOf(n),...layout(b,road)}}
+  // a block of flats that the map draws under the roof of a station gives way: it is cut back to beside the forecourt
+  for(const b of used)for(const q of near(b.x,b.z,90)){if(q.ty===7||q.pts.length!==4||q.area<120)continue;const c=Math.cos(q.rot),n=Math.sin(q.rot),L=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>{const[x,z]=local(b,i*b.w/2,j*b.d/2),dx=x-q.x,dz=z-q.z;return[dx*c-dz*n,dx*n+dz*c]});let k=0;for(let i=0;i<10;i++)for(let j=0;j<10;j++){const[x,z]=local(b,(i/9-.5)*b.w,(j/9-.5)*b.d),dx=x-q.x,dz=z-q.z;if(Math.abs(dx*c-dz*n)<q.w/2&&Math.abs(dx*n+dz*c)<q.d/2)k++}if(k<12)continue;
+    const X=L.map(p=>p[0]),Z=L.map(p=>p[1]),W=q.w/2,D=q.d/2,g=1.6,o=[[-W,Math.min(...X)-g,-D,D],[Math.max(...X)+g,W,-D,D],[-W,W,-D,Math.min(...Z)-g],[-W,W,Math.max(...Z)+g,D]].filter(r=>r[1]-r[0]>8&&r[3]-r[2]>8).sort((a,b)=>(b[1]-b[0])*(b[3]-b[2])-(a[1]-a[0])*(a[3]-a[2]))[0];if(!o)continue;[q.x,q.z]=local(q,(o[0]+o[1])/2,(o[2]+o[3])/2);q.w=o[1]-o[0];q.d=o[3]-o[2];q.pts=[[-q.w/2,-q.d/2],[q.w/2,-q.d/2],[q.w/2,q.d/2],[-q.w/2,q.d/2]];q.area=q.w*q.d}}
 let cache;
 export function buildMap(){if(cache)return cache;const g=graph();index(g);
   // real places used by the story and jobs

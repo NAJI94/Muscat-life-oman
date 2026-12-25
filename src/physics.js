@@ -1,7 +1,7 @@
 // Arcade-realistic car handling. Pure functions so they can be tested without a renderer.
 import {clamp,damp,hyp} from './util.js';
 import {spring} from './springs.js';
-const GEARS=[0,8,16,26,36,52];
+export const GEARS=[0,8,16,26,36,52];
 export const newCar=(x,z,h=0)=>({x,z,h,vx:0,vz:0,steer:0,yaw:0,pitch:0,roll:0,spin:0,fwd:0,lat:0,slip:0,acc:0});
 // c = spec {vmax,acc,brake,grip,wb,off}, inp = {gas:0..1, brake:0..1, steer:-1(left)..1(right), hand}
 export function stepCar(s,c,inp,dt,surface=1){
