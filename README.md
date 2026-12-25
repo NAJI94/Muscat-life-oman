@@ -1,3 +1,10 @@
+# 1.72.0 notes
+
+- physics.js: the player's car pivots about its rear axle (`s.lt`), yaw response and cornering grip follow the mass.
+- yards.js: `touches` tests the whole outline of a car, `free` and `way` refuse a blocked yard. Open gate leaves are solid (world.js) and nothing stands in a driveway (`inDrive`).
+- driver.js: the player's own character sits at the wheel. coats.js: animal coats. cuts.js: haircuts, beards and dyes. decor.js: floor finishes and wall colours. variants.js `more`: extra stripes. Lists are saved by index, so only append.
+- interior.js `view`: the furniture shop camera works without a home plan (1.71.3). Workshop, showroom and barber no longer look for the removed `#toast` (1.71.2).
+
 # 1.71.1 notes
 
 - creatures.js: tails follow the mood (raised when happy, streaming in a run), a broken tabby coat. main.js `bubbles`: the two nearest voices only.
