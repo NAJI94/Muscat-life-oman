@@ -26,7 +26,7 @@ export function dull(G,t0){const t=t0.fix?{...t0,...t0.fix}:t0;const A=t.A,at=(p
 /** windows that were modelled as plain black panels become glass */
 export function glaze(G,t){for(const q of['n','f']){const d=G[q+'det'],w=G[q+'glass'];if(!d?.index)continue;const p=d.attributes.position,n=d.attributes.normal,c=d.attributes.color,x=d.index.array,keep=[],V=[];
     const A=t.A+.12,D=(t.D??t.C)-.12,half=y=>t.W*(.47-.13*(y-t.belt)/(t.roof-t.belt));
-    for(let i=0;i<x.length;i+=3){const k=[x[i],x[i+1],x[i+2]],ok=k.every(v=>{const y=p.getY(v),z=p.getZ(v),X=Math.abs(p.getX(v));if(c.getX(v)>.045||y<t.belt-.1||y>t.roof-.03||z>A||z<D)return false;const side=X>half(y)-.1,front=z>t.B-.05&&n.getZ(v)>.25,back=z<t.C+.1&&n.getZ(v)<-.12;return side||front||back});if(ok)for(const v of k)V.push(p.getX(v),p.getY(v),p.getZ(v),n.getX(v),n.getY(v),n.getZ(v));else keep.push(...k)}
+    for(let i=0;i<x.length;i+=3){const k=[x[i],x[i+1],x[i+2]],ok=k.every(v=>{const y=p.getY(v),z=p.getZ(v),X=Math.abs(p.getX(v));if((t.fix.glaze===1?c.getX(v)>.045:Math.abs(c.getX(v)-t.fix.glaze)>.02)||y<t.belt-.1||y>t.roof-.03||z>A||z<D)return false;const side=X>half(y)-.1,front=z>t.B-.05&&n.getZ(v)>.25,back=z<t.C+.1&&n.getZ(v)<-.12;return side||front||back});if(ok)for(const v of k)V.push(p.getX(v),p.getY(v),p.getZ(v),n.getX(v),n.getY(v),n.getZ(v));else keep.push(...k)}
     if(!V.length)continue;d.setIndex(new THREE.BufferAttribute(new x.constructor(keep),1));const o=w?.attributes,n0=o?.position.count||0,m=V.length/6,P=new Float32Array((n0+m)*3),N=P.slice(),C=P.slice().fill(1),I=w?.index?[...w.index.array]:[],get=['getX','getY','getZ'];
     for(let i=0;i<n0;i++)for(let j=0;j<3;j++){P[i*3+j]=o.position[get[j]](i);N[i*3+j]=o.normal[get[j]](i);if(o.color)C[i*3+j]=o.color[get[j]](i)}
     for(let i=0;i<m;i++){for(let j=0;j<3;j++){P[(n0+i)*3+j]=V[i*6+j];N[(n0+i)*3+j]=V[i*6+3+j]}I.push(n0+i)}
@@ -53,3 +53,6 @@ export function add(G,t){const[x,y,z]=t.seat,m=new THREE.Matrix4,L=G.nint?[G.nin
   const box=(w,h,d,r)=>{const s=new THREE.Shape,a=w/2-r,b=h/2-r;s.absarc(a,b,r,0,Math.PI/2);s.absarc(-a,b,r,Math.PI/2,Math.PI);s.absarc(-a,-b,r,Math.PI,Math.PI*1.5);s.absarc(a,-b,r,Math.PI*1.5,Math.PI*2);const g=new THREE.ExtrudeGeometry(s,{depth:d-.06,bevelSize:.03,bevelThickness:.03,bevelSegments:2,curveSegments:5});g.translate(0,0,-(d-.06)/2);const n=g.attributes.position.count;g.setIndex([...Array(n).keys()]);return g};
   for(const s of[x,-x]){put(box(.5,.62,.16,.08),.035,new THREE.Matrix4().makeRotationX(-.14).setPosition(s,y+.26,z-.27));put(box(.28,.2,.11,.06),.035,new THREE.Matrix4().makeTranslation(s,y+.72,z-.33));put(box(.5,.5,.15,.07),.035,new THREE.Matrix4().makeRotationX(Math.PI/2-.06).setPosition(s,y-.17,z+.05))}
   G.nint=merge(L)}
+
+/** seats and dashboards given in pure white or pure red glow behind the glass: brought down to the brightness of leather */
+export function soften(G){for(const k of['nint','fint']){const c=G[k]?.attributes.color;if(!c)continue;for(let i=0;i<c.count;i++){const x=c.getX(i),y=c.getY(i),z=c.getZ(i),m=Math.max(x,y,z);if(m>.34){const f=(.34+(m-.34)*.12)/m;c.setXYZ(i,x*f,y*f,z*f)}}c.needsUpdate=true}}
