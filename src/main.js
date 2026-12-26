@@ -4,7 +4,8 @@ import * as THREE from 'three';
 import {createWorld,groundY} from './world.js';
 import {BOUNDS,LIM,toEdge,buildNav,roadPath,nearestRoad,local} from './map.js';
 import {createFleet,TYPES,PAINT} from './vehicles.js';
-import {createRiders} from './moto.js';import {createDriver,createOthers} from './driver.js';import {createInterior} from './interior.js';import {cleanRoom,firstRoom,planOf,ROOM0,comfort} from './decor.js';import {moveCars,CARS_FOR_SALE as SALE} from './cars.js';import {HALL} from './buildings.js';import {createApp,VERSION,platform,mb} from './app.js';import {ASK,READY,setPool} from './realcars.js';
+import {createRiders} from './moto.js';import {CABIN} from './cabin.js';
+import {createDriver,createOthers} from './driver.js';import {createInterior} from './interior.js';import {cleanRoom,firstRoom,planOf,ROOM0,comfort} from './decor.js';import {moveCars,CARS_FOR_SALE as SALE} from './cars.js';import {HALL} from './buildings.js';import {createApp,VERSION,platform,mb} from './app.js';import {ASK,READY,setPool} from './realcars.js';
 import {bump,stepCar,kmh,GEARS} from './physics.js';
 import {createAI,updatePeds,makeCar,chat,NAMES,edgeAt} from './ai.js';
 import {makePerson,LOOKS,bodyFor,SKIN} from './people.js';
@@ -109,7 +110,7 @@ const bye=()=>{store.del(RUNK);if(G.mode==='play')save()};addEventListener('page
 let aside0=-1e9;document.addEventListener('visibilitychange',()=>{aside0=performance.now()});
 $('#view').addEventListener('webglcontextlost',e=>{e.preventDefault();G.paused=true;const put=document.hidden||performance.now()-aside0<6000;if(!put)lighter();if(S.quality!=='auto')S.quality='auto';bye();try{sessionStorage.setItem('muscat-life-resume','1')}catch{}toast(put?'لحظة، نرجّعك لنفس مكانك…':'كرت الشاشة تعب شوي. نرجّعك لنفس مكانك برسوم أخف…',6000);setTimeout(()=>location.reload(),1500)});
 
-if(weak)lighten();const audio=createAudio();audio.light=weak;COAT.k=weak?1:0;CARPIC.k=weak?.5:1;audio.setOn(S.snd);
+CABIN.light=weak;if(weak)lighten();const audio=createAudio();audio.light=weak;COAT.k=weak?1:0;CARPIC.k=weak?.5:1;audio.setOn(S.snd);
 // behind the first screen: a slow flight over a palm-lined street of Al Mawaleh, with its traffic
 const TTL={x:3000,z:300,f:Math.PI,len:110,y:5.2,at:null};
 const G={time:0,hour:S.hour,q:Q[S.quality]||Q[auto.q],cars:[],peds:[],wanted:0,audio,cam:{yaw:0,pitch:.17,dist:5,hold:0,x:0,y:3,z:0},player:null,mode:'title',goal:null,paused:false};
