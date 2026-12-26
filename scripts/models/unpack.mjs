@@ -1,0 +1,10 @@
+import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';import {MeshoptDecoder as D} from './meshopt.mjs';await D.ready;
+const [,,f,out]=process.argv,b=readFileSync(f),n=b.readUInt32LE(12),j=JSON.parse(b.subarray(20,20+n)),bin=b.subarray(20+n+8);mkdirSync(out,{recursive:true});
+const views=j.bufferViews.map(v=>{const m=v.extensions?.EXT_meshopt_compression;if(!m){const o=v.byteOffset||0;return Uint8Array.from(bin.subarray(o,o+v.byteLength))}const r=new Uint8Array(m.count*m.byteStride);D.decodeGltfBuffer(r,m.count,m.byteStride,bin.subarray(m.byteOffset||0,(m.byteOffset||0)+m.byteLength),m.mode,m.filter);return r});
+const CT={5120:[Int8Array,127],5121:[Uint8Array,255],5122:[Int16Array,32767],5123:[Uint16Array,65535],5125:[Uint32Array,1],5126:[Float32Array,1]},NC={SCALAR:1,VEC2:2,VEC3:3,VEC4:4};const chunks=[];let off=0;const bv=[],ac=[];
+j.accessors.forEach(a=>{const v=j.bufferViews[a.bufferView],[T,q]=CT[a.componentType],nc=NC[a.type],bs=T.BYTES_PER_ELEMENT,st=v.byteStride||v.extensions?.EXT_meshopt_compression?.byteStride||bs*nc,src=views[a.bufferView],dv=new DataView(src.buffer,src.byteOffset),idx=a.type==='SCALAR',O=idx?new Uint32Array(a.count):new Float32Array(a.count*nc);
+ const g={5120:'getInt8',5121:'getUint8',5122:'getInt16',5123:'getUint16',5125:'getUint32',5126:'getFloat32'}[a.componentType];
+ for(let i=0;i<a.count;i++)for(let k=0;k<nc;k++){let x=dv[g]((a.byteOffset||0)+i*st+k*bs,true);if(!idx&&a.normalized)x=Math.max(x/q,-1);O[i*nc+k]=x}
+ const B=Buffer.from(O.buffer);bv.push({buffer:0,byteOffset:off,byteLength:B.length});ac.push({bufferView:bv.length-1,count:a.count,type:a.type,componentType:idx?5125:5126});chunks.push(B);off+=B.length});
+j.images?.forEach((im,i)=>{const p=`img${i}.webp`;writeFileSync(out+'/'+p,views[im.bufferView]);j.images[i]={uri:p}});
+j.textures?.forEach(t=>{if(t.source===undefined)t.source=t.extensions.EXT_texture_webp.source});j.bufferViews=bv;j.accessors=ac;j.buffers=[{uri:'d.bin',byteLength:off}];writeFileSync(out+'/d.bin',Buffer.concat(chunks));writeFileSync(out+'/m.gltf',JSON.stringify(j));

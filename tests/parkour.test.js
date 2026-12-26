@@ -1,0 +1,10 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {climbPlan,vaultPlan} from '../src/parkour.js';
+const flat=o=>Object.values(o).flat(3).filter(v=>typeof v==='number');
+const smoothRun=(f,lim)=>{let was=null;for(let i=0;i<=200;i++){const o=f(i/200);for(const v of flat(o))assert.ok(Number.isFinite(v));const h=[o.s,o.y];if(was)for(let k=0;k<2;k++)assert.ok(Math.abs(h[k]-was[k])<lim,`jump ${k} at ${i/200}: ${was[k]} -> ${h[k]}`);was=h}};
+test('climbing a wall or a roof moves the body in one piece from the ground to the top',()=>{for(const top of[1.5,2.1,2.45,3])for(const roof of[0,1]){const A={s0:-.9,top,end:top-(roof?.4:0),s1:roof?.77:.15,H:.94,T:.1};smoothRun(t=>climbPlan(t,A),.09);
+  const a=climbPlan(0,A),b=climbPlan(1,A);assert.ok(Math.abs(a.s-A.s0)<.02&&Math.abs(b.s-A.s1)<.03);assert.ok(Math.abs(a.y-A.H)<.05&&Math.abs(b.y-A.end-A.H)<.06)}});
+test('a vault clears the wall and lands on the other side',()=>{for(const top of[.6,1.05,1.4]){const A={s0:-.9,top,s1:1.4,H:.94,sd:1};smoothRun(t=>vaultPlan(t,A),.12);for(let i=0;i<=100;i++){const o=vaultPlan(i/100,A);if(o.s>-.1&&o.s<.12)assert.ok(o.y>top+.1,`hips in the wall at ${i}`);for(const f of o.f)if(f[0]>-.05&&f[0]<.1)assert.ok(f[1]>top-.02,`foot in the wall at ${i}: ${f}`)}}});
+import {seatFrom,seated} from '../src/rest.js';import {whereIs,reply} from '../src/friends.js';
+test('a seat is found on a chair and on a sofa, with its back',()=>{const chair=(x,z)=>Math.abs(x)>.25||Math.abs(z)>.25?0:z<-.18?.95:.45,s=seatFrom(chair,0,-.25,.25);assert.ok(Math.abs(s.y-.45)<.01&&s.rest&&s.back<-.14&&s.front>.2);const J=[];J[0]=[0,.94,0];J[7]=[.09,.9,0];J[8]=[.09,.5,0];J[11]=[.09,.1,0];const o=seated(s,0,1,.94,J,1);assert.ok(o.y>.5&&o.y<.62&&o.z>s.back&&o.z<s.front);assert.ok(o.f.every(f=>f[1]===0&&f[2]>s.front))});
+test('friends are out by day, asleep at night, and visits keep to good manners',()=>{assert.equal(whereIs('m:1',2,3),'');assert.ok(whereIs('m:1',17,3));assert.equal(reply('visit',{b:90,hour:17,cross:1}).meet,1);assert.equal(reply('visit',{b:90,hour:17}).ok,1);assert.equal(reply('come',{b:5,hour:17}).ok,0);assert.equal(reply('come',{b:90,hour:1}).ok,0)});

@@ -1,11 +1,521 @@
-# MUSCAT LIFE — South Al Mawaleh (prototype)
+# 1.74.0 notes
 
-A browser-based Three.js prototype for mobile Safari.
+- cabfit.js: `HIGH` seats the drivers of lorries, vans and the coach; `FIX` flags `glaze` (black window panels become glass), `bare` (panels right behind the panes are removed) and `calm` (loud author colours). Only mazda6 and citybus stay dark: their windows are part of the paint picture.
+- cabin.js `thin`: about a third fewer triangles in the fitted cabins on weak devices.
+
+# 1.73.0 notes
+
+- cabfit.js / cabin.js: models that came with dark glass get a cabin taken from two of our own licensed models (W211 and AMG GT, `assets/cars/cabins.bin`), fitted by windscreen, waist, roof and floor. `OWN` lists models with seats of their own, `NOT` those left dark, `FIX` the exceptions. `dull` turns unpainted and chrome cabin parts charcoal.
+- driver.js: `driven` says whether somebody is at the wheel (ordinary traffic used to drive empty); `createOthers` seats real people in the four nearest cars (two on weak devices), the simple figure is drawn further off.
+
+# 1.72.1 notes
+
+- realcars.js `RHD`: cabins modelled with the wheel on the right are mirrored on load; `INSIDE` does the same for two cars that keep the cabin among the trim.
+- folk.js `SEAT`: the figure in a car ends at the cabin floor (`floorOf` in driver.js, `fl` in cars.js where the guess is off).
+
+# 1.72.0 notes
+
+- physics.js: the player's car pivots about its rear axle (`s.lt`), yaw response and cornering grip follow the mass.
+- yards.js: `touches` tests the whole outline of a car, `free` and `way` refuse a blocked yard. Open gate leaves are solid (world.js) and nothing stands in a driveway (`inDrive`).
+- driver.js: the player's own character sits at the wheel. coats.js: animal coats. cuts.js: haircuts, beards and dyes. decor.js: floor finishes and wall colours. variants.js `more`: extra stripes. Lists are saved by index, so only append.
+- interior.js `view`: the furniture shop camera works without a home plan (1.71.3). Workshop, showroom and barber no longer look for the removed `#toast` (1.71.2).
+
+# 1.71.1 notes
+
+- creatures.js: tails follow the mood (raised when happy, streaming in a run), a broken tabby coat. main.js `bubbles`: the two nearest voices only.
+
+# 1.71.0 notes
+
+- Home: `prep(b)` in interior.js builds the rooms, uploads pictures one by one and compiles shaders while the player is within 75 m; `enter` only swaps the scene (a short curtain `#veil` if it is not ready). Leaving keeps the rooms (`made` signature).
+- Places: `inPlace(id)` (main.js) accepts the yard and the edge of the building, `placeNear` picks the nearest door. `G.more` holds everything that can be done here; `choices.js` lists it (button, Y key, d-pad right).
+- goods.js: sections of 100+ things per shop. Ids are section + index, so lines are only appended. notice.js: `say` and `got` replace the old toast. wants.js: three small wishes.
+- steer.js: look-ahead steering, body collision and a trail of the player's steps, used by pets and friends.
+- exhaust.js: 29 voices have an equaliser fitted to the tone balance measured in a clip the owner sent. No recorded sound is in the game.
+- variants.js: finishes, sizes and colours that fill the workshop lists. decor.js: finishes and sizes of the same licensed models (`of`, `tn`, `sz`).
+
+# 1.70.0 notes
+
+- Self-driving: `roadWay` (map.js) gives the roads, `pilot` (ai.js) puts the car on the same route follower as the traffic, `film.js` films it. Any steering, throttle or brake hands the car back. The taxi uses the same code (`cabRide`).
+- `kerb()` finds a parking place by the real size of the car: every length is checked against walls, posts, hedges, cars, sea and asphalt.
+- Porches (`porch` in buildings.js) are as deep as the street allows and never stand inside a neighbour; a block of flats under the roof of a petrol station is cut back (map.js).
+- Engines: 14 new kinds and 5 systems in exhaust.js. All are computed from firing order and recorded pipes; none is a recording of a real car.
+- Tyres `ty` (RUB: grip, sand, wet), new rims and add-ons in looks.js; options are only ever appended.
+
+# 1.69.0 notes
+- main.js `pace()`: tells a 30 Hz cap (battery saver) from a slow chip, touch devices no longer drop below full CSS resolution, a context lost in the background does not lower the quality.
+- glsafe.js: varyings are `centroid`. buildings.js: seeds are unsigned (`>>>`), or some fence panels had no colour.
+- ai.js: `into()` keeps bodies apart, `round1()` drives round whoever stands in the lane.
+
+# 1.68.0 notes
+- `src/drones.js`: nightly light show (20:00 to 22:00), pictures drawn on a small canvas and shared out among the drones. `src/camp.js`: the evening fire, seats and riddles. `src/studio.js`: photo mode; filters are CSS on screen and the same matrices in the saved picture.
+- `W.mark(x,z,h,draw,far)` places a small hand-built place in the world.
+
+# 1.67.0 notes
+- `src/pitches.js`: football grounds from the map areas (kind 6), goals, lines, lamps. `src/match.js`: the match itself; `p.kick` in motion.js swings the leg.
+- world.js: lamps round the forecourts of the big places (`M.pois`), landmarks wait for their shaders (`stat.soft`, `g.wait`).
+
+# 1.66.0 notes
+- world.js `quit()`: a quarter left half built is given back (arrays after 17 places: 743 MB before, 382 MB after).
+- Shaders of a new scene are compiled ahead without blocking (`post.warm`, `ready()` in main.js); error checks only with `?debug`.
+- `TUB`, `FILL`, `hung` in realcars.js: closed wheel arches on 16 more cars, refilled tyres, stray liners removed.
+- `col.hedges`: verge hedges slow cars and walkers, rustle and shed leaves.
+- pad.js: a scrolling list is walked to its end before the buttons outside it.
+
+# 1.65.0 notes
+- `Collision.pad/low` in `world.js`: raised platforms that stop wheels and lift feet (`P.pads`). Used by villa porches (`porch`), City Centre planters and the college steps.
+- `normS` in `glsafe.js`: normalize() of a zero vector no longer gives NaN (black squares with a halo under bloom).
+- `tidy(M)` in `yards.js`: no car slot in a yard that another house is drawn into. `TUB` in `realcars.js` closes open wheel arches.
+- Classes `.pl-pi/.pl-pn/.pl-pm` replace `.pi/.pn/.pm`, which clashed with the phone's posts.
+
+# 1.64.0 notes
+- Camera: yards were marked 1.75 m high all over, which pushed the camera onto the roof of a car standing in one. Only the wall is high now, L-shaped houses use their real outline (`high(...,has)` in `world.js`), and the camera swings to the open side (`C.sw` in `cam`).
+- `entry()` in `buildings.js`: glass door portals. New karak kiosk (`cafe`). Lot lamps keep 8 m from place doors.
+- Place cards: header with icon, money and close (`panel(html,acts,ico)`), treatment at the hospital.
+
+# 1.63.0 notes
+- Home: bathroom (4th room of `planOf`), wardrobe, water, training mat and treadmill, floating signs (`signs` in `interior.js`); `basics()` upgrades rooms saved before. The cover is draped over the real body (`drape`).
+- Workshop: 16 tabs, new add-on keys `fb,bn,ra,sk,rr` and wheel fit `of,or,tw`; tuning only inside the garage.
+- Street: `poles.js` keeps signals, lamps and cameras off every carriageway; `radar.js` speed and red-light cameras.
+- Driving: grip-limited steering for the player's car in `physics.js`. Friends ride along (`friends.js`), mood in `life.js`.
+
+# 1.62.0 notes
+- `friends.js`: contacts, chats, meeting, visits (also as a guest inside the home). `yards.js`: cars behind the garden wall, for the player and the neighbours.
+- `rest.js`: seats are measured on the furniture itself; lying in bed under a cover. The camera at home follows walls exactly.
+- `clothes.js`/`boutique.js`: single pieces (`BOTS`, `SHOES`, `SHYS`, `choose`, `mix`); shoes, bare legs and shorts are cut from the licensed bodies in `folk.js` (`islands`, `piece`). Clothes are no longer sold on the phone.
+- Automatic quality also climbs (`LADDER`, `pace` in main.js). The first screen asks the server for changes made elsewhere (`freshMe`).
+
+# 1.61.0 notes
+- Slow chips (`weak`): no multisampling, a 32 bit colour buffer and edge smoothing in the last pass (`post.js`, `lite`); cheaper matt shading (`lighten()` in `textures.js`); saved quality level starts afresh.
+- All devices: city quads are indexed (a third fewer points), near walls first and ground and sky last, only nearby signal lamps are drawn and switched.
+- Climbing and vaulting follow a plan of hands, hips and feet (`climbPlan`, `vaultPlan` in `parkour.js`); hands have finger joints (`people.js`, `folk.js`, `motion.js`).
+- Skin weights under the arms were evened out in the clothing files.
+
+# 1.60.2 notes
+- `sendName` in `src/main.js`: a name changed on the first screen was lost for the record when the server held a newer copy, because only a running game tried again.
+
+# 1.60.1 notes
+- The owner's page can set a new password for a player whose current one is known (`resetPass` in `src/admin.js`).
+- Signing in again keeps the newer copy on the device when the server has not changed since.
+
+# 1.60.0 notes
+- `src/account.js` is the account page (new name, new password, WhatsApp help). The first name stays the sign-in id at Firebase; a later name is an entry in `names` that leads to the same account, and an empty account holds the new name so nobody else can register it.
+- `accounts` keeps the game password for the owner's page and `events` who changed what; only the owner can read them. **`firestore.rules` changed: paste it into Firestore > Rules and publish.** Until then saving works as before, a new name is shown but signing in stays with the first one, and the owner's page says what is missing.
+- `admin.html` refreshes itself every half minute with a few reads.
+
+# 1.59.0 notes
+- `src/crossings.js` places every pedestrian crossing (lights, roundabouts, street mouths, public places, humps, long stretches), says on which side of a road people may walk, how they go round a corner, and when a crossing is clear. `crossGeo` in `src/world.js` draws them.
+- `over`, `claims` and `updatePeds` in `src/ai.js` walk people over; drivers read `G.xa` and stop at the line. The player on foot counts too.
+- `arch` in `src/realcars.js` cuts rough wheel arches round again (used for must65).
+
+# 1.58.0 notes
+- Signals are lit inside the lamp glass: `SIGNAL` and `bakeLamp` in `src/finish.js`, `src/tail.js` for drawn lamps, `src/moto.js` for motorcycles. One number per car: reverse 1, signal on +x 2, on -x 4.
+- `LAMPS` and `BIKES` in `src/lamps.js` hold the lamps a model lacked; `TRACK` in `src/realcars.js` corrects the wheel track of a few models.
+- The touch layout is sized by CSS variables at the top of the touch rules in `src/style.css`; cards and dialogs replace the action buttons.
+- Fonts are bundled in `src/assets/fonts`.
+
+# 1.57.0 notes
+- `src/clothes.js` holds every garment as data (name, price, look, shelf); `look.pat` is one of `PAT`, drawn by `CLOTH` in `src/folk.js`. `src/boutique.js` is the shop, the phone shop and the wardrobe.
+- `src/soundscape.js` decides what is heard at a place; `src/siren.js` gives each service its own siren with direction and distance.
+- `src/wheelfix.js` puts wheels right on loading; `python3 scripts/models/wheels.py` measures the tyres again after a new car is added.
+- The first screen flies over `TTL` in `src/main.js`; the update sign and the news page are `verShow` and `drawNews`.
+
+# 1.56.0 notes
+- `scripts/models/heal.py` closes small holes that thinning left in a body, with the corners already in the file. Run it once on a new car (`--dry` counts).
+- `PL` in `src/cars.js` moves number plates that sat inside a bumper; `cut` in `src/realcars.js` removes foreign plates and lettering of a model.
+- Open cars have their own `seat` in `src/cars.js`.
+
+# 1.55.0 notes
+- `src/springs.js`: every car has a stock set (`stockOf`) and may carry a kit (`look.jm`, height `dh` in cm, stiffness `jh`, camber `cb`). `ride()` puts each wheel on its own ground (`W.ground`) in `c.wy` and moves the body with `c.bh`, `c.bpt`, `c.br`. (`c.gw` and `c.bp` belong to the traffic and the reversing beep.)
+- `src/lamps.js` is written by `scripts/models/lamps.py`: rectangles read from pictures of every nose and tail. `src/tail.js` lays the lens on the body by rays. A new car needs an entry; `tests/lamps.test.js` checks it. Take the pictures with the camera near, the far model has no bumpers or grilles.
+- Clear glass far behind the nose is dead (`bakeLamp`): mirrors used to light up with the headlamps.
+- Window film: `tn` how dark, `gk` which kind, `gw` the windscreen.
+- `src/pace.js`: even steps for the world, and a steady 30 for machines that cannot hold more.
+
+# 1.54.0 notes
+- `src/pool.js`: the street carries a few kinds at a time and swaps one a minute (`turnPool`), without repeats until all have been out. A new car needs an entry in `RARE`, a bike or lorry one in `ai.js`; `tests/pool.test.js` checks it.
+
+# 1.53.0 notes
+- A city cell is built (`CityGeo.builds`, `emits`) and sent to the graphics card in shares of about 45 000 points per frame; `make` yields 1 when the rest must wait for the next frame.
+- `edgeDir` is remembered on the edge: do not change the array it returns.
+- `fleet.trim(cars,max)` lets go of car models nobody uses (20 on weak devices, 30 on touch, 80 otherwise); the last three made for the showroom stay.
+- `fwd:1` in `cars.js`: a van without a modelled cabin whose driver sits over or near the front wheel; `dlen` is a shorter door.
+
+# 1.52.0 notes
+- Traffic (`src/ai.js`): the front axle follows the route and the rear axle is drawn after it, so the car's place is the only state. A route point holds `[x, z, road speed, rank, dir x, dir z, signal, bend speed]`. `Route.plan` picks the road after next early, so that `lane(e,n,k,k2)` can move over in time; `side` tells left from right.
+- At a dead end (`Route.home`) a car parks at the side instead of turning on the spot.
+- Buses: `bus:[z0,z1,y0,y1,seat]` in `cars.js` is the front door on the right; it slides (`custom.js`) and `plan` in `board.js` has its own walk to the seat.
+
+# 1.51.0 notes
+- Boarding: `plan(t,e,a,r,H)` in `src/board.js` gives hips, feet and hands in car metres for a moment `e` (0 beside the car, 1 seated); `limbs` in `src/motion.js` solves the body. Getting out plays the same plan backwards. `doorGeo` is the one source for the door, `custom.js` cuts the same box; lorries need `doorY:[sill, top, belt]` in `cars.js`. `p.bd` marks a person who is boarding: nothing else may push him.
+- `roadLight` in `src/vehicles.js` draws the light on the road; the blending ignores alpha, so the picture must fade to black. Row 0 is the near end in front, the far end behind.
+- `src/aside.js`: pedestrians go round standing cars and each other (`tests/aside.test.js`).
+
+# 1.50.0 notes
+- Safari loses the colour under alpha 0. Any picture with a mask in alpha goes through `scripts/models/splitalpha.py` (colour above, mask below, `*.s.webp`), its name into `SPLIT` in `src/rgba.js`.
+- `src/glsafe.js` rewrites `pow` and `smoothstep` in every shader (Metal gives NaN for a negative base).
+- `CityGeo.give()` drops its builder arrays. Never drop the arrays of car geometries after upload: they are shared, and disposing one copy makes three.js upload them again.
+- Weak devices: `G.q` is trimmed in `applyQ`, shadows every third frame, `W.pace` is the time a frame may spend on building the city.
+
+# 1.46.0 notes
+- 50 vehicles (eighth batch), 196 for sale. `cars.py` learned `mc` (colours for untextured materials), `rimr` (rim told by its radius) and `wv` (wheel parts face outwards); `skins.py ... 8` makes the pictures of the Crown Victoria and the Uno.
+- `moto.py`: `tint` finds a green body in a baked picture; spokes must be in the wheel group or thinning tears them. A new bike needs a row in `moto_pose.py` (output goes to `SIT`) and in `LIE`.
+
+# 1.45.0 notes
+- Removed after Naji's approval: `legacy/`, the old men (`man1-7`, `gulf`), the first version (`classic.html`), the old car mesh in `models.js`, three unused fabrics and a few unused functions.
+- `src/salon.js` is the barber (it shares the `#tune` panel with the workshop). `HAIR` in `src/folk.js` holds the cuts; `hair.json` (from `scripts/models/hairmask.py`) says which vertices of a head carry hair; `strands` grows the shells. Beard cuts: `uStyle`/`beardAt` 0 full, 1 goatee, 2 moustache, -1 thin line, -2 no moustache.
+- Skin: `uTg` is the one colour of a person, used by head and body; the pictures only give pores and creases. `own` varies it a little per person.
+
+# 1.44.0 notes
+- Beard shells (`furMat`) are blended, inner to outer, instead of cut out; far away each shell becomes a soft layer. `beardAt` and the painted beard in `head` share the neck line and the slope of the moustache: change both.
+- `skiff`, `trap` (gargoor) and `net` in `src/sights.js`; `k.rock` in the world kit.
+
+# 1.43.0 notes
+- 20 vehicles (seventh batch). `cars.py` learned `flip`, `vol` and `pw`; `skins.py … 7` makes the pictures of this batch (`hued` finds the paint by its hue).
+
+# 1.42.0 notes
+- Verge beds are leaf cards plus `peri` flora; the farm shows the lawn surface with earth banks; `seaMat` has four long swells and a normal that calms with distance.
+
+# 1.41.0 notes
+- `folk.py police|women|men|hats` rebuild parts of the wardrobe: `beret`, uniform details in `outfit`, `under` (the cap below a scarf, marked by alpha 0 in the head picture), `brown` (irises).
+- Beard strands in `furMat` grow with distance so that each stays about a pixel wide; `fold` no longer has steps, which drew dotted lines.
+
+# 1.40.0 notes
+- The story has 100 missions: part 1 in `src/story.js`, parts 2-3 in `src/saga1.js`, 4-5 in `src/saga2.js`. `m.part` names the part (`PARTS`).
+- New steps in `step`/`missionUpdate` (`main.js`): `sky`, `work`, `gather`, `photo`, `guard`, `tail`; a scene may carry `crowd:n`. `src/things.js` builds what is picked up.
+- `src/speech.js` turns goal lines into the feminine for a woman player. `{m|f}` still marks spoken lines.
+- Scene cameras test the whole line of sight, fences included.
+
+# 1.39.0 notes
+- `src/roster.js`: 128 people built from numbers, the same everywhere. `G.swap` in `main.js` gives a walker who left the area another identity.
+- `src/folk.js`: `features`/`morph` reshape a skull per person (`fm`), `bristle`/`furMat` grow a beard in shells (not on weak devices), `fold` creases cloth.
+- `folk.py hats` rebuilds the turban; `wraps` is shared by its shape and its picture.
+
+# 1.38.0 notes
+- `src/ai.js`: routes are smooth curves through their points (`bend`, Hermite in `at`) and carry a comfortable speed for each bend; `idm` sets the acceleration from the road and the car ahead; `nature` gives each driver his own habits; `along` measures obstacles along the road.
+- Lane changes are a damped swing (`po`, `pv`); the body rides on springs; `c.sig` (-1 left, 1 right, 2 both) lights the indicators in `vehicles.js`.
+
+# 1.37.0 notes
+- `src/exhaust.js` works out engine loops: firing pulses, header reflections, then recorded pipe responses (`pipes.bin`, from engine-sim, MIT; built by `scripts/sound/pipes.py`). `exhaust.worker.js` runs it off the main thread.
+- `src/engines.js`: two loops a voice (low and high revs), limiter, pops on the overrun, valve, blow-off. Look keys: `xs`, `hh`, `pp`, `lc`.
+
+# 1.36.0 notes
+- Vehicles can wear a picture on the painted body: `img=1` in `cars.py` keeps the uvs, `skins.py` prepares the `.webp` (alpha = where the chosen colour goes), `pictured` in `src/realcars.js` mixes them.
+- `giveWay` in `src/ai.js`: cars look 25 m along their own and other routes and let the roundabout, the wider road, then the first to arrive go.
+- `become` in `src/people.js` fills in joints that an older body lacks.
+
+# 1.35.0 notes
+- `folk.py`: `robe` builds the abaya and the embroidered dress in one length with feet and trousers inside; `b.still` keeps feet and legs off the hem bone.
+- `DRAPE` in `src/folk.js` lifts robe cloth over the thighs and shins in the vertex shader.
+- `e.lv` in `world.js` gives roads that meet different heights, so overlaps never flicker.
+
+# 1.34.0 notes
+- Fifth batch: nine cars and two motorcycles (120 vehicles for sale). `zup` in `cars.py` turns models drawn with z upwards; `exv2.py` now reads skinned meshes where they stand.
+- `reach` in `src/moto.js` solves arms and legs on the rider's real joints, to the grips (`H`) and pegs (`G`) in `SIT`.
+- Models whose parts carry the names of other games or of paid model shops were left out.
+
+# 1.33.0 notes
+- `SU.push` holds up to four movers (x, z, radius, strength); grass and shrubs bend away from them in the vertex shader.
+- Lawns drawn with the solid material are recognised by their colour and no longer get paving slabs (`solidMat`).
+- `fx.track` presses wheel furrows into sand; `ambience.foot` leaves footprints.
+
+# 1.32.0 notes
+- `src/sounds.js` plays recordings: beds (`src/assets/snd/*.mp3`, fetched when first needed, seamed at decode) and a strip of single sounds with `shots.json`. `scripts/sound/bank.py` builds both. The old synthesis stays as the fallback.
+- `src/ambience.js` owns weather you can see (GPU rain, splashes, umbrellas, leaves, lightning, rainbow, wheel spray) and decides how loud every bed is (`hear`). `p.umb`/`p.umK` raise the arm in `motion.js`.
+- Car lamps come on in rain, fog and dust.
+
+# 1.31.0 notes
+- `world.js`: lane lines and pavements stop where another carriageway lies (`onOther`, `cutAt`); every road and pavement has its own hair's-breadth of height, so nothing flickers.
+- Roundabouts carry a coffee pot, a Dhofari incense burner or a dhow; their islands are real lawn (`M.isles`).
+- `scripts/models/folk.py`: the dishdasha is one garment (`skirt`), legs are whole under it, and `relax` bends the fingers of every body.
+- Twin triangles were removed from palms, shrubs and bougainvillea.
+
+# 1.30.0 notes
+- `src/probe.js` renders the surroundings of the player into a cube, one side every few frames (`probe` in the quality table; high and ultra only), and gives the result to paint, chrome and car glass (`fleet.shiny`). `fleet.hide` keeps vehicles out of their own reflection.
+
+# 1.29.0 notes
+- Fourth batch: 36 licensed cars and lorries and five motorcycles. The fire engine and the tipper now use licensed models; their own-design entries left `TYPES` (the shapes stay in `src/truck.js`).
+- `zr2` on a type gives a third axle; `rw[k].per` counts wheels per vehicle. `barY` sets the height of the light bar.
+- `scripts/models/moto.py <name>` converts bikes listed in `SPIN`; rider poses come from `moto_pose.py`.
+- Models that any copy on the net marks as non-commercial were left out.
+
+# 1.28.0 notes
+- Thirteen more licensed vehicles (third batch in `src/cars.js`), 64 car models and two motorcycles in all. New class `t` for lorries with its own tab in the showroom.
+- `scripts/models/cars.py` learned: `gd`/`gx` drop clear covers over lamps, `wh` gives wheel positions when a model has no separate tyres, `hub` turns a steel rim, `big` stores vehicles taller than 3.2 m (scale `s` in the file header).
+
+# 1.27.0 notes
+- `solidMat` in `src/textures.js` lays photographed render coat, sandstone facing and dark wood over walls near the camera (`g_plaster`, `g_tiles`, `g_wood`, built by `scripts/models/walls.py`). The colour of a wall decides which one it gets.
+- `src/flora.js` gained `boug` and `peri`; `kit.hedge` draws clipped hedges; `door` in `src/buildings.js` is a carved Omani double door.
+- `src/grass.js`: 13 fine blades a tuft; amounts per level in `applyQ`.
+
+# 1.26.0 notes
+- `src/motion.js` moves the realistic people. `motion.bin` holds 81 motion-capture clips (Microsoft Rocketbox, MIT) read by `scripts/models/mocap.py` and packed by `mobake.py`. Walking and running blend by speed, changes of clip melt into each other, and `legacy` in `src/people.js` still handles climbing, riding and dancing.
+- The rig grew from 13 to 24 bones: chest, head, hands, jaw, eyes, lids, mouth corners, brows and the hem of a robe (bone 21, a spring).
+- `pose='fall'` runs a small ragdoll; the body follows it and then stands up.
+- `folk.js` read vertex normals two bytes off when a model had an odd number of points; they are now read from the end of the file.
+
+# 1.25.0 notes
+- Eight more people in `src/assets/folk` (`folk.py more`): heads talal, yusuf, hamdan, khalfan, amin, zain, and the girl (`girl` body, `h_reem`). `own` in a look keeps the face's own beard; `own` in a head file means child-sized already.
+
+# 1.24.0 notes
+- `src/flora.js` replaces `src/palms.js`: palm, samr, sidr, bush and rock share one instanced drawer with three grades by distance; `KIND` holds sizes and limits. `kit.palm`, `kit.tree`, `kit.bush` only record a plant.
+- `scripts/models/trees.py` bakes leaf cards from the real leaves of the Poly Haven trees; `rock.py` makes the boulder.
+
+# 1.23.0 notes
+- `src/palms.js`: every date palm is one instance in three grades by distance (`reach(near,mid)` per quality level). `kit.palm` only records position, turn and size; `single` gives a loose palm for when a car knocks one over. Files built by `scripts/models/palm.py`.
+- `bump` in `src/physics.js`: contact impulse with spin and friction; `safeSpeed`: distance keeping in traffic.
+- `GROUND.near` in `src/textures.js`: photographed asphalt and sand close to the camera (off on weak devices and the low level). Built by `scripts/models/ground.py`.
+
+# 1.22.0 notes
+- `src/folk.js`: realistic people. `specOf(look)` turns the old clothes descriptions into body, head, headwear and colours; `dressUp(p,look)` loads and wears them; the old drawn body stays until the files arrive.
+- Files are built by `scripts/models/rbx.py` then `folk.py build`. Weak tablets load half-size pictures and no normal maps.
+
+# 1.21.0 notes
+- Main story «رسالة من البحر»: `src/story.js` (ten chapters as data), run between the older jobs by `ORDER`; `progress(done)` finds the next piece, so old saves continue.
+- `src/cinema.js`: scenes (actors, camera, memories, dhow). New mission steps: cine, ask, walk, meet, have, find, pay, do, dhow, fire.
+- `src/family.js`: getting to know people, proposal, wedding, home life (rules only; adults, man and woman). `src/calls.js`: calls, messages, loans, neighbours.
+- Saves: `tale`, `fam`, `ev`, `loans`, `fund`, all checked in `readState`.
+
+# 1.20.0 notes
+- `src/engines.js`: engine sounds worked out from firing pulses per engine type; `traffic` places up to six cars in space with pitch bend.
+- Home: `src/decor.js` (data, saved room, pure), `src/furniture.js` (models and made pieces), `src/interior.js` (rooms, arranging, two shops). `S.room` holds the furniture.
+
+# 1.19.0 notes
+- Memory: streamed cells are written by `CityGeo` (8 bit normals, 16 bit colours, no copy left in memory once uploaded); a broken lamp is patched through a short lived array (`poke` in `src/world.js`).
+- Devices: `weak` in `src/main.js` recognises small graphics chips; `AIM`, `PIX` set the frame target and pixel budget. A session closed by the device, or a lost graphics context, comes back one step lighter in the same place.
+- Controller: `keepFocus`/`moveFocus`/`createKeys` in `src/pad.js`; every menu page, the phone, the agency and text boxes work without mouse or keyboard.
+- Motorcycles: `src/moto.js` (model, lean, rider, helmet), converted by `scripts/models/moto.py`, riding pose from `scripts/models/moto_pose.py`.
+- People: `react` in `src/ai.js`.  Icon source: `scripts/icon`.
+
+# 1.18.0 notes
+- 28 more licensed real cars, 51 models in all; `scripts/models/cars.py` converts them, `scripts/models/cars_table.py` writes their lines in `src/cars.js`.
+- Car agency: a glass hall to walk into with cars on show, and a sales screen (`sale` in `src/shop.js`) with every car on the turntable, cheapest first, by class and colour.
+
+# 1.17.0 notes
+- Installable app (`src/app.js`, `public/sw.js`): install from the first screen, keep all files on the device, start offline. `vite.config.js` writes `version.json` with every build; running copies see it, download only what changed and offer the new version. Put what is new in `public/news.json` and raise the version in `package.json`.
+- First screen: rules and how to play, settings with a device check that draws real frames at each quality level, install, full screen.
+- The game saves every 15 seconds and on leaving, and starts again where the player stood (`S.pos`).
+- Leaves, fronds and bark from photographs; hedges no longer stretched. Showroom list from cheapest to dearest.
+
+# 1.16.0 notes
+- Every car is now a licensed real model: 23 models, 27 kinds. New: Corolla 2020, Civic RS 2025, Creta 2023, Audi A5, Mercedes E, FJ Cruiser, BMW X5, F-150 Raptor R 2024, Challenger, GT500, Supra, Skyline R34, AMG GT, Corvette C8, R8, Sprinter. Taxi, patrol, ambulance, road service and minibus wear their colours (`src/livery.js`) over the same models.
+- The workshop tunes all of them. Its parts are laid on the real body: the surface is sampled first (`skin` in `src/custom.js`), so splitter, skirts, wings, bull bar, rack and pipes follow each car.
+- Data in `src/cars.js`; `OLD` there moves garages, colours and tuning of earlier saves to the real cars.
+- Each session draws rare cars by lot, fewer on lighter quality levels (`setPool`).
+- Admin page renamed «إدارة لعبة حياة مسقط», lists every car by class with price, the player's current car and tuned cars.
+
+# 1.15.0 notes
+- Seven real cars from licensed 3D models: Porsche 911 (930) Turbo 1975, 911 Turbo S, Ferrari F40, Land Cruiser 300 GR, Mercedes G, Toyota Hilux, Toyota Camry. Loaded on demand; they make up most of the traffic, and can be bought. Everyone gets a Camry.
+- Map: one style at every zoom, whole map visible when zoomed out, names beside places, tap a place to pick it, double tap to zoom, smooth pinch and drag.
+- Wording: running is now «اركض» everywhere.
+
+# 1.14.0 notes
+- Every car body rebuilt as a continuous, curved surface (`src/body.js`): real shoulder lines, flared arches, modern lamps with LED lines, grilles, light bars, diffusers, tinted glass. About 25,000 triangles near the camera and a lighter copy further away.
+- برق and سلطانة now have their own bodies. Drivers are no longer visible behind the tinted glass.
+- Smoother asphalt.
+
+# 1.13.0 notes
+- Buildings: windows, doors and shopfronts are cut out of the walls with real depth, frames, sills and arches; glass balustrades; framed upper bays on modern villas; tall porches with lattice and lantern; rain pipes; finer plaster.
+- Night: lamps wash villas, boundary walls, mosques, flats and City Centre; shop light falls on the pavement.
+- Lorries: new cab and five bodies (water tanker, fire engine, recovery truck, box lorry, tipper) with their own steel wheels; box lorries, tippers and tankers now drive in traffic.
+- Fixed: white speckled patches on some roads (an invalid number in the reflection), and walls showing through the notch of L-shaped buildings.
+
+# 1.12.0 notes
+
+- Traffic with manners (`manners` in `src/ai.js`): cars overtake, flash and hoot at slow cars, swerve from a head-on car and slip past obstacles; impatient drivers in fast cars. Lamps glare at night.
+- Seven more cars of this game's own design: V8 coupe, rear engine turbo, sport saloon, super SUV, boxy luxury 4x4, hot hatch, electric saloon.
+- The player's car waits beside the road, never on it.
+- People: rounded shoulders, relaxed hands, warmer skin, blinking, cloth in the wind, gestures while standing. Dressed stone on cladding.
+
+# 1.11.0 notes
+
+- Tuning workshop (`src/shop.js`, `src/custom.js`, `src/looks.js`): paint with five finishes, stripes, carbon, five wheel designs in three sizes, calipers, body kits, wings, ride height, exhausts, tint, lamp colour, underglow, own number plate and engine stages, all shown live on a turntable. Saved with the player.
+- Roads: wheel tracks, oil line, sealed cracks and blown sand along the kerb. Crisper picture.
+- New front for the workshop building.
+
+# 1.10.0 notes
+
+- Everyday cars: cabin with seats, dashboard and wheel behind smoked glass, drivers in dishdasha or abaya, LED lamps, exhaust trims, air dams.
+- Open ground (`src/open.js`): houses under construction, walled plots, ghaf trees and wheel ruts where a cell has room.
+- Lighter: distant cars drop their fittings, view distance trimmed where the haze already hides it.
+
+# 1.9.0 notes
+
+- Picture: calmer film grade, softer shadows, distance haze, puddles instead of an even wet film, glass and paint that mirror a skyline, lamp and headlight pools that light the surface under them.
+- Roads: green verges, clipped hedges, seasonal flower beds and denser date palms with real bark and fruit; bilingual direction signs; lamps in car parks.
+- Cars: number plates, light bar, twin pipes, diffuser and wing on the sports cars, round tyres, contact shadow and a complete sun shadow.
+- City Centre redrawn after a published photograph of its long front (own drawing, no logo). Al Mawaleh central market (`src/souq.js`): shade hall, shops, lorries with imported goods, containers, forklifts. Al Jamea roundabout is now the four-way signalled junction the municipality is building (`jamea` in `src/map.js`).
+
+# 1.8.0 notes
+
+- Moving over things (`src/parkour.js`): vault rails, climb and balance along garden walls, get onto low roofs, kick off a wall, land and roll. Reach depends on fitness, strength, weight and breath; hard landings hurt.
+- Landmarks after what is published about them: Al Seeb Stadium (after its photograph on Wikimedia Commons), Jami' Al Sayyida Mazoon (one dome, two minarets, two storeys, arches; details are this game's own), Al Sahwa Park (six gardens, dancing fountain, hedge maze, playground, coffee shop).
+- Driving: gearbox, wet roads, one budget of grip shared by braking, pulling and turning, wheelspin, flight over crests with suspension on landing. People who are knocked down fly, bounce and slide.
+
+# 1.7.0 notes
+
+- Real places (`src/realplaces.js`): 180 named places of the area from OpenStreetMap (stations, clinics, mosques, schools, hotels, malls, parks) are destinations with name boards on the road, a searchable list sorted by distance, services and a visit count.
+
+# 1.6.0 notes
+
+- Architecture: garden walls with pilasters and screens, arched relief on traditional villas, canopies and louvres on modern ones, timber screens over shops, missing shop signs fixed, windows on the distant skyline.
+- Streets: shade trees with branching crowns, municipal bins, steel and concrete highway rails (`src/rails.js`), darker layered mountains, gravel in the sand, wider lamp light at night.
+- People: natural shoulders, folds and creases in the cloth. Horses carry their tails naturally.
+- Map: any spot can be opened in Google Street View in a new tab. No Google imagery is stored in or copied into the game.
+
+# 1.5.0 notes
+
+- Animals (`src/pets.js`, `src/creatures.js`): cats, dogs, goats, camels, horses, hens and birds live where they belong on the map. Feed one until it trusts you, or buy one; name it, house it, feed and water it. It grows, guards you and the home from theft, finds hidden burners, carries you or gives eggs and milk, and dies if neglected.
+- Phone: animals app and life app (time, distance, money, things done).
+- Weather: cloud, rain, thunder, morning fog and dust.
+- Burj Al Sahwa rebuilt after photographs (`src/sahwa.js`); living grass (`src/grass.js`); trees and palms move with the wind.
+- Tapping the small map opens the large one with quick places.
+
+# 1.4.0 notes
+
+- Homes (`src/homes.js`): choose the family home anywhere on the map, then rent, buy or pay by instalments for any villa or flat. Prices follow 2026 asking prices in the area.
+- Phone (`src/phone.js`, Q / D-pad up): map, cars, homes, bank, messages, contacts, taxi rides, food orders, neighbourhood feed, camera.
+- Zoomable map (`src/mapview.js`) with street names and houses.
+
+# 1.1.0 notes
+
+- Realistic heads and hands (CC0), a detailed sports car and wheels (CC BY 4.0), see `ASSET_REGISTER.md`. Rebuild with `scripts/models/build.py`.
+- Controllers (`src/pad.js`): Xbox, PlayStation and generic pads, with a button setup wizard. Mouse look, full screen (G), installable as an app.
+- Quality levels low / mid / high / ultra. Laptops start at ultra, tablets at high; a speed check steps down when needed.
+- Omani wording, player-name filter (`src/names.js`), footprints no longer overlap streets or neighbours.
+
+# MUSCAT LIFE — OMAN EDITION · 1.0.0
+
+## 1.49.0
+- `src/pumpman.js`: the station attendant with hose and company colours. Neighbours get into parked cars and drive off (`neighbours` in `src/main.js`).
+
+## 1.48.0
+- `src/board.js`: walking to the driver's door, opening it (the body is clipped into a hinged door in `src/custom.js`), sitting down, ignition; and the way out.
+- `src/signals.js`: turn signals and hazards; traffic uses them too. `src/guide.js`: rings, arrows, light columns, pointers, chevrons on the road.
+- `src/cardeal.js`: instalments and resale. Pump prices of December 2026.
+
+## 1.47.0
+- 28 petrol stations at the places of the open map (`src/stations.js`, `src/stationart.js`): islands, pumps, price signs; tank, quarter / half / full, repair while filling.
+- `src/doors.js`: mat, arrows, lamps and floating name at every door that can be used; a gateway for the player's home.
+- `src/gigs.js`: endless side missions from seeds (22 kinds). `src/finish.js`: 14 paint finishes, 7 two-colour modes, lamps.
+- 16 off-roaders (212 vehicles for sale).
+
+## 1.0.0
+- **Living city (`src/city.js`)**: lamps, palms, trees and barriers break and fall by speed, walls crack; each costs a public-property fine, paid at once or kept as a debt in the bank app (10% more after three days, then the police look for you). A road crew closes the spot with cones and repairs it. People who are hit get an ambulance. Accidents, house fires, police stops and lamp repairs happen around the player. A dead car needs a flatbed to the garage or a dearer repair on the spot.
+- **Own look**: clothes, headwear, hair and beard are bought and chosen apart; hair and beard grow; food, training, sleep and washing change the body, face and way of walking. Meals show energy and calories and can be carried in the phone.
+- **Vehicles (`src/carbody.js`)**: 2- and 4-door off-roaders, pickups, tuned versions and service vehicles, all unbranded designs of the game; they dent where they are hit, float on springs and can be tuned.
+- **Real city, 9 km x 10 km**: South and North Al Mawaleh, South and North Al Hail, Al Khoud, Al Mouj and the Al Sahwa junction from OpenStreetMap: about 28,000 buildings, 1,226 km of streets, 22 real flyover carriageways, the coast. `python3 scripts/build-map.py a.osm b.osm && node scripts/tidy-map.mjs` regenerates `src/mawaleh.js`. The city streams in 128 m cells. Burj Al Sahwa, its park, Al Hail beach, the marina and City Centre stand on their real positions but are drawn by the game from descriptions. The edge of the map is closed by visible barriers. Some landmarks (fort, drilling site, college, hotel and others) are fictional and stand only on empty ground.
+- Cells of the city are built around the player a few milliseconds per frame and released behind them.
+- Careers: study at the college, then engineer, drilling engineer, doctor, pilot, lecturer or manager, each with five ranks.
+- **Accounts (optional)**: name + password over Firebase's free plan, progress continues on any device. `admin.html` lists players and edits money, cars, shops, diplomas, hours and more.
+
+### Switching accounts on
+1. Create a free Firebase project (Spark plan, no card). Enable Authentication > Email/Password, and create Firestore.
+2. Add yourself in Authentication > Users with your e-mail and a strong password, **before** publishing.
+3. Paste `firestore.rules` into Firestore > Rules, with your own User UID (Authentication > Users) in `admin()`.
+4. Put the web API key and project id in `src/cloud-config.js`.
+
+The client was tested against an in-memory stand-in for Firebase, not yet against a live project.
+
+# 0.5.0 notes
+
+Play free in any browser: https://naji94.github.io/Muscat-life-oman/.
+
+## 0.5.0
+- Player registration: own name, man or woman, skin tone, clothing, trait. Up to six players per device, each with a separate save.
+- Sculpted faces, hands, cloth folds and rigged clothing in `people.js`; dialogue follows the player's gender (`{m|f}` and `{N}` markers in `missions.js`).
+- Saves are local to the browser. Cross-device accounts would need a backend; GitHub Pages cannot store player data.
+
+# 0.4.0 notes
+
+## 0.4.0
+- `textures.js`: generated PBR surfaces (asphalt, plaster, paving, sand, rock, foliage) and parallax window interiors.
+- `mirror.js`: planar street reflections. `post.js`: ambient occlusion, sun shafts, aerial haze, bloom, grade.
+- Rain cycle with wet roads, eroded mountains, clear-coat paint, shaped lamps, street lights.
+- Two playable characters with separate saves (`muscat-life-v3`, `muscat-life-v3-hamad`).
+
+# Notes for 0.3.0
+
+Arabic, mobile-first 3D open-world game (Three.js r160, ES modules, no other runtime dependency).
 
 ## Run
-Open the GitHub Pages URL after enabling Pages with **GitHub Actions** as the build and deployment source.
+`npm install` · `npm run dev` · `npm test` · `npm run build`. `index.html` also runs from any static server: an import map loads Three.js from jsDelivr.
 
-## Prototype limitations
-- Uses Three.js from jsDelivr and attempts to fetch road geometry from OpenStreetMap Overpass at runtime.
-- Buildings and the player/SUV are procedural placeholder meshes, not production-grade 3D assets or photogrammetry.
-- This is an early playable prototype, not a finished GTA-scale game.
+## What changed from 0.2.0
+- The game no longer waits for Overpass. A built-in district plan (`src/map.js`), **inspired by** South Al Mawaleh, replaces the runtime download. It is not a survey map.
+- Fixed in the new build: the `assetRegistry` start-up error, empty desert when OSM fails, overlapping phone controls, side-stepping lane offset, shortcuts that failed on an Arabic keyboard.
+
+## Modules
+| File | Role |
+|---|---|
+| `map.js` | roads, junction graph, landmarks, lots, routing, drivable navigation field |
+| `world.js` `buildings.js` `geo.js` | merged scenery, Omani architecture, lighting, sky, sea, collisions |
+| `vehicles.js` `physics.js` | 13 original vehicles, instanced drawing, handling model |
+| `people.js` | rigged characters, clothing, animation |
+| `ai.js` | traffic, signals, pedestrians, patrols |
+| `life.js` | health, fitness, shifts, income (pure functions) |
+| `missions.js` | story, jobs, shops, food, as data |
+| `audio.js` `fx.js` `post.js` | synthesised sound, particles, bloom and grade |
+| `main.js` | loop, player, camera, interface, saves |
+
+## Known limits
+- Not yet tested on a physical iPhone. Automatic quality lowers resolution, effects and shadows when the frame rate drops.
+- `npm run build` was not run for 0.3.0 (the npm registry was unreachable); the module graph was bundled with esbuild and `npm test` passes.
+- Vehicles are original and unbranded. Real makes need licensed models: see `ASSET_REGISTER.md`.
+- Saves live in the browser (`muscat-life-v3`). Settings has a save code for moving between devices. Shift times trust the device clock.
+
+## Release policy
+Do not merge into `main` before review.
+
+---
+
+# Notes carried over from 0.2.0 (removed in 1.45; see the branch `backup-0.2.0`)
+
+
+A mobile-first Three.js open-world driving prototype focused on South Al Mawaleh, Muscat.
+
+## Run locally
+- Node.js 20+
+- `npm install`
+- `npm run dev`
+- Production validation: `npm run build`
+
+## Current build
+- Vite + Three.js
+- Fullscreen mobile-first UI, touch controls and keyboard fallback
+- Third-person walking, running, jumping, enter/exit interaction and basic vehicle motion
+- Day/night lighting switch
+- OpenStreetMap Overpass query for roads and building footprints in a bounded South Al Mawaleh area
+- Procedural blockout building, palm and vehicle stand-ins
+- Basic collision bounds around generated buildings
+- Live circular minimap showing nearby OSM roads, player/car position and current mission marker
+- Mission checkpoints snapped to the nearest loaded road segment
+- Pedestrian proximity response to the player's vehicle
+- Traffic signal phases with basic AI vehicle stopping behavior and player-car red-light stopping
+- Patrol vehicles with a basic wanted-level escalation and direct police pursuit after collisions; arrest ends the chase
+- Traffic vehicles choose connected road segments using directional continuity to reduce random junction turns
+- Repair bay charges 25 virtual OMR credits and refuses repairs when the balance is insufficient
+- Garage showroom UI displays all seven vehicle choices, current selection, ownership, and virtual prices; players can buy or select owned vehicles from the showroom
+- Completed three-stop exploration route can be replayed without resetting wallet or owned vehicles
+- Optional passenger delivery side mission with visible pickup and drop-off markers, a one-time 350-credit reward, and saved mission state
+- Nearby residents have contextual interaction prompts and short Arabic dialogue when approached on foot
+- Garage ownership and virtual-currency purchases: the starter SUV is owned; additional vehicle archetypes require credits and ownership persists in the local save
+- Basic collision damage and repair point
+- Local save/restore with periodic autosave, including vehicle occupancy
+- OpenStreetMap attribution displayed in-game
+
+## Important limitations — not a final release
+This branch is a playable technical foundation, not a finished commercial-quality game.
+- The Omani character and white SUV are procedural placeholders. They are not rigged production character/vehicle assets.
+- The white SUV is not an authentic Lexus NX 350 2024 model. Do not advertise it as one.
+- Requested branded vehicle models (G-Class, Range Rover Sport, Porsche 911, BMW M4, Nissan Patrol, Land Cruiser 300, AMG GT) have not been integrated.
+- Buildings are low-detail blockout volumes, not photorealistic architecture.
+- Traffic routing, signal handling, pedestrian behavior and police patrols remain simplified prototypes; there is no full traffic AI, police pursuit/wanted system, authored mission campaign, cloud profile, complete audio design or robust vehicle physics.
+- Runtime map loading depends on third-party Overpass availability and may fail or be rate-limited. A production deployment should use a properly attributed local OSM extract/tile strategy.
+- GitHub Actions runs regression smoke tests and a production build. The project has not yet been physically tested on iPhone Safari or profiled on target devices.
+
+## Data and asset licensing
+- Map data © OpenStreetMap contributors, ODbL: https://www.openstreetmap.org/copyright
+- See [ASSET_REGISTER.md](./ASSET_REGISTER.md). Individual downloadable assets must be checked for exact license, attribution and redistribution rights before inclusion.
+
+## Release policy
+Do not merge this branch into `main` or call it the final game until production-grade assets, gameplay systems, device testing, performance testing and license checks are complete.

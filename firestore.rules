@@ -1,0 +1,49 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function admin() { return request.auth != null && request.auth.uid == 'azBLuVlHjHaNSZBUwT2p2gLpTqy2'; }
+    function own(uid) { return request.auth != null && request.auth.uid == uid; }
+    function fair() {
+      return request.resource.data.keys().hasOnly(['name','sex','skin','trait','money','day','story','rep','job','updated','save','ack','edit','ban'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 20
+        && request.resource.data.save is string && request.resource.data.save.size() < 60000;
+    }
+    match /players/{uid} {
+      allow get: if own(uid) || admin();
+      allow list: if admin();
+      allow create: if own(uid) && fair() && !request.resource.data.keys().hasAny(['edit', 'ban']);
+      allow update: if admin()
+        || (own(uid) && fair() && resource.data.get('ban', false) != true
+            && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['edit', 'ban']));
+      allow delete: if admin();
+    }
+    // a changed name leads to the account it belongs to; it can only be pointed at one's own account
+    match /names/{key} {
+      allow get: if true;
+      allow list, delete: if admin();
+      allow create: if key.matches('u[0-9a-f]+') && request.auth != null
+        && request.resource.data.keys().hasOnly(['uid', 'id', 'at'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.id == request.auth.token.email;
+    }
+    // what only the owner of the game reads: a player writes his own entry and cannot read it back
+    match /accounts/{uid} {
+      allow get, list, delete: if admin();
+      allow create, update: if own(uid)
+        && request.resource.data.keys().hasOnly(['pw', 'first', 'at'])
+        && request.resource.data.pw is string && request.resource.data.pw.size() <= 64
+        && request.resource.data.first is string && request.resource.data.first.size() <= 40
+        && request.resource.data.at is number;
+    }
+    // who changed a name or a password, and when
+    match /events/{id} {
+      allow get, list, delete: if admin();
+      allow create: if admin() || (own(request.resource.data.uid)
+        && request.resource.data.keys().hasOnly(['uid', 'k', 'from', 'to', 'by', 'at'])
+        && request.resource.data.by == 'player' && request.resource.data.k in ['name', 'pass']
+        && request.resource.data.from is string && request.resource.data.from.size() <= 20
+        && request.resource.data.to is string && request.resource.data.to.size() <= 20
+        && request.resource.data.at is number);
+    }
+  }
+}

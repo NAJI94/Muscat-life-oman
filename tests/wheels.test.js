@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {fixWheel,ring,TYRE,WHOLE} from '../src/wheelfix.js';
+const R=(a,i)=>Math.hypot(a[i*3+1],a[i*3+2]);
+test('a whole tyre is round, faces outward and stays inside its width',()=>{const W=[-.1,.11,.7],g=ring(.33,W);let hi=0;for(let i=0;i<g.p.length/3;i++){hi=Math.max(hi,R(g.p,i));assert.ok(g.p[i*3]>=-.1001&&g.p[i*3]<=.1101);assert.ok(R(g.p,i)>=.33*.7-1e-6);if(R(g.p,i)>.329)assert.ok(g.n[i*3+1]*g.p[i*3+1]+g.n[i*3+2]*g.p[i*3+2]>0)}assert.ok(Math.abs(hi-.33)<1e-6)});
+test('stray pieces go, the tyre meets the road and other cars are left alone',()=>{const T=TYRE.m3e46,mk=()=>({a:new Float32Array([0,T,0,.1,T,0,0,0,T,0,T*1.2,0,.1,T*1.2,0,0,0,T*1.2]),nn:new Int8Array(24),col:new Uint16Array(24),ix:new Uint16Array([0,1,2,3,4,5])});let q=mk(),r=fixWheel('m3e46',.296,q.a,q.nn,q.col,q.ix);assert.deepEqual([...r.ix],[0,1,2]);assert.ok(Math.abs(R(r.a,0)-.296*1.006)<.002);q=mk();assert.equal(fixWheel('none',.3,q.a,q.nn,q.col,q.ix).ix,q.ix);for(const k in WHOLE){q=mk();r=fixWheel(k,T,q.a,q.nn,q.col,q.ix);assert.ok(Math.max(...r.ix)<r.a.length/3)}});
