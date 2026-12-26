@@ -1,8 +1,9 @@
 // The fitted cabins themselves: see cabfit.js for who gets which.
 import * as THREE from 'three';
 import {maps} from './cabfit.js';
-let data=null;const url=()=>new URL('./assets/cars/cabins.bin',import.meta.url).href;
-export function cabins(){return data??=fetch(url()).then(r=>{if(!r.ok)throw new Error('cabins');return r.arrayBuffer()}).then(b=>{const n=new DataView(b).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),o={};for(const k in H){const h=H[k],a=4+n+h.at;o[k]={p:new Int16Array(b,a,h.n*3),i:new Uint16Array(b,a+h.n*6,h.i),n:new Int8Array(b,a+h.n*6+h.i*2,h.n*3)}}return o}).catch(e=>{data=null;throw e})}
+import {url} from './realcars.js';
+let data=null;
+export function cabins(){return data??=fetch(url('cabins')).then(r=>{if(!r.ok)throw new Error('cabins');return r.arrayBuffer()}).then(b=>{const n=new DataView(b).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),o={};for(const k in H){const h=H[k],a=4+n+h.at;o[k]={p:new Int16Array(b,a,h.n*3),i:new Uint16Array(b,a+h.n*6,h.i),n:new Int8Array(b,a+h.n*6+h.i*2,h.n*3)}}return o}).catch(e=>{data=null;throw e})}
 // charcoal, sand, grey, saddle
 const TONES=[[.03,.03,.033],[.30,.23,.16],[.12,.12,.125],[.16,.075,.035]];
 export function buildCabin(D,kind,t){const d=D[kind],q=maps(kind,t),n=d.p.length/3,P=new Float32Array(n*3),N=new Float32Array(n*3),C=new Float32Array(n*3),c=TONES[Math.round(t.L*100+t.W*10)%TONES.length],f=q.f;

@@ -9,7 +9,7 @@ export const CARPIC={k:1};
 import {bakeLamp,bakeWheel} from './finish.js';
 import {fixWheel} from './wheelfix.js';
 let FILES=null;try{FILES=import.meta.glob('./assets/cars/*.bin',{eager:true,query:'?url',import:'default'})}catch{}
-const url=n=>FILES?FILES[`./assets/cars/${n}.bin`]:new URL(`./assets/cars/${n}.bin`,import.meta.url).href;
+export const url=n=>FILES?FILES[`./assets/cars/${n}.bin`]:new URL(`./assets/cars/${n}.bin`,import.meta.url).href;
 let PICS=null;try{PICS=import.meta.glob('./assets/cars/*.webp',{eager:true,query:'?url',import:'default'})}catch{}
 const pic=n=>(SPLIT.has(n)?loadSplit(PICS?PICS[`./assets/cars/${n}.s.webp`]:new URL(`./assets/cars/${n}.s.webp`,import.meta.url).href,CARPIC.k):new THREE.TextureLoader().loadAsync(PICS?PICS[`./assets/cars/${n}.webp`]:new URL(`./assets/cars/${n}.webp`,import.meta.url).href)).then(t=>{t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;t.wrapS=t.wrapT=THREE.RepeatWrapping;return t});
 // a painted body that also wears a picture: the chosen colour goes only where the picture is marked as paint (its alpha)
