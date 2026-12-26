@@ -7,8 +7,10 @@ import {SEAT} from './folk.js';
 export function fit(hip,roof,need=.97){const room=roof-.1-hip;let drop=clamp(need-room,0,Math.min(.2,Math.max(.05,hip-.25))),lean=.12;const left=need-room-drop;if(left>0)lean=clamp(.12+left*2.1,.12,.52);const k=clamp((room+drop)/(need*(1-(1-Math.cos(lean))*1.1)),.76,1);return{drop,lean,k}}
 /** height of the cabin floor above the road */
 export const floorOf=t=>t.fl||Math.max(.24,Math.min((t.sill||.2)+.08,(t.seat?.[1]??1)-.2));
-export function createDriver(){const T=new THREE.Matrix4,V=new THREE.Vector3,Q=new THREE.Quaternion,E=new THREE.Euler,S=new THREE.Vector3;let on=null,sc=1,st=0,lk=0,t0=0;
-  function off(P){if(!on)return;on=null;SEAT.value.set(0,-999,0,0);P.bd=null;P.root.scale.setScalar(sc);P.root.rotation.set(0,P.h,0);P.pose='idle';P.snap=1}
+/** somebody is at the wheel: every car of the traffic, unless it is parked or its driver has got out */
+export const driven=c=>c.driver||c.driver===undefined&&!c.parked&&!['parked','player','carried'].includes(c.mode);
+export function createDriver(slot=0){const T=new THREE.Matrix4,V=new THREE.Vector3,Q=new THREE.Quaternion,E=new THREE.Euler,S=new THREE.Vector3;let on=null,sc=1,st=0,lk=0,t0=0;
+  function off(P){if(!on)return;on=null;SEAT.value[slot].set(0,-999,0,0);P.bd=null;P.root.scale.setScalar(sc);P.root.rotation.set(0,P.h,0);P.pose='idle';P.snap=1}
   return{off,get on(){return on},
     // o: {hide: inside view or a ride as passenger}
     update(P,car,time,o){const c=car&&!car.t.moto&&!o.hide&&car.mx&&P.hipH?.()?car:null;if(!c){off(P);return false}
@@ -18,4 +20,13 @@ export function createDriver(){const T=new THREE.Matrix4,V=new THREE.Vector3,Q=n
       Object.assign(p,{y,bend:-f.lean,lean:clamp(s.roll*.8,-.08,.08),roof:0,nod:f.lean*1.25,h:0,g:[.95,.95],hd:[[wh(1),1],[wh(-1),1]],el:[[.7,-.8,-.3],[.7,-.8,-.3]]});
       const g=s.braking||c.braking?.03:0,fl=y-.33*k;const arch=!t.big&&!t.bus&&!t.truck&&!t.fwd?Math.max(p.z+.3,t.zf-t.wr*1.18-.2):9;p.f=[[cx+.04*k,Math.max(floorOf(t),Math.min(p.f[0][1],fl)),Math.min(arch,p.z+.62*k)],[cx-.15*k,Math.max(floorOf(t),Math.min(p.f[1][1],fl))+g,Math.min(arch,p.z+(.65-g)*k)]];p.fr=[-.35,-.45+g*3];
       P.root.scale.setScalar(sc*k);P.bd=p;P.v=0;P.look=lk;const px=P.x,pz=P.z,ph=P.h;P.animate(dt,0,time);P.x=px;P.z=pz;P.h=ph;
-      T.makeTranslation(p.x,0,p.z).premultiply(c.mx).decompose(V,Q,S);P.root.position.copy(V);P.root.quaternion.copy(Q);SEAT.value.set(V.x,V.y,V.z,floorOf(t));P.root.visible=!(o.cam&&Math.hypot(o.cam.x-V.x,o.cam.y-V.y-y-.5,o.cam.z-V.z)<.95);return true}}}
+      T.makeTranslation(p.x,0,p.z).premultiply(c.mx).decompose(V,Q,S);P.root.position.copy(V);P.root.quaternion.copy(Q);SEAT.value[slot].set(V.x,V.y,V.z,floorOf(t));P.root.visible=!(o.cam&&Math.hypot(o.cam.x-V.x,o.cam.y-V.y-y-.5,o.cam.z-V.z)<.95);return true}}}
+
+// the four nearest cars of the traffic have real people at the wheel too: three men and a woman, handed on as cars come and go
+export function createOthers(scene,make,LOOKS){const who=[0,0,0,1].map((f,i)=>({f,i,d:createDriver(i+1),p:null,c:null})),S=[];let born=0;
+  return{max:4,who,update(cars,me,cam,time){const day=c=>{const s=c.s;return(s.x-cam.x)**2+(s.z-cam.z)**2};S.length=0;
+      if(this.max)for(const c of cars)if((c!==me||c.cab)&&driven(c)&&c.t.seat&&!c.t.moto&&c.mx&&c.seenAt===time&&day(c)<(c.sat?900:676))S.push(c);S.sort((a,b)=>day(a)-day(b)-(a.sat?60:0)+(b.sat?60:0));
+      for(const w of who)if(w.c&&!S.includes(w.c)){w.d.off(w.p);w.p.root.visible=false;w.c.sat=false;w.c=null}
+      let n=0;for(const w of who)if(w.c)n++;
+      for(const c of S){if(c.sat||n>=this.max)continue;const w=who.find(w=>!w.c&&w.f===+(c.fem===1));if(!w)continue;if(!w.p){if(time-born<1.2)continue;born=time;w.p=make(LOOKS[w.i],1,1);w.p.root.visible=false;scene.add(w.p.root);continue}if(!w.p.hipH?.())continue;w.c=c;c.sat=true;n++}
+      for(const w of who)if(w.c){const p=w.p;p.root.visible=true;w.d.update(p,w.c,time,{cam})}}}}

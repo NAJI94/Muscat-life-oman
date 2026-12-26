@@ -2,6 +2,7 @@
 // L,W,roof size; wr wheel radius; wb wheelbase; ax axle shift; A windscreen foot, B/C roof front and rear, D rear glass foot (z, nose +);
 // belt, hood, deck, sill heights; cab: the model has a cabin; off grip on sand; cls: s sport, u off-road, v van, f family
 const S={cls:'s',sport2:1,off:.5},U={cls:'u',boxy:1},F={cls:'f',off:.55},B={cls:'m',moto:1};
+import {furnish} from './cabfit.js';
 export const CARS={
   // everyday
   corolla:{...F,name:'تويوتا كورولا 2020',price:7900,L:4.63,W:1.78,wr:.32,wb:2.71,ax:.044,roof:1.44,A:1.28,B:.48,C:-1.32,D:-1.88,belt:.94,hood:.9,deck:1.08,sill:.21,vmax:53,acc:8.2,brake:15.5,grip:8.5,mass:1.4},
@@ -244,6 +245,7 @@ for(const k of['willys','willysmb'])Object.assign(CARS[k],{fl:.5,sw:[.1,-.06]});
 // number plates moved off a bumper or out of the body: [height, z], in front (f) or behind (r)
 const PL={creta:{r:[.8,-2.142]},r8:{r:[.62,-2.306]},evan:{r:[.5,-2.374]},qallab:{r:[.525,-3.626]},citybus:{f:[.62,6.118],r:[.9,-6.152]},cyber2:{r:[.88,-2.779]},def90:{f:[.655,2.01]},luaz:{f:[.55,1.72]},delorean:{r:[.83,-2.172]},bmw326:{f:[.42,2.306]},stepvan:{f:[.55,2.786]},sprint19:{f:[.47,3.03]},bongo:{r:[.535,-2.37]},frvan:{r:[.6,-2.1]},crv17:{f:[.5,2.33],r:[.745,-2.282]}};
 for(const k in PL)CARS[k].plate=PL[k];
+furnish(CARS);CARS.def90.seat[2]+=.18;CARS.evan.seat[1]=1.16;CARS.bongo.fl=.72;CARS.quattro.fl=.42;
 export const CARS_FOR_SALE=Object.keys(CARS).filter(k=>CARS[k].price!==undefined).sort((a,b)=>CARS[a].price-CARS[b].price);
 // designs of earlier versions and the real car that took the place of each; saved games keep working through this list
 export const OLD={saif:'civic',najma:'corolla',sadaf:'eclass',wadi:'creta',hisn:'lcgr',jabal:'fj',rimal:'fj',rimal4:'fj',sahra:'hilux',barq:'supra',sultana:'amggt',sarookh:'r8',asifa:'r34',faras:'chall',waseet:'turbos',saqr:'a5',nimr:'x5',layth:'gclass',shihab:'civic',amwaj:'a5',saif_m:'civic',najma_m:'corolla',sahra_m:'raptor',rimal_m:'raptor'};
