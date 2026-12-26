@@ -1,3 +1,13 @@
+# 1.81.0 notes
+
+- exhaust.js: 31 silencers; each has its own fixed notes and holes (`q`), a chamber (`cb`) and roughness (`rasp`), played live as filters in engines.js, so the character stays put while the revs move. They follow how each kind of silencer is built and described, they are not recordings of the makers' products. A fourth loop is the engine under load; eight engines for big vehicles; lorries hold back on the engine and let their brakes sigh.
+- engines.js `WHEN`: when the pops come (`pw`). main.js `spit`: flames from the real outlets, seven kinds (`fk`), ten colours (`fc`); dark smoke from diesels.
+- tips.js: where the maker's outlets are on 110 cars, and the workshop's shapes. custom.js cuts the bumper to them in the shader, takes the old ones off and closes what they left.
+- addons.js: wings, windows, doors and later shapes for the other places. `extend` in looks.js adds options at the end, so saved cars keep their numbers.
+- custom.js `skin`: the sampled body is filed in squares; a change in the workshop went from seconds to about 50 ms here. The reflection shares the car's parts.
+- city.js: ambulance, tow truck, road crew and fire engine drive with ai.js (`pilot`, `depart`); a stretcher scene; the medic's uniform texture was missing and is back.
+- The phone and the menu work inside the house; notices no longer repeat the balance.
+
 # 1.80.0 notes
 
 - buildings.js: `wash` takes a strength (.3 for ordinary walls, 1 for floodlit buildings) because `mat.glow` is now 15; `ringLight` and `domeLight` put light on minarets, towers and domes. Used on the Mazoon mosque, every other mosque and the fort.
