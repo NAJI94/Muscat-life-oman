@@ -1,3 +1,9 @@
+# 1.79.0 notes
+
+- Removed with Naji's approval: cars/corolla.bin (unused since 1.78), python caches, 40 unused imports and three unused exports.
+- textures.js `sandMat`: wind ripples near the player, slow relief and tint over open sand. world.js: the mountains have their own thinner haze. realcars.js: the painted windows of mazda6 are cut out as glass by their place on the picture.
+- world.js `W.flat`: without the last step (low quality) the near lamps are stronger, since the pools of light cannot exceed the screen's range there.
+
 # 1.78.0 notes
 
 - farlights.js / farpaths.js: two sets of points for the night beyond the built streets, all street lamps of the map and 900 running cars of light. No cost by day.
