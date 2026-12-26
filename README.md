@@ -1,3 +1,8 @@
+# 1.75.0 notes
+
+- driver.js `update(..., {as:'side'|'rear'})`: a friend sits beside the player and the player sits in the back of a taxi; `SEAT` in folk.js has a sixth slot for the friend.
+- vehicles.js: drivers of buses and lorries use `seatOf`. cabin.js `soften`: glaring cabin colours are toned down; `glaze` opens the windows of lj70 and ranger.
+
 # 1.74.0 notes
 
 - cabfit.js: `HIGH` seats the drivers of lorries, vans and the coach; `FIX` flags `glaze` (black window panels become glass), `bare` (panels right behind the panes are removed) and `calm` (loud author colours). Only mazda6 and citybus stay dark: their windows are part of the paint picture.
