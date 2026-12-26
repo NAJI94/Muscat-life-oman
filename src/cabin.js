@@ -56,3 +56,6 @@ export function add(G,t){const[x,y,z]=t.seat,m=new THREE.Matrix4,L=G.nint?[G.nin
 
 /** seats and dashboards given in pure white or pure red glow behind the glass: brought down to the brightness of leather */
 export function soften(G){for(const k of['nint','fint']){const c=G[k]?.attributes.color;if(!c)continue;for(let i=0;i<c.count;i++){const x=c.getX(i),y=c.getY(i),z=c.getZ(i),m=Math.max(x,y,z);if(m>.34){const f=(.34+(m-.34)*.12)/m;c.setXYZ(i,x*f,y*f,z*f)}}c.needsUpdate=true}}
+
+/** the fitted cabin next to what the model already had inside (a soft top, roll bars) */
+export const join=(a,b)=>a?.index&&a.attributes.color&&a.attributes.normal?merge([a,b]):b;

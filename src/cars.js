@@ -209,7 +209,7 @@ export const CARS={
   e36:{...S,name:'بي إم دبليو M3 E36',price:14900,L:4.43,W:1.71,wr:.32,wb:2.687,ax:.096,roof:1.3,A:.97,B:.33,C:-1.22,D:-1.71,belt:.85,hood:.8,deck:.96,sill:.15,vmax:68,acc:12.4,brake:18,grip:10.4,off:.5,mass:1.45},
   crv25:{...U,name:'هوندا CR-V 2025',price:15200,L:4.7,W:1.87,wr:.375,wb:2.758,ax:-.015,roof:1.71,A:1.06,B:.15,C:-2.05,D:-2.26,belt:1.18,hood:1.13,deck:1.62,sill:.47,vmax:56,acc:9.4,brake:16,grip:8.6,off:.74,mass:1.65},
   rav4:{...U,name:'تويوتا راف فور GR سبورت 2023',price:15900,L:4.6,W:1.86,wr:.364,wb:2.746,ax:.008,roof:1.64,A:1.29,B:.65,C:-2.05,D:-2.3,belt:1.03,hood:1.07,deck:1.53,sill:.42,vmax:53,acc:9.2,brake:16,grip:8.6,off:.8,mass:1.7},
-  must65:{...S,name:'موستنج مكشوفة 1965',price:21500,L:4.61,W:1.73,wr:.317,wb:2.756,ax:.171,roof:1.24,A:.78,B:.39,C:.09,D:-1.6,belt:.86,hood:.81,deck:.89,sill:.27,vmax:55,acc:11,brake:14,grip:8.4,off:.5,mass:1.35},
+  must65:{...S,name:'موستنج مكشوفة 1965',price:21500,L:4.61,W:1.73,wr:.317,wb:2.756,ax:.171,roof:1.24,A:.78,B:.39,C:.09,D:-1.6,belt:.86,hood:.81,deck:.89,sill:.27,vmax:55,acc:11,brake:14,grip:8.4,off:.5,mass:1.35,cab:1},
   ftype:{...S,name:'جاكوار F-Type مكشوفة',price:44000,L:4.47,W:1.92,wr:.379,wb:2.613,ax:-.01,roof:1.32,A:.74,B:.26,C:-1.14,D:-1.32,belt:.95,hood:.94,deck:.98,sill:.23,vmax:80,acc:15.6,brake:20.5,grip:11,off:.5,mass:1.7,lux:1},
   // sixth batch
   logan:{...F,name:'رينو لوجان 2004',price:1900,L:4.25,W:1.74,wr:.314,wb:2.62,ax:.08,roof:1.5,A:1,B:.35,C:-1.2,D:-1.6,belt:.95,hood:.92,deck:1.05,sill:.2,vmax:46,acc:12.8,brake:15,grip:8.4,off:.55,mass:1.1,cab:1},
@@ -238,7 +238,7 @@ Object.assign(CARS,{
 });
 for(const k in CARS){CARS[k].real=1;if(CARS[k].cab)CARS[k].seat=[.38,CARS[k].roof-(k==='van'||CARS[k].model==='sprinter'?1.42:k==='sprint19'?1.3:.93),(CARS[k].B+CARS[k].A)/2-(CARS[k].boxy?.5:.62),1.18]}
 // open cars: the driver sits where the seat of the model is
-for(const[k,v]of Object.entries({s800:[.3,.47,-.5,1.08],must65:[.36,.4,-.06,1.18],modelt:[.24,1.02,-.32,1.1],mx5:[.36,.33,-.34,1.18],willys:[.25,.84,-.34,1.1],willysmb:[.25,.84,-.34,1.1],def110:[.38,1.12,.14,1.18]}))CARS[k].seat=v;
+for(const[k,v]of Object.entries({s800:[.3,.47,-.5,1.08],must65:[.36,.4,-.06,1.18],modelt:[.24,1.02,-.32,1.1],mx5:[.36,.33,-.34,1.18],willys:[.25,.84,-.34,1.1],willysmb:[.25,.84,-.34,1.1],def110:[.38,1.12,.14,1.18],brabus:[.43,.96,-.02,1.14],e2200:[.4,.93,1.27,1.08],etalon:[.77,1.5,2.52,1.14]}))CARS[k].seat=v;
 // floor under the driver's feet and the place of the wheel, where the usual guess is off
 for(const k of['willys','willysmb'])Object.assign(CARS[k],{fl:.5,sw:[.1,-.06]});CARS.s800.fl=.33;CARS.lc70.fl=.56;CARS.modelt.fl=.72;CARS.mx5.sw=[0,.07];
 // the showroom list, always from the cheapest to the dearest
