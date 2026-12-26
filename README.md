@@ -1,3 +1,10 @@
+# 1.77.0 notes
+
+- post.js: `lay` puts lamps, signs and tail lights on the asphalt as upright streaks (quarter size, 26 reads along the mirrored view); `star` draws thin rays round strong lamps. Roads write `SU.road` (0) into the alpha of the frame as a mask; it is 1 whenever the scene goes straight to the screen, or the canvas would show through. Not on weak devices.
+- world.js `KEY`: dark neutral night with a warm glow on the horizon; pools of light 9x, wall washers and near lamps lower. post.js: exposure follows the time of day (`env.out`), greens calmer.
+- main.js `cam`/`camT`: lower driving camera.
+- cabin.js: nothing of a fitted cabin reaches past the tailgate (`t.D`).
+
 # 1.76.0 notes
 
 - seats.js: hips and wheel centre of every model with seats of its own, measured in the meshes (cushion, backrest, rim). A new car needs a line here. `t.room` marks a measured seat, `t.wh` is where the hands go.

@@ -103,6 +103,6 @@ function softTex(round){return cv(64,64,g=>{const q=g.createRadialGradient(32,32
 // Two lamps, each a cone that widens and fades; nothing here has an edge
 function roadLight(W,L,lamp,wide,power){const w=64,h=128;return cv(w,h,g=>{const D=g.createImageData(w,h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const d=(y+.5)/h*L,X=((x+.5)/w-.5)*W;let v=0;for(const s of[-1,1]){const u=(X-s*lamp)/wide(d);v+=Math.exp(-u*u*1.6)}const e=Math.abs(X)/(W/2),side=1-Math.min(1,Math.max(0,(e-.62)/.36));v=Math.min(1,v*power(d)*side*side*(3-2*side)*Math.min(1,(L-d)/(L*.35))*Math.min(1,y/3));const q=255*Math.sqrt(Math.max(0,v)),i=(y*w+x)*4;D.data[i]=D.data[i+1]=D.data[i+2]=q;D.data[i+3]=255}g.putImageData(D,0,0)})}
 const BEAM=[12,26],WASH=[1.7,1];
-const beamTex=()=>roadLight(BEAM[0],BEAM[1],.72,d=>.45+d*.17,d=>{const a=Math.min(1,Math.max(0,(d-.5)/4.2));return a*a*(3-2*a)*Math.exp(-Math.pow(d/13,1.7))*.62});
+const beamTex=()=>roadLight(BEAM[0],BEAM[1],.72,d=>.45+d*.17,d=>{const a=Math.min(1,Math.max(0,(d-.5)/4.2));return a*a*(3-2*a)*Math.exp(-Math.pow(d/13,1.7))*.4});
 // behind the car the picture is turned round, so its row 0 lies far off
 const washTex=()=>{const L=1;return roadLight(1.7,L,.34,d=>.17+(L-d)*.2,d=>Math.exp(-(L-d)*3.1)*Math.min(1,(L-d)/.16)*.62)};

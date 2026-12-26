@@ -7,7 +7,7 @@ export function cabins(){return data??=fetch(url('cabins')).then(r=>{if(!r.ok)th
 // charcoal, sand, grey, saddle
 const TONES=[[.03,.03,.033],[.30,.23,.16],[.12,.12,.125],[.16,.075,.035]];
 export function buildCabin(D,kind,t){const d=D[kind],q=maps(kind,t),n=d.p.length/3,P=new Float32Array(n*3+24),N=new Float32Array(n*3+24),C=new Float32Array(n*3+24).fill(.012),c=TONES[Math.round(t.L*100+t.W*10)%TONES.length],f=q.f;
-  for(let i=0;i<n;i++){const x=d.p[i*3]/4000,y=d.p[i*3+1]/4000,z=d.p[i*3+2]/4000;P[i*3]=q.x(x);P[i*3+1]=q.y(y);P[i*3+2]=q.z(z);for(let j=0;j<3;j++)N[i*3+j]=d.n[i*3+j]/127;
+  for(let i=0;i<n;i++){const x=d.p[i*3]/4000,y=d.p[i*3+1]/4000,z=d.p[i*3+2]/4000;P[i*3]=q.x(x);P[i*3+1]=q.y(y);P[i*3+2]=Math.max(q.z(z),(t.D??t.C)+.08);for(let j=0;j<3;j++)N[i*3+j]=d.n[i*3+j]/127;
     const dash=z>f.seat[2]+.22&&y>f.seat[1]+.1,door=Math.abs(x)>f.W*.35,low=y<f.sill+.12,k=dash||low?[.022,.022,.025]:door&&y>f.belt-.2?[.03,.03,.033]:c;for(let j=0;j<3;j++)C[i*3+j]=k[j]*(door&&k===c?.7:1)}
   const g=new THREE.BufferGeometry;g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3));g.setAttribute('color',new THREE.BufferAttribute(C,3));
   // a dark board on either side of the footwell: gaps between wing and door show darkness, not shoes
