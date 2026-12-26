@@ -1,3 +1,9 @@
+# 1.76.0 notes
+
+- seats.js: hips and wheel centre of every model with seats of its own, measured in the meshes (cushion, backrest, rim). A new car needs a line here. `t.room` marks a measured seat, `t.wh` is where the hands go.
+- cabfit.js: models whose cabin was an empty shell (lj70, ranger, def21, runner4, svj, zeekrx, wrangler, rubicon) get a fitted one; `keep` leaves the soft top in place.
+- vehicles.js: the stand-in driver's seat is `t.drv`; it used to overwrite `t.at`, which sent the player to the wrong side of the door.
+
 # 1.75.0 notes
 
 - driver.js `update(..., {as:'side'|'rear'})`: a friend sits beside the player and the player sits in the back of a taxi; `SEAT` in folk.js has a sixth slot for the friend.
