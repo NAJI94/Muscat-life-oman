@@ -1,3 +1,8 @@
+# 1.73.0 notes
+
+- cabfit.js / cabin.js: models that came with dark glass get a cabin taken from two of our own licensed models (W211 and AMG GT, `assets/cars/cabins.bin`), fitted by windscreen, waist, roof and floor. `OWN` lists models with seats of their own, `NOT` those left dark, `FIX` the exceptions. `dull` turns unpainted and chrome cabin parts charcoal.
+- driver.js: `driven` says whether somebody is at the wheel (ordinary traffic used to drive empty); `createOthers` seats real people in the four nearest cars (two on weak devices), the simple figure is drawn further off.
+
 # 1.72.1 notes
 
 - realcars.js `RHD`: cabins modelled with the wheel on the right are mirrored on load; `INSIDE` does the same for two cars that keep the cabin among the trim.

@@ -63,7 +63,7 @@ Maker names and badges belong to their owners; this free game is not connected w
   https://sketchfab.com/3d-models/ford-mustang-shelby-gt500-0eaa7a16796540f29461ddae05ecdeb3
 "2019 Chevrolet Corvette C8 Stingray" by Hari  [cars/c8.bin]
   https://sketchfab.com/3d-models/2019-chevrolet-corvette-c8-stingray-790c40ccff6843eab0b7b4bd18421ff8
-"Mercedes-Benz AMG-GT 2015" by Márcio Meireles  [cars/amggt.bin]
+"Mercedes-Benz AMG-GT 2015" by Márcio Meireles  [cars/amggt.bin; its cabin, resized and recoloured, is also fitted in other cars: cars/cabins.bin]
   https://sketchfab.com/3d-models/mercedes-benz-amg-gt-2015-4d9e0a8cf9a844149bf6630da83eb97b
 "Toyota Supra MK IV (1994)" by Martin Trafas  [cars/supra.bin]
   https://sketchfab.com/3d-models/toyota-supra-mk-iv-1994-eb9bb1eb41db431cb078088ae1ce45f8
@@ -204,7 +204,7 @@ Vehicles (1.29.0), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), ada
   https://sketchfab.com/3d-models/honda-s800-fa6c6113f1e34d9baaff80b5b586a25d
 "Mazda Miata MX-5 NA" by Lexyc16  [cars/mx5.bin]
   https://sketchfab.com/3d-models/mazda-miata-mx-5-na-d51fcd44b74f4daf8012c41e0400c041
-"Mercedes Benz E-Class W211" by BadKarma™  [cars/w211.bin]
+"Mercedes Benz E-Class W211" by BadKarma™  [cars/w211.bin; its cabin, resized and recoloured, is also fitted in other cars: cars/cabins.bin]
   https://sketchfab.com/3d-models/mercedes-benz-e-class-w211-f9cb5a20c3204d5f8597add9f8ac1758
 "Honda Integra (DB8) Type-R" by Myedsu  [cars/integra.bin]
   https://sketchfab.com/3d-models/honda-integra-db8-type-r-06f0eba84e9745e9aec41a985ccac915
