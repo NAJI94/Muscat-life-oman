@@ -1,5 +1,5 @@
 // Petrol stations at the places the open map gives them: where the islands stand, prices, and the tank of a car.
-import {hyp,clamp} from './util.js';
+import {clamp} from './util.js';
 // a colour pair per company, as they describe their own identity (Al Maha: red and white; Oman Oil: kingfisher blue,
 // platinum and white). Names are written out, no company's mark is copied
 export const BRAND={maha:['المها','#c4141c','#ffffff'],omanoil:['نفط عمان','#0b78b8','#c8d0d6'],shell:['شل','#f2c21a','#c4201c'],local:['محطة وقود','#1d6b63','#e8c46a']};

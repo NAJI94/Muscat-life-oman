@@ -1,7 +1,7 @@
 // All cars and lorries of the streets, drawn with instancing. Cars are licensed real models; the lorries are this game's own design.
 import * as THREE from 'three';
 import {Geo,smoothN} from './geo.js';
-import {lerp,smooth,clamp,TAU} from './util.js';
+import {lerp,smooth,clamp} from './util.js';
 import {truck,wheelTruck} from './truck.js';
 import {leanOf} from './moto.js';
 import {tailGeo,tailMat,lampsOf} from './tail.js';

@@ -1,12 +1,12 @@
 // Animals around the city, winning their trust, and keeping them: food, water, growth, a home, and what they do for you.
 import * as THREE from 'three';
-import {makeCreature,KINDS,ready,flocks} from './creatures.js';
-import {nearestRoad,local,LIM,toEdge} from './map.js';
+import {makeCreature,KINDS,flocks} from './creatures.js';
+import {nearestRoad,local,toEdge} from './map.js';
 import {ITEMS} from './missions.js';
 import {COATS,coatName} from './coats.js';
 import {dietClass} from './goods.js';
 import {createSteer,createTrail} from './steer.js';
-import {clamp,damp,hyp,angDiff,rng,TAU} from './util.js';
+import {clamp,damp,hyp,angDiff,TAU} from './util.js';
 const any=a=>a[Math.random()*a.length|0],MEAT=['petfood','mlahm','mdajaj','samak','kingfish','laban'],HERB=['barseem','fruit','dates','salata'],GRAIN=['grain','khubz','regag'];
 export const dietOf=k=>/dog|beagle|saluki|cat/.test(k)?MEAT:/hen|sparrow/.test(k)?GRAIN:HERB;
 export const MAX=8,WITH=3,isDog=k=>!!KINDS[k].guard,isCat=k=>!!KINDS[k].cat,rides=k=>k==='horse'||k==='camel';

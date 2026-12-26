@@ -1,6 +1,6 @@
 // The city: real streets, flyovers, footprints and coast of Al Mawaleh, Al Hail and Al Sahwa, plus the game's own places.
 // Pure data, no rendering. x = east, z = south, metres. Map data (c) OpenStreetMap contributors, ODbL.
-import {TAU,clamp,hyp} from './util.js';
+import {clamp,hyp} from './util.js';
 import {KINDS,NAMES,NODES,EDGES,BUILD,AREAS,WADI,PLACES,SEA,PIERS,LABELS,RAISED} from './mawaleh.js';
 export const BOUNDS={x0:-2540,x1:6630,z0:-6380,z1:3560};
 // the playable area ends a little before the data does, behind a barrier the player can see

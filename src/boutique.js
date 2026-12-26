@@ -1,5 +1,5 @@
 // The clothes shop and the wardrobe: racks of garments, and the player's own figure trying each on before paying.
-import {SHELF,PIECES,PNAME,BOTS,SHOES,SHYS,onShelf,isTop,topOnly,choose,parts,pieceOf,base} from './clothes.js';
+import {SHELF,PIECES,PNAME,BOTS,SHOES,SHYS,onShelf,isTop,choose,parts,pieceOf,base} from './clothes.js';
 // a small drawing of the cloth itself for the card, no 3D needed
 export function swatch(l){const a=l.robe,b=l.p1||a,t=l.trim||b,k=l.pat,lg='linear-gradient',rp='repeating-linear-gradient';
   if(k==='pin')return`${rp}(90deg,${b} 0 1.5px,${a} 1.5px 8px)`;if(k==='wide')return`${rp}(90deg,${b} 0 8px,${a} 8px 16px)`;if(k==='rows')return`${rp}(0deg,${b} 0 7px,${a} 7px 14px)`;

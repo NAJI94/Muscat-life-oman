@@ -1,5 +1,5 @@
 // Parts four and five of the story: a cyclone tests the neighbourhood, then «نسمة» sails to answer an old greeting.
-import {Z,M,R,A,F,K,SH,Y,LU,BI,ME,SM,MN,YU,NO,LT,BD,HD,HL,MT,ZH,HS,SR,N,crowd,say,mem,scene,go,walk,ask,car,spawn,meet,have,work,gather,photo,guard,tail,sky,stops,homes} from './saga1.js';
+import {Z,M,R,A,F,K,SH,Y,LU,BI,ME,MN,YU,NO,LT,BD,HD,HL,MT,ZH,HS,SR,N,crowd,say,mem,scene,go,walk,ask,car,spawn,meet,have,work,gather,photo,guard,sky,stops,homes} from './saga1.js';
 const m=(part,id,title,from,giver,pay,intro,...steps)=>({id,part,title,from,giver,pay,intro,steps});
 export const PART4=[
 m(4,'c1','موج عكس الريح','cafe',M,360,'الكابتن ما عجبه شكل البحر، والأجهزة ما قالت شي بعد.',

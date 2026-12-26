@@ -1,8 +1,8 @@
 // The tuning workshop: a dark modern bay with a turntable, and a panel where every part shows on the car at once.
 import * as THREE from 'three';
 import {STOCK,KITS,stockOf,setOf,spring,fitHeight,canStiff} from './springs.js';
-import {TINTS,TUNE,LOOK0,PAINTS,RIMS,CALIP,NEON,STRIPE,PARTS,OFFKIT,FIT,EXTRA,optsOf,isOff,validLook,priceOf,bill,plateOk,rubOf,partOf} from './looks.js';
-import {FINISH,RIMV,TYV,PASS,FILM,STRIP,HEADS,FRAMES,stances} from './variants.js';
+import {TINTS,PAINTS,RIMS,CALIP,NEON,STRIPE,PARTS,OFFKIT,FIT,EXTRA,optsOf,isOff,validLook,bill,plateOk,rubOf} from './looks.js';
+import {FINISH,RIMV,TYV,PASS,FILM,stances} from './variants.js';
 import {MODS} from './missions.js';
 import {clamp,TAU} from './util.js';
 const TABS=[['paint','اللون'],['wrap','الخطوط والكربون'],['wheels','الجنوط'],['fit','التواير'],['stance','الجامبينات'],['body','الكت والجناح'],['front','قدّام'],['bonnet','البونيت'],['roof','السقف'],['side','الجنب'],['rear','ورا'],['sound','العادم والتنقيع'],['perf','المحرك والأداء'],['glass','المخفي'],['light','الليتات'],['plate','اللوحة']];

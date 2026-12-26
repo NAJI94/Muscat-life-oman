@@ -1,6 +1,6 @@
 // Story scenes: people who stand and talk, a camera that knows who is speaking, memories in warm colours, and the dhow «نسمة».
 import * as THREE from 'three';
-import {hyp,clamp,damp,angDiff} from './util.js';
+import {hyp,clamp,angDiff} from './util.js';
 import {makePerson,LOOKS,SKIN} from './people.js';
 import {loadProp} from './furniture.js';
 import {wear} from './creatures.js';

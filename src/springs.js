@@ -32,7 +32,6 @@ export const fitHeight=(jm,dh)=>clamp(Math.round(dh||0),KITS[jm].lo,KITS[jm].hi)
 export function setOf(t,l){const a=STOCK[stockOf(t)],k=KITS[l?.jm||0],s=canStiff(l?.jm||0)?l.jh||0:0,low=Math.max(0,-(l?.dh||0)),high=Math.max(0,l?.dh||0),cb=l?.cb||0;
   return{f:a.f*k.f*(1+.11*s),z:Math.min(.85,a.z+k.z+.02*s),roll:a.roll*k.roll*(1-.09*s)*(1-low*.008+high*.012),g:k.g*(1+.012*s)*(1+low*.002-high*.004)*(1+(cb<4?cb*.006:.024-(cb-3)*.012)),o:k.o*(1-low*.018+Math.min(high,14)*.008),up:Math.max(.03,a.up*k.up-low*.0035),
     hold:clamp(a.hold+k.hold+s*4+low*.6-high*.8,4,100),soft:clamp(a.soft+k.soft-s*7-low*.9,4,100),off:clamp(a.off+k.off-low*2.4+high*1.2,2,100),lean:clamp(a.roll*k.roll*(1-.09*s)*62,8,100),dh:(l?.dh||0)/100,kneel:l?.jm===3}}
-export const NEUTRAL=setOf({cls:'f'});
 /* ---------- moving ---------- */
 // one step of a sprung body towards x: [place, speed]
 export const spring=(x,p,v,f,z,dt)=>{const w=Math.PI*2*f;v=(v+(x-p)*w*w*dt)/(1+2*z*w*dt);return[p+v*dt,v]};

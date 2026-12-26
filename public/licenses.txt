@@ -79,8 +79,6 @@ Maker names and badges belong to their owners; this free game is not connected w
   https://sketchfab.com/3d-models/2024-ford-f-150-raptor-r-11b2d3c304ee474195f06fa8315d247b
 "Toyota FJ Cruiser (GSJ15W) HQinterior 2010" by Nieve5677  [cars/fj.bin]
   https://sketchfab.com/3d-models/toyota-fj-cruiser-gsj15w-hqinterior-2010-393a83d4174a426aa086496985bd15ed
-"Toyota Corolla Sedan Regular 2020" by Nieve5677  [cars/corolla.bin]
-  https://sketchfab.com/3d-models/toyota-corolla-sedan-regular-2020-e595afd4ec5745a08f95cc5baeaa5ef0
 
 Second set of cars (1.18.0), CC BY 4.0 unless noted:
 "Audi A7 Sportback 2018 55 TFSI" by daelus  [cars/a7.bin]

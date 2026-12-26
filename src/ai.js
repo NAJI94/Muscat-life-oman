@@ -1,7 +1,7 @@
 // Traffic, pedestrians and police. Cars follow lane routes built from the road graph.
 import {clamp,damp,hyp,angDiff,lerp,thrown} from './util.js';
 import {aside,pass,within} from './aside.js';
-import {signalState,roadPath,roadWay,nearestRoad,edgeDir,heightOn,local,CELL} from './map.js';import {slot,way as yardWay,start as startYard,run as runYard,free as yardFree} from './yards.js';
+import {signalState,roadPath,roadWay,nearestRoad,edgeDir,heightOn,local,CELL} from './map.js';import {slot,start as startYard,run as runYard,free as yardFree} from './yards.js';
 import {crossings,walkable,corner,start,lane as quiet,clear,pave,OFF} from './crossings.js';
 import {newCar,idm,stepCar} from './physics.js';
 import {TYPES} from './vehicles.js';import {PAINTS} from './cars.js';

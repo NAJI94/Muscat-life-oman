@@ -6,7 +6,7 @@ import {createFarLights} from './farlights.js';
 import {solids} from './stations.js';
 import {Geo,rgb,CityGeo} from './geo.js';
 import {pitches,drawPitch,posts} from './pitches.js';
-import {nearestRoad,buildMap,raster,BOUNDS,LIM,toEdge,edgeDir,signalState,local,topOf,WALK,CELL,ckey,heightOn,fenceH} from './map.js';
+import {nearestRoad,buildMap,raster,BOUNDS,LIM,toEdge,signalState,local,topOf,WALK,CELL,ckey,heightOn,fenceH} from './map.js';
 import {createFlora} from './flora.js';
 import {building,porch,lots,planters,landmarks,monument,signBoard,SIGNS} from './buildings.js';
 import {sights} from './sights.js';

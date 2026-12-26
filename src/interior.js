@@ -1,8 +1,8 @@
 // Inside the home: three furnished rooms to live in and arrange, and the two furniture shops.
 import * as THREE from 'three';
 import {ITEMS3D,CATS,SHOP_OF,FLOORS,WALLS,CLOTH,planOf,roomAt,listOf,comfort} from './decor.js';
-import {piece,sizeOf,surf3,tex,soft,SCREEN} from './furniture.js';
-import {clamp,damp,hyp,smooth,angDiff,TAU} from './util.js';
+import {piece,sizeOf,surf3,SCREEN} from './furniture.js';
+import {clamp,damp,hyp,angDiff,TAU} from './util.js';
 import {seatFrom,seated,lying} from './rest.js';
 const TH=.09,DH=2.12;
 export function createInterior(renderer,api){

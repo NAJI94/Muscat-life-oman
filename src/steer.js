@@ -1,5 +1,5 @@
 // Finding the way on foot or paw: look a little ahead, go round what stands there, never through it.
-import {hyp,angDiff} from './util.js';
+import {hyp} from './util.js';
 export function createSteer({col,cars}){
   const t={x:0,z:0,y:0},FAN=[.4,-.4,.8,-.8,1.2,-1.2,1.65,-1.65,2.2,-2.2];
   const inCar=(x,z,r)=>{for(const c of cars()){const s=c.s,dx=x-s.x,dz=z-s.z;if(Math.abs(dx)+Math.abs(dz)>9)continue;const n=Math.sin(s.h),k=Math.cos(s.h),u=Math.abs(dx*k-dz*n),v=Math.abs(dx*n+dz*k);if(u<c.t.W/2+r&&v<c.t.L/2+r)return c}return null};

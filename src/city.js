@@ -1,7 +1,7 @@
 // The city answers back: things break and are repaired by a road crew, injured people get an ambulance,
 // houses catch fire, the police stop drivers, and a flatbed collects dead cars.
 import * as THREE from 'three';
-import {roadPath,nearestRoad,local,topOf,heightOn,toEdge} from './map.js';
+import {roadPath,nearestRoad,local,topOf,toEdge} from './map.js';
 import {TYPES} from './vehicles.js';
 import {makeCar} from './ai.js';
 import {local as inCar} from './board.js';

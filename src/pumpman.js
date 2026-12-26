@@ -1,7 +1,7 @@
 // The man at the petrol station: waits by the pumps in the company's colours, comes to the car, fills it and waves goodbye.
 import * as THREE from 'three';
-import {hyp,angDiff,clamp} from './util.js';
-import {BRAND,at} from './stations.js';
+import {hyp,angDiff} from './util.js';
+import {at} from './stations.js';
 import {local} from './board.js';
 const SAYS={hi:['حيّاك الله!','هلا والله، تفضّل.','نوّرت المحطة.'],go:['أبشر.','على راسي.','دقيقة وخلصنا.'],bye:['في أمان الله!','بالسلامة، وسوق بهداوة.','الله يحفظك.']},pick=a=>a[Math.random()*a.length|0];
 export function createPumpman({scene,p,dress,looks,ground}){let b=null,seen=0,hose=null,st='wait',busy=0;const hoseM=new THREE.MeshStandardMaterial({color:'#17181a',roughness:.6}),noz=new THREE.Mesh(new THREE.BoxGeometry(.05,.12,.24),new THREE.MeshStandardMaterial({color:'#2f9e44',roughness:.4}));noz.visible=false;scene.add(noz);p.root.visible=false;p.self=1;

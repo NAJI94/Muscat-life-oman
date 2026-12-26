@@ -1,5 +1,5 @@
 // Engines, tyres, sirens and the oud-and-drums radio are synthesised; weather, places, animals, steps and knocks are recordings (sounds.js).
-import {clamp,lerp} from './util.js';
+import {clamp} from './util.js';
 import {createEngines,revs} from './engines.js';
 import {createBank,STEP} from './sounds.js';
 import {createSirens} from './siren.js';

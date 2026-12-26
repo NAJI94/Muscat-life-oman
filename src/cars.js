@@ -5,7 +5,6 @@ const S={cls:'s',sport2:1,off:.5},U={cls:'u',boxy:1},F={cls:'f',off:.55},B={cls:
 import {furnish} from './cabfit.js';
 export const CARS={
   // everyday
-  corolla:{...F,name:'تويوتا كورولا 2020',price:7900,L:4.63,W:1.78,wr:.32,wb:2.71,ax:.044,roof:1.44,A:1.28,B:.48,C:-1.32,D:-1.88,belt:.94,hood:.9,deck:1.08,sill:.21,vmax:53,acc:8.2,brake:15.5,grip:8.5,mass:1.4},
   civic:{...F,name:'هوندا سيفيك RS 2025',price:9800,L:4.68,W:1.8,wr:.323,wb:2.747,ax:.031,roof:1.42,A:1.17,B:.51,C:-1.29,D:-1.87,belt:.98,hood:.89,deck:1.07,sill:.2,vmax:59,acc:9.8,brake:17,grip:9.4,mass:1.4},
   camry:{...F,name:'تويوتا كامري',price:11800,L:4.92,W:1.86,wr:.337,wb:2.832,ax:.048,roof:1.435,A:1.14,B:.44,C:-1.41,D:-2.01,belt:.91,hood:.94,deck:1.08,sill:.22,vmax:58,acc:9.4,brake:16,grip:8.8,mass:1.6},
   creta:{...F,name:'هيونداي كريتا 2023',price:8900,L:4.32,W:1.79,wr:.355,wb:2.66,ax:.016,roof:1.6,A:1.02,B:.59,C:-1.75,D:-2.02,belt:1.05,hood:1.08,deck:1.5,sill:.34,vmax:52,acc:8,brake:15,grip:8.2,off:.72,mass:1.4,boxy:1,cab:1},

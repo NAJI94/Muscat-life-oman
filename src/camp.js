@@ -1,6 +1,6 @@
 // The evening fire on the sand: a tent, rugs, a pot of coffee, neighbours who tell riddles, and a place for the player to sit.
 import * as THREE from 'three';
-import {hyp,angDiff,clamp} from './util.js';
+import {hyp,clamp} from './util.js';
 import {seated} from './rest.js';
 // the first two are also where the drones fly; the rest are open ground beside a street in each quarter
 export const CAMPS=[{x:3196,z:-4146,h:.3,name:'شاطئ الحيل'},{x:-174,z:-286,h:.3,name:'الموالح الجنوبية'},

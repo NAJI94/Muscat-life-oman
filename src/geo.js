@@ -30,8 +30,6 @@ export class Geo{
   get len(){return this.p.length}
   build(uv=false){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(this.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(this.n,3));g.setAttribute('color',new THREE.Float32BufferAttribute(this.c,3));if(uv)g.setAttribute('uv',new THREE.Float32BufferAttribute(this.u,2));g.computeBoundingSphere();return g}
 }
-// 16 bit colours on a four byte step: a fifth of the size of floats and no visible difference
-export const packColor=(c,n)=>{const d=new Uint16Array(n*4);for(let i=0,j=0,k=0;i<n;i++,j+=3,k+=4){d[k]=c[j]*65535+.5;d[k+1]=c[j+1]*65535+.5;d[k+2]=c[j+2]*65535+.5}return new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(d,4),3,0,true)};
 const free=function(){this.array=null},pool=[];
 // the same builder for the streamed city: writes straight into shared buffers, builds compact meshes (the four corners of a quad are stored once) and lets go of its copy once the graphics card has one
 export class CityGeo extends Geo{

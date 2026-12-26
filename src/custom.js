@@ -8,7 +8,7 @@ import {TAU} from './util.js';
 import {LOOK0,isOff,partOf} from './looks.js';
 import {FINISH,RIMV,TYV,scaleOf,darkOf,PASS,FILM,STRIP,HEADS,FRAMES,STRIPES,STRIPE_GLSL,glowAt} from './variants.js';
 import {share,pictured} from './realcars.js';
-import {FIN,PATTERN,TWO,lamp,ground,bakeWheel} from './finish.js';
+import {FIN,PATTERN,TWO,lamp,ground} from './finish.js';
 const DARK='#0f1012',CF='#1a1c1f';
 const RIMR=[.7,.77,.83];
 /* ---- wheels: x points out of the car, radius 1 ---- */
