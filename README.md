@@ -1,3 +1,8 @@
+# 1.74.0 notes
+
+- cabfit.js: `HIGH` seats the drivers of lorries, vans and the coach; `FIX` flags `glaze` (black window panels become glass), `bare` (panels right behind the panes are removed) and `calm` (loud author colours). Only mazda6 and citybus stay dark: their windows are part of the paint picture.
+- cabin.js `thin`: about a third fewer triangles in the fitted cabins on weak devices.
+
 # 1.73.0 notes
 
 - cabfit.js / cabin.js: models that came with dark glass get a cabin taken from two of our own licensed models (W211 and AMG GT, `assets/cars/cabins.bin`), fitted by windscreen, waist, roof and floor. `OWN` lists models with seats of their own, `NOT` those left dark, `FIX` the exceptions. `dull` turns unpainted and chrome cabin parts charcoal.
