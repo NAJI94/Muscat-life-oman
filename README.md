@@ -1,3 +1,8 @@
+# 1.80.0 notes
+
+- buildings.js: `wash` takes a strength (.3 for ordinary walls, 1 for floodlit buildings) because `mat.glow` is now 15; `ringLight` and `domeLight` put light on minarets, towers and domes. Used on the Mazoon mosque, every other mosque and the fort.
+- world.js: bulbs under the awnings of the market, a little more light in the night sky, near lamps 30 and pools 18.
+
 # 1.79.0 notes
 
 - Removed with Naji's approval: cars/corolla.bin (unused since 1.78), python caches, 40 unused imports and three unused exports.
