@@ -5,9 +5,9 @@ const FROM={w211:{A:1.22,C:-1.21,belt:.94,roof:1.46,W:1.82,sill:.23,seat:[.38,.5
 // models that already have seats of their own among the trim: only the glass was too dark
 const OWN='haval g70 passat maybach phantom accent evan s15 v8wag quattro a1 doblo seagull rav4 e34 eqe legacy zonda fh750 qallab nadhafa ecolin itfa titan vwbus'.split(' ');
 // where the windscreen foot or the waist in the table is not where the cabin needs it
-const FIX={bmw326:{A:.72},bongo:{belt:1.32},c10:{belt:1.28,dz:.3,C:.02},a4:{dz:.3},phantom:{dz:.01},doblo:{dz:.3},cyber2:{A:1.3,open:1},luaz:{open:1},z280:{open:1},frvan:{open:1},rs5:{glaze:1},zonda:{calm:[.018,.018,.02]},nadhafa:{calm:[.2,.23,.21]},vwbus:{bare:1,calm:[.2,.17,.12]},stepvan:{bare:2}};
+const FIX={bmw326:{A:.72},bongo:{belt:1.32},c10:{belt:1.28,dz:.3,C:.02},a4:{dz:.3},phantom:{dz:.01},doblo:{dz:.3},cyber2:{A:1.3,belt:1.2,open:1,wall:1},itfa:{add:1},nadhafa:{add:1,calm:[.2,.23,.21]},luaz:{open:1},z280:{open:1},frvan:{open:1},rs5:{glaze:1},zonda:{calm:[.018,.018,.02]},vwbus:{bare:1,calm:[.2,.17,.12]},stepvan:{bare:2,wallAt:[1,1.17]}};
 // how high and how far forward the driver of a lorry or a bus sits: x, hips, z, size
-const HIGH={fh750:[.6,1.75,1.5,1.12],qallab:[.58,1.33,2.2,1.12],nadhafa:[.58,1.6,2.75,1.12],itfa:[.58,1.2,2.55,1.12],titan:[.4,.92,1.24,1.1],ecolin:[.6,1.2,4.3,1.12],vwbus:[.38,1.02,1.0,1.1],stepvan:[.5,1.34,.95,1.12]};
+const HIGH={fh750:[.6,1.75,1.5,1.12],qallab:[.73,1.33,2.42,1.12],nadhafa:[.58,1.6,2.75,1.12],itfa:[.58,1.2,2.95,1.12],cyber2:[.4,.93,.3,1.1],titan:[.4,.92,1.24,1.1],ecolin:[.6,1.2,4.3,1.12],vwbus:[.38,1.02,1.0,1.1],stepvan:[.5,1.34,.95,1.12]};
 // one mesh without any glass: these stay as they are
 const NOT=new Set('tanker shahina citybus mazda6'.split(' '));
 export const kindOf=(k,t)=>t.moto||t.seat||t.cab||t.A===undefined||NOT.has(k)||NOT.has(t.model)?null:OWN.includes(k)||OWN.includes(t.model)?'own':t.A-t.C<1.95?'amggt':'w211';
