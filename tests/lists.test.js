@@ -12,3 +12,10 @@ test('measured seats lie inside their cars and the wheel is ahead of the hips',a
   const{SEATS}=await import('../src/seats.js'),{CARS}=await import('../src/cars.js');
   for(const k in SEATS){const t=CARS[k],q=SEATS[k];assert.ok(t,k);assert.ok(q[4]-q[2]>.2&&q[4]-q[2]<.6,k+' wheel');assert.ok(q[1]>t.sill-.05&&q[1]<t.roof-.7,k+' height')}
 });
+
+test('far lights: every lamp and car of light lies on the map',async()=>{
+  const{lampPoints,flow}=await import('../src/farpaths.js');
+  const M={edges:[{id:1,kind:'highway',oneway:true,w:12,len:200,pts:[[0,0],[0,200]],cum:[0,200]},{id:2,kind:'street',w:7,len:100,pts:[[0,0],[100,0]],cum:[0,100]}],deck:()=>0};
+  const P=lampPoints(M);assert.ok(P.length>=4*6&&P.length%4===0&&P.every(Number.isFinite));
+  let s=1;const F=flow(M,50,()=>(s=s*16807%2147483647)/2147483647);assert.equal(F.length,50);assert.ok(F.every(f=>f.e.kind==='highway'&&f.k===1&&f.s>=0&&f.s<=200));
+});

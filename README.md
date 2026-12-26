@@ -1,3 +1,9 @@
+# 1.78.0 notes
+
+- farlights.js / farpaths.js: two sets of points for the night beyond the built streets, all street lamps of the map and 900 running cars of light. No cost by day.
+- world.js: pools of light multiply what is there, so the point lights near the player are weak (14) and the pools strong (24); lights under petrol station roofs. post.js `GROUND`: lit asphalt neither glows nor throws streaks.
+- cars.js: `corolla` wears the model of `corhyb` (its own file, corolla.bin, is no longer loaded but kept). cabfit.js: measured seats also apply through `model`.
+
 # 1.77.0 notes
 
 - post.js: `lay` puts lamps, signs and tail lights on the asphalt as upright streaks (quarter size, 26 reads along the mirrored view); `star` draws thin rays round strong lamps. Roads write `SU.road` (0) into the alpha of the frame as a mask; it is 1 whenever the scene goes straight to the screen, or the canvas would show through. Not on weak devices.

@@ -230,6 +230,7 @@ export const CARS={
   van:{cls:'v',boxy:1,name:'مرسيدس سبرنتر',price:9500,L:5.9,W:1.99,wr:.361,wb:3.685,ax:.115,roof:2.6,A:2.03,B:1.2,C:-2.8,D:-2.9,belt:1.35,hood:1.33,deck:2.5,sill:.3,vmax:44,acc:6.4,brake:13.5,grip:7.2,off:.62,mass:2.6,cab:1,model:'sprinter'}
 };
 Object.assign(CARS,{
+  corolla:{...CARS.corhyb,name:'تويوتا كورولا 2020',model:'corhyb',price:7900,vmax:53,acc:8.2,brake:15.5,grip:8.5,off:.55,mass:1.4},
   taxi:{...CARS.camry,name:'تاكسي',model:'camry',taxi:1,price:8500,wear:'taxi',vmax:52,acc:8.4},
   hafila:{...CARS.van,name:'حافلة صغيرة',wear:'bus',price:12000},
   police:{...CARS.lcgr,name:'دورية',model:'lcgr',police:1,price:undefined,wear:'police',vmax:64,acc:12.4,grip:9.4,off:.95,lux:0,bar:['#ff2418','#2a5cff'],barZ:.1,barY:1.99},

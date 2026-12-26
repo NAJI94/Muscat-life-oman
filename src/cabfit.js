@@ -16,5 +16,5 @@ export const maps=(kind,t0)=>{const t=t0.fix?{...t0,...t0.fix}:t0,f=FROM[kind],s
 const sit=(t,y)=>Math.max(.95,Math.min(1.18,(t.roof-.116-y)/.69));
 /** marks the types that get a cabin and says where the driver sits in it; runs once over the whole list */
 export function furnish(T){for(const k of['lj70','ranger','def21','runner4','svj','zeekrx','wrangler','rubicon','etrongt','golf2'])if(T[k])T[k].cab=T[k].seat=0;for(const k in T){const t=T[k],kind=kindOf(k,t);if(!kind)continue;t.cab=1;t.fit=kind;t.fix=FIX[k];const A=t.fix?.A??t.A;const q=maps(kind==='own'?(t.A-t.C<1.95?'amggt':'w211'):kind,t),own=kind==='own',y=own?Math.min(q.y(q.f.seat[1]),t.roof-.93):q.y(q.f.hip[1]);t.seat=[q.f.hip[0]*q.w,y,own?(A+t.B)/2-.62:q.z(q.f.hip[2]),sit(t,y)];if(!own){t.wh=[q.y(q.f.wh[0]),q.z(q.f.wh[1])];t.room=t.roof-.03}if(HIGH[k]){t.seat=HIGH[k];t.high=1}}
-  for(const k in SEATS){const t=T[k],q=SEATS[k];if(!t||t.fit&&t.fit!=='own')continue;t.seat=[q[0],q[1],q[2],sit(t,q[1])];t.wh=[q[3],q[4]];t.room=t.roof-.03}
+  for(const k in T){const t=T[k],q=SEATS[k]||SEATS[t.model];if(!q)continue;if(!t||t.fit&&t.fit!=='own')continue;t.seat=[q[0],q[1],q[2],sit(t,q[1])];t.wh=[q[3],q[4]];t.room=t.roof-.03}
   for(const k of['etalon','e2200'])if(T[k])T[k].high=1;return T}
