@@ -43,6 +43,18 @@ export function createAudio(){
       const n=o.night||0,out2=o.car?.4:1;for(const q in b)B.bed(q,b[q][0],b[q][1],b[q][2],b[q][3],b[q][4]);s(town.v,B.has('town')?0:(.05+.05*(1-n))*out2,.5);s(crick.v,B.has('night')?0:(b.night?.[0]>.02?1:0)*n*.022*out2*(.6+.4*Math.sign(Math.sin(t*38))),.01);if(!B.has('birds')&&(birdT-=o.dt||.016)<0){birdT=1.4+Math.random()*5;if(b.birds?.[0]>.03&&!o.car)chirp()}
       s(skid.v,o.car&&!o.air?clamp((o.slip-2.9)*.06,0,.24)*(o.soft?.15:1):0,o.slip>2.9?.05:.09);s(wind.v,o.car?clamp((v-16)*.0018,0,.055):0,.3);s(sea.v,B.has('waves')?0:o.sea*.16*(.7+.3*Math.sin(t*.7)),.3);
       if(o.cars&&o.ear)siren.update(o.cars,{...o.ear,in:o.car},t,o.dt||.016);if(radio&&o.car)music();mus.gain.setTargetAtTime(radio&&o.car?.5:0,t,.12);return fire},
+    /* small sounds of the place that have no recording: k = which, v = how loud, x,z on the map */
+    amb(k,v,x,z){if(!A||A.state!=='running')return;const t=A.currentTime,X=x-ear.x,Z=z-ear.z,c=Math.cos(ear.yaw),n=Math.sin(ear.yaw),d=Math.hypot(X,Z),p=A.createStereoPanner?.(),g0=g(v/(1+d/26),p||out);if(p){p.pan.value=d<1?0:clamp((Z*n-X*c)/d*Math.min(.85,d/9),-1,1);p.connect(out)}
+      const swell=(type,f0,f1,q,up,down,a)=>{const s=A.createBufferSource(),l=A.createBiquadFilter(),e=A.createGain();s.buffer=noise;s.loop=true;l.type=type;l.Q.value=q;l.frequency.setValueAtTime(f0,t);l.frequency.linearRampToValueAtTime(f1,t+up+down);e.gain.setValueAtTime(.0001,t);e.gain.exponentialRampToValueAtTime(a,t+up);e.gain.exponentialRampToValueAtTime(.0001,t+up+down);s.connect(l);l.connect(e);e.connect(g0);s.start(t,Math.random());s.stop(t+up+down+.05)},
+        hoot=(f,at,len,a)=>{const o=A.createOscillator(),e=A.createGain();o.frequency.setValueAtTime(f*.94,t+at);o.frequency.linearRampToValueAtTime(f,t+at+len*.35);o.frequency.linearRampToValueAtTime(f*.93,t+at+len);e.gain.setValueAtTime(.0001,t+at);e.gain.linearRampToValueAtTime(a,t+at+len*.3);e.gain.linearRampToValueAtTime(.0001,t+at+len);o.connect(e);e.connect(g0);o.start(t+at);o.stop(t+at+len+.02)};
+      if(k==='dove')for(const[at,f,l]of[[0,520,.22],[.3,560,.5],[.95,500,.24],[1.3,500,.24]])hoot(f,at,l,.5);
+      else if(k==='owl')for(const[at,l]of[[0,.28],[.55,.16],[.8,.5]])hoot(365,at,l,.6);
+      else if(k==='ship'){for(const[f,a]of[[98,.5],[147,.26],[196,.12]])hoot(f,0,2.6,a)}
+      else if(k==='jet'){swell('lowpass',240,150,.3,6,9,1);swell('bandpass',760,330,.6,5,6,.18)}
+      else if(k==='fire'){swell('lowpass',420,300,.4,.25,.5,.7);for(let i=0;i<5;i++)burst(1800+Math.random()*2600,.25+Math.random()*.4,.03,'bandpass',t+Math.random()*.6,g0)}
+      // the air pushed aside by something fast and close
+      else if(k==='whoosh'){swell('bandpass',900,300,.7,.07,.34,1);swell('lowpass',260,120,.5,.06,.4,.8)}
+      setTimeout(()=>{g0.disconnect();p?.disconnect()},k==='jet'?16000:4200)},
     hear(t,look){if(A)eng.demo(t,look)},show(dt){return A?eng.show(dt):0},quiet(){if(A)eng.stop()},get playing(){return!!eng?.playing},
     hush(b={}){if(A){if(!eng.playing)eng.hush(A.currentTime);siren.hush(A.currentTime);for(const q of[skid,wind,town,crick])q.v.setTargetAtTime(0,A.currentTime,.1);for(const q of BEDS)bank.bed(q,b[q]?.[0]||0,.5,b[q]?.[1]||20000)}},
     set light(v){light=v},spot,warm(n){bank?.warm(n)},shot(n,v,o){return bank?bank.shot(n,v,o):false},

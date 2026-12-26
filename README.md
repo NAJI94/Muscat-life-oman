@@ -1,3 +1,10 @@
+# 1.82.0 notes
+
+- `src/events.js`: everyday happenings (taxi, drop, parcel, bins, breakdown, stop, pass, works, wedding, bump, sick) beside crash and fire in `city.js`. `KINDS` holds weight, cooldown and hours; `choose()` picks the next one (never twice in a row, emergencies at least `CALM` seconds apart). Up to two run at once.
+- `G.focus`: what people in the street look at (accident, fire, siren).
+- Far traffic (over 85 m) is simulated every other frame and extrapolated in between; colours are cached; HUD writes only on change; the title page runs at 30 fps and touch screens at no more than ~60.
+- Without post-processing the lamp pools are laid on additively (`pm.blendSrc`), since multiplying cannot more than double an 8-bit picture.
+
 # 1.81.0 notes
 
 - exhaust.js: 31 silencers; each has its own fixed notes and holes (`q`), a chamber (`cb`) and roughness (`rasp`), played live as filters in engines.js, so the character stays put while the revs move. They follow how each kind of silencer is built and described, they are not recordings of the makers' products. A fourth loop is the engine under load; eight engines for big vehicles; lorries hold back on the engine and let their brakes sigh.

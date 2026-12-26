@@ -14,3 +14,8 @@ export function fbm(x,y,o=4){let a=.5,s=0,n=0;for(let i=0;i<o;i++){s+=a*noise(x,
 
 // somebody knocked off his feet flies, bounces once and slides to a stop
 export function thrown(p,dt){if(p.av===undefined||p.av===null)return;p.av-=13*dt;p.ay=(p.ay||0)+p.av*dt;if(p.ay<=0){p.ay=0;if(p.av<-3){p.av*=-.28;p.sp=(p.sp||5)*.5;p.kx*=.7;p.kz*=.7}else p.av=null}}
+
+/** Arabic as people type it in a search box: hamza, taa marbuta, vowel marks and Arabic digits make no difference */
+export const plainText=s=>String(s).toLowerCase().replace(/[\u064b-\u0652\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\s+/g,' ').trim();
+/** every word asked for is somewhere in the text */
+export const found=(text,ask)=>{const t=plainText(text);return plainText(ask).split(' ').every(w=>t.includes(w.replace(/^ال(?=..)/,'')))};
