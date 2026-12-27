@@ -1,16 +1,17 @@
 // The city: real streets, flyovers, footprints and coast of Al Mawaleh, Al Hail and Al Sahwa, plus the game's own places.
 // Pure data, no rendering. x = east, z = south, metres. Map data (c) OpenStreetMap contributors, ODbL.
-import {clamp,hyp} from './util.js';import {MOVED,SLIM,CUT} from './apart.js';
+import {clamp,hyp} from './util.js';import {placeName} from './placename.js';import {MOVED,SLIM,CUT,KEEP,GONE} from './apart.js';
 import {KINDS,NAMES,NODES,EDGES,BUILD,AREAS,WADI,PLACES,SEA,PIERS,LABELS,RAISED} from './mawaleh.js';
 export const BOUNDS={x0:-2540,x1:6630,z0:-6380,z1:3560};
 // the playable area ends a little before the data does, behind a barrier the player can see
 export const LIM={x0:BOUNDS.x0+44,x1:BOUNDS.x1-44,z0:BOUNDS.z0+44,z1:BOUNDS.z1-44};
 export const toEdge=(x,z)=>Math.min(x-LIM.x0,LIM.x1-x,z-LIM.z0,LIM.z1-z);
 function nearSeg(p,a,b){const dx=b[0]-a[0],dz=b[1]-a[1],t=clamp(((p[0]-a[0])*dx+(p[1]-a[1])*dz)/(dx*dx+dz*dz||1),0,1);return[hyp(p[0]-a[0]-dx*t,p[1]-a[1]-dz*t),t]}
-function graph(){
+function graph(raw){
   const nodes=NODES.map((n,id)=>({id,x:n[0]/10,z:n[1]/10,edges:[],r:0,signal:null,core:!!n[2]}));
   const edges=EDGES.map((e,id)=>{const a=nodes[e[0]],b=nodes[e[1]],pts=[[a.x,a.z]];for(let i=6;i<e.length;i+=2)pts.push([e[i]/10,e[i+1]/10]);pts.push([b.x,b.z]);const cum=[0];for(let m=1;m<pts.length;m++)cum.push(cum[m-1]+Math.max(.01,hyp(pts[m][0]-pts[m-1][0],pts[m][1]-pts[m-1][1])));const o={id,a,b,pts,cum,len:cum[cum.length-1],kind:KINDS[e[2]],w:e[3]/10,oneway:!!(e[4]&1),bridge:e[4]>>1===1,name:NAMES[e[5]]};if(RAISED[id])o.h=RAISED[id].map(v=>v/10);a.edges.push(o);if(b!==a)b.edges.push(o);return o});
   jamea(nodes,edges);for(const e of edges)if(!e.gone&&!e.h&&SOFT.has(e.kind)){const P=soften(e.pts);if(P)setPts(e,P)}
+  if(!raw){for(const[id,w]of SLIM)edges[id].w=w;keepOnly(nodes,edges,KEEP)}
   for(const n of nodes){const m=n.edges.filter(e=>e.kind!=='service');n.r=n.edges.length<3?.6:Math.max(...(m.length?m:n.edges).map(e=>e.w))/2+1.6;const big=m.filter(e=>e.kind==='arterial').length;
     if(big>=3&&!m.some(e=>e.kind==='round'||e.kind==='link'||e.kind==='highway')){const d=edgeDir(m[0],n);n.signal={ax:d[0],az:d[1],off:(Math.abs(n.x*7+n.z*3))%24}}if(n.jam!==undefined)n.signal={ax:0,az:1,off:0,k:n.jam}}
   return{nodes:nodes.filter(n=>n.edges.length),edges:edges.filter(e=>!e.gone)}}
@@ -33,6 +34,9 @@ export function soften(P,off=1){let o=null;for(let i=1;i+1<P.length;i++){const a
     o??=P.slice(0,i);const n=Math.min(7,Math.max(2,Math.ceil(th/.2))),r=t/Math.tan(th/2),u=[x1/l1,z1/l1],A=[b[0]-u[0]*t,b[1]-u[1]*t],s=x1*z2-z1*x2>0?1:-1,C=[A[0]-u[1]*s*r,A[1]+u[0]*s*r];
     for(let k=0;k<=n;k++){const g=s*th*k/n,cs=Math.cos(g),sn=Math.sin(g),dx=A[0]-C[0],dz=A[1]-C[1];o.push([C[0]+dx*cs-dz*sn,C[1]+dx*sn+dz*cs])}}
   o?.push(P[P.length-1]);return o}
+/** lanes that the survey leads through a house end at its wall: [road, from, to, from, to…] in metres are the parts that stay */
+export function keepOnly(nodes,edges,K){for(const[id,...L]of K){const e=edges[id],{a,b,len,pts,cum}=e,at=s=>{let i=0;while(i<cum.length-2&&cum[i+1]<s)i++;const t=(s-cum[i])/(cum[i+1]-cum[i]),p=pts[i],q=pts[i+1];return[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t]};for(const n of[a,b])n.edges=n.edges.filter(f=>f!==e);e.gone=1;
+    for(let k=0;k<L.length;k+=2){const s=L[k],t=L[k+1],P=[at(s),...pts.filter((_,i)=>cum[i]>s+.3&&cum[i]<t-.3),at(t)],end=(v,n,p)=>{if(v)return n;const o={id:nodes.length,x:p[0],z:p[1],edges:[],r:0,signal:null,core:a.core&&b.core};nodes.push(o);return o},f={...e,id:edges.length,a:end(s<.01,a,P[0]),b:end(t>len-.02,b,P[P.length-1])};delete f.gone;delete f.dA;delete f.dB;setPts(f,P);edges.push(f);f.a.edges.push(f);f.b.edges.push(f)}}}
 function setPts(e,P){e.pts=P;e.cum=[0];for(let i=1;i<P.length;i++)e.cum.push(e.cum[i-1]+Math.max(.01,hyp(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1])));e.len=e.cum[e.cum.length-1]}
 // unit direction of travel leaving node n along edge e
 const dirAt=(e,n)=>{const p=e.a===n?[e.pts[0],e.pts[1]]:[e.pts[e.pts.length-1],e.pts[e.pts.length-2]],l=hyp(p[1][0]-p[0][0],p[1][1]-p[0][1]);return[(p[1][0]-p[0][0])/l,(p[1][1]-p[0][1])/l]}
@@ -90,29 +94,30 @@ const real=(id,name,b)=>{const[x,z]=id==='mall'?mainDoor(b,9):frontOf(b,6);b.biz
 const BIZ=[['grocery','بقالة النور',150,-260],['barber','حلاق الموالح',60,-330],['grill','مشاكيك بو سالم',-60,-500],['wash','مغسلة المواتر',250,-350],['gym','نادي اللياقة',-300,-540],['tailor','خياط دشاديش',-150,-530],['courier','مكتب التوصيل',0,-520],['halwa','حلوى خالة مريم',120,-300],['swahili','مطبخ زنجبار',-30,-440],['fish','مطعم البحر',200,-300],['omani','المطبخ العماني',-210,-560],['pets','بيت الأليف',300,-380],['furn','أثاث الموالح',-120,-460],['decor','بيت الديكور',90,-420]];
 import {layout,brandOf} from './stations.js';
 // every petrol station of the map gets a forecourt: the mapped roof where there is one, otherwise a new one on free ground beside it
-function stationsOf(g){const near=(x,z,r)=>buildings.filter(b=>hyp(b.x-x,b.z-z)<r),road=(x,z)=>nearestRoad(g,x,z)?.d??99,hard=(x,z)=>{const r=nearestRoad(g,x,z,['highway','arterial','link','street','round']);return r?r.d-r.e.w/2:99},used=new Set;let id=buildings.length;
+function stationsOf(g){const near=(x,z,r)=>buildings.filter(b=>hyp(b.x-x,b.z-z)<r),road=(x,z)=>nearestRoad(g,x,z)?.d??99,hard=(x,z)=>{const r=nearestRoad(g,x,z,['highway','arterial','link','street','round']);return r?r.d-r.e.w/2:99},used=new Set;let id=1+buildings.reduce((m,b)=>Math.max(m,b.id),0);
   for(const[t,n,x,z]of LABELS){if(t!=='fuel'||/الغاز/.test(n))continue;let b=near(x,z,48).filter(b=>b.ty===7&&!used.has(b)).sort((a,c)=>hyp(a.x-x,a.z-z)-hyp(c.x-x,c.z-z))[0];
     if(!b){const r=nearestRoad(g,x,z,['highway','arterial','link','street']),rot=r?Math.atan2(-r.dz,r.dx):0,all=near(x,z,95);let ok=null;for(const[w,d]of[[24,13],[17,11],[12,9]]){for(let q=0;q<90&&!ok;q++){const R=q*.42,a=q*2.4,X=x+Math.sin(a)*R,Z=z+Math.cos(a)*R,C=Math.cos(rot),S=Math.sin(rot),pt=[-1,-.5,0,.5,1].flatMap(i=>[-1,0,1].map(j=>[X+i*w/2*C+j*d/2*S,Z-i*w/2*S+j*d/2*C]));if(pt.every(p=>road(...p)>3.6&&hard(...p)>4)&&all.every(b=>{const c=Math.cos(b.rot),s=Math.sin(b.rot);return pt.every(p=>{const dx=p[0]-b.x,dz=p[1]-b.z;return Math.abs(dx*c-dz*s)>b.w/2+2.5||Math.abs(dx*s+dz*c)>b.d/2+2.5})}))ok=[X,Z,w,d]}if(ok)break}
       if(!ok)continue;const[X,Z,w,d]=ok;b={id:id++,ty:7,x:X,z:Z,rot,w,d,fl:1,y:[0,0,0,0],pts:[[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]],area:w*d,seed:Math.imul(id+11,2654435761)>>>0,gate:0,fenced:false};buildings.push(b)}
-    used.add(b);b.fuel={n:n.replace(/^محطة الها$/,'محطة المها'),brand:brandOf(n),...layout(b,road)}}
+    used.add(b);b.fuel={n:placeName(n),brand:brandOf(n),...layout(b,road)}}
   // a block of flats that the map draws under the roof of a station gives way: it is cut back to beside the forecourt
   for(const b of used)for(const q of near(b.x,b.z,90)){if(q.ty===7||q.pts.length!==4||q.area<120)continue;const c=Math.cos(q.rot),n=Math.sin(q.rot),L=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>{const[x,z]=local(b,i*b.w/2,j*b.d/2),dx=x-q.x,dz=z-q.z;return[dx*c-dz*n,dx*n+dz*c]});let k=0;for(let i=0;i<10;i++)for(let j=0;j<10;j++){const[x,z]=local(b,(i/9-.5)*b.w,(j/9-.5)*b.d),dx=x-q.x,dz=z-q.z;if(Math.abs(dx*c-dz*n)<q.w/2&&Math.abs(dx*n+dz*c)<q.d/2)k++}if(k<12)continue;
     const X=L.map(p=>p[0]),Z=L.map(p=>p[1]),W=q.w/2,D=q.d/2,g=1.6,o=[[-W,Math.min(...X)-g,-D,D],[Math.max(...X)+g,W,-D,D],[-W,W,-D,Math.min(...Z)-g],[-W,W,Math.max(...Z)+g,D]].filter(r=>r[1]-r[0]>8&&r[3]-r[2]>8).sort((a,b)=>(b[1]-b[0])*(b[3]-b[2])-(a[1]-a[0])*(a[3]-a[2]))[0];if(!o)continue;[q.x,q.z]=local(q,(o[0]+o[1])/2,(o[2]+o[3])/2);q.w=o[1]-o[0];q.d=o[3]-o[2];q.pts=[[-q.w/2,-q.d/2],[q.w/2,-q.d/2],[q.w/2,q.d/2],[-q.w/2,q.d/2]];q.area=q.w*q.d}}
 /** houses the survey left on the asphalt, put right beforehand by scripts/apart.mjs: moved back, cut to size, or the lane beside them made narrower.
     sx, sz keep the surveyed place, by which homes are known */
-function apart(g){const B=new Map(buildings.map(b=>[b.id,b])),E=new Map(g.edges.map(e=>[e.id,e])),to=(b,x,z)=>{b.sx=b.x;b.sz=b.z;b.x=x;b.z=z};for(const[id,x,z]of MOVED)to(B.get(id),x,z);for(const[id,w]of SLIM)E.get(id).w=w;
-  for(const[id,x,z,w,d,area,...p]of CUT){const b=B.get(id);to(b,x,z);b.w=w;b.d=d;b.area=area;b.pts=[];for(let i=0;i<p.length;i+=2)b.pts.push([p[i],p[i+1]]);if(b.gate)b.gate=Math.sign(b.gate)*Math.max(0,b.w/2+(b.gate<0?b.y[2]:b.y[3])-3.4)}}
+function apart(){const B=new Map(buildings.map(b=>[b.id,b])),to=(b,x,z)=>{b.sx??=b.x;b.sz??=b.z;b.x=x;b.z=z};for(const[id,x,z]of MOVED)to(B.get(id),x,z);
+  for(const[id,x,z,w,d,area,...p]of CUT){const b=B.get(id);to(b,x,z);b.w=w;b.d=d;b.area=area;b.pts=[];for(let i=0;i<p.length;i+=2)b.pts.push([p[i],p[i+1]]);if(b.gate)b.gate=Math.sign(b.gate)*Math.max(0,b.w/2+(b.gate<0?b.y[2]:b.y[3])-3.4)}
+  const out=new Set(GONE);let n=0;for(const b of buildings)if(!out.has(b.id))buildings[n++]=b;buildings.length=n}
 /** the survey as it is, for scripts/apart.mjs */
-export const survey=()=>{const g=graph();index(g);return{g,buildings,SEG,nearSeg}};
+export const survey=()=>{const g=graph(1);index(g);return{g,buildings,SEG,nearSeg}};
 let cache;
 export function buildMap(){if(cache)return cache;const g=graph();index(g);
-  apart(g);
+  apart();
   // real places used by the story and jobs
   const mos=byArea(4,470,-346),fuel=byArea(7,845,-355),st=buildings.filter(b=>b.ty===5)[0],nearB=(x,z,min)=>buildings.filter(b=>b.area>min&&hyp(b.x-x,b.z-z)<260).sort((a,b)=>b.area-a.area)[0],spots=[real('mall','سيتي سنتر',nearB(4415,1236,3000)),real('mosque','جامع السيدة ميزون',mos),real('fuel','شيشة البترول',fuel),{...real('pitch','مجمع السيب الرياضي',st)}];
   // a shop front must open on free ground, not on the back of a neighbour
   const clear=b=>[2.7,5.5,8.5].every(o=>{const[x,z]=mainDoor(b,o,true);return!buildings.some(q=>{if(q===b||q.ty>=7)return false;const c=Math.cos(q.rot),s=Math.sin(q.rot),X=x-q.x,Z=z-q.z;return Math.abs(X*c-Z*s)<q.w/2+.5&&Math.abs(X*s+Z*c)<q.d/2+.5})});
   const biz=BIZ.map(([id,name,x,z])=>{const b=buildings.filter(b=>b.ty===1&&!b.biz&&hyp(b.x-x,b.z-z)<900).sort((a,b)=>hyp(a.x-x,a.z-z)-hyp(b.x-x,b.z-z)).find(clear)||byArea(1,x,z);b.biz=id;const[X,Z]=mainDoor(b,2.7,true);return{id,name,x:X,z:Z,rot:b.rot}});
-  stationsOf(g);const m={...g,buildings,pois,biz,spots,sights:SIGHTS,wadi:WADI,areas:[...AREAS].sort((a,b)=>ORD.indexOf(a[0])-ORD.indexOf(b[0])),piers:PIERS,labels:[...LABELS,['tower','تقاطع الجامع',JAMEA.x,JAMEA.z]],poi:id=>pois.find(p=>p.id===id)||spots.find(p=>p.id===id)||SIGHTS.find(p=>p.id===id)};
+  stationsOf(g);const m={...g,buildings,pois,biz,spots,sights:SIGHTS,wadi:WADI,areas:[...AREAS].sort((a,b)=>ORD.indexOf(a[0])-ORD.indexOf(b[0])),piers:PIERS,labels:[...LABELS.map(([t,n,...r])=>[t,placeName(n),...r]),['tower','تقاطع الجامع',JAMEA.x,JAMEA.z]],poi:id=>pois.find(p=>p.id===id)||spots.find(p=>p.id===id)||SIGHTS.find(p=>p.id===id)};
   m.near=index2(m);m.sea=seaField();m.deck=decks(m);return cache=m}
 const ORD=[9,3,7,6,4,8];
 // real places worth a visit; x,z is where a visitor arrives

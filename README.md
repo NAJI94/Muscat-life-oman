@@ -1,3 +1,8 @@
+# 1.87.0 notes
+- Texts of menus and phone shortened. Numbers with their words go through `count` (src/util.js): never write `${n} ساعة`. Names of places are tidied in src/placename.js.
+- scripts/apart.mjs also parts houses that overlap (CUT, GONE) and ends lanes at the wall of a house (KEEP, `keepOnly` in src/map.js). It takes about 2.5 minutes. `tidy` in src/homes.js moves a home whose house is gone to the house around it.
+- src/shopglass.js room 4: the hall of a public building. Windows of homes show their rooms from close by (`nr` in glassMat). Wall lamps hang between windows (`bare` in src/buildings.js).
+
 # 1.86.0 notes
 - src/shopglass.js: shop windows trace a room with goods chosen by the sign (colour of the quad = kind, seed, width; uv in metres).
 - src/map.js `soften`: bends of service roads, streets and arterials are curves (within 1 m of the survey). src/corners.js also rounds lanes without pavement.

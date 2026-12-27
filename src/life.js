@@ -1,5 +1,5 @@
 // Body, needs, shifts and income. Pure state functions: no rendering, no DOM.
-import {clamp} from './util.js';
+import {clamp,count} from './util.js';
 import {RANKS,JOBS,SHOPS,DEGREES} from './missions.js';
 export const BODY0={health:100,food:78,water:74,energy:85,fit:22,fat:42,beard:2,day:1,str:18,hair:2,clean:80,mood:60};
 const c=v=>clamp(v,0,100);
@@ -41,7 +41,7 @@ export const startStudy=(deg,min,now)=>({id:'study:'+deg,start:now,end:now+min*6
 export const validJob=j=>!!j&&(JOBS[j.id]||DEGREES[String(j.id).split(':')[1]])&&j.end>j.start&&j.end-j.start<=48e6&&j.rate>=0&&j.rate<4000;
 export const rankName=(id,h)=>JOBS[id].ranks?.[rank(h)]||RANKS[rank(h)][1];
 // why a job is still closed, or '' when the player may start
-export function jobLock(id,S){const j=JOBS[id];if(j.deg&&!(j.alt?S.degs.length:S.degs.includes(j.deg)))return`يحتاج ${j.alt?'أي شهادة من الكلية':DEGREES[j.deg].name}`;if(j.xp&&(S.hours[j.xp[0]]||0)<j.xp[1])return`يحتاج خبرة ${j.xp[1]} ساعة: ${JOBS[j.xp[0]].role}`;if(j.fit&&S.body.fit<j.fit)return`يحتاج لياقة ${j.fit}، ولياقتك ${Math.round(S.body.fit)}`;return''}
+export function jobLock(id,S){const j=JOBS[id];if(j.deg&&!(j.alt?S.degs.length:S.degs.includes(j.deg)))return`يحتاج ${j.alt?'أي شهادة من الكلية':DEGREES[j.deg].name}`;if(j.xp&&(S.hours[j.xp[0]]||0)<j.xp[1])return`يحتاج خبرة ${count(j.xp[1],'hour')}: ${JOBS[j.xp[0]].role}`;if(j.fit&&S.body.fit<j.fit)return`يحتاج لياقة ${j.fit} (عندك ${Math.round(S.body.fit)})`;return''}
 export function shiftPay(s,now){const total=(s.end-s.start)/3600000,done=clamp((now-s.start)/3600000,0,total),full=now>=s.end;return{hours:done,full,left:Math.max(0,s.end-now),pay:Math.round(done*s.rate*(full?1+(total>=8?.2:total>=4?.1:0):.8))}}
 export const shopRate=(id,l)=>Math.round(SHOPS[id].rate*(1+.6*(l-1)));
 export const income=shops=>Object.entries(shops).reduce((a,[k,l])=>a+shopRate(k,l),0);

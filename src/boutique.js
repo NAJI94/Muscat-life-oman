@@ -35,7 +35,7 @@ export function createBoutique(A){let mode='mall',shelf='',now=null,yaw=.35;cons
     now=r;marks();show();side()}});
   const marks=()=>{for(const b of document.querySelectorAll('.gc'))b.setAttribute('aria-pressed',on(b.dataset.a))};
   function buy(){const d=deal();if(d.same||(d.sum&&!A.spend(d.sum,'مبروك الملبس!')))return;A.put(d.r,d.o.map(q=>q[0]));now=null;const y=$('#gGrid').scrollTop;grid();$('#gGrid').scrollTop=y;side();show()}
-  const grid=()=>{const L=cards();$('#gGrid').innerHTML=L.length?L.map(card).join(''):'<p>ما عندك من هذا النوع. محل الملابس في سيتي سنتر، والدشاديش والعبايات عند الخياط.</p>';$('#gGrid').scrollTop=0};
+  const grid=()=>{const L=cards();$('#gGrid').innerHTML=L.length?L.map(card).join(''):'<p>ما عندك منه. تلقاه في سيتي سنتر أو عند الخياط.</p>';$('#gGrid').scrollTop=0};
   const show=()=>A.figure($('#gFig'),now||worn(),()=>yaw);
   return{open(m){mode=m;now=null;yaw=.35;const L=shelves();shelf=L[0][0];A.panel(`<div class="gb"><div class="gs"><canvas id="gFig" width="300" height="480" aria-label="شكلك باللبس"></canvas><div class="gi"><div id="gInfo"></div><button id="gBuy" data-a="buy"></button><button class="gx" data-a="close">خلاص</button></div></div><div class="gm"><h2>${names[m]}</h2><div class="gt" role="group">${L.map(([k,l])=>`<button data-a="s:${k}" aria-pressed="${k===shelf}">${l}</button>`).join('')}</div><div id="gGrid"></div></div></div>`,acts);grid();side();show();
       const c=$('#gFig');let x=null;c.onpointerdown=e=>{x=e.clientX;c.setPointerCapture?.(e.pointerId)};c.onpointermove=e=>{if(x===null)return;yaw+=(e.clientX-x)*.014;x=e.clientX;A.turn(c,yaw)};c.onpointerup=c.onpointercancel=()=>x=null},
