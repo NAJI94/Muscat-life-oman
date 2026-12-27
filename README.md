@@ -1,3 +1,7 @@
+# 1.83.1 notes
+
+- `scripts/licenses/build.mjs` writes `public/licenses.html` and `public/licenses.txt` from one list; run it after adding an asset. `tests/licenses.test.js` checks that every file in `src/assets` is covered. three.js and the full font licence were added.
+
 # 1.83.0 notes
 
 - `src/corners.js`: curved kerbs at street corners (`corners(M)`, kept in `M.bends`; `e.curb` tells where the straight pavement starts). The surface raster, ground height and `kerbGap` know them. The radius never lets the walking line leave the pavement. Corners right beside a crossing at signals, and corners with service roads, stay square.
