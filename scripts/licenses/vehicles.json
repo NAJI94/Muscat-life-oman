@@ -424,7 +424,9 @@
 "title": "Mercedes-Benz GLE 2027",
 "author": "BMW'S Lost Proxy",
 "url": "https://sketchfab.com/3d-models/mercedes-benz-gle-2027-905a3c541e4e405eaeead41a4deb28b6",
-"licence": "CC BY 4.0"
+"licence": "CC BY 4.0",
+"note": "ناشره يذكر أن التصميم لمصمم آخر، والشكر له",
+"noteEn": "the uploader credits another car designer in the description; thanks to them as well"
 },
 {
 "file": "fh750",
@@ -628,8 +630,8 @@
 "author": "DAS AUTO",
 "url": "https://sketchfab.com/3d-models/mercedes-benz-brabus-g900-aad90805a0a84381bbee50f569e45d50",
 "licence": "CC BY 4.0",
-"note": "صفحة المصدر ما عادت متاحة",
-"noteEn": "source page no longer online, checked 27 December 2026"
+"note": "أخذناه برخصته يوم كان منشور، وصفحته انشالت بعدين. رخصة CC BY ما تنسحب من النسخ اللي انأخذت قبل",
+"noteEn": "taken under this licence while it was published (December 2026); the source page has since been removed. A CC BY licence cannot be withdrawn from copies already received"
 },
 {
 "file": "count",
@@ -1455,7 +1457,9 @@
 "title": "2023 Toyota RAV4 GR-S",
 "author": "Nazh Design ✔",
 "url": "https://sketchfab.com/3d-models/2023-toyota-rav4-gr-s-5d2b87c956a74a1cb9cd53f434e5f1ce",
-"licence": "CC BY 4.0"
+"licence": "CC BY 4.0",
+"note": "محوّل من ملف SketchUp مثل ما كتب ناشره",
+"noteEn": "converted from a SketchUp file, as the uploader states"
 },
 {
 "file": "crv17",

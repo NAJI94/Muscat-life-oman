@@ -1,0 +1,9 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {createBudget,STEPS,chipOf} from '../src/budget.js';
+// a make-believe machine: other is the time that does not depend on the dots, full the time all of them take, in milliseconds
+const run=(m,sec,timer,step=1)=>{let at=step;const b=createBudget({step,which:n=>{at=n}}),said=[];let t=0,moves=0,last=at;while(t<sec){const k=STEPS[at],gpu=m.full*(.3+.7*k.k**2)*(k.aa?1.7:1),ms=Math.max(gpu,m.cpu||4),raw=Math.ceil(ms/16.67-1e-6)*.01667;const r=b.tick(raw,timer?gpu:0);if(r)said.push(r);t+=raw;if(at!==last){moves++;last=at}}return{at,said,moves,fps:b.fps}};
+for(const timer of[true,false]){const w=timer?' (card tells its time)':' (only the frames are known)';
+  test('a slow laptop gives up dots until it is fluent, and stays there'+w,()=>{const r=run({full:25},90,timer);assert.ok(r.at>1&&r.fps>55,JSON.stringify(r));assert.ok(r.moves<9,'moves '+r.moves)});
+  test('a strong one keeps every dot'+w,()=>{const r=run({full:5},60,timer);assert.ok(r.at<=1);assert.ok(r.said.includes('spare'))});
+  test('when the processor is late the dots stay and the level is asked to change'+w,()=>{const r=run({full:5,cpu:30},60,timer);assert.ok(r.at<=1,JSON.stringify(r));assert.ok(r.said.includes('over'))});
+  test('too slow at the last step is reported'+w,()=>{const r=run({full:90},60,timer);assert.equal(r.at,STEPS.length-1);assert.ok(r.said.includes('over'))})}
+test('the kind of graphics chip is read from its name',()=>{assert.equal(chipOf('ANGLE (Intel, Intel(R) UHD Graphics 620 Direct3D11)'),'shared');assert.equal(chipOf('ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 Laptop GPU Direct3D11)'),'own');assert.equal(chipOf('ANGLE (AMD, AMD Radeon(TM) Graphics Direct3D11)'),'shared');assert.equal(chipOf('ANGLE (Google, Vulkan (SwiftShader Device))'),'none');assert.equal(chipOf('ANGLE (Intel, Intel(R) Arc(TM) A770 Graphics Direct3D11)'),'own')});

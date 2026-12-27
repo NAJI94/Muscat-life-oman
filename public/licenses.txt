@@ -2,7 +2,7 @@ MUSCAT LIFE – OMAN EDITION: third-party material and licences
 ==============================================================
 A page made for reading, in Arabic: licenses.html
 
-Names, badges and designs of vehicles, fuel stations, exhaust makers and shops belong to their owners. This free game is not connected with or endorsed by any of them. The licences below cover the files, not the trademarks.
+Names, badges and designs of vehicles, fuel stations, exhaust makers and shops belong to their owners. This free game is not connected with or endorsed by any of them. The licences below cover the files, not the trademarks. If you made something listed here and want the credit changed or the work removed, write to https://wa.me/96895907074.
 
 Licences used
   CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
@@ -137,7 +137,7 @@ Simplified, recoloured and given game plates.
   https://sketchfab.com/3d-models/mercedes-190e-evo-1982-3d-model-free-15e5576f4b724f2db357165caed3492b
 "Toyota_land_cruiser" by Jean-llace cars™, CC BY 4.0  [cars/lc.bin]
   https://sketchfab.com/3d-models/toyota-land-cruiser-5d9786f638b24c8ead09bb158dc8812d
-"Mercedes-Benz GLE 2027" by BMW'S Lost Proxy, CC BY 4.0  [cars/gle.bin]
+"Mercedes-Benz GLE 2027" by BMW'S Lost Proxy, CC BY 4.0 (the uploader credits another car designer in the description; thanks to them as well)  [cars/gle.bin]
   https://sketchfab.com/3d-models/mercedes-benz-gle-2027-905a3c541e4e405eaeead41a4deb28b6
 "Caminhão Volvo FH 750" by Matheus.Molina, CC BY 4.0  [cars/fh750.bin]
   https://sketchfab.com/3d-models/caminhao-volvo-fh-750-314f957331344efcb574b35da7bba99f
@@ -195,7 +195,7 @@ Simplified, recoloured and given game plates.
   https://sketchfab.com/3d-models/bmw-m5-cs-f28407cda1044fd28d82855be8af3e75
 "FREE 1938 Vairogs V8 Woody Wagon (Ford Based)" by Libau Media, CC BY 4.0  [cars/v8wag.bin]
   https://sketchfab.com/3d-models/free-1938-vairogs-v8-woody-wagon-ford-based-6922a82fe9724af99c4293c513624ff6
-"Mercedes-Benz BRABUS G900" by DAS AUTO, CC BY 4.0 (source page no longer online, checked 27 December 2026)  [cars/brabus.bin]
+"Mercedes-Benz BRABUS G900" by DAS AUTO, CC BY 4.0 (taken under this licence while it was published (December 2026); the source page has since been removed. A CC BY licence cannot be withdrawn from copies already received)  [cars/brabus.bin]
   https://sketchfab.com/3d-models/mercedes-benz-brabus-g900-aad90805a0a84381bbee50f569e45d50
 "1989 Lamborghini Countach" by SINNIK, CC BY 4.0  [cars/count.bin]
   https://sketchfab.com/3d-models/1989-lamborghini-countach-525b7214f99247758f6532e4e8f79605
@@ -431,7 +431,7 @@ Simplified, recoloured and given game plates.
   https://sketchfab.com/3d-models/just-a-truck-56f462ac530840999e3f17a0163fbcac
 "2023 BYD Seagull" by Nazh Design ✔, CC BY 4.0  [cars/seagull.bin]
   https://sketchfab.com/3d-models/2023-byd-seagull-33660cc157df4e2485ae37e8235041b7
-"2023 Toyota RAV4 GR-S" by Nazh Design ✔, CC BY 4.0  [cars/rav4.bin]
+"2023 Toyota RAV4 GR-S" by Nazh Design ✔, CC BY 4.0 (converted from a SketchUp file, as the uploader states)  [cars/rav4.bin]
   https://sketchfab.com/3d-models/2023-toyota-rav4-gr-s-5d2b87c956a74a1cb9cd53f434e5f1ce
 "2015 Honda CR-V" by ImperialBlue, CC BY 4.0  [cars/crv17.bin]
   https://sketchfab.com/3d-models/2015-honda-cr-v-8d478eeb3681481596a32126c3ac6906

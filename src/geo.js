@@ -43,11 +43,19 @@ export class CityGeo extends Geo{
     this.v(a[0],a[1],a[2],x,y,z,col,ks[0],uv[0],uv[1]);this.v(b[0],b[1],b[2],x,y,z,col,ks[1],uv[2],uv[1]);this.v(c[0],c[1],c[2],x,y,z,col,ks[2],uv[2],uv[3]);this.x[this.q++]=this.k-3;this.x[this.q++]=this.k-1;this.v(d[0],d[1],d[2],x,y,z,col,ks[3],uv[0],uv[3]);return this}
   build(){const J=this.builds();for(;;){const q=J.next();if(q.done)return q.value}}
   // the same in pieces of at most 30 000 points, for a frame that has little time
-  *builds(){const g=new THREE.BufferGeometry,k=this.k,N=new Int8Array(k*4),{n,p,c}=this,hi=this.top>1,D=hi?null:new Uint16Array(k*4),lo=[1/0,1/0,1/0],up=[-1/0,-1/0,-1/0];
+  // fine: small things are listed last, so that a quarter some way off can be drawn without what is thinner than a dot of the picture
+  *builds(fine){const g=new THREE.BufferGeometry,k=this.k,N=new Int8Array(k*4),{n,p,c}=this,hi=this.top>1,D=hi?null:new Uint16Array(k*4),lo=[1/0,1/0,1/0],up=[-1/0,-1/0,-1/0];
     for(let a=0;a<k;a+=30000){const e=Math.min(k,a+30000);for(let i=a,j=a*3,o=a*4;i<e;i++,j+=3,o+=4){N[o]=Math.round(n[j]*127);N[o+1]=Math.round(n[j+1]*127);N[o+2]=Math.round(n[j+2]*127);if(D){D[o]=c[j]*65535+.5;D[o+1]=c[j+1]*65535+.5;D[o+2]=c[j+2]*65535+.5}const x=p[j],y=p[j+1],z=p[j+2];if(x<lo[0])lo[0]=x;if(x>up[0])up[0]=x;if(y<lo[1])lo[1]=y;if(y>up[1])up[1]=y;if(z<lo[2])lo[2]=z;if(z>up[2])up[2]=z}if(e<k)yield}
+    let X=this.x.subarray(0,this.q);if(fine){const[x,cut]=bySize(p,X);X=x;g.userData.cut=cut;yield}
     const P=new THREE.BufferAttribute(p.slice(0,k*3),3);g.setAttribute('position',P);g.setAttribute('normal',new THREE.BufferAttribute(N,4,true).onUpload(free));if(hi)g.setAttribute('color',new THREE.BufferAttribute(c.slice(0,k*3),3).onUpload(free));else{const d=new THREE.InterleavedBuffer(D,4);d.onUpload(free);g.setAttribute('color',new THREE.InterleavedBufferAttribute(d,3,0,true))}
-    if(this.uv)g.setAttribute('uv',new THREE.BufferAttribute(this.u.slice(0,k*2),2).onUpload(free));g.boundingSphere=k?new THREE.Sphere(new THREE.Vector3((lo[0]+up[0])/2,(lo[1]+up[1])/2,(lo[2]+up[2])/2),Math.hypot(up[0]-lo[0],up[1]-lo[1],up[2]-lo[2])/2):new THREE.Sphere;P.onUpload(free);g.setIndex(new THREE.BufferAttribute(k<65536?Uint16Array.from(this.x.subarray(0,this.q)):this.x.slice(0,this.q),1).onUpload(free));this.give();return g}
+    if(this.uv)g.setAttribute('uv',new THREE.BufferAttribute(this.u.slice(0,k*2),2).onUpload(free));g.boundingSphere=k?new THREE.Sphere(new THREE.Vector3((lo[0]+up[0])/2,(lo[1]+up[1])/2,(lo[2]+up[2])/2),Math.hypot(up[0]-lo[0],up[1]-lo[1],up[2]-lo[2])/2):new THREE.Sphere;P.onUpload(free);g.setIndex(new THREE.BufferAttribute(k<65536?Uint16Array.from(X):X.slice(),1).onUpload(free));this.give();return g}
 }
+/** triangles in three groups by how thin they are: 10 cm and more, 4.5 cm and more, the rest. Gives the new list and where each group ends */
+export const THIN=[.1,.045];
+export function bySize(p,x){const n=x.length/3,K=new Uint8Array(n),m=[0,0,0];for(let t=0;t<n;t++){const a=x[t*3]*3,b=x[t*3+1]*3,c=x[t*3+2]*3,ax=p[b]-p[a],ay=p[b+1]-p[a+1],az=p[b+2]-p[a+2],bx=p[c]-p[a],by=p[c+1]-p[a+1],bz=p[c+2]-p[a+2],cx=bx-ax,cy=by-ay,cz=bz-az,X=ay*bz-az*by,Y=az*bx-ax*bz,Z=ax*by-ay*bx,L=Math.max(ax*ax+ay*ay+az*az,bx*bx+by*by+bz*bz,cx*cx+cy*cy+cz*cz),h=L?Math.sqrt((X*X+Y*Y+Z*Z)/L):0,k=h>=THIN[0]?0:h>=THIN[1]?1:2;K[t]=k;m[k]+=3}
+  const o=new Uint32Array(x.length),at=[0,m[0],m[0]+m[1]],cut=[m[0],m[0]+m[1],x.length];for(let t=0;t<n;t++){const k=K[t],i=at[k];at[k]=i+3;o[i]=x[t*3];o[i+1]=x[t*3+1];o[i+2]=x[t*3+2]}return[o,cut]}
+/** how much of such a list is worth drawing, d metres from the nearest point of it */
+export const worth=(cut,d)=>d>100?cut[0]:d>45?cut[1]:cut[2];
 const ONE=[1,1,1,1],UNIT=[0,0,1,1];
 // average normals between faces that meet at a shallow angle
 export function smoothN(G,cosMin){const m=new Map(),K=i=>`${Math.round(G.p[i]*500)},${Math.round(G.p[i+1]*500)},${Math.round(G.p[i+2]*500)}`,n0=G.n.slice();for(let i=0;i<G.p.length;i+=3){const k=K(i);let a=m.get(k);if(!a)m.set(k,a=[]);a.push(i)}for(const a of m.values())for(const i of a){let x=0,y=0,z=0;for(const j of a)if(n0[i]*n0[j]+n0[i+1]*n0[j+1]+n0[i+2]*n0[j+2]>cosMin){x+=n0[j];y+=n0[j+1];z+=n0[j+2]}const l=Math.hypot(x,y,z)||1;G.n[i]=x/l;G.n[i+1]=y/l;G.n[i+2]=z/l}}

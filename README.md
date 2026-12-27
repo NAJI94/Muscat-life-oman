@@ -1,3 +1,11 @@
+# 1.84.0 notes
+
+- `src/budget.js`: keeps a level of graphics fluent by the number of dots (`STEPS`), using the card's own time where the browser tells it. `post.k` is the size of the picture before it is laid on the screen; without multisampling the edges are smoothed in the last step (`FX` in `src/post.js`). The mirrored street is drawn only when the road is wet, or in the highest level with time to spare.
+- `src/geo.js`: detail meshes list their thinnest triangles last, and distant quarters leave them out (`worth`). Pebbles have 20 faces instead of 80.
+- `src/ai.js`: `knots()` finds cars that wait for each other, lets one through and has the others back up (`kgo`, `kbk`); nobody enters a crossing that cannot be left (`kbx`); no overtaking of a queue.
+- `src/glare.js`: lamps that share a spot share their strength. Light on the ground is drawn after the ground and before everything that stands on it (renderOrder -2, -1).
+- `src/housebits.js`: towers, bays, crests and the small things by the door, chosen by the seed of the house.
+
 # 1.83.1 notes
 
 - `scripts/licenses/build.mjs` writes `public/licenses.html` and `public/licenses.txt` from one list; run it after adding an asset. `tests/licenses.test.js` checks that every file in `src/assets` is covered. three.js and the full font licence were added.

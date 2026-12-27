@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {share,near2} from '../src/glare.js';import {shapeOf} from '../src/housebits.js';
+test('any number of lamps on one spot light it as one lamp does',()=>{for(const S of[3,5.2,10])for(const n of[1,2,3,5]){const k=1+S*share(S,n);assert.ok(Math.abs(k**n-(1+S))<1e-6)}assert.equal(near2(0),1);assert.equal(near2(1),0);assert.ok(near2(.5)>near2(.8))});
+test('a house keeps its shape, and a street has several',()=>{const n={};for(let i=0;i<4000;i++){const s=(i*2654435761)>>>0,v=shapeOf(s,12,2,i%2===0);assert.equal(v,shapeOf(s,12,2,i%2===0));n[v]=(n[v]||0)+1}for(const k of['bay','tower','fin','crest',''])assert.ok(n[k]>250,k+n[k]);assert.equal(shapeOf(123456,6,2,true),'')});
