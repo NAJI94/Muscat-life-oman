@@ -1,12 +1,12 @@
 // Furniture in 3D: photographed models (Poly Haven, CC0) fetched when needed, and pieces made here from photographed cloth and wood.
-import {MEM,slim,fitted} from './rgba.js';
+import {MEM,slim,slimCanvas,fitted} from './rgba.js';
 import * as THREE from 'three';
 import {ITEMS3D} from './decor.js';
 let F=null,TX=null;try{F=import.meta.glob('./assets/home/*.bin',{eager:true,query:'?url',import:'default'});TX=import.meta.glob('./assets/tex/*.webp',{eager:true,query:'?url',import:'default'})}catch{}
 const url=n=>F?F[`./assets/home/${n}.bin`]:new URL(`./assets/home/${n}.bin`,import.meta.url).href,turl=n=>TX?TX[`./assets/tex/${n}.webp`]:new URL(`./assets/tex/${n}.webp`,import.meta.url).href;
 const pic=async(b,srgb)=>{const t=slim(new THREE.Texture(await fitted(b,MEM.home,{imageOrientation:'none'})));t.flipY=false;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;return t};
 /* ---------- cloth, floors, wood ---------- */
-const tl=new THREE.TextureLoader,texs=new Map;export function tex(n,part='diff',rep=1){const k=n+part+rep;if(texs.has(k))return texs.get(k);const u=turl(`${n}_${part}`),t=tl.load(u);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.setScalar(rep);t.anisotropy=8;if(part==='diff')t.colorSpace=THREE.SRGBColorSpace;texs.set(k,t);return t}
+const tl=new THREE.TextureLoader,texs=new Map;export function tex(n,part='diff',rep=1){const k=n+part+rep;if(texs.has(k))return texs.get(k);const u=turl(`${n}_${part}`),t=tl.load(u,MEM.tight?t=>{/* on a phone the picture is drawn at the size the room needs, and given back once the card has it */const i=t.image,w=i.naturalWidth||i.width,h=i.naturalHeight||i.height,k=MEM.home?Math.min(1,Math.max(MEM.home,512)/Math.max(w,h)):1,c=document.createElement('canvas');c.width=Math.max(1,w*k|0);c.height=Math.max(1,h*k|0);const g=c.getContext('2d');if(!g)return;g.imageSmoothingQuality='high';g.drawImage(i,0,0,c.width,c.height);t.image=c;slimCanvas(t);t.needsUpdate=true}:undefined);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.setScalar(rep);t.anisotropy=8;if(part==='diff')t.colorSpace=THREE.SRGBColorSpace;texs.set(k,t);return t}
 export const surf3=(n,o={},rep=1)=>new THREE.MeshStandardMaterial({map:tex(n,'diff',rep),normalMap:tex(n,'nor',rep),roughnessMap:tex(n,'rough',rep),roughness:1,metalness:0,...o});
 const mats=new Map,M=(k,f)=>{if(!mats.has(k))mats.set(k,f());return mats.get(k)};
 const cloth=(n,c,rep=1.6)=>M(n+c+rep,()=>surf3(n,{color:c},rep)),wood=(c='#ffffff',rep=1)=>M('w'+c+rep,()=>surf3('oak',{color:c},rep)),plain=(c,r=.5,m=0,o={})=>M(c+r+m+JSON.stringify(o),()=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m,...o}));

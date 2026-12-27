@@ -1,3 +1,10 @@
+# 1.93.0 notes
+- `QUALITY.md` is the gate for every addition; `scripts/check` holds the programs that play the game on nine screen sizes and four quality levels.
+- The furniture and decor shops had no way in from the street (`PLACES` in `main.js` lacked them). `tests/places.test.js` now compares the shops of the map with that list.
+- Tyre spray and dust fade out at the ground (`fx.js`); before, the road cut the puffs in a straight line.
+- Phones: the name boards and the floors of the house no longer keep a second copy in memory (`slimCanvas` in `doors.js` and `furniture.js`).
+- The build puts the 3D library, the map and the drawn models in files of their own (`part` in `vite.config.js`), so an update fetches less.
+
 # 1.92.0 notes
 - Memory on phones: `MEM` in `rgba.js` (longest side of car and furniture pictures; `slim`/`slimCanvas` drop the page's copy after upload). `fleet.reach` and `trim`: cars far away no longer load or hold their models. `KEEP` in `geo.js`.
 - Quality on phones: storage key `gfx6`. After a crash a strong phone first carries less (`auto.m` 0-2: smaller pictures, fewer kinds of cars, shorter view) and only then draws simpler. It never goes below `mid` by itself, and a level picked by hand stays.

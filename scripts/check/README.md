@@ -1,0 +1,14 @@
+# Checks that play the game
+
+They open the game in a real (headless) Chromium and play it. Needed: Python with `playwright` and `Pillow`, and `three` 0.160.0 (`npm install`, or point `THREE` at it).
+
+| Check | What it does | What must come out |
+| --- | --- | --- |
+| `devices.py [devices] [levels]` | nine screen sizes by four quality levels: drives by day, at night and in rain, opens 34 screens, looks for buttons that overlap, are covered, cut off or too small | `errors []`, `findings 0` |
+| `things.py ip 30` | goes to every door and to people, cars and streets, and does everything the button offers | `0` bad |
+| `inside.py` | walks every corner of the house and uses everything in it | `bad: []` |
+| `monkey.py <seed>` | presses things at random for a minute; the seed also picks the device | `O: []` |
+| `screens.py [WxH]` | opens and closes 57 screens | `ok: 57`, `bad: []` |
+| `memory.py high` | four long rounds through town on a phone | the last round is no higher than the one before |
+
+Device names: se, ip, ipl, max, pad, padl, tab, lap, pc. These run on a processor without a graphics card: they find faults, they do not tell the real speed or heat of a device.
