@@ -4,7 +4,7 @@ import {TAU} from './util.js';
 import {signBoard} from './buildings.js';
 const STEEL='#aeb5b8',WOOD='#9a7448',BLK='#1b1c1e';
 const FRUIT=[['#e0812d',.09],['#c23b2e',.08],['#8fae3b',.085],['#e3bd45',.09],['#6b2f4f',.07],['#d9d2a0',.1],['#3f7a34',.11],['#b5452b',.075],['#efe0b0',.08],['#7a3b1c',.06]];
-const ball=(G,x,y,z,r,c)=>G.lathe(x,z,[[0,y],[r,y+r],[0,y+r*2]],5,c);
+const ball=(G,x,y,z,r,c)=>G.orb(x,y,z,r,r*2,7,3,c,.3,.3);
 // one open crate of produce, tilted towards the shopper by lifting its back
 export function crate(k,x,y,z,f,wood){const G=k.det,[c,r]=FRUIT[f%FRUIT.length],R=k.R,col=wood?WOOD:['#2f6fae','#2f7a4a','#c8a02a','#23262a'][f%4];for(const s of[-1,1]){G.box(x+s*.27,y,z,.03,.2,.4,col);G.box(x,y,z+s*.19,.54,.2,.03,col)}G.box(x,y,z,.54,.08,.38,'#3a2a1c');const n=r>.095?3:4,m=r>.095?2:3;for(let i=0;i<n;i++)for(let j=0;j<m;j++)ball(G,x-.2+i*.4/(n-1)+(R()-.5)*.03,y+.1+R()*.05,z-.12+j*.24/(m-1),r,c)}
 function stall(k,x,z,a,i){k.frame(x,z,a);const G=k.solid,D=k.det;G.box(0,0,0,4.6,.55,2.1,'#6d4c30',{ao:.3});for(let row=0;row<3;row++){D.box(0,.55+row*.26,.62-row*.62,4.6,.05,.56,WOOD);if(row)D.box(0,.55,.62-row*.62,4.5,row*.26,.5,'#5a3e27');for(let c=0;c<7;c++)crate(k,-1.92+c*.64,.6+row*.26,.62-row*.62,((c/2|0)+row*3+i*2)%10,row===1)}

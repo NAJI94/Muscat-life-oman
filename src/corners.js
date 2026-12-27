@@ -8,7 +8,7 @@ const far=(e,n,s)=>{s=e.a===n?s:e.len-s;let i=0;while(i<e.cum.length-2&&e.cum[i+
 /** list of corners; each road also learns in e.curb from where on its pavements are straight: {a:{1:s,-1:s},b:{…}} */
 export function corners(M){if(M.bends)return M.bends;const L=[],grid=new Map,fit=e=>(e.kind==='street'||e.kind==='arterial'||e.kind==='service'&&e.w>3)&&!e.x;
   for(const n of M.nodes){if(n.edges.length<3||n.edges.length>5||n.edges.some(e=>e.kind==='round'||e.a===e.b))continue;const E=n.edges.map(e=>({e,d:edgeDir(e,n)})).map(q=>({...q,a:Math.atan2(q.d[0],q.d[1])})).sort((p,q)=>p.a-q.a);
-    for(let i=0;i<E.length;i++){const A=E[i],B=E[(i+1)%E.length];if(!fit(A.e)||!fit(B.e)||!WALK(A.e)&&!WALK(B.e)||heightOn(A.e,A.e.a===n?0:A.e.len)>.02||heightOn(B.e,B.e.a===n?0:B.e.len)>.02)continue;let th=B.a-A.a;if(th<=0)th+=Math.PI*2;if(th<.75||th>2.45)continue;
+    for(let i=0;i<E.length;i++){const A=E[i],B=E[(i+1)%E.length];if(!fit(A.e)||!fit(B.e)||heightOn(A.e,A.e.a===n?0:A.e.len)>.02||heightOn(B.e,B.e.a===n?0:B.e.len)>.02)continue;let th=B.a-A.a;if(th<=0)th+=Math.PI*2;if(th<.75||th>2.45)continue;
       const d1=A.d,d2=B.d,sn=Math.sin(th),cs=Math.cos(th),h1=A.e.w/2,h2=B.e.w/2,w1=WALK(A.e),w2=WALK(B.e),P=(a,b)=>[n.x+d1[0]*a+d2[0]*b,n.z+d1[1]*a+d2[1]*b],X=P(h2/sn,h1/sn),I=P((h2+w2)/sn,(h1+w1)/sn),half=Math.sin(th/2),top=Math.min(3.2,OFF/(1-half)*.98),
         foot=(h,g)=>h/sn+g*cs/sn; // how far along its own road the crossing point of the two kerbs lies
       for(const r of[top,top*.65,top*.4,top*.24]){if(r<.55)break;const t=r/Math.tan(th/2),s1=foot(h2,h1)+t,s2=foot(h1,h2)+t,l1=Math.max(s1,foot(h2+w2,h1+w1))+.05,l2=Math.max(s2,foot(h1+w1,h2+w2))+.05;
@@ -18,7 +18,7 @@ export function corners(M){if(M.bends)return M.bends;const L=[],grid=new Map,fit
         // start of the straight pavement on either road: at the kerb and at its back
         const n1=[(X[0]-n.x-d1[0]*foot(h2,h1))/h1,(X[1]-n.z-d1[1]*foot(h2,h1))/h1],n2=[(X[0]-n.x-d2[0]*foot(h1,h2))/h2,(X[1]-n.z-d2[1]*foot(h1,h2))/h2],Q=(d,m,l,o)=>[n.x+d[0]*l+m[0]*o,n.z+d[1]*l+m[1]*o],k1=Q(d1,n1,l1,h1),q1=Q(d1,n1,l1,h1+w1),k2=Q(d2,n2,l2,h2),q2=Q(d2,n2,l2,h2+w2);
         let bad=false;for(const f of M.near.at(X[0],X[1]).e.concat(n.edges)){if(f===A.e||f===B.e||f.h&&heightOn(f,f.len/2)>2)continue;if([X,T1,T2,I,k1,k2,q1,q2].some(p=>cover(f,p[0],p[1]))){bad=true;break}}if(bad)break;
-        const c={n,X,C,I,r,arc,k1,q1,k2,q2,both:A.e.kind==='arterial'&&B.e.kind==='arterial',top:hyp(X[0]-C[0],X[1]-C[1]),bx,bz,cos:Math.cos(Math.abs(da)/2)};L.push(c);
+        const c={n,bare:!w1&&!w2,X,C,I,r,arc,k1,q1,k2,q2,both:A.e.kind==='arterial'&&B.e.kind==='arterial',top:hyp(X[0]-C[0],X[1]-C[1]),bx,bz,cos:Math.cos(Math.abs(da)/2)};L.push(c);
         for(const[q,m,l]of[[A,n1,l1],[B,n2,l2]]){const e=q.e,fwd=e.a===n,o=(q.d[0]*m[1]-q.d[1]*m[0]>0?1:-1)*(fwd?1:-1);((e.curb??={})[fwd?'a':'b']??={})[o]=l}
         const seen=new Set;for(const p of[X,I,k1,k2,q1,q2]){const k=K(Math.floor(p[0]/S),Math.floor(p[1]/S));if(!seen.has(k)){seen.add(k);(grid.get(k)||grid.set(k,[]).get(k)).push(c)}}break}}}
   L.at=(x,z)=>grid.get(K(Math.floor(x/S),Math.floor(z/S)))||[];return M.bends=L}

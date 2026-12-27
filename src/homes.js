@@ -10,8 +10,8 @@ export const instalment=b=>Math.round(price(b)*(1-DOWN)/PLAN_DAYS);          // 
 export const title=b=>b.ty===2?`شقة ${rooms(b)} غرف`:`${b.area*b.fl>620?'فيلا كبيرة':b.fl>1?'فيلا':'بيت أرضي'} ${rooms(b)} غرف`;
 function around(M,x,z){const o=[];for(const i of[-1,0,1])for(const j of[-1,0,1])o.push(...M.near.at(x+i*CELL,z+j*CELL).b);return o}
 // saved by position, so a later map update still finds the house
-export const keyOf=b=>[Math.round(b.x),Math.round(b.z)].join();
-export function find(M,key){if(!key)return null;const[x,z]=key.split(',').map(Number);let r=null,d=30;for(const b of around(M,x,z))if(isHome(b)){const q=Math.hypot(b.x-x,b.z-z);if(q<d){d=q;r=b}}return r}
+export const keyOf=b=>[Math.round(b.sx??b.x),Math.round(b.sz??b.z)].join();
+export function find(M,key){if(!key)return null;const[x,z]=key.split(',').map(Number);let r=null,d=30;for(const b of around(M,x,z))if(isHome(b)){const q=Math.hypot((b.sx??b.x)-x,(b.sz??b.z)-z);if(q<d){d=q;r=b}}return r}
 export function at(M,x,z,reach=18){let r=null,d=1e9;for(const b of around(M,x,z))if(isHome(b)&&!b.biz){const q=Math.max(0,Math.hypot(b.x-x,b.z-z)-Math.min(b.w,b.d)/2);if(q<d){d=q;r=b}}return d<=reach?r:null}
 export const gate=b=>{const[x,z]=local(b,b.fenced?b.gate:0,b.d/2+(b.fenced?b.y[0]:0)+2.4);return{x,z}};
 // S.home = key of the house lived in; S.props[key] = {how:'family'|'rent'|'own'|'plan', left:days still to pay}

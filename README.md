@@ -1,3 +1,9 @@
+# 1.86.0 notes
+- src/shopglass.js: shop windows trace a room with goods chosen by the sign (colour of the quad = kind, seed, width; uv in metres).
+- src/map.js `soften`: bends of service roads, streets and arterials are curves (within 1 m of the survey). src/corners.js also rounds lanes without pavement.
+- scripts/apart.mjs writes src/apart.js: houses that stood on the asphalt are moved, cut or given a narrower lane. Run it again after any change of the map or of `soften`. Homes stay known by the surveyed place (sx, sz).
+- Geo.orb, `shrub` (src/housebits.js), finer coat of walls near the eye (src/textures.js), leaves thin out near the camera (src/flora.js).
+
 # 1.85.0 notes
 
 - `src/blockbits.js`: how a block of flats is divided (`kindOf`), its entrance, and what stands outside each shop. Called from `building()` after the walls (`BK`), chosen by the seed of the building.

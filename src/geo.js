@@ -20,6 +20,8 @@ export class Geo{
     for(let j=0;j+1<prof.length;j++){const[r0,y0]=prof[j],[r1,y1]=prof[j+1],nr=y1-y0,ny=r0-r1,l=Math.hypot(nr,ny)||1,c=rgb(cols?cols[j]:col),k0=j?1:1-ao;
       for(let i=0;i<seg;i++){const a=i*T,b=a+T,m=flat?a+T/2:a,q=flat?m:b,P=(r,y,t,nt,k)=>this.v(x+Math.sin(t)*r*sx,y,z+Math.cos(t)*r*sz,Math.sin(nt)*nr/l,ny/l,Math.cos(nt)*nr/l,c,k);
         if(r0>1e-4){P(r0,y0,a,m,k0);P(r0,y0,b,q,k0);P(r1,y1,b,q,1)}if(r1>1e-4){P(r0,y0,a,m,k0);P(r1,y1,b,q,1);P(r1,y1,a,m,1)}}}return this}
+  // a round thing with soft shading: rings from its foot (from 0) to its top, h high
+  orb(x,y,z,r,h,seg,rings,col,ao=.35,from=0){const T=Math.PI*2/seg,A=Math.PI*(1-from),c=rgb(col),P=(j,i)=>{const a=A*(1-j/rings),s=Math.sin(a),t=i*T,q=Math.cos(a),X=Math.sin(t)*s,Z=Math.cos(t)*s,l=Math.hypot(s,q*2*r/h)||1;this.v(x+X*r,y+h/2+q*h/2,z+Z*r,X/l,q*2*r/h/l,Z/l,c,1-ao*(1-j/rings))};for(let j=0;j<rings;j++)for(let i=0;i<seg;i++){if(j||from){P(j,i);P(j,i+1);P(j+1,i+1)}if(j<rings-1){P(j,i);P(j+1,i+1);P(j+1,i)}}return this}
   cyl(x,y,z,r0,r1,h,seg,col,o){return this.lathe(x,z,[[r0,y],[r1,y+h],[0,y+h]],seg,col,o)}
   dome(x,y,z,r,h,seg,col,o){const p=[];for(let i=0;i<=8;i++){const t=i/8*Math.PI/2;p.push([Math.cos(t)*r,y+Math.sin(t)*h])}p[8][0]=0;return this.lathe(x,z,p,seg,col,o)}
   onion(x,y,z,r,h,seg,col,o){return this.lathe(x,z,[[.86,0],[.98,.12],[1,.26],[.93,.42],[.74,.6],[.46,.76],[.2,.88],[.07,.95],[0,1]].map(([a,b])=>[a*r,y+b*h]),seg,col,o)}

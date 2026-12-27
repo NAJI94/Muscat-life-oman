@@ -1,3 +1,4 @@
+import {shrub} from './housebits.js';
 // Blocks of flats and rows of shops: what tells one from the next. A front gets one way of being divided (frames, fins, ledges, coloured
 // panels, screens or a crenellated top), an entrance for those who live there, and every shop puts something of its own outside its window.
 // Everything is chosen by the number of the building, so a street looks the same every time.
@@ -29,7 +30,7 @@ function outside(k,{seed,i,x,w,sign}){const{S,D}=tools(k),h=(seed>>>3)+i*7919>>>
   if((h>>>7)%3===0&&w>3){const q=x-sd*(w/2-.06);D.box(q,3,.5,.1,.86,.86,DARK);k.lit.box(q,3.06,.5,.115,.74,.74,'#fff');D.box(q,3.28,.5,.125,.3,.46,acc);D.beam([q,3.92,.05],[q,3.92,.9],.04,DARK)}
   if(w<2.8)return'';const food=[1,14].includes(sign);
   if(food&&v<8||v===0){// crates of fruit on a sloping stand
-    S.box(X,.12,.42,1.3,.35,.75,'#8a6238');for(let r=0;r<2;r++)for(let c=0;c<3;c++){const a=X-.43+c*.43,b=.5+r*.2,z=.62-r*.36,f=FRUIT[(h>>>(c+r*3))%6];D.box(a,b,z,.4,.13,.33,'#a87b48');for(let q=0;q<6;q++)D.lathe(a-.12+(q%3)*.12,z-.07+(q>2?.14:0),[[.062,b+.12],[.05,b+.165],[0,b+.19]],5,f)}return'fruit'}
+    S.box(X,.12,.42,1.3,.35,.75,'#8a6238');for(let r=0;r<2;r++)for(let c=0;c<3;c++){const a=X-.43+c*.43,b=.5+r*.2,z=.62-r*.36,f=FRUIT[(h>>>(c+r*3))%6];D.box(a,b,z,.4,.13,.33,'#a87b48');for(let q=0;q<6;q++)D.orb(a-.125+(q%3)*.125+((h>>>q+c)&1)*.012,b+.075,z-.075+(q>2?.145:0),.062,.122,8,3,f,.4,.38)}return'fruit'}
   if([0,5,10].includes(sign)||v===1||v===2){// a table and two chairs for a glass of karak
     const T='#d8d3c8',z=.95;D.cyl(X,.12,z,.03,.03,.72,6,DARK);D.cyl(X,.12,z,.22,.2,.03,10,DARK);D.cyl(X,.83,z,.36,.36,.035,14,T);for(const s of[-1,1]){const a=X+s*.68;D.box(a,.55,z,.42,.05,.42,acc);D.box(a+s*.19,.6,z,.04,.42,.4,acc);for(const p of[-1,1])for(const q of[-1,1])D.box(a+p*.17,.12,z+q*.17,.035,.43,.035,DARK,{top:false})}D.cyl(X-.1,.865,z+.05,.035,.04,.09,7,'#c98a4a');D.cyl(X+.12,.865,z-.06,.035,.04,.09,7,'#c98a4a');return'table'}
   if(v===3){// a chest of cold drinks
@@ -37,7 +38,7 @@ function outside(k,{seed,i,x,w,sign}){const{S,D}=tools(k),h=(seed>>>3)+i*7919>>>
   if(v===4){// bottles of water, wrapped by the dozen
     for(let q=0;q<5;q++){const a=X-.4+(q%3)*.42,b=.12+(q>2?.32:0),z=.4;D.box(q>2?a+.2:a,b,z,.39,.3,.3,'#a9cbdc');D.box(q>2?a+.2:a,b+.1,z+.155,.39,.1,.01,'#2f6fa8',{skip:'b'})}return'water'}
   if(v===5||v===6){// pots along the wall
-    for(let q=0;q<3;q++){const a=X-.45+q*.45,c=q%2?'#b5653f':'#d9d2c4',r=.17+((h>>>q)&1)*.04;S.cyl(a,.12,.4,r*.7,r,.34,10,c);D.lathe(a,.4,[[.05,.42],[r+.05,.56],[r+.09,.8],[r*.7,1],[0,1.08]],8,['#4c7a38','#6a8a3c','#3f6b3a'][q])}return'pots'}
+    for(let q=0;q<3;q++){const a=X-.45+q*.45,c=q%2?'#b5653f':'#d9d2c4',r=.17+((h>>>q)&1)*.04;S.cyl(a,.12,.4,r*.7,r,.34,10,c);shrub(k,a,.42,.4,r+.09,.66,['#4c7a38','#6a8a3c','#3f6b3a'][q])}return'pots'}
   if(v===7){// a board with today's prices
     for(const s of[-1,1])D.quad([X-.3,.12,.7+s*.24],[X+.3,.12,.7+s*.24],[X+.3,1.15,.7+s*.02],[X-.3,1.15,.7+s*.02],'#2b2f2c').quad([X+.3,.12,.7+s*.23],[X-.3,.12,.7+s*.23],[X-.3,1.15,.7+s*.01],[X+.3,1.15,.7+s*.01],'#2b2f2c');for(let q=0;q<4;q++){const y=.95-q*.17,z=.7+.24-(y-.12)/1.03*.22+.006;D.quad([X-.22,y,z],[X+.05+((h>>>q)&3)*.05,y,z],[X+.05+((h>>>q)&3)*.05,y+.05,z-.01],[X-.22,y+.05,z-.01],q?'#e9e4d2':'#e8a92f')}return'board'}
   if(v===8){// a bench in the shade

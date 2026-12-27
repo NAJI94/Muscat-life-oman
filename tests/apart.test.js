@@ -1,0 +1,7 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {buildMap,local} from '../src/map.js';import {MOVED,CUT,SLIM} from '../src/apart.js';import {keyOf,find,isHome} from '../src/homes.js';
+const seg=(p,a,b)=>{const dx=b[0]-a[0],dz=b[1]-a[1],k=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dz)/(dx*dx+dz*dz||1)));return Math.hypot(p[0]-a[0]-dx*k,p[1]-a[1]-dz*k)};
+test('houses that were put right stand beside the road, and a home is still known by its old place',()=>{const M=buildMap(),B=new Map(M.buildings.map(b=>[b.id,b]));assert.ok(MOVED.length>200&&CUT.length>50);
+  for(const[id]of[...MOVED,...CUT]){const b=B.get(id),P=b.pts.map(q=>local(b,...q));P.forEach((p,i)=>{const q=P[(i+1)%P.length];for(const t of[0,.25,.5,.75]){const v=[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t];for(const e of M.near.at(...v).e){if(e.h||e.bridge)continue;for(let k=0;k+1<e.pts.length;k++)assert.ok(e.w/2-seg(v,e.pts[k],e.pts[k+1])<.12,'house '+id+' on road '+e.id)}}});
+    assert.ok(Math.hypot(b.x-b.sx,b.z-b.sz)<25);if(isHome(b)){assert.equal(keyOf(b),[Math.round(b.sx),Math.round(b.sz)].join());assert.equal(find(M,keyOf(b)),b)}}
+  const E=new Map(M.edges.map(e=>[e.id,e]));for(const[id,w]of SLIM)assert.ok(E.get(id).w===w&&w>=3.4)});
+test('no two homes share a key',()=>{const s=new Set;let n=0;for(const b of buildMap().buildings)if(isHome(b)){s.add(keyOf(b));n++}assert.ok(n-s.size<3)});

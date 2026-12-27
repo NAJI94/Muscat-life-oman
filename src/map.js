@@ -1,6 +1,6 @@
 // The city: real streets, flyovers, footprints and coast of Al Mawaleh, Al Hail and Al Sahwa, plus the game's own places.
 // Pure data, no rendering. x = east, z = south, metres. Map data (c) OpenStreetMap contributors, ODbL.
-import {clamp,hyp} from './util.js';
+import {clamp,hyp} from './util.js';import {MOVED,SLIM,CUT} from './apart.js';
 import {KINDS,NAMES,NODES,EDGES,BUILD,AREAS,WADI,PLACES,SEA,PIERS,LABELS,RAISED} from './mawaleh.js';
 export const BOUNDS={x0:-2540,x1:6630,z0:-6380,z1:3560};
 // the playable area ends a little before the data does, behind a barrier the player can see
@@ -10,7 +10,7 @@ function nearSeg(p,a,b){const dx=b[0]-a[0],dz=b[1]-a[1],t=clamp(((p[0]-a[0])*dx+
 function graph(){
   const nodes=NODES.map((n,id)=>({id,x:n[0]/10,z:n[1]/10,edges:[],r:0,signal:null,core:!!n[2]}));
   const edges=EDGES.map((e,id)=>{const a=nodes[e[0]],b=nodes[e[1]],pts=[[a.x,a.z]];for(let i=6;i<e.length;i+=2)pts.push([e[i]/10,e[i+1]/10]);pts.push([b.x,b.z]);const cum=[0];for(let m=1;m<pts.length;m++)cum.push(cum[m-1]+Math.max(.01,hyp(pts[m][0]-pts[m-1][0],pts[m][1]-pts[m-1][1])));const o={id,a,b,pts,cum,len:cum[cum.length-1],kind:KINDS[e[2]],w:e[3]/10,oneway:!!(e[4]&1),bridge:e[4]>>1===1,name:NAMES[e[5]]};if(RAISED[id])o.h=RAISED[id].map(v=>v/10);a.edges.push(o);if(b!==a)b.edges.push(o);return o});
-  jamea(nodes,edges);
+  jamea(nodes,edges);for(const e of edges)if(!e.gone&&!e.h&&SOFT.has(e.kind)){const P=soften(e.pts);if(P)setPts(e,P)}
   for(const n of nodes){const m=n.edges.filter(e=>e.kind!=='service');n.r=n.edges.length<3?.6:Math.max(...(m.length?m:n.edges).map(e=>e.w))/2+1.6;const big=m.filter(e=>e.kind==='arterial').length;
     if(big>=3&&!m.some(e=>e.kind==='round'||e.kind==='link'||e.kind==='highway')){const d=edgeDir(m[0],n);n.signal={ax:d[0],az:d[1],off:(Math.abs(n.x*7+n.z*3))%24}}if(n.jam!==undefined)n.signal={ax:0,az:1,off:0,k:n.jam}}
   return{nodes:nodes.filter(n=>n.edges.length),edges:edges.filter(e=>!e.gone)}}
@@ -26,6 +26,13 @@ function jamea(nodes,edges){const R=edges.filter(e=>e.kind==='round'&&hyp(e.a.x-
     for(const v of[q,o]){const p=v===q?1:-1,X=cx+dx*25+dz*p*7,Z=cz+dz*25-dx*p*7;let P=v.in?v.e.pts:[...v.e.pts].reverse();P=P.filter(w=>hyp(w[0]-cx,w[1]-cz)>62);if(!P.length)P=[v.in?v.e.pts[0]:v.e.pts[v.e.pts.length-1]];P.push([X,Z]);if(!v.in)P.reverse();v.n.x=X;v.n.z=Z;setPts(v.e,P);v.dx=dx;v.dz=dz}W.push({q,o,m})}
   W.sort((a,b)=>a.m-b.m);W.forEach((w,i)=>w.q.n.jam=i);
   for(const a of W)for(const b of W){if(a===b)continue;const A=a.q.n,B=b.o.n,L=hyp(A.x-B.x,A.z-B.z)*.42,P=[],n=10;for(let i=0;i<=n;i++){const t=i/n,u=1-t,c0=u*u*u,c1=3*u*u*t,c2=3*u*t*t,c3=t*t*t;P.push([c0*A.x+c1*(A.x-a.q.dx*L)+c2*(B.x-b.o.dx*L)+c3*B.x,c0*A.z+c1*(A.z-a.q.dz*L)+c2*(B.z-b.o.dz*L)+c3*B.z])}const e={id:edges.length,a:A,b:B,kind:'link',w:8.6,oneway:true,bridge:false,name:'تقاطع الجامع',x:1};setPts(e,P);edges.push(e);A.edges.push(e);B.edges.push(e)}}
+// the survey draws a bend as one sharp point: here it becomes a curve that stays within a metre of it, so that nothing beside the road is touched
+const SOFT=new Set(['service','street','arterial']);
+export function soften(P,off=1){let o=null;for(let i=1;i+1<P.length;i++){const a=P[i-1],b=P[i],c=P[i+1],x1=b[0]-a[0],z1=b[1]-a[1],x2=c[0]-b[0],z2=c[1]-b[1],l1=hyp(x1,z1),l2=hyp(x2,z2),th=Math.acos(clamp((x1*x2+z1*z2)/(l1*l2||1),-1,1));
+    if(th<.17||th>2.3){o?.push(b);continue}const t=Math.min(l1*.45,l2*.45,off/Math.tan(th/4),14*Math.tan(th/2));if(t<.6){o?.push(b);continue}
+    o??=P.slice(0,i);const n=Math.min(7,Math.max(2,Math.ceil(th/.2))),r=t/Math.tan(th/2),u=[x1/l1,z1/l1],A=[b[0]-u[0]*t,b[1]-u[1]*t],s=x1*z2-z1*x2>0?1:-1,C=[A[0]-u[1]*s*r,A[1]+u[0]*s*r];
+    for(let k=0;k<=n;k++){const g=s*th*k/n,cs=Math.cos(g),sn=Math.sin(g),dx=A[0]-C[0],dz=A[1]-C[1];o.push([C[0]+dx*cs-dz*sn,C[1]+dx*sn+dz*cs])}}
+  o?.push(P[P.length-1]);return o}
 function setPts(e,P){e.pts=P;e.cum=[0];for(let i=1;i<P.length;i++)e.cum.push(e.cum[i-1]+Math.max(.01,hyp(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1])));e.len=e.cum[e.cum.length-1]}
 // unit direction of travel leaving node n along edge e
 const dirAt=(e,n)=>{const p=e.a===n?[e.pts[0],e.pts[1]]:[e.pts[e.pts.length-1],e.pts[e.pts.length-2]],l=hyp(p[1][0]-p[0][0],p[1][1]-p[0][1]);return[(p[1][0]-p[0][0])/l,(p[1][1]-p[0][1])/l]}
@@ -91,8 +98,15 @@ function stationsOf(g){const near=(x,z,r)=>buildings.filter(b=>hyp(b.x-x,b.z-z)<
   // a block of flats that the map draws under the roof of a station gives way: it is cut back to beside the forecourt
   for(const b of used)for(const q of near(b.x,b.z,90)){if(q.ty===7||q.pts.length!==4||q.area<120)continue;const c=Math.cos(q.rot),n=Math.sin(q.rot),L=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>{const[x,z]=local(b,i*b.w/2,j*b.d/2),dx=x-q.x,dz=z-q.z;return[dx*c-dz*n,dx*n+dz*c]});let k=0;for(let i=0;i<10;i++)for(let j=0;j<10;j++){const[x,z]=local(b,(i/9-.5)*b.w,(j/9-.5)*b.d),dx=x-q.x,dz=z-q.z;if(Math.abs(dx*c-dz*n)<q.w/2&&Math.abs(dx*n+dz*c)<q.d/2)k++}if(k<12)continue;
     const X=L.map(p=>p[0]),Z=L.map(p=>p[1]),W=q.w/2,D=q.d/2,g=1.6,o=[[-W,Math.min(...X)-g,-D,D],[Math.max(...X)+g,W,-D,D],[-W,W,-D,Math.min(...Z)-g],[-W,W,Math.max(...Z)+g,D]].filter(r=>r[1]-r[0]>8&&r[3]-r[2]>8).sort((a,b)=>(b[1]-b[0])*(b[3]-b[2])-(a[1]-a[0])*(a[3]-a[2]))[0];if(!o)continue;[q.x,q.z]=local(q,(o[0]+o[1])/2,(o[2]+o[3])/2);q.w=o[1]-o[0];q.d=o[3]-o[2];q.pts=[[-q.w/2,-q.d/2],[q.w/2,-q.d/2],[q.w/2,q.d/2],[-q.w/2,q.d/2]];q.area=q.w*q.d}}
+/** houses the survey left on the asphalt, put right beforehand by scripts/apart.mjs: moved back, cut to size, or the lane beside them made narrower.
+    sx, sz keep the surveyed place, by which homes are known */
+function apart(g){const B=new Map(buildings.map(b=>[b.id,b])),E=new Map(g.edges.map(e=>[e.id,e])),to=(b,x,z)=>{b.sx=b.x;b.sz=b.z;b.x=x;b.z=z};for(const[id,x,z]of MOVED)to(B.get(id),x,z);for(const[id,w]of SLIM)E.get(id).w=w;
+  for(const[id,x,z,w,d,area,...p]of CUT){const b=B.get(id);to(b,x,z);b.w=w;b.d=d;b.area=area;b.pts=[];for(let i=0;i<p.length;i+=2)b.pts.push([p[i],p[i+1]]);if(b.gate)b.gate=Math.sign(b.gate)*Math.max(0,b.w/2+(b.gate<0?b.y[2]:b.y[3])-3.4)}}
+/** the survey as it is, for scripts/apart.mjs */
+export const survey=()=>{const g=graph();index(g);return{g,buildings,SEG,nearSeg}};
 let cache;
 export function buildMap(){if(cache)return cache;const g=graph();index(g);
+  apart(g);
   // real places used by the story and jobs
   const mos=byArea(4,470,-346),fuel=byArea(7,845,-355),st=buildings.filter(b=>b.ty===5)[0],nearB=(x,z,min)=>buildings.filter(b=>b.area>min&&hyp(b.x-x,b.z-z)<260).sort((a,b)=>b.area-a.area)[0],spots=[real('mall','سيتي سنتر',nearB(4415,1236,3000)),real('mosque','جامع السيدة ميزون',mos),real('fuel','شيشة البترول',fuel),{...real('pitch','مجمع السيب الرياضي',st)}];
   // a shop front must open on free ground, not on the back of a neighbour

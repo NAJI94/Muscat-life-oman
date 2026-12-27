@@ -1,5 +1,8 @@
 // What makes one villa different from the next: a tower at the corner, a wooden bay on the upper floor, a raised crest over the front,
 // and the small things by the door. Everything is chosen by the number of the house, so a house looks the same every time.
+/** a clipped shrub: a dark round heart with real leaves around it */
+export function shrub(k,x,y,z,r,h,c){k.det.orb(x,y+h*.08,z,r*.8,h*.84,8,5,c,.55);const F=k.foliage;if(!F)return;const n=9;for(let i=0;i<n;i++){const v=.16+.8*(i+.5)/n,a=i*2.4,q=Math.sqrt(1-(v*2-1)**2),X=Math.sin(a)*q,Z=Math.cos(a)*q,Y=v*2-1,cx=x+X*r*.72,cy=y+h/2+Y*h*.36,cz=z+Z*r*.72,s=r*.78,L=Math.hypot(X,Z)||1,ux=Z/L,uz=-X/L,vx=-X*Y/L,vy=L,vz=-Z*Y/L,P=(g,f)=>[cx+ux*g*s+vx*f*s,cy+vy*f*s,cz+uz*g*s+vz*f*s];F.quad(P(-1,-1),P(1,-1),P(1,1),P(-1,1),LEAF[(i+(x*7|0)&3)],[.75,.75,1.1,1.1],[.54,.54,.98,.98])}}
+const LEAF=['#6f9a4c','#7ea557','#5f8a42','#86a85e'];
 /** which shape a villa gets; L length of its front, floors, and whether its style is the traditional one */
 export function shapeOf(seed,L,fl,old){const v=(seed>>>13)%10;if(L<8)return'';if(v<3)return fl>1?'bay':'crest';if(v<5)return old?'tower':'fin';if(v<7)return'crest';return''}
 /** free: the slots of the front that a bay may cover, as [x, width] */
@@ -18,7 +21,7 @@ export function houseBits(k,{seed,L,fl,fh,H,style,col,trim,clad,wood,pw,pk,free,
   if(kind==='crest'){const w=Math.min(5.2,L*.42),z=-.1,y=H+.98;S.box(0,H+.9,z,w,.85,.3,col);slab(0,H+1.75,z,w+.16,.12,.42,trim);if(old){S.box(0,H+1.87,z,w*.55,.42,.28,col);slab(0,H+2.29,z,w*.55+.14,.11,.38,trim);for(let i=0;i<7;i++){const a=(i-3)*.22;D.box(Math.sin(a)*1.1,y+.12+Math.cos(a)*.42,z+.17,.09,.34,.05,wood)}}else for(let i=0;i<Math.floor(w/.42);i++)D.box(-w/2+.3+i*.42,y,z+.17,.07,.62,.05,wood)}
   // by the door: the number of the house on a blue plate, the bell, a lantern, pots with something green in them
   if(pk){const q=sd,z0=.02;D.box(q*1.42,1.98,z0,.34,.24,.03,'#f4f1e8',{skip:'b'});D.box(q*1.42,2,z0+.018,.29,.2,.02,'#1f4f8a',{skip:'b'});D.box(q*1.42-.06,2.05,z0+.032,.035,.1,.01,'#f4f1e8',{skip:'b'});D.box(q*1.42+.05,2.05,z0+.032,.06,.1,.01,'#f4f1e8',{skip:'b'});D.box(q*1.3,1.42,z0,.12,.2,.04,'#2b2d30',{skip:'b'});D.box(q*1.3,1.53,z0+.022,.06,.05,.02,'#8fb8c9',{skip:'b'});
-    if(pw>3.4)for(const s of[-1,1]){const X=s*(pw/2-.55),Z=.5,c=seed>>>20&1?'#b5653f':'#d9d2c4';S.cyl(X,.42,Z,.17,.26,.42,12,c);D.cyl(X,.8,Z,.285,.285,.06,12,c);const g=['#4c7a38','#3f6b3a','#6a8a3c','#577f2f'][seed>>>21&3];D.cyl(X,.84,Z,.03,.03,.3,5,'#5b4530');D.lathe(X,Z,[[.06,1.02],[.24,1.12],[.3,1.32],[.23,1.52],[0,1.6]],9,g)}}
+    if(pw>3.4)for(const s of[-1,1]){const X=s*(pw/2-.55),Z=.5,c=seed>>>20&1?'#b5653f':'#d9d2c4';S.cyl(X,.42,Z,.17,.26,.42,12,c);D.cyl(X,.8,Z,.285,.285,.06,12,c);const g=['#4c7a38','#3f6b3a','#6a8a3c','#577f2f'][seed>>>21&3];D.cyl(X,.84,Z,.03,.03,.3,5,'#5b4530');shrub(k,X,1.02,Z,.3,.6,g)}}
   // a water spout of palm wood under the roof, and where the pipes and the meter are
   for(const s of[-1,1])if(old&&L>7)D.beam([s*(L/2-1.1),H-.12,.02],[s*(L/2-1.1),H-.2,.62],.13,wood);
   if(L>7){const x=-sd*(L/2-.75);D.box(x,.95,.05,.5,.66,.16,'#b9bcbb',{skip:'b'});D.box(x,1.02,.135,.42,.5,.012,'#a4a8a7',{skip:'b'});D.box(x,1.62,.03,.05,1.1,.05,'#8e9291',{skip:'b'})}}
