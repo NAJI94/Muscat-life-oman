@@ -119,7 +119,7 @@ CABIN.light=weak;if(weak)lighten();const audio=createAudio();audio.light=weak;CO
 const TTL={x:3000,z:300,f:Math.PI,len:110,y:5.2,at:null};
 const G={time:0,hour:S.hour,q:Q[S.quality]||Q[auto.q],cars:[],peds:[],wanted:0,audio,cam:{yaw:0,pitch:.17,dist:5,hold:0,x:0,y:3,z:0},player:null,mode:'title',goal:null,paused:false};
 G.light=touch;G.world=createWorld(scene,renderer,G.q);const W=G.world,{map:M,col,surf}=W;tidy(M);
-G.nav=buildNav(surf,(x,z)=>!!col.resolve({x,z},1.15));const fleet=createFleet(scene),fx=createFX(scene),ai=createAI(G);G.ai=ai;
+G.nav=buildNav(surf,(x,z)=>!!col.resolve({x,z},1.15));const fleet=createFleet(scene,96),fx=createFX(scene),ai=createAI(G);G.ai=ai;
 const DC={},door=id=>{let d=DC[id];if(!d){d=DC[id]=doorRaw(id);for(let i=0;i<4;i++)col.resolve(d,.75)}return{...d}};const doorRaw=id=>{const q=M.biz.find(b=>b.id===id);if(q)return{...q};const p=M.poi(id);if(!p.w)return{x:p.x,z:p.z,name:p.name,id};if(p.real){const b=p.real;let q=[p.x,p.z];const ok=v=>[[0,0],[1.4,0],[-1.4,0],[0,1.4],[0,-1.4]].every(([i,j])=>col.height(v[0]+i,v[1]+j)<.3);if(p.at&&ok(p.at))return{x:p.at[0],z:p.at[1],name:p.name,id};for(const[a,c]of[[0,b.d/2+4],[0,b.d/2+7],[b.w/2+4,0],[-b.w/2-4,0],[0,-b.d/2-4],[b.w/2+8,0],[-b.w/2-8,0],[0,-b.d/2-8]]){const v=local(b,a,c);if([[0,0],[2,0],[-2,0],[0,2],[0,-2]].every(([i,j])=>col.height(v[0]+i,v[1]+j)<.3)){q=v;break}}return{x:q[0],z:q[1],name:p.name,id}};const[x,z]=local(p,...DOORS[id]);return{x,z,name:p.name,id}};
 const face=id=>{if(id==='workshop')return M.poi(id).rot;if(id==='home'&&HOME.b)return HOME.b.rot;const p=M.poi(id)||M.biz.find(b=>b.id===id);if(!p.w&&!p.rot)return 0;return p.rot+({1:Math.PI/2,2:Math.PI,[-1]:-Math.PI/2}[p.front]||0)};
 const spot=p=>typeof p==='string'?door(p):{x:p[0],z:p[1]};

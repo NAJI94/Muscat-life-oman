@@ -1,3 +1,9 @@
+# 1.88.0 notes
+- src/ai.js `standing`: neighbours' cars stand by their gates and nose to shops and flats; after a jump of more than 120 m the place is filled at once. `curbs` says how many.
+- src/vehicles.js draw: cars out of the picture and further than 38 m are not drawn; standing cars use the fine model only within 22 m.
+- Rooms by the gate (ty 3) have a coping, cooler, window and tank. Desert plants stand in clumps (src/world.js).
+- scripts/apart.mjs: fixed a slip that undid the first cut of a house when it was cut a second time; small houses in the middle of a road find a free spot beside it.
+
 # 1.87.0 notes
 - Texts of menus and phone shortened. Numbers with their words go through `count` (src/util.js): never write `${n} ساعة`. Names of places are tidied in src/placename.js.
 - scripts/apart.mjs also parts houses that overlap (CUT, GONE) and ends lanes at the wall of a house (KEEP, `keepOnly` in src/map.js). It takes about 2.5 minutes. `tidy` in src/homes.js moves a home whose house is gone to the house around it.

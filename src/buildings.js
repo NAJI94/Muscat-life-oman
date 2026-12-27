@@ -156,7 +156,10 @@ export function building(k,b,board){
   const walls=()=>{k.cuts=null;for(const e of E)if(e.wall){k.frame(e.x,e.z,e.a);for(const[a,c,d,o]of e.wall)cutWall(S,e.len/2,a,c,d,o,e.cuts||[])}};
   k.frame(0,0);{const V=P.map(p=>new THREE.Vector2(p[0],p[1]));for(const t of THREE.ShapeUtils.triangulateShape(V,[])){const[a,c,d]=t.map(i=>[P[i][0],H+.02,P[i][1]]),u=(c[2]-a[2])*(d[0]-a[0])-(c[0]-a[0])*(d[2]-a[2]);u>0?S.tri(a,c,d,roofC):S.tri(a,d,c,roofC)}}
   if(ty===5)return stand(k,b);
-  if(ty===3){walls();k.frame(front.x,front.z,front.a);if(front.len>2)door(D,0,0,0,1.1,2.1,wood,trim);if(front.len>5)win(k,front.len*.3,1,0,.9,1,false,false,trim);return}
+  if(ty===3){walls();k.frame(front.x,front.z,front.a);if(front.len>2)door(D,0,0,0,1.1,2.1,wood,trim);if(front.len>5)win(k,front.len*.3,1,0,.9,1,false,false,trim);
+    // the room by the gate: a coping, a dark foot, a cooler on one side, a small window on another and a tank on the roof
+    const q=b.seed>>>7;D.box(0,2.28,.3,1.5,.09,.6,trim);let cool=false,look=false;for(const e of E){if(e.len<.8)continue;k.frame(e.x,e.z,e.a);D.box(0,H-.03,-.06,e.len+.14,.16,.3,trim);if(e===front){for(const s of[-1,1]){const w=e.len/2-.62;if(w>.3)D.box(s*(.62+w/2),0,.03,w,.34,.07,clad,{skip:'b'})}continue}D.box(0,0,.03,e.len,.34,.07,clad,{skip:'b'});if(e.len<2.6)continue;if(!cool){cool=true;ac(D,(q&1?1:-1)*e.len*.22,1.95,.21);D.box((q&1?1:-1)*e.len*.22+.36,.34,.03,.03,1.6,.03,'#e9e6de',{skip:'b'})}else if(!look){look=true;D.box(0,1.35,.03,1.02,.82,.06,trim,{skip:'b'});k.glass.quad([-.42,1.43,.065],[.42,1.43,.065],[.42,2.09,.065],[-.42,2.09,.065],'#fff');for(let i=-2;i<=2;i++)D.box(i*.17,1.43,.075,.025,.66,.02,'#3a3d40',{skip:'b'})}}
+    k.frame(0,0);if(b.area>16&&q%3&&P.length===4)tank(S,(q&2?1:-1)*(b.w/2-1.1),H,-b.d/2+1.1);return}
   /* openings */
   k.ch=H;k.cd=ty===4?.34:style===1||ty===2?.3:.24;k.sc=ty===4?'#6b4a30':style===1||ty===1&&style?'#2c2e31':style===3?'#4a3022':R2(b.seed)<.4?'#f6f3ec':R2(b.seed)<.7?'#5a3b26':'#3b3f42';k.sur=style===0||style===2;k.sill=style===1?null:'#d8cfbe';
   const sign=b.biz?BIZSIGN[b.biz]:-1;let shopN=0,HB=null;const NM=[0,3,4,6,8,9,10,13,14,2,5,7,1];const BK=[];

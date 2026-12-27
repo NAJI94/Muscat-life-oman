@@ -2,6 +2,7 @@
 //   node scripts/apart.mjs
 import {writeFileSync} from 'node:fs';import {survey,keepOnly} from '../src/map.js';import {hyp} from '../src/util.js';
 const {g,buildings,SEG,nearSeg}=survey(),N=v=>Math.round(v*100)/100,local=(p,a,b)=>{const c=Math.cos(p.rot),s=Math.sin(p.rot);return[p.x+a*c+b*s,p.z-a*s+b*c]};
+const insideP=(P,x,z)=>{let r=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[a,e]=P[i],[f,h]=P[j];if((e>z)!==(h>z)&&x<(f-a)*(z-e)/(h-e)+a)r=!r}return r};
 const cross=(p,q,a,b)=>{const c=(u,v,w)=>(v[0]-u[0])*(w[1]-u[1])-(v[1]-u[1])*(w[0]-u[0]);return c(p,q,a)*c(p,q,b)<0&&c(a,b,p)*c(a,b,q)<0};
 /** how far apart two pieces of line are, and where they are nearest: [metres, point on the first, point on the second] */
 function gapOf(p,q,a,b){if(cross(p,q,a,b))return[0,p,a];let m=[1e9];for(const[v,s,t,f]of[[p,a,b,0],[q,a,b,0],[a,p,q,1],[b,p,q,1]]){const[d,k]=nearSeg(v,s,t);if(d<m[0]){const o=[s[0]+(t[0]-s[0])*k,s[1]+(t[1]-s[1])*k];m=f?[d,o,v]:[d,v,o]}}return m}
@@ -20,15 +21,15 @@ function apart(g){const S=48,H=new Map,cell=(x,z)=>Math.floor(x/S)*4096+Math.flo
   for(const b of buildings){if(b.ty===7||b.ty===5||b.ty===8)continue;const r=hyp(b.w,b.d)/2,R0=roads(b.x,b.z,r);if(!R0.length)continue;const m0=worst(ring(b,b.x,b.z),R0);if(!m0)continue;const R=roads(b.x,b.z,r+9);const small=b.ty===3||b.area<110,far=small?9:b.area<260?5:3;let x=b.x,z=b.z,m=m0,ok=false;
     for(let n=0;n<7&&m&&m.d>0;n++){const l=m.d,k=m.v+.3;x+=(m.p[0]-m.q[0])/l*k;z+=(m.p[1]-m.q[1])/l*k;if(hyp(x-b.x,z-b.z)>far)break;m=worst(ring(b,x,z),R);ok=!m}
     if(ok){const Y0=yard(b,b.x,b.z),Y1=yard(b,x,z);for(const q of near(b.x,b.z,r+60)){if(q===b||hyp(q.x-b.x,q.z-b.z)>r+hyp(q.w,q.d)/2+22)continue;const Q=yard(q,q.x,q.z),d1=between(Y1,Q);if(d1<(small?.25:1.2)&&d1<between(Y0,Q)-.02){ok=false;break}}}
+    if(!ok&&b.area<270){const Y0=near(b.x,b.z,60);spot:for(let d=1;d<22;d+=.6)for(let a=0;a<24;a++){const X=b.x+Math.sin(a*Math.PI/12)*d,Z=b.z+Math.cos(a*Math.PI/12)*d,P=yard(b,X,Z);if(worst(P,roads(X,Z,r+4)))continue;if(Y0.some(q=>q!==b&&hyp(q.x-X,q.z-Z)<r+hyp(q.w,q.d)/2+20&&(between(P,yard(q,q.x,q.z))<.6||insideP(yard(q,q.x,q.z),X,Z))))continue;x=X;z=Z;ok=true;break spot}}
     if(ok){b.x=N(x);b.z=N(z);out.moved.push([b.id,b.x,b.z])}else if(m0.e.kind==='service'&&m0.d>1.75&&m0.v<1.3&&!R.some(([e,i])=>e!==m0.e&&worst(ring(b,b.x,b.z),[[e,i]]))){m0.e.w=Math.min(m0.e.w,Math.floor(m0.d*20-1)/10);out.slim.push([m0.e.id,m0.e.w])}else{// no room and too much of it on the road: the side that stands there is taken off
       let best=null;const lo=Math.min(6,Math.min(b.w,b.d)*.55),ok2=Q=>Q&&Q.area>=b.area*.3&&Q.w>=Math.min(lo,b.w)&&Q.d>=Math.min(lo,b.d),free=Q=>{const[X,Z]=local(b,Q.x,Q.z);return!worst(ring({pts:Q.pts,rot:b.rot},X,Z),R)},step=b.area<110?.25:.5;
       for(let side=0;side<4;side++)for(let c=0;c<40;c++){const Q=c?trim(b.pts,side,c*step):{pts:b.pts,x:0,z:0,area:b.area,w:b.w,d:b.d};if(!ok2(Q)||best&&Q.area<=best.area)break;if(free(Q)){best=Q;break}for(let s2=side+1;s2<4;s2++)for(let c2=1;c2<40;c2++){const V=trim(Q.pts,s2,c2*step);if(!V)break;V.x+=Q.x;V.z+=Q.z;if(!ok2(V)||best&&V.area<=best.area)break;if(free(V)){best=V;break}}}
       if(best){const[X,Z]=local(b,best.x,best.z);best={...best,X,Z}}
-      if(best&&b.area<9000){b.x=N(best.X);b.z=N(best.Z);out.cut.push([b.id,b.x,b.z,N(best.w),N(best.d),N(best.area),...best.pts.flat().map(N)])}else{out.left.push([b.id,b.ty,b.x|0,b.z|0,m0.e.kind,b.area|0])}}}
+      if(best&&b.area<14000){b.x=N(best.X);b.z=N(best.Z);b.w=N(best.w);b.d=N(best.d);b.area=N(best.area);b.pts=best.pts.map(p=>p.map(N));out.cut.push([b.id,b.x,b.z,b.w,b.d,b.area,...b.pts.flat()])}else{out.left.push([b.id,b.ty,b.x|0,b.z|0,m0.e.kind,b.area|0])}}}
   return out}
 const o=apart(g);
 // two houses on one spot: the survey drew some twice, or let one run into the next. What stands inside another is left out, the rest is cut back
-const insideP=(P,x,z)=>{let r=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[a,e]=P[i],[f,h]=P[j];if((e>z)!==(h>z)&&x<(f-a)*(z-e)/(h-e)+a)r=!r}return r};
 const ringOf=(b,pts=b.pts,x=b.x,z=b.z)=>{const c=Math.cos(b.rot),s=Math.sin(b.rot);return pts.map(([p,q])=>[x+p*c+q*s,z-p*s+q*c])};
 const touch=(P,Q)=>{for(let i=0;i<P.length;i++)for(let k=0;k<Q.length;k++)if(cross(P[i],P[(i+1)%P.length],Q[k],Q[(k+1)%Q.length]))return true;return P.some(p=>insideP(Q,...p))||Q.some(q=>insideP(P,...q))};
 const gone=[],moved=new Map(o.moved.map(m=>[m[0],m])),cut=new Map(o.cut.map(m=>[m[0],m])),cells=new Map;for(const b of buildings){const r=hyp(b.w,b.d)/2;for(let i=Math.floor((b.x-r)/50);i<=(b.x+r)/50;i++)for(let j=Math.floor((b.z-r)/50);j<=(b.z+r)/50;j++){const k=i+','+j;(cells.get(k)||cells.set(k,[]).get(k)).push(b)}}
