@@ -11,6 +11,7 @@ import {bump,stepCar,kmh,GEARS} from './physics.js';
 import {createAI,updatePeds,makeCar,chat,edgeAt} from './ai.js';
 import {makePerson,LOOKS,bodyFor,SKIN} from './people.js';
 import {createFX} from './fx.js';
+import {createShade} from './shade.js';
 import {makeThing} from './things.js';
 import {order} from './speech.js';
 import {ROSTER} from './roster.js';
@@ -920,10 +921,10 @@ function tick(dt){
   pals.update(dt);G.doors.update(camera,P.car?P.car.s:P,G.time,W.night,!run?.m?.cine&&!dlg);fillTick(dt);if(owner&&(owner.p.animate(dt,0,G.time),owner.p.sync(),(owner.t-=dt)<0)){owner.p.root.visible=false;owner=null}{const c0=BD.car;if(!BD.step(dt,!!(K.KeyW||K.KeyA||K.KeyS||K.KeyD||K.ArrowUp||K.ArrowDown||K.ArrowLeft||K.ArrowRight)||hyp(ix(),iy())>.5)){if(c0&&!BD.on&&P.car!==c0&&BD.busy&&c0.mode==='hold'){c0.hz=false;ai.rejoin(c0)}P.car?drive(dt):camp.hold(P,dt,G.time,Math.max(hyp(ix(),iy()),K.KeyW||K.KeyA||K.KeyS||K.KeyD||K.ArrowUp||K.ArrowDown||K.ArrowLeft||K.ArrowRight?1:0))||walk(dt)}}edgeNote();ai.update(dt);levels(dt);springs(dt);updatePeds(G,dt);swing(dt);crashes();city.update(dt,!!run||!!party);city.burn(P.car?.dead?P.car:G.cars.find(c=>c.dead&&c.mode==='parked'));if(P.car){P.x=P.car.s.x;P.z=P.car.s.z;P.y=P.car.y||0}P.root.visible=!P.car||!!P.car.t.moto;if(!P.car)P.sync();if(G.thrown)offBike();if(P.mount)pets.carry(dt);
   chooser.step(G.mode==='play'&&!G.paused&&!dlg&&!cine.on&&!phone.shown&&P.down<=0);wantsUp(dt);missionUpdate(dt);lawUpdate(dt);borrowUpdate(dt);helpUpdate(dt);lifeUpdate(dt);weather(dt);callsTick(dt);marks();if((actT-=dt)<0){actT=.12;actions()}cardTick(dt);gpsUpdate(dt);
   if((incT-=dt)<0){incT=60;const n=L.income(S.shops);if(n)pay(n,'دخل المحلات')}if((saveT-=dt)<0){saveT=15;save();if(touch)store.set(RUNK,Date.now())}if((pushT-=dt)<0){pushT=60;sync()}
-  helpMk.visible=!!help;if(help)helpMk.position.set(help.c.s.x,0,help.c.s.z);filmStep(dt);W.setTime(G.hour);DAY.value=1-.85*W.night;W.update(dt,G.time,P,camera.position);fx.update(dt,renderer.domElement.height*.9);fleetDraw();hud(dt);bubbles();
+  helpMk.visible=!!help;if(help)helpMk.position.set(help.c.s.x,0,help.c.s.z);filmStep(dt);W.setTime(G.hour);DAY.value=1-.85*W.night;W.update(dt,G.time,P,camera.position);fx.update(dt,renderer.domElement.height*.9);shade.update(!G.q.shadow,dt,P.car?[...G.peds,...G.crew||[]]:[P,...G.peds,...G.crew||[]],camera.position,1-W.night,W.dir);fleetDraw();hud(dt);bubbles();
   const fire=audio.update({look:P.car?.look,hand:G.hand,beds:air.hear(dt),car:!!P.car&&!P.car.dead&&!(G.ign>.12)&&!G.fill,speed:P.car?Math.abs(P.car.s.fwd):0,gas:G.gas,slip:P.car?P.car.slide?6:P.car.s.slip:0,air:!!P.car?.air,soft:!!P.car&&surf.at(P.car.s.x,P.car.s.z)!==1&&surf.at(P.car.s.x,P.car.s.z)!==8,t:P.car?.t,s:P.car?.s,cars:G.cars,voices:weak?3:6,night:W.night,rain:W.rain,dt,ear:{x:camera.position.x,y:camera.position.y,z:camera.position.z,yaw:Math.atan2(look.x-camera.position.x,look.z-camera.position.z),vx:P.vx||0,vz:P.vz||0,car:P.car,in:!!P.car,dt},sea:seaAt(Math.max(0,-W.sea(P.x,P.z)))});if(fire)spit(P.car,fire)}
 let last=performance.now(),fps=60,slow=0;
-const mirror=createMirror(renderer,scene),shine=createProbe(renderer,scene,fleet);shine.skip=()=>[P.root,W.grass.mesh,W.pebbles.mesh].filter(Boolean);
+const shade=createShade(scene,W),mirror=createMirror(renderer,scene),shine=createProbe(renderer,scene,fleet);shine.skip=()=>[P.root,W.grass.mesh,W.pebbles.mesh].filter(Boolean);
 /* ---------- the tuning workshop ---------- */
 setInterval(()=>{if(!document.hidden)fleet.trim(G.cars,weak?20:touch?30:80)},2500);
 const shop=createShop(renderer,{$,camera,tips:(t,l)=>tipsOf(t,l),make:t=>fleet.makeTuned(t),tuned:L.tuned,kmh,fmt,money:()=>S.money,toast,tick:()=>audio.tick(),electric:t=>kindOf(t)==='ev',hear:(t,l)=>{audio.init();audio.hear(t,l)},show:dt=>audio.show(dt),quiet:()=>audio.quiet(),

@@ -134,7 +134,7 @@ export function raster(m){const N=CELL,T=new Map();
     for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(const q of m.near.get(i+a,j+b)?.b||[])if(q.ty===6&&q.pts.length>5)poly(q.pts.map(p=>{const l=hyp(p[0],p[1])||1;return local(q,p[0]*(1+7/l),p[1]*(1+7/l))}),4);else if(q.ty===1||q.ty===2||q.ty===6||q.ty>=7)poly([[-q.w/2-1,-q.d/2-1],[q.w/2+1,-q.d/2-1],[q.w/2+1,q.d/2+5],[-q.w/2-1,q.d/2+5]].map(v=>local(q,...v)),q.ty===8?8:4);
     if(c)for(const e of c.e)if(VERGE[e.kind]&&!e.x)line(e.pts,e.w/2+WALK(e)+VERGE[e.kind],3,0);
     if(m.sea.at(X0+N/2,Z0+N/2)>-100)for(let z=0;z<N;z++)for(let x=0;x<N;x++){const v=m.sea.at(X0+x+.5,Z0+z+.5);if(v>.5)d[z*N+x]=10}
-    if(c){for(const e of c.e)if(e.kind!=='service')line(e.pts,e.w/2+WALK(e),2);for(const e of c.e)line(e.pts,e.w/2,1)}
+    if(c){for(const e of c.e)if(e.kind!=='service')line(e.pts,e.w/2+WALK(e),2);for(const e of c.e)line(e.pts,e.w/2,1);for(const q of m.bends||[])if(q.C[0]>X0-12&&q.C[0]<X0+N+12&&q.C[1]>Z0-12&&q.C[1]<Z0+N+12)poly([q.X,...q.arc],1)}
     return d}
   let li=1e9,lj=0,ld=null;const tile=(i,j)=>{const k=ckey(i,j);let t=T.get(k);if(!t){t=make(i,j);if(T.size>900)T.delete(T.keys().next().value);T.set(k,t)}return t};
   return{tile,at:(x,z)=>{if(x<BOUNDS.x0-90||x>BOUNDS.x1+90||z<BOUNDS.z0-90||z>BOUNDS.z1+90)return 0;const i=Math.floor(x/N),j=Math.floor(z/N);if(i!==li||j!==lj){ld=tile(i,j);li=i;lj=j}return ld[(Math.floor(z)-j*N)*N+Math.floor(x)-i*N]}}}

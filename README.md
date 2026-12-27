@@ -1,3 +1,10 @@
+# 1.83.0 notes
+
+- `src/corners.js`: curved kerbs at street corners (`corners(M)`, kept in `M.bends`; `e.curb` tells where the straight pavement starts). The surface raster, ground height and `kerbGap` know them. The radius never lets the walking line leave the pavement. Corners right beside a crossing at signals, and corners with service roads, stay square.
+- Pavements are mitred at bends (`bendAt` in `src/world.js`).
+- Stone facing is recognised by hue (`cl2` in `src/textures.js`), since stains and baked shade changed the brightness; bump slopes are capped.
+- `src/shade.js`: soft patches under people and trees where no shadows are drawn.
+
 # 1.82.0 notes
 
 - `src/events.js`: everyday happenings (taxi, drop, parcel, bins, breakdown, stop, pass, works, wedding, bump, sick) beside crash and fire in `city.js`. `KINDS` holds weight, cooldown and hours; `choose()` picks the next one (never twice in a row, emergencies at least `CALM` seconds apart). Up to two run at once.

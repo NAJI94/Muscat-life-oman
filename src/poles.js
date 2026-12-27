@@ -1,9 +1,10 @@
 // Where the things on poles stand: signals, lamps and speed cameras keep clear of every carriageway. Pure sums, no rendering.
 import {hyp,clamp} from './util.js';
 import {edgeDir,heightOn} from './map.js';
+import {cornerGap} from './corners.js';
 const seg=(f,x,z)=>{let b=1e9;for(let i=0;i+1<f.pts.length;i++){const p=f.pts[i],q=f.pts[i+1],dx=q[0]-p[0],dz=q[1]-p[1],t=clamp(((x-p[0])*dx+(z-p[1])*dz)/(dx*dx+dz*dz||1),0,1),d=hyp(p[0]+dx*t-x,p[1]+dz*t-z);if(d<b)b=d}return b};
 /** metres from a point to the nearest kerb; below zero it stands on a road. Decks high above do not count */
-export function kerbGap(M,x,z,not){let m=9;const seen=new Set;for(const[a,b]of[[0,0],[9,0],[-9,0],[0,9],[0,-9]])for(const f of M.near.at(x+a,z+b).e){if(f===not||seen.has(f))continue;seen.add(f);if(f.h&&heightOn(f,f.len/2)>3)continue;m=Math.min(m,seg(f,x,z)-f.w/2)}return m}
+export function kerbGap(M,x,z,not){let m=9;const seen=new Set;for(const[a,b]of[[0,0],[9,0],[-9,0],[0,9],[0,-9]])for(const f of M.near.at(x+a,z+b).e){if(f===not||seen.has(f))continue;seen.add(f);if(f.h&&heightOn(f,f.len/2)>3)continue;m=Math.min(m,seg(f,x,z)-f.w/2)}const g=cornerGap(M,x,z);return g===null?m:Math.min(m,-g)}
 /** the post of the signal for the arm e of the junction n: off the road, its arm long enough to hang over the lane */
 export function signalPost(M,n,e){const d=edgeDir(e,n),h=e.w/2;let best=null;
   for(const side of[1,-1])for(let a=.5;a<9;a+=1)for(const o of[.9,1.5,2.2,3,4,5.2,6.6]){const l=side*(h+o),x=n.x+d[0]*(n.r+a)+d[1]*l,z=n.z+d[1]*(n.r+a)-d[0]*l,g=Math.min(kerbGap(M,x,z),1.2),c=g*4-(a-.5)*.22-o*.5-(side<0?e.oneway?.8:6:0)-(g<.4?50-g*8:0);if(!best||c>best.c)best={c,x,z,side,out:o,back:a,gap:g}}
