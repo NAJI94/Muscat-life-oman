@@ -1,3 +1,7 @@
+# 1.91.0 notes
+- `housebits.js`: `backBits` (sides and back of villas and flats), `shopBack` (behind shops), `washing` (yards), `gaps` (free stretches of a wall between its openings). They draw after the walls and use the wall's number, never the shared random row, so nothing else about a house changes.
+- `ai.js`: a car stuck for 4.5 s where the player cannot see it (`unseen`) slips through the knot. In view, the old rules hold.
+
 # 1.90.0 notes
 - `faces.js` (data): faces, skin tones, eye colours and builds a player can choose. A face number above 100000 is the same head with stronger features (`features` in `folk.js`). Saves: `face` {h,m,s,e}, `vo` 1 = goes out without a shayla.
 - The character maker is `salon.js` in make mode (`openMaker(all,next)` in `main.js`): after "new game" and from the settings.

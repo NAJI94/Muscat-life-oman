@@ -108,6 +108,8 @@ const L=[c];let x=c.kbl,ring=false;while(x&&L.length<9){if(L.includes(x)){ring=t
         if(best){best.kgo=G.time+5.5;best.rx=0;best.kwt=0;for(const o of bo)clearWay(o,best,0)}}
       // nobody waits for this one and yet nothing moves: it goes first
       else if(c.kwt>6.5&&(!x||x.mode==='route'&&!x.krd&&!x.yx&&(x.v||0)<.3)){c.kgo=G.time+5;c.kwt=0;for(const o of onWay(c,cars))clearWay(o,c,0)}}}
+  /* out of the player's sight: behind his back, or so far ahead that it is a dot. There a knot may come undone without all the backing and turning */
+  const unseen=c=>{const p=G.player.car?G.player.car.s:G.player,k=G.cam,dx=c.s.x-k.x,dz=c.s.z-k.z,d=hyp(dx,dz),fx=p.x-k.x,fz=p.z-k.z;return d>120||d>16&&dx*fx+dz*fz<0};
   function clearWay(o,w,n){if(o===w||o.mode!=='route'||o===G.player.car&&!o.pilot||n>2)return;o.kbk=G.time+3.2;o.kgo=0;if(!roomBehind(o)){const s=o.s,sn=Math.sin(s.h),cs=Math.cos(s.h);for(const q of cars){if(q===o||q===w||q.mode!=='route')continue;const dx=q.s.x-s.x,dz=q.s.z-s.z,u=-(dx*sn+dz*cs);if(u>0&&u<(o.t.L+q.t.L)/2+2.5&&Math.abs(dz*sn-dx*cs)<1.6){q.kbk=G.time+3.6;clearWay(q,w,n+1)}}}}
   function follow(c,dt){
     manners(c,dt);
@@ -142,7 +144,7 @@ const L=[c];let x=c.kbl,ring=false;while(x&&L.length<9){if(L.includes(x)){ring=t
     // standing still, a moment passes before the foot moves; the push builds up and fades, unless it is an emergency
     if(c.v<.12&&acc>.05){c.rx=(c.rx??N.re)-dt;if(c.rx>0)acc=0}else if(c.v>1||acc<0)c.rx=N.re;
     {const a0=c.ac||0,j=acc<-5||c.flee?60:acc<a0?7+Math.max(0,-acc)*3:c.rush?6:3.2;c.ac=a0+clamp(acc-a0,-j*dt,j*dt);c.v=Math.max(0,c.v+c.ac*dt);if(c.v<=0)c.ac=Math.max(0,c.ac);if(c.v<.1&&acc<=0){c.v=0;c.ac=0}}c.braking=c.ac<-.7||c.v<.1;
-    if(c.v<.4&&near<4){c.stuck+=dt;if(by&&bg<6&&c.stuck>(by.mode==='route'?2.4:.8)&&!(by.mode==='route'&&(by.krd||by.yx||by.kbl||(by.stuck||0)<5))&&!(c.dg>0)&&!t.truck&&!(c.y>.4)&&(c.rt1||0)<G.time&&Math.hypot(by.s.vx||0,by.s.vz||0)<.3){c.rt1=G.time+1.1;if(round1(c,by))c.stuck=0}if(c.stuck>(hyp(G.player.x-s.x,G.player.z-s.z)>45?11:15)){c.ghost=3;c.stuck=0;if(hyp(G.player.x-s.x,G.player.z-s.z)>60&&c.auto){c.gone=true;return}if(hyp(G.player.x-s.x,G.player.z-s.z)<16)honk(c,.3)}else if(c.stuck>2.5&&hyp(G.player.x-s.x,G.player.z-s.z)<9)honk(c,.22)}else c.stuck=Math.max(0,c.stuck-dt);c.ghost=Math.max(0,c.ghost-dt);
+    if(c.v<.4&&near<4){c.stuck+=dt;if(by&&bg<6&&c.stuck>(by.mode==='route'?2.4:.8)&&!(by.mode==='route'&&(by.krd||by.yx||by.kbl||(by.stuck||0)<5))&&!(c.dg>0)&&!t.truck&&!(c.y>.4)&&(c.rt1||0)<G.time&&Math.hypot(by.s.vx||0,by.s.vz||0)<.3){c.rt1=G.time+1.1;if(round1(c,by))c.stuck=0}if(c.stuck>4.5&&!c.krd&&!c.yx&&c!==G.player.car&&!(c.ghost>0)&&unseen(c)){c.ghost=3;c.stuck=0}else if(c.stuck>(hyp(G.player.x-s.x,G.player.z-s.z)>45?11:15)){c.ghost=3;c.stuck=0;if(hyp(G.player.x-s.x,G.player.z-s.z)>60&&c.auto){c.gone=true;return}if(hyp(G.player.x-s.x,G.player.z-s.z)<16)honk(c,.3)}else if(c.stuck>2.5&&hyp(G.player.x-s.x,G.player.z-s.z)<9)honk(c,.22)}else c.stuck=Math.max(0,c.stuck-dt);c.ghost=Math.max(0,c.ghost-dt);
     // asked to make room: back a little the way it came, as long as nothing stands behind
     c.kbv=damp(c.kbv||0,c.kbk>G.time&&c.v<.3&&roomBehind(c)?1.7:0,5,dt);if(c.kbv<.05)c.kbv=0;if(c.kbv)c.v=0;const bk=c.kbv;
     r.s=Math.max(0,r.s+(c.v-bk)*dt);const zf=t.zf??t.wb/2,zr=t.zr??-t.wb/2,F=r.at(r.s+zf),B=r.at(Math.max(0,r.s+zf-1)),A=r.at(r.s+zf+1),h=Math.atan2(A[0]-B[0],A[1]-B[1]),ox=s.x,oz=s.z,old=s.h;c.pull=Math.max(0,(c.pull||0)-dt);

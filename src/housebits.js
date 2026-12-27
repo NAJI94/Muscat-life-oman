@@ -25,3 +25,38 @@ export function houseBits(k,{seed,L,fl,fh,H,style,col,trim,clad,wood,pw,pk,free,
   // a water spout of palm wood under the roof, and where the pipes and the meter are
   for(const s of[-1,1])if(old&&L>7)D.beam([s*(L/2-1.1),H-.12,.02],[s*(L/2-1.1),H-.2,.62],.13,wood);
   if(L>7){const x=-sd*(L/2-.75);D.box(x,.95,.05,.5,.66,.16,'#b9bcbb',{skip:'b'});D.box(x,1.02,.135,.42,.5,.012,'#a4a8a7',{skip:'b'});D.box(x,1.62,.03,.05,1.1,.05,'#8e9291',{skip:'b'})}}
+/** stretches of a wall, from x0 to x1, with no opening and nothing hanging on it between the heights y0 and y1; `cuts` and `off` are [x0, x1, y0, y1] */
+export function gaps(L,cuts,off,y0,y1,edge=.62){let G=[[-L/2+edge,L/2-edge]];for(const[a,b,u,v]of[...cuts,...off])if(u<y1&&v>y0)G=G.flatMap(([p,q],_,__,A=a-.16,B=b+.16)=>B<=p||A>=q?[[p,q]]:[[p,A],[B,q]].filter(g=>g[1]-g[0]>.2));return G.filter(g=>g[1]>g[0])}
+/** the back and the sides of a house: a kitchen door with its step and gas bottle, bars before the low windows, ledges over the others,
+    a small frosted window for the bathroom with its pipe, a painted foot or a strip of cladding. Chosen by the number of the wall */
+export function backBits(k,{seed,L,fl,fh,H,cuts,off,trim,clad,wood,old,door}){const S=k.solid,D=k.det,h=(Math.imul(seed^seed>>>15,2246822519)>>>0),MID=g=>(g[0]+g[1])/2,wide=(a,b)=>b[1]-b[0]-a[1]+a[0],busy=[...off];
+  const dado=h%5<2;if(dado)D.box(0,.5,.02,L+.03,.62,.05,clad,{skip:'b'});
+  // the door to the kitchen, on one wall of the house only
+  if(door){const g=gaps(L,cuts,busy,.3,2.95).filter(q=>q[1]-q[0]>1.5).sort(wide)[0];if(g){const x=clamp(MID(g),g[0]+.75,g[1]-.75),c=['#e8e5dc','#6b4a30','#49606b','#8d8f90'][h>>>5&3],r=(h>>>8)&1?1:-1;busy.push([x-.8,x+.8,0,2.95]);
+      D.box(x,.45,.02,1.16,2.2,.06,trim,{skip:'b'});D.box(x,.45,.05,.96,2.08,.06,c,{skip:'b'});for(const y of[.62,1.62])D.box(x,y,.085,.7,.84,.02,shadeOf(c),{skip:'b'});D.box(x+r*.38,1.42,.1,.05,.16,.05,'#c9ccce',{skip:'b'});
+      S.box(x,0,.25,1.3,.42,.5,'#cfc3ab');S.box(x,0,.61,1.3,.21,.24,'#c4b79e');S.box(x,2.78,.42,1.62,.1,.84,trim);S.quad([x-.81,2.78,0],[x+.81,2.78,0],[x+.81,2.78,.84],[x-.81,2.78,.84],trim,[.6,.6,.6,.6]);k.lit.box(x,2.68,.1,.22,.1,.12,'#fff');
+      // the gas bottle that feeds the stove, chained to the wall
+      const w=x-r*1.06;if(w>-L/2+.75&&w<L/2-.75&&!busy.some(q=>w>q[0]-.3&&w<q[1]+.3&&q[2]<1&&x!==MID(q))){D.cyl(w,.02,.28,.165,.165,.66,10,h>>>11&1?'#3f7f93':'#b9bdbf');D.cyl(w,.68,.28,.15,.07,.1,10,h>>>11&1?'#3f7f93':'#b9bdbf');D.cyl(w,.78,.28,.09,.09,.1,8,'#7c8184');D.beam([w,.86,.27],[w,1.0,.03],.018,'#33363a')}}}
+  const bars=h>>>13&1,ledge=(h>>>14)%3;
+  for(const[a,b,y,t]of cuts){const x=(a+b)/2,w=b-a;if(w>2.6||w<.6)continue;
+    if(y<2.2&&bars){const c=old?'#f1ede3':'#3b3f42',n=Math.max(4,Math.round(w/.17));for(let i=0;i<=n;i++)D.box(a+w*i/n,y,.05,.024,t-y,.024,c,{skip:'b',top:false});for(const v of[.04,.5,.96])D.box(x,y+(t-y)*v-.015,.06,w+.05,.03,.024,c,{skip:'b'})}
+    else if(!old&&ledge<2&&t+.2<H-.2){S.box(x,t+.1,.2,w+.44,.09,.42,trim);D.quad([x-w/2-.22,t+.1,0],[x+w/2+.22,t+.1,0],[x+w/2+.22,t+.1,.41],[x-w/2-.22,t+.1,.41],trim,[.62,.62,.62,.62])}}
+  // a strip of cladding or a flat pillar where the wall is empty from foot to roof
+  const F=gaps(L,cuts,busy,.4,H-.3).filter(q=>q[1]-q[0]>.95).sort(wide);
+  if(!old&&F.length&&h%3<2){const g=F.shift(),w=Math.min(2.1,g[1]-g[0]-.25),x=MID(g);S.box(x,.02,.05,w,H-.05,.12,clad);for(let y=.9;y<H-.4;y+=1.05)D.box(x,y,.115,w,.03,.012,'#3f342a',{skip:'b'});busy.push([x-w/2,x+w/2,0,H])}
+  else if(old&&L>7)for(const g of F.splice(0,3)){const x=MID(g);D.box(x,.5,.04,.34,H-.62,.08,trim,{skip:'b'});D.box(x,H-.42,.07,.5,.16,.14,trim,{skip:'b'});busy.push([x-.25,x+.25,0,H])}
+  // bathrooms: one small high window on each floor, one over the other beside the pipe they share
+  {const g=gaps(L,cuts,busy,.4,H-.3).filter(q=>q[1]-q[0]>1.2).sort(wide)[0];if(g){const x=MID(g)-.14;for(let f=0;f<fl;f++){const y=.45+f*fh+1.5;if(y+.7>H)continue;D.box(x,y-.06,.02,.66,.68,.07,trim,{skip:'b'});D.box(x,y,.05,.54,.56,.03,'#b9cdd2',{skip:'b'});for(let i=1;i<5;i++)D.box(x,y+i*.112-.012,.07,.54,.024,.03,'#e9ecec',{skip:'b'})}D.box(x+.52,.05,.075,.1,H+.55,.1,'#dedacf');for(let y=1.6;y<H;y+=2.2)D.box(x+.52,y,.06,.17,.05,.13,'#a9a294',{skip:'b'})}}}
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),shadeOf=c=>'#'+[1,3,5].map(i=>Math.round(parseInt(c.slice(i,i+2),16)*.86).toString(16).padStart(2,'0')).join('');
+/** washing on a line in the yard behind the house: (x, z) its middle, w its length */
+export function washing(k,x,z,w,seed){const S=k.solid,D=k.det,C=['#f3f1ea','#7fa7bd','#c4d2c0','#b5563f','#e9dfd0','#5f8f7a','#ece8f2'];for(const s of[-1,1]){S.cyl(x+s*w/2,0,z,.045,.04,1.95,6,'#8b9093');D.box(x+s*w/2,1.88,z,.05,.05,.7,'#8b9093')}
+  for(const q of[-.28,.28]){D.beam([x-w/2,1.92,z+q],[x+w/2,1.92,z+q],.012,'#e8e8e4');let u=x-w/2+.25,i=q<0?0:3;while(u<x+w/2-.8){const n=(seed>>>(i*3))&7,W=.55+(n&3)*.18,l=.6+(n>>1)*.17;if(n!==5&&u+W<x+w/2-.12){const c=C[(n+i)%7],t=z+q+.03;for(const f of[1,-1]){const a=[u,1.92-l,t],b=[u+W,1.92-l,t+.02],d=[u+W,1.915,t],e=[u,1.915,t];f>0?D.quad(a,b,d,e,c,[.82,.82,1,1]):D.quad(b,a,e,d,c,[.72,.72,.9,.9])}}u+=W+.16;i++}}}
+/** behind a row of shops: steel doors with a lamp, high windows with bars, coolers on brackets, a kitchen's duct, the meters. Bays by the number of the wall */
+export function shopBack(k,{seed,L,H,trim}){const S=k.solid,D=k.det,h=Math.imul(seed^seed>>>15,2246822519)>>>0,n=Math.max(1,Math.floor((L-1)/3.4)),st=(L-1)/n;let last=-1;
+  for(const s of L>5?[-1,1]:[])D.box(s*(L/2-.35),.05,.09,.11,H-.2,.11,'#d4ccbd',{skip:'b'});
+  for(let i=0;i<n;i++){const x=-L/2+.5+(i+.5)*st;let t=(h>>>(i*3)%27)%6;if(t===last)t=(t+1)%6;last=t;
+    if(t<2){const w=t?1.9:1.02,c=['#7f8a90','#5f6f63','#3f6f68','#9aa0a3'][(h>>>i%20)&3];D.box(x,.12,.02,w+.2,2.36,.07,'#4b4f52',{skip:'b'});D.box(x,.16,.05,w,2.2,.06,c,{skip:'b'});if(t){D.box(x,.16,.085,.03,2.2,.02,'#33363a',{skip:'b'});for(const s of[-1,1])D.box(x+s*.14,1.12,.1,.04,.3,.05,'#c9ccce',{skip:'b'})}else D.box(x+.38,1.12,.1,.05,.18,.05,'#c9ccce',{skip:'b'});for(const y of[.4,1.9])D.box(x,y,.085,w-.12,.05,.02,shadeOf(c),{skip:'b'});S.box(x,0,.4,w+.4,.14,.8,'#bfb39b');S.box(x,2.72,.4,w+.5,.1,.8,trim);k.lit.box(x,2.62,.12,.24,.1,.14,'#fff')}
+    else if(t===2){const w=Math.min(2.2,st-.9);D.box(x,2.3,.02,w+.16,.86,.07,trim,{skip:'b'});k.glass.quad([x-w/2,2.38,.06],[x+w/2,2.38,.06],[x+w/2,3.08,.06],[x-w/2,3.08,.06],'#fff');for(let q=0;q<=Math.round(w/.2);q++)D.box(x-w/2+q*w/Math.round(w/.2),2.38,.09,.024,.7,.024,'#3b3f42',{skip:'b',top:false})}
+    else if(t===3){for(const s of[-.55,.55]){D.box(x+s,1.9,.26,.86,.66,.36,'#d6d4cd');D.box(x+s,1.97,.445,.58,.5,.02,'#5d6163',{skip:'b'});for(const q of[-.3,.3])D.box(x+s+q,1.8,.22,.05,.1,.42,'#8b8f92')}D.box(x,2.6,.05,1.3,.05,.05,'#e9e6de',{skip:'b'})}
+    else if(t===4){D.box(x,1.2,.2,.42,2.5,.36,'#a9adae');for(const y of[1.75,2.5,3.2])D.box(x,y,.2,.47,.05,.41,'#8d9193');D.box(x,3.7,.34,.62,.12,.66,'#8d9193');D.box(x,.95,.2,.6,.3,.46,'#959a9b')}
+    else{for(let q=0;q<4;q++){const X=x-.72+q*.48;D.box(X,1.1,.07,.4,.62,.14,'#c4c7c5',{skip:'b'});D.box(X,1.4,.145,.2,.18,.012,'#59707a',{skip:'b'})}D.box(x,.15,.05,.09,.95,.07,'#8e9291',{skip:'b'});D.box(x,1.8,.09,2.1,.05,.24,trim)}}}
