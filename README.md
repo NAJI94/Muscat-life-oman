@@ -1,3 +1,9 @@
+# 1.89.0 notes
+- `strands.js` grows combed hair as ribbons on a head (comb, part, fringe, wave, curl, ponytail, plait, bun); `hairdos.js` holds the 100 women's styles and the 32 soft men's cuts as data, with the headings of the lists; `groom.js` hangs hair, neck, collar and accessories on a figure; `trinketlist.js` (data) and `trinkets.js` (models) are the women's accessories.
+- `grooming.js`: how fast hair and beard grow (0.9 mm of hair a game day, up to 60 mm) and what clippers, razor and scissors do. Saves: `hz` lengths left by the tools, `wh` women's style, `vh` shayla kept on at home, `tk`/`tks` accessories worn/owned, `best` furthest mission before a restart.
+- `towing.js` + `tow` in `city.js`: the flatbed passes, backs up, lowers ramps and winches. `roadWay` takes `face`, the direction to arrive in.
+- Neighbours' cars need 0.95 m on the wall side and stand before no gate (`roomy`, `gateBy` in `ai.js`).
+
 # 1.88.0 notes
 - src/ai.js `standing`: neighbours' cars stand by their gates and nose to shops and flats; after a jump of more than 120 m the place is filled at once. `curbs` says how many.
 - src/vehicles.js draw: cars out of the picture and further than 38 m are not drawn; standing cars use the fine model only within 22 m.

@@ -1,0 +1,19 @@
+// Dresses a figure's head: combed hair for the soft cuts of men, the hair of women in the salon and at home, and what women wear besides clothes.
+import * as THREE from 'three';
+import {hairGeo,hairMat,HEAD} from './strands.js';
+import {WOMEN,SOFT} from './hairdos.js';
+import {trinket} from './trinkets.js';import {TRINKETS,UNDER} from './trinketlist.js';
+const geos=new Map;const keep=(k,f)=>{let g=geos.get(k);if(g){geos.delete(k);geos.set(k,g);return g}g=f();geos.set(k,g);if(geos.size>14){const[k0,g0]=geos.entries().next().value;geos.delete(k0);g0.dispose()}return g};
+/** a style with what has grown since it was cut, or what was taken off it at home (millimetres) */
+export const styleOf=(id,gr=0,hz=null,f=0)=>{if(f){const w=WOMEN[id]||WOMEN.soft_mid,s=w[3];return{...s,id,len:s.len?Math.min(.52,s.len+gr/1000):undefined}}const s=SOFT[id]?.[2];if(!s)return null;const g=gr/1000,q=hz?.length===4?hz.map(v=>v/1000):[s.t,s.f,s.s,s.b];return{...s,id,t:q[0]+g,f:q[1]+g,s:s.s||hz?.length===4?q[2]+g:0,b:s.b||hz?.length===4?q[3]+g:0}};
+// neck and collar where the shayla was: the body has none of its own
+function neck(skin,robe){const g=new THREE.Group,B=HEAD.f,[cx,cy,cz]=B.C,[rx,ry,rz]=B.R,s=new THREE.MeshStandardMaterial({color:skin,roughness:.62,envMapIntensity:.5}),k=new THREE.SphereGeometry(1,28,18,0,Math.PI*2,Math.PI*.42,Math.PI*.40);k.scale(rx*.965,ry*.96,rz*.965);k.translate(cx,cy,cz);const n=new THREE.CylinderGeometry(.0465,.054,.19,24,4,true);n.scale(1,1,1.02);n.translate(0,1.485,-.046);
+  const P=n.attributes.position;for(let i=0;i<P.count;i++){const y=P.getY(i),t=Math.max(0,(y-1.50)/.09);P.setZ(i,P.getZ(i)-.012*t)}n.computeVertexNormals();
+  const c=new THREE.LatheGeometry([[.052,1.476],[.060,1.482],[.072,1.470],[.110,1.452],[.165,1.436],[.205,1.412],[.222,1.375]].map(q=>new THREE.Vector2(...q)),36),Q=c.attributes.position;for(let i=0;i<Q.count;i++){const x=Q.getX(i),z=Q.getZ(i),r=Math.hypot(x,z),t=Math.max(0,(r-.07)/.15);Q.setXYZ(i,x*(1-.06*t),Q.getY(i)-(z>0?.018*Math.max(0,z/r)*Math.min(1,t*3):0),z*(1-.42*t)-.046+.012*t)}const ears=[];for(const x of[-1,1]){const e=new THREE.SphereGeometry(1,16,12);e.scale(.0062,.0225,.0135);e.rotateX(-.12);e.rotateY(x*.22);e.translate(x*.0755,1.598,-.031);const t=new THREE.TorusGeometry(1,.17,8,22,4.6);t.rotateZ(.7);t.scale(.0125,.0215,.017);t.rotateY(x*Math.PI/2);t.rotateX(-.12);t.rotateY(x*.22);t.translate(x*.0785,1.599,-.032);ears.push([e,s,13],[t,s,13])}c.computeVertexNormals();const cl=new THREE.MeshStandardMaterial({color:robe,roughness:.85,side:THREE.DoubleSide});return[[k,s,13],[n,s,2],[c,cl,1],...ears]}
+/* p.gr: what this figure carries now */
+export function strip(p){for(const m of p.gm||[]){m.removeFromParent();m.userData.own?.dispose()}p.gm=[]}
+export async function groom(p,l,spec,scalpOf){const my=p.gk=(p.gk||0)+1,f=!!l.f,bare=f&&l.bare,st=bare?styleOf(l.wh,l.gr,null,1):!f&&!spec.hat&&!l.massar?styleOf(l.hair,l.gr,l.hz):null,roots=st&&!f?await scalpOf(spec.h):null;if(p.gk!==my||!p.J)return;strip(p);const J=p.J,sk=p.mesh.skeleton,
+  hang=(o,b)=>{const q=J[b];o.position.x-=q[0];o.position.y-=q[1];o.position.z-=q[2];p.bones[b].add(o);p.gm.push(o)};
+  if(st&&(f||roots?.length)){const geo=keep(JSON.stringify([st,f?'f':spec.h]),()=>hairGeo(st,f?'f':'m',roots)),m=new THREE.SkinnedMesh(geo,hairMat(l.hc2||'#1a120d',st.curl||st.wave?.5:1,l.skin));m.bind(sk,p.mesh.bindMatrix);m.frustumCulled=false;m.castShadow=true;m.receiveShadow=true;p.mesh.parent.add(m);p.gm.push(m)}
+  if(bare)for(const[g,m,b]of neck(l.skin,l.robe)){const o=new THREE.Mesh(g,m);o.userData.own=g;o.castShadow=o.receiveShadow=true;hang(o,b)}
+  if(f)for(const id of l.tk||[]){if(!TRINKETS[id]||UNDER(TRINKETS[id][2])&&!bare||bare&&TRINKETS[id][2]==='pin')continue;const o=trinket(id);if(bare&&TRINKETS[id][2]==='neck')o.position.z+=.017;hang(o,o.userData.bone)}}

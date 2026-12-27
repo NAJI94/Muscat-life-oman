@@ -1,3 +1,4 @@
+import {SOFT} from './hairdos.js';
 import {GOODS} from './goods.js';import {moreCuts,moreBeards,moreDyes} from './cuts.js';
 import {CHAPTERS,ORDER} from './story.js';
 import {PART2,PART3} from './saga1.js';import {PART4,PART5} from './saga2.js';
@@ -70,6 +71,7 @@ export const PETSHOP={cat:45,cato:45,catw:60,beagle:120,dog:170,saluki:380,hen:6
 export {WEAR,HEADS,mix,base,pieceOf} from './clothes.js';
 export const HAIRS=moreCuts({crop:['قصير مرتب',2],buzz:['ماكينة على واحد',2],fade:['تدريج',3],side:['فرقة جنب',3],quiff:['مرفوع قدّام',4],slick:['مسرّح لورا',3],curly:['كيرلي',4],curlf:['كيرلي وتدريج',5],afro:['كشّة',5],mid:['طويل',4],bald:['حلاقة كاملة',2],
  crew:['كرو كت',3],skin:['زيرو من الجنب',3],french:['فرنسي بغرّة',4],spiky:['سبايكي',4],hawk:['نص موهوك',5],mohawk:['موهوك',6],over:['تدريج وتسريحة جنب',4],sider:['فرقة يمين',3],pomp:['بومبادور',5],under:['أندركت',5],wet:['جل ومبلول',3],curtain:['فرقة من النص',4],mane:['طويل على الكتف',6],curll:['كيرلي طويل',6],flat:['مسطّح',5],waves:['موج قصير',4],mullet:['موليت',5],fluffy:['منفوش عصري',4]});
+for(const k in SOFT)HAIRS[k]=[SOFT[k][0],SOFT[k][1]];// the soft, combed cuts: at the end, saves keep the names
 export const BEARDS=moreBeards({full:['لحية محددة',2],line:['خط رفيع',3],goat:['سكسوكة',2],must:['شنب بس',2],sunna:['لحية بدون شنب',2],none:['وجه نظيف',2],
  pencil:['خليجي محدد رفيع',4],vandyke:['فان دايك',3],anchor:['المرساة',4],balbo:['بالبو',4],strap:['حزام الفك',3],chin:['ذقن بس',2],soul:['شنب ونقطة',3],mutton:['سوالف عريضة',3],friend:['سوالف مع شنب',4],burns:['سوالف بس',2],walrus:['شنب كثيف',3],handle:['شنب مبروم',4],duck:['لحية مدببة',4]});
 // how long the beard is left, in days of growth
