@@ -1474,5 +1474,32 @@
 "author": "Nix_Dektara",
 "url": "https://sketchfab.com/3d-models/toyota-corolla-levin-ae92-gt-apex-kouki-66dcbaf822ae47468655a604a83af703",
 "licence": "CC BY 4.0"
+},
+{
+"file": "towflat",
+"title": "Generic civil service vehicles pack (tow truck)",
+"author": "Comrade1280",
+"url": "https://sketchfab.com/3d-models/generic-civil-service-vehicles-pack-8ff2a13f30914932a70c7950cfa58465",
+"licence": "CC BY 4.0",
+"note": "",
+"noteEn": "taken from the lokam-vehicle repository, recoloured"
+},
+{
+"file": "garb2",
+"title": "Generic civil service vehicles pack (garbage truck)",
+"author": "Comrade1280",
+"url": "https://sketchfab.com/3d-models/generic-civil-service-vehicles-pack-8ff2a13f30914932a70c7950cfa58465",
+"licence": "CC BY 4.0",
+"note": "",
+"noteEn": "taken from the lokam-vehicle repository, recoloured"
+},
+{
+"file": "indbus",
+"title": "Indian Bus",
+"author": "Parth",
+"url": "https://sketchfab.com/3d-models/indian-bus-67b7998f0f3341a8a96655f96adc1a77",
+"licence": "CC BY 4.0",
+"note": "",
+"noteEn": "taken from the lokam-vehicle repository, steering moved to the left"
 }
 ]

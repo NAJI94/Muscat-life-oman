@@ -10,7 +10,7 @@ const FIX={bmw326:{A:.42},bongo:{belt:1.32},c10:{belt:1.28,dz:.3,C:.02},a4:{dz:.
 // how high and how far forward the driver of a lorry or a bus sits: x, hips, z, size
 const HIGH={fh750:[.6,1.75,1.5,1.12],qallab:[.73,1.33,2.42,1.12],nadhafa:[.58,1.6,2.75,1.12],itfa:[.58,1.2,2.95,1.12],cyber2:[.4,.93,.3,1.1],titan:[.4,.92,1.24,1.1],ecolin:[.6,1.2,4.3,1.12],vwbus:[.38,1.02,1.0,1.1],stepvan:[.5,1.34,.95,1.12]};
 // one mesh without any glass: these stay as they are
-const NOT=new Set('tanker shahina citybus'.split(' '));
+const NOT=new Set('tanker shahina citybus towflat garb2'.split(' '));
 export const kindOf=(k,t)=>t.moto||t.seat||t.cab||t.A===undefined||NOT.has(k)||NOT.has(t.model)?null:OWN.includes(k)||OWN.includes(t.model)?'own':k==='svj'||t.A-t.C<1.95?'amggt':'w211';
 export const maps=(kind,t0)=>{const t=t0.fix?{...t0,...t0.fix}:t0,f=FROM[kind],s=Math.max(.74,Math.min(1.12,(t.A-t.C)/(f.A-f.C))),w=t.W/f.W*.965,up=Math.min(1.05,(t.roof-t.belt)/(f.roof-f.belt));const fl=Math.max(t.sill+.03,t.belt-.8);return{f,s,w,x:v=>v*w,y:v=>v<f.belt?fl+(v-f.sill)*(t.belt-.02-fl)/(f.belt-f.sill):t.belt-.02+(v-f.belt)*up,z:v=>t.A-.07-(f.A-v)*s}};
 const sit=(t,y)=>Math.max(.95,Math.min(1.18,(t.roof-.116-y)/.69));

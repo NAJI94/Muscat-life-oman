@@ -6,9 +6,9 @@ const OFF=.95,S=40,K=(i,j)=>i*4096+j; // OFF as in crossings.js: whoever walks r
 const cover=(f,x,z)=>{for(let i=0;i+1<f.pts.length;i++){const p=f.pts[i],q=f.pts[i+1],dx=q[0]-p[0],dz=q[1]-p[1],t=clamp(((x-p[0])*dx+(z-p[1])*dz)/(dx*dx+dz*dz||1),0,1);if(hyp(p[0]+dx*t-x,p[1]+dz*t-z)<f.w/2+.25)return true}return false};
 const far=(e,n,s)=>{s=e.a===n?s:e.len-s;let i=0;while(i<e.cum.length-2&&e.cum[i+1]<s)i++;const a=e.pts[i],b=e.pts[i+1],t=(s-e.cum[i])/(e.cum[i+1]-e.cum[i]);return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]};
 /** list of corners; each road also learns in e.curb from where on its pavements are straight: {a:{1:s,-1:s},b:{…}} */
-export function corners(M){if(M.bends)return M.bends;const L=[],grid=new Map,fit=e=>(e.kind==='street'||e.kind==='arterial')&&!e.x;
+export function corners(M){if(M.bends)return M.bends;const L=[],grid=new Map,fit=e=>(e.kind==='street'||e.kind==='arterial'||e.kind==='service'&&e.w>3)&&!e.x;
   for(const n of M.nodes){if(n.edges.length<3||n.edges.length>5||n.edges.some(e=>e.kind==='round'||e.a===e.b))continue;const E=n.edges.map(e=>({e,d:edgeDir(e,n)})).map(q=>({...q,a:Math.atan2(q.d[0],q.d[1])})).sort((p,q)=>p.a-q.a);
-    for(let i=0;i<E.length;i++){const A=E[i],B=E[(i+1)%E.length];if(!fit(A.e)||!fit(B.e)||heightOn(A.e,A.e.a===n?0:A.e.len)>.02||heightOn(B.e,B.e.a===n?0:B.e.len)>.02)continue;let th=B.a-A.a;if(th<=0)th+=Math.PI*2;if(th<.75||th>2.45)continue;
+    for(let i=0;i<E.length;i++){const A=E[i],B=E[(i+1)%E.length];if(!fit(A.e)||!fit(B.e)||!WALK(A.e)&&!WALK(B.e)||heightOn(A.e,A.e.a===n?0:A.e.len)>.02||heightOn(B.e,B.e.a===n?0:B.e.len)>.02)continue;let th=B.a-A.a;if(th<=0)th+=Math.PI*2;if(th<.75||th>2.45)continue;
       const d1=A.d,d2=B.d,sn=Math.sin(th),cs=Math.cos(th),h1=A.e.w/2,h2=B.e.w/2,w1=WALK(A.e),w2=WALK(B.e),P=(a,b)=>[n.x+d1[0]*a+d2[0]*b,n.z+d1[1]*a+d2[1]*b],X=P(h2/sn,h1/sn),I=P((h2+w2)/sn,(h1+w1)/sn),half=Math.sin(th/2),top=Math.min(3.2,OFF/(1-half)*.98),
         foot=(h,g)=>h/sn+g*cs/sn; // how far along its own road the crossing point of the two kerbs lies
       for(const r of[top,top*.65,top*.4,top*.24]){if(r<.55)break;const t=r/Math.tan(th/2),s1=foot(h2,h1)+t,s2=foot(h1,h2)+t,l1=Math.max(s1,foot(h2+w2,h1+w1))+.05,l2=Math.max(s2,foot(h1+w1,h2+w2))+.05;

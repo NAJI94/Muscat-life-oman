@@ -299,3 +299,9 @@ Surfaces (`src/assets/tex`): Poly Haven (diagonal_parquet, herringbone_parquet, 
 | Motion capture (`src/assets/folk/motion.bin`, 1.26.0) | https://github.com/microsoft/Microsoft-Rocketbox `Assets/Animations` | Microsoft | MIT | 81 clips resampled to the game rig |
 | Render coat, sandstone, dark wood (`g_plaster, g_tiles, g_wood`), periwinkle, bougainvillea (1.27.0) | Poly Haven beige_wall_002, floor_tiles_04, dark_wood, periwinkle_plant, island_tree_01 | Poly Haven | CC0 1.0 | Packed; leaves baked to cards and recoloured |
 | Fonts Readex Pro, Lalezar (`src/assets/fonts`, 1.58.0) | Google Fonts, npm fontsource | Readex Pro / Lalezar Project Authors | SIL OFL 1.1 | Arabic and Latin subsets, unchanged |
+
+## 1.85.0 vehicles - `scripts/models/cars.py` (l_tow, l_garb, l_bus), pictures by `skins.py ... 9`
+| Model | File | Author | Licence | Source |
+|---|---|---|---|---|
+| Generic civil service vehicles pack: tow truck, garbage truck | `towflat.bin`, `garb2.bin` | Comrade1280 | CC BY 4.0, page opened 27 December 2026; the author states that the vehicles copy no real ones | https://sketchfab.com/3d-models/generic-civil-service-vehicles-pack-8ff2a13f30914932a70c7950cfa58465 (copy from github.com/adharshsivan/lokam-vehicle) |
+| Indian Bus | `indbus.bin` | Parth | CC BY 4.0, page opened 27 December 2026 | https://sketchfab.com/3d-models/indian-bus-67b7998f0f3341a8a96655f96adc1a77 (copy from the same repository) |

@@ -25,6 +25,7 @@ def run(ids):
             pg.goto(f'http://127.0.0.1:{P}/h.html');pg.wait_for_function('window.ok');sz=pg.evaluate('window.size');L=pg.evaluate('list()');os.makedirs(f'/home/claude/cars/{k}',exist_ok=True)
             for a,h,n in[(.6,.16,0),(2.6,.2,1)]:pg.evaluate(f'shot({a},{h})');pg.screenshot(path=f'/home/claude/cars/{k}/v{n}.jpg',type='jpeg',quality=85)
             for e in L:
-                for q,x in zip(['p','n','c','i'],pg.evaluate(f'get({e[0]})')):open(f'/home/claude/cars/{k}/{e[0]}.{q}','wb').write(base64.b64decode(x))
+                for q,x in zip(['p','n','c','i','u'],pg.evaluate(f'get({e[0]})')):open(f'/home/claude/cars/{k}/{e[0]}.{q}','wb').write(base64.b64decode(x))
+            for e in L[:int(os.environ.get('PIC','0'))]:open(f'/home/claude/cars/{k}/pic{e[0]}.png','wb').write(base64.b64decode(pg.evaluate(f'pic({e[0]})')[0]))
             json.dump(dict(size=sz,list=L),open(f'/home/claude/cars/{k}/i.json','w'));print(k,sz,len(L));pg.close()
 if __name__=='__main__':run(sys.argv[1:] or list(SRC))

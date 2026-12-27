@@ -1,3 +1,10 @@
+# 1.85.0 notes
+
+- `src/blockbits.js`: how a block of flats is divided (`kindOf`), its entrance, and what stands outside each shop. Called from `building()` after the walls (`BK`), chosen by the seed of the building.
+- The skyline box inside a building (`inner` in `src/world.js`) is checked along its whole edge; it used to cover the front of some buildings with a stepped outline.
+- `src/corners.js`: curves also where a service road leaves a street, and small ones beside crossings.
+- Vehicles `towflat`, `garb2`, `indbus`.
+
 # 1.84.0 notes
 
 - `src/budget.js`: keeps a level of graphics fluent by the number of dots (`STEPS`), using the card's own time where the browser tells it. `post.k` is the size of the picture before it is laid on the screen; without multisampling the edges are smoothed in the last step (`FX` in `src/post.js`). The mirrored street is drawn only when the road is wet, or in the highest level with time to spare.

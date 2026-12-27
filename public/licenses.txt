@@ -437,6 +437,12 @@ Simplified, recoloured and given game plates.
   https://sketchfab.com/3d-models/2015-honda-cr-v-8d478eeb3681481596a32126c3ac6906
 "Toyota Corolla Levin AE92 GT APEX Kouki" by Nix_Dektara, CC BY 4.0  [cars/ae92.bin]
   https://sketchfab.com/3d-models/toyota-corolla-levin-ae92-gt-apex-kouki-66dcbaf822ae47468655a604a83af703
+"Generic civil service vehicles pack (tow truck)" by Comrade1280, CC BY 4.0 (taken from the lokam-vehicle repository, recoloured)  [cars/towflat.bin]
+  https://sketchfab.com/3d-models/generic-civil-service-vehicles-pack-8ff2a13f30914932a70c7950cfa58465
+"Generic civil service vehicles pack (garbage truck)" by Comrade1280, CC BY 4.0 (taken from the lokam-vehicle repository, recoloured)  [cars/garb2.bin]
+  https://sketchfab.com/3d-models/generic-civil-service-vehicles-pack-8ff2a13f30914932a70c7950cfa58465
+"Indian Bus" by Parth, CC BY 4.0 (taken from the lokam-vehicle repository, steering moved to the left)  [cars/indbus.bin]
+  https://sketchfab.com/3d-models/indian-bus-67b7998f0f3341a8a96655f96adc1a77
 "Wheels (off-road 4x4 set)" by Vinish.Dev, CC BY 4.0 (fitted to the off-road cars; as published in the dala-yoli project)
   https://github.com/ismoilovdevml/dala-yoli
 "Cabins fitted in other cars" by BadKarma™ (Mercedes Benz E-Class W211), Márcio Meireles (Mercedes-Benz AMG-GT 2015), CC BY 4.0 (resized and recoloured; second source: https://sketchfab.com/3d-models/mercedes-benz-amg-gt-2015-4d9e0a8cf9a844149bf6630da83eb97b)  [cars/cabins.bin]
