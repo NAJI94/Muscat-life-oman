@@ -288,3 +288,5 @@ body:has(#tune:not([hidden])) #notes{top:calc(118px + var(--t))!important;bottom
 body:has(#menu:not([hidden])) #notes,body.touch:has(#menu:not([hidden])) #notes{top:auto!important;bottom:calc(16px + var(--b))}
 
 .tg{position:sticky;top:0;z-index:2;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -2px 10px;padding:6px;border-radius:14px;background:rgba(24,23,27,.98)}.tg::-webkit-scrollbar{display:none}.tg,.tg *{touch-action:pan-x!important}.tg button{flex:none;min-height:40px;padding:4px 11px;border-radius:999px;background:rgba(255,243,220,.09);color:var(--cream);font-size:14px;white-space:nowrap}.tg button i{font-style:normal;font-size:11px;opacity:.65;margin-inline-start:6px}.tg button[aria-pressed=true]{background:#7fe0d4;color:#0b2320}.to.one{grid-template-columns:1fr;margin-bottom:10px}.to.one button{border-color:rgba(127,224,212,.5)}
+.tc.big{gap:12px;padding:8px 2px}.tc.big .sw{width:58px;height:58px;border-radius:50%}
+#tuTabs.more{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 64px);mask-image:linear-gradient(90deg,transparent 0,#000 64px)}

@@ -9,7 +9,7 @@ export function createGrass(scene,near,SU,wind){let mesh=null,R=0;const cam={val
       float lawn=smoothstep(1.06,1.16,g.g/max(g.r,.01))*step(g.a,.06),d=length(b-uCam.xz)/(uL*.5);
       // on open sand a few dry tufts stand in loose groups
       vec2 q0=b*.09,qi=floor(q0),qf=fract(q0);qf=qf*qf*(3.-2.*qf);float hz=mix(mix(gh(qi),gh(qi+vec2(1.,0.)),qf.x),mix(gh(qi+vec2(0.,1.)),gh(qi+vec2(1.,1.)),qf.x),qf.y);
-      float dry=(1.-lawn)*step(g.a,.02)*step(g.b+.15,g.r)*step(.62,hz)*step(.93,fract(iP.w*17.3+iP.z*5.1)),gr=mix(.72+.75*hz,1.5,dry);
+      float dry=(1.-lawn)*step(g.a,.02)*step(g.b+.15,g.r)*step(.55,hz)*step(.88,fract(iP.w*17.3+iP.z*5.1)),gr=mix(.72+.75*hz,1.5,dry);
       float k=max(lawn,dry)*(1.-smoothstep(.62,.98,d))*(.65+iP.w*.75)*gr;
       float A=iP.z*6.283,c=cos(A),q=sin(A);vec3 v=position;v.xz=mat2(c,-q,q,c)*v.xz;v*=vec3(1.,k,1.);
       float w=sin(uTime*1.7+b.x*.22+b.y*.17)*.6+sin(uTime*4.1+b.x*1.3+b.y*.9)*.25;

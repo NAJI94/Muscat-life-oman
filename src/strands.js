@@ -7,7 +7,7 @@ const hyp=Math.hypot,mix=(a,b,t)=>a+(b-a)*t;
 const HEAD={f:{C:[0,1.635,-.034],R:[.0775,.1005,.0905],neck:[0,-.052,.05],torso:[0,1.300,-.036,.230,.188,.152],k:.82,brow:1.655,ear:[.079,1.603,-.028]},
   m:{C:[0,1.692,.012],R:[.0935,.115,.113],neck:[0,-.012,.066],torso:[0,1.365,-.014,.27,.186,.168],k:1,brow:1.735,ear:[.097,1.672,.012]}};
 // height of the hairline round the head, from the forehead (0) to the nape (pi)
-const LINE=[[0,1.698],[.42,1.692],[.60,1.676],[.74,1.646],[.88,1.610],[1.08,1.597],[1.32,1.599],[1.55,1.618],[1.9,1.634],[2.15,1.606],[2.5,1.574],[3.1416,1.560]];
+const LINE=[[0,1.684],[.42,1.679],[.60,1.668],[.74,1.646],[.88,1.610],[1.08,1.597],[1.32,1.599],[1.55,1.618],[1.9,1.634],[2.15,1.606],[2.5,1.574],[3.1416,1.560]];
 const lineAt=a=>{a=Math.abs(a);for(let i=1;i<LINE.length;i++)if(a<=LINE[i][0]){const[p,q]=LINE[i-1],[r,s]=LINE[i],t=(a-p)/(r-p);return mix(q,s,t*t*(3-2*t))}return 1.56};
 let TX=null;
 /** four bundles of strands side by side: thick at the root, thinning to single hairs at the tip */
@@ -15,7 +15,7 @@ function strandTex(){if(TX)return TX;const W=512,H=512,c=document.createElement(
   for(let b=0;b<4;b++){const x0=b*128+7,w=114;for(let k=0;k<330;k++){const u=R(),e=Math.abs(u-.5)*2,x=x0+u*w,len=(1-.45*e*e)*(.60+.42*R()),v=R(),l=Math.round(120+118*v*v+(R()<.05?17:0)),sw=(R()-.5)*7,t0=e>.8?R()*.05:0;g.strokeStyle=`rgba(${l},${l},${l},${k<130?1:.95})`;g.lineWidth=k<130?2.7:1.1+R()*.9;g.beginPath();g.moveTo(x,t0*H);g.bezierCurveTo(x+sw,H*len*.33,x-sw*.6,H*len*.66,mix(x,x0+w/2,.16+.16*R()),H*len);g.stroke()}}
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;t.flipY=false;return TX=t}
 const mats=new Map;
-export function hairMat(col='#1a120d',soft=1,skin='#a87450'){const key=col+soft+skin;if(mats.has(key))return mats.get(key);const m=new THREE.MeshStandardMaterial({map:strandTex(),color:new THREE.Color(col).multiplyScalar(1.5),vertexColors:true,roughness:.58,envMapIntensity:.45,side:THREE.DoubleSide,alphaTest:.34});
+export function hairMat(col='#1a120d',soft=1,skin='#a87450'){const key=col+soft+skin;if(mats.has(key))return mats.get(key);const m=new THREE.MeshStandardMaterial({map:strandTex(),color:new THREE.Color(col).multiplyScalar(1.5),vertexColors:true,roughness:.58,envMapIntensity:.45,side:THREE.DoubleSide,alphaTest:.34,/* soft edges wherever the picture is drawn with several samples to a dot */alphaToCoverage:true});
   m.onBeforeCompile=h=>{h.uniforms.uSoft={value:soft};h.uniforms.uSkin={value:new THREE.Color(skin).multiplyScalar(.8)};h.vertexShader='attribute vec3 tg;varying vec3 vTg;\n'+h.vertexShader.replace('#include <skinnormal_vertex>','#include <skinnormal_vertex>\n#ifdef USE_SKINNING\nvTg=normalMatrix*(skinMatrix*vec4(tg,0.)).xyz;\n#else\nvTg=normalMatrix*tg;\n#endif');
     // light runs along a strand and not across it: two bands, one of the lamp's colour and one tinted by the hair
     h.fragmentShader='varying vec3 vTg;uniform float uSoft;uniform vec3 uSkin;\n'+h.fragmentShader.replace('#include <color_fragment>','if(vColor.r<0.)diffuseColor=vec4(uSkin,1.);else diffuseColor.rgb*=vColor;').replace('#include <opaque_fragment>',`{vec3 T=normalize(vTg),V=normalize(vViewPosition);float j=(diffuseColor.r/max(diffuse.r,.001)-.6)*.16;vec3 add=vec3(0.);
@@ -26,16 +26,20 @@ outgoingLight+=add+diffuseColor.rgb*.05;}\n#include <opaque_fragment>`)};m.custo
 
 /** the ribbons of one style on one kind of head. `skin` picks the bones; `roots` (men) are points of the real scalp: [x,y,z,nx,ny,nz] */
 export function hairGeo(st,sex='f',roots=null){
-  const B=HEAD[sex],[Cx,Cy,Cz]=B.C,[Rx,Ry,Rz]=B.R,R=rng(st.seed||(hash(st.id||'')%9973)+3),k=B.k;
+  const B=HEAD[sex],[Cx,Cy,Cz]=B.C,[Rx,Ry,Rz]=B.R,R=rng(st.seed||(hash(st.id||'')%9973)+3),k=B.k,lo=st.lo?.62:1;/* lo: people in the street, fewer and broader ribbons */if(lo<1)st={...st,n:Math.round((st.n||(roots?680:210))*.46),w:(st.w||.021)*1.5,pn:Math.round((st.pn||46)*.5),fn:Math.round((st.fn||30)*.6)};
   const P=[],N=[],T=[],U=[],K=[],I=[],SI=[],SW=[];
   // how far outside the skull a point is (1 = on it), and the way out
   const out=(x,y,z)=>{const a=(x-Cx)/Rx,b=(y-Cy)/Ry,c=(z-Cz)/Rz;return hyp(a,b,c)},nrm=(x,y,z)=>{const a=(x-Cx)/Rx/Rx,b=(y-Cy)/Ry/Ry,c=(z-Cz)/Rz/Rz,l=hyp(a,b,c)||1;return[a/l,b/l,c/l]};
   const onHead=(x,y,z,o=1)=>{const q=out(x,y,z)||1;return[Cx+(x-Cx)/q*o,Cy+(y-Cy)/q*o,Cz+(z-Cz)/q*o]};
+  // the brow of the head stands a little out of the round shape: hair has to lie over it
+  const brow=p=>.0125*smooth(Cy+.005,Cy+.038,p[1])*smooth(Cz+.25*Rz,Cz+.65*Rz,p[2]);
   const push=(p,off,fr=1)=>{// keep off the skull, the face, the neck and the shoulders
-    const o=1+off/Rz,q=out(...p);if(q<o){const e=onHead(...p,o);p[0]=e[0];p[1]=e[1];p[2]=e[2]}
+    if(sex==='f'&&p[1]>Cy&&p[2]>Cz)off+=brow(p);const o=1+off/Rz,q=out(...p);if(q<o){const e=onHead(...p,o);p[0]=e[0];p[1]=e[1];p[2]=e[2]}
     const nx=p[0],nz=p[2]-B.neck[1],nr=B.neck[2]+off;if(p[1]<Cy-.03&&p[1]>B.torso[1]+.1){const d=hyp(nx,nz);if(d<nr){const f=nr/(d||1);p[0]=nx*f;p[2]=B.neck[1]+nz*f}}
     const[tx,ty,tz,ta,tb,tc]=B.torso,a=(p[0]-tx)/(ta+off),b=(p[1]-ty)/(tb+off),c=(p[2]-tz)/(tc+off),e=a*a+b*b;if(e<1&&e+c*c<1){// it lies on the chest or on the back, whichever side of the shoulder it came down
-      const zz=Math.sqrt(1-e)*(tc+off);p[2]+=(tz+fr*zz-p[2])*(b>.86?.6:1)}return p};
+      const zz=Math.sqrt(1-e)*(tc+off);p[2]+=(tz+fr*zz-(fr<0&&sex==='f'?.022:0)-p[2])*(b>.86?.6:1)}
+    // over the collar behind the neck, not through it
+    if(sex==='f'&&p[1]<1.512&&p[1]>1.415&&p[2]<-.046){const y=p[1],cr=(y>1.483?mix(.090,.056,(y-1.483)/.018):y>1.456?mix(.142,.090,(y-1.456)/.027):.152)+.011+off,dz=(p[2]+.056)/1.16,d=hyp(p[0],dz);if(y<1.501+.011&&d<cr&&d>.001){const f=Math.max(.05,Math.sqrt(Math.max(0,cr*cr-p[0]*p[0])));if(Math.abs(p[0])<cr)p[2]=Math.min(p[2],-.056-1.16*f)}}return p};
   const weight=y=>{// head above, chest below: long hair does not swing through the body when the head turns
     const t=smooth(Cy-.05,Cy-.20,y);return[13,1,0,0,Math.round(255*(1-t)),255-Math.round(255*(1-t)),0,0]};
   const vert=(p,n,t,u,v,c)=>{P.push(...p);N.push(...n);T.push(...t);U.push(u,v);K.push(c,c,c);const w=weight(p[1]);SI.push(w[0],w[1],0,0);SW.push(w[4],w[5],0,0)};
@@ -57,20 +61,23 @@ export function hairGeo(st,sex='f',roots=null){
   const comb=(x,y,z,m)=>{const s=x>=px?1:-1,top=smooth(Cy+.02,Cy+.07,y);if(m==='down')return[s*mix(.35,1,top),-mix(1.3,.35,top),mix(-.15,-.28,top)];if(m==='back')return[x*1.2,mix(-.7,-.05,top),-1];if(m==='front')return[x*1.5,mix(-.8,-.15,top),z>Cz-.02?1:.55];if(m==='side')return[st.part<0?-1:1,mix(-.8,-.1,top),.12];if(m==='up')return[x*2,1,.1];if(m==='fall')return[x*6,mix(-1,-.35,top),z>Cz?1:-1];return m?[m[0]-x,m[1]-y,m[2]-z]:[0,-1,0]};
   const wv=st.wave||0,cu=st.curl||0,vol=st.vol??.35,off0=.0045+.010*vol*k+(roots?.0085:0);
   /* let one strand grow: root, way of combing, length, and what stops it */
-  const grow=(r,m,L,o={})=>{const N1=Math.max(6,Math.min(26,Math.ceil(L/(cu?.009:.0145)))),ds=L/N1,p=[r[0],r[1],r[2]],n=r[3]!==undefined?[r[3],r[4],r[5]]:nrm(...p),A=[],lay=o.lay??R(),lift=(o.lift??(roots?vol*.55:vol))*(roots?clamp(L/.10,.2,1):1),az=Math.atan2(p[0],p[2]-Cz);let v=comb(...p,m),l=hyp(...v)||1;v=v.map((q,i)=>q/l+n[i]*lift*1.15);l=hyp(...v);v=v.map(q=>q/l);
+  const grow=(r,m,L,o={})=>{const N1=Math.max(5,Math.min(26,Math.ceil(L/(cu?.009:.0145)*lo))),ds=L/N1,p=sex==='f'?push([r[0],r[1],r[2]],0):[r[0],r[1],r[2]],n=r[3]!==undefined?[r[3],r[4],r[5]]:nrm(...p),A=[],lay=o.lay??R(),lift=(o.lift??(roots?vol*.55:vol))*(roots?clamp(L/.10,.2,1):1),az=Math.atan2(p[0],p[2]-Cz);let v=comb(...p,m),l=hyp(...v)||1;v=v.map((q,i)=>q/l+n[i]*lift*1.15);l=hyp(...v);v=v.map(q=>q/l);
     const side=o.push?(o.push[2]<0?-1:1):r[2]>Cz+(o.fz??-.004)*k?1:-1;const ph=(o.ph??az*(cu?2.2:.9))+lay*(cu?6:.7),fq=TAU/(cu?.026+.022*(1-cu)+.008*lay:.098+.012*lay),am=cu?(.0075+.006*cu)*k:.0165*wv*k;A.push([...p]);let s=0;
     for(let i=1;i<=N1;i++){s+=ds;const over=out(...p)<1.45&&p[1]>Cy-.03;let d=comb(...p,m),dl=hyp(...d)||1;if(over){const g=o.stiff??.5;v=v.map((q,j)=>q+d[j]/dl*g*(ds/.0145))}v[1]-=(o.g??(over?.10:.85))*(ds/.0145);if(o.push)for(let j=0;j<3;j++)v[j]+=o.push[j]*(ds/.0145);if(st.flip&&s/L>.72&&!over){const e=(s/L-.72)/.28;v[0]+=(p[0]>=0?1:-1)*st.flip*e*1.3;v[1]+=Math.abs(st.flip)*e*.75;if(st.flip<0)v[2]+=.4*e}
       {const w=nrm(...p),q=out(...p),hug=smooth(Cy-.13*k,Cy-.05*k,p[1]);if(hug>0&&!o.free){const vn=v[0]*w[0]+v[1]*w[1]+v[2]*w[2],most=clamp((1.09+.34*vol+.07*lay-q)*3,-.7,.5+lift*.4),cut=vn>most?(vn-most)*hug:0;for(let j=0;j<3;j++)v[j]-=w[j]*cut}}
       l=hyp(...v)||1;v=v.map(q=>q/l);p[0]+=v[0]*ds;p[1]+=v[1]*ds;p[2]+=v[2]*ds;push(p,off0*(.35+.65*lay)+(o.off||0)+(over?.010*vol*smooth(0,.25,s/L):0),side);
-      const q=[...p];if(am){const e=smooth(cu?.02:.05,cu?.18:.38,s/L),w=nrm(...p),t=v,sd=[t[1]*w[2]-t[2]*w[1],t[2]*w[0]-t[0]*w[2],t[0]*w[1]-t[1]*w[0]],a=Math.sin(ph+s*fq)*am*e,b=Math.cos(ph+s*fq)*am*e*(cu?1:.35);for(let j=0;j<3;j++)q[j]+=sd[j]*a+w[j]*(b+am*e*(cu?.9:.3))}A.push(q)}return A};
+      const q=[...p];if(am){const e=smooth(cu?.02:.05,cu?.18:.38,s/L),w=nrm(...p),t=v,sd=[t[1]*w[2]-t[2]*w[1],t[2]*w[0]-t[0]*w[2],t[0]*w[1]-t[1]*w[0]],a=Math.sin(ph+s*fq)*am*e,b=Math.cos(ph+s*fq)*am*e*(cu?1:.35);for(let j=0;j<3;j++)q[j]+=sd[j]*a+w[j]*(b+am*e*(cu?.9:.3))}A.push(q)}
+    // where it lies on the back it lies smooth
+    if(sex==='f')for(let k0=0;k0<3;k0++)for(let i=1,z=A[0][2];i<A.length-1;i++){const c=A[i][2];if(A[i][1]<Cy-.08)A[i][2]=(z+2*c+A[i+1][2])/4;z=c}
+    return A};
   const roots1=[];
   if(roots){/* evenly over the skull, each moved to the nearest point of the real scalp */const n=st.n||680;for(let i=0;i<n;i++){const e=1-(i+.5)/n*1.5,a=i*2.399963,h=Math.sqrt(Math.max(0,1-e*e)),x=Cx+Rx*h*Math.sin(a),y=Cy+Ry*e,z=Cz+Rz*h*Math.cos(a);let b=null,bd=.02**2;for(const q of roots){const d=(q[0]-x)**2+(q[1]-y)**2+(q[2]-z)**2;if(d<bd){bd=d;b=q}}if(b)roots1.push([mix(b[0],x,.35),mix(b[1],y,.35),mix(b[2],z,.35),b[3],b[4],b[5]])}}
   else{const n=st.n||210,G=2.399963;for(let i=0;roots1.length<n&&i<n*4;i++){const e=1-(i+.5)/(n*1.28)*1.55,az=i*G%TAU-Math.PI,E=Math.asin(clamp(e,-1,1)),y=Cy+Ry*Math.sin(E);if(y<lineAt(az)+.003)continue;roots1.push([Cx+Rx*Math.cos(E)*Math.sin(az)*1.03,y,Cz+Rz*Math.cos(E)*Math.cos(az)*1.03])}}
   // the edge of the hair gets strands of its own, so that no line shows between hair and skin
-  if(!roots)for(let i=0;i<46;i++){const az=(i/45*2-1)*1.5,y=lineAt(az)+.002+.004*R(),E=Math.asin(clamp((y-Cy)/Ry,-1,1));roots1.push([Cx+Rx*Math.cos(E)*Math.sin(az)*1.035,y,Cz+Rz*Math.cos(E)*Math.cos(az)*1.035])}
+  if(!roots)for(let i=0;i<64;i++){const az=(i/63*2-1)*1.5,y=lineAt(az)+.002+.004*R(),E=Math.asin(clamp((y-Cy)/Ry,-1,1));roots1.push([Cx+Rx*Math.cos(E)*Math.sin(az)*1.035,y,Cz+Rz*Math.cos(E)*Math.cos(az)*1.035])}
   const W0=(st.w||.021)*k,F=st.fringe;
   // the parting: a fine line of scalp from the brow to the crown
-  const line=sex==='f'&&(st.comb||'down')==='down'&&!st.short&&!tie&&!cu&&!/full|curtain/.test(F||'')||st.id?.endsWith('lowp');if(line){const b=P.length/3;for(let i=0;i<=10;i++){const u=i/10,z=mix(Cz+Rz*.86,Cz-Rz*.25,u),y=Cy+Ry*Math.sqrt(Math.max(0,1-((px-Cx)/Rx)**2-((z-Cz)/Rz)**2)),q=onHead(px,y,z,1.055),n=nrm(...q),w=.0021*Math.sin(Math.PI*mix(.12,1,u))+.0004;for(const g of[-1,1]){vert([q[0]+g*w,q[1],q[2]],n,[0,0,1],.1,.05,-1)}if(i){const a=b+i*2;I.push(a-2,a-1,a,a,a-1,a+1)}}}
+  const line=sex==='f'&&(st.comb||'down')==='down'&&!st.short&&!tie&&!cu&&!/full|curtain/.test(F||'')||st.id?.endsWith('lowp');if(line){const b=P.length/3;for(let i=0;i<=10;i++){const u=i/10,z=mix(Cz+Rz*.86,Cz-Rz*.25,u),y=Cy+Ry*Math.sqrt(Math.max(0,1-((px-Cx)/Rx)**2-((z-Cz)/Rz)**2)),q=onHead(px,y,z,1.055+brow([px,y,z])/Rz),n=nrm(...q),w=.0011*Math.sin(Math.PI*mix(.12,1,u))+.0003;for(const g of[-1,1]){vert([q[0]+g*w,q[1],q[2]],n,[0,0,1],.1,.05,-1)}if(i){const a=b+i*2;I.push(a-2,a-1,a,a,a-1,a+1)}}}
   const isF=r=>F&&r[2]>Cz+.45*Rz&&r[1]>Cy+.42*Ry&&Math.abs(r[0])<.62*Rx;
   for(const r of roots1){const lay=R(),c=.62+.42*lay,hi=(r[1]-(Cy-.06))/(Ry+.06);
     if(isF(r)&&F!=='none'||line&&Math.abs(r[0]-px)<.0035&&r[2]>Cz-Rz*.2)continue;

@@ -1,3 +1,11 @@
+# 1.90.0 notes
+- `faces.js` (data): faces, skin tones, eye colours and builds a player can choose. A face number above 100000 is the same head with stronger features (`features` in `folk.js`). Saves: `face` {h,m,s,e}, `vo` 1 = goes out without a shayla.
+- The character maker is `salon.js` in make mode (`openMaker(all,next)` in `main.js`): after "new game" and from the settings.
+- `FREE` in `roster.js`: 24 women without a shayla; `G.swap` gives them about half the turns of grown women.
+- The hazard-light bug: distance skipping in `ai.js` stored a position in `c.hz`, which is the hazard switch. It is `c.skz` now, with a test.
+- Women's eyeballs are larger than men's: `gEye` in `folk.js` has its own size for them, so eye colour shows.
+- Yards and buildings leave a trace of alpha (9/255) in the ground map: no stones or dry grass there.
+
 # 1.89.0 notes
 - `strands.js` grows combed hair as ribbons on a head (comb, part, fringe, wave, curl, ponytail, plait, bun); `hairdos.js` holds the 100 women's styles and the 32 soft men's cuts as data, with the headings of the lists; `groom.js` hangs hair, neck, collar and accessories on a figure; `trinketlist.js` (data) and `trinkets.js` (models) are the women's accessories.
 - `grooming.js`: how fast hair and beard grow (0.9 mm of hair a game day, up to 60 mm) and what clippers, razor and scissors do. Saves: `hz` lengths left by the tools, `wh` women's style, `vh` shayla kept on at home, `tk`/`tks` accessories worn/owned, `best` furthest mission before a restart.
