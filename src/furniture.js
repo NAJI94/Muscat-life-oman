@@ -1,9 +1,10 @@
 // Furniture in 3D: photographed models (Poly Haven, CC0) fetched when needed, and pieces made here from photographed cloth and wood.
+import {MEM,slim,fitted} from './rgba.js';
 import * as THREE from 'three';
 import {ITEMS3D} from './decor.js';
 let F=null,TX=null;try{F=import.meta.glob('./assets/home/*.bin',{eager:true,query:'?url',import:'default'});TX=import.meta.glob('./assets/tex/*.webp',{eager:true,query:'?url',import:'default'})}catch{}
 const url=n=>F?F[`./assets/home/${n}.bin`]:new URL(`./assets/home/${n}.bin`,import.meta.url).href,turl=n=>TX?TX[`./assets/tex/${n}.webp`]:new URL(`./assets/tex/${n}.webp`,import.meta.url).href;
-const pic=async(b,srgb)=>{const t=new THREE.Texture(await createImageBitmap(b,{imageOrientation:'none'}));t.flipY=false;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;return t};
+const pic=async(b,srgb)=>{const t=slim(new THREE.Texture(await fitted(b,MEM.home,{imageOrientation:'none'})));t.flipY=false;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;return t};
 /* ---------- cloth, floors, wood ---------- */
 const tl=new THREE.TextureLoader,texs=new Map;export function tex(n,part='diff',rep=1){const k=n+part+rep;if(texs.has(k))return texs.get(k);const u=turl(`${n}_${part}`),t=tl.load(u);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.setScalar(rep);t.anisotropy=8;if(part==='diff')t.colorSpace=THREE.SRGBColorSpace;texs.set(k,t);return t}
 export const surf3=(n,o={},rep=1)=>new THREE.MeshStandardMaterial({map:tex(n,'diff',rep),normalMap:tex(n,'nor',rep),roughnessMap:tex(n,'rough',rep),roughness:1,metalness:0,...o});

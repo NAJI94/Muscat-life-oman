@@ -1,6 +1,6 @@
 // The real places of the area under their real names: a name board by the road at each one, a list to search and visit.
 // Names and positions come from OpenStreetMap, whose licence lets a game use them.
-import * as THREE from 'three';
+import * as THREE from 'three';import {slimCanvas} from './rgba.js';
 import {hyp} from './util.js';
 export const KIND={fuel:['محطات البترول','#1d6b63'],clinic:['مستشفيات وعيادات','#b3261e'],mosque:['مساجد وجوامع','#2c6f74'],school:['مدارس وكليات','#1f4f8a'],market:['أسواق','#8a5a1e'],mall:['مجمعات','#5b2445'],hotel:['فنادق','#7a4a16'],park:['حدائق ومنتزهات','#3f7034'],sport:['رياضة','#a8541d'],bus:['مواصلات','#c8202f'],tower:['معالم','#54433f']};
 // entries in the open map that are no destination, or are filed under the wrong kind
@@ -8,7 +8,7 @@ const DROP=/^(تت|مسجد|مدرسة خاصة|صراف بنك مسقط|أدو�
 export function realPlaces(M,nearestRoad,surf,inside){const o=[];for(const[t,n0,x,z]of M.labels){if(!KIND[t]||DROP.test(n0))continue;const n=n0;if(o.some(q=>q.n===n&&hyp(q.x-x,q.z-z)<260))continue;const r=nearestRoad(M,x,z);if(!r)continue;const dx=x-r.x,dz=z-r.z,l=hyp(dx,dz)||1,w=r.e.w/2;let sx=x,sz=z,ok=false;for(const d of[2.9,3.8,2.2,5.5,8]){for(const k of[1,-1]){const X=r.x+dx/l*k*(w+d),Z=r.z+dz/l*k*(w+d);if(surf.at(X,Z)!==1&&surf.at(X+1,Z)!==1&&surf.at(X-1,Z)!==1&&!inside(X,Z)){sx=X;sz=Z;ok=true;break}}if(ok)break}
     o.push({id:o.length,key:Math.round(x)+','+Math.round(z),t,n,x,z,sx,sz,ok,gx:r.x,gz:r.z,h:Math.atan2(r.dx??0,r.dz??1)})}return o}
 export function boards(L,scene,col){const C=4,W=384,H=56,R=Math.ceil(L.length/C),c=document.createElement('canvas');c.width=C*W;c.height=R*H;const draw=()=>{const g=c.getContext('2d');g.textAlign='center';g.textBaseline='middle';g.direction='rtl';L.forEach((q,i)=>{const x=i%C*W,y=(i/C|0)*H;g.fillStyle=KIND[q.t][1];g.fillRect(x,y,W,H);g.strokeStyle='#fff6e4';g.lineWidth=3;g.strokeRect(x+4,y+4,W-8,H-8);g.fillStyle='#fff';let f=34;do{g.font=`700 ${f}px "Readex Pro","Geeza Pro","Noto Naskh Arabic",Tahoma,sans-serif`;f-=2}while(g.measureText(q.n).width>W-34&&f>12);g.fillText(q.n,x+W/2,y+H/2+2)})};draw();
-  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;document.fonts?.load?.('700 34px "Readex Pro"','مسجد').then(()=>{draw();t.needsUpdate=true}).catch(()=>{});
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;document.fonts?.load?.('700 34px "Readex Pro"','مسجد').then(()=>{draw();slimCanvas(t).needsUpdate=true}).catch(()=>{});
   const p=[],n=[],u=[],ix=[],on=L.filter(q=>q.ok),box=new THREE.BoxGeometry(1,1,1),posts=new THREE.InstancedMesh(box,new THREE.MeshStandardMaterial({color:'#6d7579',roughness:.6,metalness:.4}),on.length*3),O=new THREE.Object3D;let k=0;
   for(const q of on){const i=q.id,U=i%C/C,V=1-((i/C|0)+1)/R,s=Math.sin(q.h),e=Math.cos(q.h),hw=1.75,y0=2.25,y1=2.77;// board across the road's direction so drivers read it from both sides
     for(const f of[1,-1]){const b=p.length/3,X=(a,d)=>[q.sx+a*f*e+d*f*s,q.sz-a*f*s+d*f*e];for(const[a,y,uu,vv]of[[-hw,y0,0,0],[hw,y0,1,0],[hw,y1,1,1],[-hw,y1,0,1]]){const[m,r]=X(a,.05);p.push(m,y,r);n.push(f*s,0,f*e);u.push(U+uu/C,V+vv/R)}ix.push(b,b+1,b+2,b,b+2,b+3)}

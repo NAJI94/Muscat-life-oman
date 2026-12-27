@@ -1,4 +1,5 @@
 // Colours of working cars, drawn once and projected on both flanks of the real body: taxi, patrol, ambulance, road service, minibus.
+import {MEM,slimCanvas} from './rgba.js';
 import * as THREE from 'three';
 const TX=(g,s,x,y,h,c,w)=>{g.font=`800 ${h}px "Readex Pro",Tahoma,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillStyle=c;g.fillText(s,x,y,w)};
 // k(z) and m(y): metres to pixels; s=+1 is the flank whose right hand end is the tail
@@ -9,8 +10,8 @@ const ART={
   esaaf(g,k,m,t){g.fillStyle='#c8202f';g.fillRect(0,m(1.24),2048,m(.98)-m(1.24));g.fillStyle='#f0c020';g.fillRect(0,m(.95),2048,m(.85)-m(.95));for(let i=0;i<26;i++)if(i%2){g.fillStyle='#c8202f';g.fillRect(i*79,m(.95),79,m(.85)-m(.95))}TX(g,'إسعاف',k(-.9),m(1.75),150,'#c8202f');TX(g,'AMBULANCE',k(-.9),m(1.38),62,'#1d3f92');g.fillStyle='#c8202f';const x=k(.62),y=m(1.72);g.fillRect(x-13,y-44,26,88);g.fillRect(x-44,y-13,88,26)},
   siyana(g,k,m,t){g.fillStyle='#f0a024';g.fillRect(0,m(t.belt-.16),2048,m(t.belt-.46)-m(t.belt-.16));g.save();g.beginPath();g.rect(0,m(t.belt-.46),2048,m(t.belt-.58)-m(t.belt-.46));g.clip();g.fillStyle='#1b1d1f';for(let i=-2;i<50;i++){g.beginPath();const a=i*44,y0=m(t.belt-.46),y1=m(t.belt-.58);g.moveTo(a,y1);g.lineTo(a+22,y1);g.lineTo(a+22+(y1-y0),y0);g.lineTo(a+(y1-y0),y0);g.fill()}g.restore();TX(g,'صيانة الطرق',k(.3),m(t.belt-.31),62,'#1b1d1f')}
 };
-export function livery(t){const W=2048,H=Math.round(W/2*t.roof/t.L)*2,c=document.createElement('canvas');c.width=W;c.height=H*2;const g=c.getContext('2d');for(const s of[1,-1]){g.save();g.translate(0,s>0?0:H);g.beginPath();g.rect(0,0,W,H);g.clip();ART[t.wear](g,z=>(.5-s*z/t.L)*W,y=>(1-y/t.roof)*H,t,s);g.restore()}
-  const x=new THREE.CanvasTexture(c);x.colorSpace=THREE.SRGBColorSpace;x.anisotropy=8;x.wrapS=x.wrapT=THREE.ClampToEdgeWrapping;return x}
+export function livery(t){const W=2048,H=Math.round(W/2*t.roof/t.L)*2,c=document.createElement('canvas');const r=MEM.cap?.5:1;c.width=W*r;c.height=H*2*r;const g=c.getContext('2d');g.scale(r,r);for(const s of[1,-1]){g.save();g.translate(0,s>0?0:H);g.beginPath();g.rect(0,0,W,H);g.clip();ART[t.wear](g,z=>(.5-s*z/t.L)*W,y=>(1-y/t.roof)*H,t,s);g.restore()}
+  const x=new THREE.CanvasTexture(c);x.colorSpace=THREE.SRGBColorSpace;x.anisotropy=8;x.wrapS=x.wrapT=THREE.ClampToEdgeWrapping;return slimCanvas(x)}
 // adds the drawing to a paint material
 export function wear(m,t){const o=m.onBeforeCompile,U={uLv:{value:livery(t)},uLs:{value:new THREE.Vector2(t.L,t.roof)}};m.onBeforeCompile=(h,r)=>{Object.assign(h.uniforms,U);h.vertexShader='varying vec3 vLo,vLn;\n'+h.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvLo=position;vLn=normal;');h.fragmentShader='varying vec3 vLo,vLn;uniform sampler2D uLv;uniform vec2 uLs;\n'+h.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n{float s=sign(vLo.x);vec2 u=vec2(.5-s*vLo.z/uLs.x,clamp(vLo.y/uLs.y,.002,.998)*.5+(s>0.?.5:0.));vec4 L=texture2D(uLv,u);diffuseColor.rgb=mix(diffuseColor.rgb,L.rgb*.86,L.a*smoothstep(.35,.6,abs(vLn.x)));}');o?.call(m,h,r)};m.customProgramCacheKey=()=>'livery';return m}
 // lit roof sign of a taxi

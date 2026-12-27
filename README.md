@@ -1,3 +1,10 @@
+# 1.92.0 notes
+- Memory on phones: `MEM` in `rgba.js` (longest side of car and furniture pictures; `slim`/`slimCanvas` drop the page's copy after upload). `fleet.reach` and `trim`: cars far away no longer load or hold their models. `KEEP` in `geo.js`.
+- Quality on phones: storage key `gfx6`. After a crash a strong phone first carries less (`auto.m` 0-2: smaller pictures, fewer kinds of cars, shorter view) and only then draws simpler. It never goes below `mid` by itself, and a level picked by hand stays.
+- `park.js`: ways a car can really drive (arcs, then a search with reversing), checked against walls with the car's whole outline. Used for yards (`yards.js` start/run) and for the first metres of any self-driven ride that starts at an odd angle (`outOf` in `ai.js`, `lead`). The search runs 4 ms a picture.
+- `scripts/fences.mjs` writes `src/fences.js`: walls for villas that have none in the survey (OpenStreetMap has houses, not walls). `b.fenced` = yard with a gate for cars, `b.part` = walls beside and behind only (`sideWalls` in `map.js`). Run it after `apart.mjs`.
+- Indoors: `mood`/`dim` in `interior.js`; `env.glow` in `post.js` is the brightness from which things glow.
+
 # 1.91.0 notes
 - `housebits.js`: `backBits` (sides and back of villas and flats), `shopBack` (behind shops), `washing` (yards), `gaps` (free stretches of a wall between its openings). They draw after the walls and use the wall's number, never the shared random row, so nothing else about a house changes.
 - `ai.js`: a car stuck for 4.5 s where the player cannot see it (`unseen`) slips through the knot. In view, the old rules hold.

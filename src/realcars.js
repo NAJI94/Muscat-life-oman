@@ -4,14 +4,15 @@ import {draw,fresh,turnPool} from './pool.js';
 export {setPool} from './pool.js';
 import * as THREE from 'three';
 import {CARS} from './cars.js';
-import {SPLIT,loadSplit} from './rgba.js';
+import {SPLIT,loadSplit,MEM,slim,fitted} from './rgba.js';
 export const CARPIC={k:1};
 import {bakeLamp,bakeWheel} from './finish.js';
 import {fixWheel} from './wheelfix.js';
 let FILES=null;try{FILES=import.meta.glob('./assets/cars/*.bin',{eager:true,query:'?url',import:'default'})}catch{}
 export const url=n=>FILES?FILES[`./assets/cars/${n}.bin`]:new URL(`./assets/cars/${n}.bin`,import.meta.url).href;
 let PICS=null;try{PICS=import.meta.glob('./assets/cars/*.webp',{eager:true,query:'?url',import:'default'})}catch{}
-const pic=n=>(SPLIT.has(n)?loadSplit(PICS?PICS[`./assets/cars/${n}.s.webp`]:new URL(`./assets/cars/${n}.s.webp`,import.meta.url).href,CARPIC.k):new THREE.TextureLoader().loadAsync(PICS?PICS[`./assets/cars/${n}.webp`]:new URL(`./assets/cars/${n}.webp`,import.meta.url).href)).then(t=>{t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;t.wrapS=t.wrapT=THREE.RepeatWrapping;return t});
+const flat=async u=>{if(!MEM.tight)return new THREE.TextureLoader().loadAsync(u);const r=await fetch(u);if(!r.ok)throw new Error(u);const t=new THREE.Texture(await fitted(await r.blob(),MEM.cap,{premultiplyAlpha:'none',colorSpaceConversion:'none'}));t.needsUpdate=true;return slim(t)};
+const pic=n=>(SPLIT.has(n)?loadSplit(PICS?PICS[`./assets/cars/${n}.s.webp`]:new URL(`./assets/cars/${n}.s.webp`,import.meta.url).href,CARPIC.k):flat(PICS?PICS[`./assets/cars/${n}.webp`]:new URL(`./assets/cars/${n}.webp`,import.meta.url).href)).then(t=>{t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;t.wrapS=t.wrapT=THREE.RepeatWrapping;return t});
 // a painted body that also wears a picture: the chosen colour goes only where the picture is marked as paint (its alpha)
 export function pictured(m,tex){if(!tex)return m;const o=m.onBeforeCompile,k=m.customProgramCacheKey?.()||'';m.map=tex;m.onBeforeCompile=(h,r)=>{o?.call(m,h,r);h.fragmentShader=h.fragmentShader.replace('#include <map_fragment>','vec4 tx=texture2D(map,vMapUv);').replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=mix(tx.rgb,tx.rgb*diffuseColor.rgb,tx.a);\n#ifdef HAS_AP\naP=tx.a;\n#endif')};m.customProgramCacheKey=()=>'pic'+k;return m}
 // bright trim that the model keeps with its lamps, but that is no lamp: [front, rear], across, up, along

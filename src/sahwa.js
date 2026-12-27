@@ -1,6 +1,6 @@
 // Burj Al Sahwa as it stands: four dark towers joined by pointed arches, a blue and gold star clock on every side,
 // round turrets on the corners, and a ring of pale marble walls with mosaics. The mosaic pictures are drawn here, not copied.
-import * as THREE from 'three';
+import * as THREE from 'three';import {MEM,slimCanvas} from './rgba.js';
 import {TAU,lerp,rng,hyp} from './util.js';
 const DK='#62504b',DK2='#54433f',CR='#d3c394',MB='#d9cebd',MB2='#c9bca8',HED='#4d6f33';
 export const SAHWA=[4773,2594];
@@ -52,7 +52,7 @@ function scene(i,W,H){const c=document.createElement('canvas');c.width=W;c.heigh
   return g.getImageData(0,0,W,H).data}
 function mosaic(g,i,x0,y0,w,h,cw,ch){const d=scene(i,cw,ch),R=rng(i+31),tw=w/cw,th=h/ch;g.fillStyle='#8d8371';g.fillRect(x0,y0,w,h);for(let y=0;y<ch;y++)for(let x=0;x<cw;x++){const k=(y*cw+x)*4,v=.82+R()*.34,edge=x<3||y<3||x>=cw-3||y>=ch-3;let r=d[k]*v,q=d[k+1]*v,b=d[k+2]*v;if(edge){const s=(x+y)%3===0;r=s?205:32;q=s?186:52;b=s?130:104;r*=v;q*=v;b*=v}g.fillStyle=css(Math.min(255,r),Math.min(255,q),Math.min(255,b));g.fillRect(x0+x*tw+.4,y0+y*th+.4,tw-.8,th-.8)}}
 function star(g,x,y,r,rot){g.beginPath();for(let i=0;i<4;i++){const a=rot+TAU*i/4;g[i?'lineTo':'moveTo'](x+Math.cos(a)*r,y+Math.sin(a)*r)}g.closePath()}
-function atlas(){const c=document.createElement('canvas');c.width=2048;c.height=2048;const g=c.getContext('2d');
+function atlas(){const c=document.createElement('canvas'),k=MEM.home?.5:1;c.width=c.height=2048*k;const g=c.getContext('2d');g.scale(k,k);
   for(let i=0;i<4;i++)mosaic(g,i,(i%2)*1024,(i/2|0)*456,1024,452,146,64);for(let i=4;i<8;i++)mosaic(g,i,(i-4)*512,914,512,326,80,51);
   // blue tile field with the eight pointed star and the clock
   {const x=0,y=1246,w=800,h=672;g.fillStyle='#24468f';g.fillRect(x,y,w,h);for(let a=0;a<w;a+=20)for(let b=0;b<h;b+=20){g.fillStyle=(a/20+b/20)%2?'#3f6cc0':'#1b3370';g.fillRect(x+a+3,y+b+3,14,14);g.fillStyle='#b8cdf0';g.fillRect(x+a+8,y+b+8,4,4)}const X=x+w/2,Y=y+400,K=[[250,'#7a5a18'],[242,'#e0b653'],[222,'#1b3370'],[212,'#c99a3a'],[196,'#28324f']];for(const[r,q]of K)for(const t of[0,TAU/8]){g.fillStyle=q;star(g,X,Y,r,t);g.fill()}
@@ -63,7 +63,7 @@ export function sahwaArt(SU){const [X,Z]=SAHWA,p=[],n=[],u=[],ix=[],S=2048;const
   for(let s=0;s<4;s++){const a=s*Math.PI/2;rect(a,22.36,0,5.75,19.4,8.55,(s%2)*1024,(s/2|0)*456,1024,452);rect(a+Math.PI/4,23.84,0,6.3,7.4,4.7,s*512,914,512,326);rect(a,11.8,0,44.8,11.6,4.3,950,1240,950,270*1.3);
     const pts=[[-7.1,30.1],[7.1,30.1]];for(let i=0;i<=20;i++){const x=7.1-14.2*i/20;pts.push([x,arch(x,7.15,37,41.6)])}face(a,10.95,pts,pts.map(([x,y])=>[400+x*55.6,1246+672-(y-30.1)*57]))}
   const g=new THREE.BufferGeometry;g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));g.setIndex(ix);
-  const t=new THREE.CanvasTexture(atlas());t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;document.fonts?.load?.('700 60px "Readex Pro"','برج').then(()=>{t.image=atlas();t.needsUpdate=true}).catch(()=>{});
+  const t=slimCanvas(new THREE.CanvasTexture(atlas()));t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;document.fonts?.load?.('700 60px "Readex Pro"','برج').then(()=>{t.image=atlas();t.needsUpdate=true}).catch(()=>{});
   const m=new THREE.MeshLambertMaterial({map:t,alphaTest:.4,emissive:'#ffffff',emissiveMap:t,emissiveIntensity:.05}),G=new THREE.Group;G.position.set(X,0,Z);G.add(new THREE.Mesh(g,m));
   const hm=new THREE.MeshLambertMaterial({color:'#15161a'}),bar=(w,l)=>{const b=new THREE.PlaneGeometry(w,l);b.translate(0,l/2-.25,0);return b},H=[];for(let s=0;s<4;s++){const q=new THREE.Group;q.rotation.y=s*Math.PI/2;for(const[b,z]of[[bar(.3,1.55),11.02],[bar(.18,2.45),11.05]]){const e=new THREE.Mesh(b,hm);e.position.set(0,34.87,z);q.add(e);H.push(e)}G.add(q)}
   return{g:G,tick(hr,x,z){G.visible=hyp(X-x,Z-z)<2600;if(!G.visible)return;m.emissiveIntensity=.04+SU.night.value*.62;H.forEach((h,i)=>{h.rotation.z=-(i%2?hr%1:hr%12/12)*TAU})}}}

@@ -1,5 +1,6 @@
 // The city: real streets, flyovers, footprints and coast of Al Mawaleh, Al Hail and Al Sahwa, plus the game's own places.
 // Pure data, no rendering. x = east, z = south, metres. Map data (c) OpenStreetMap contributors, ODbL.
+import {FENCE} from './fences.js';
 import {clamp,hyp} from './util.js';import {placeName} from './placename.js';import {MOVED,SLIM,CUT,KEEP,GONE} from './apart.js';
 import {KINDS,NAMES,NODES,EDGES,BUILD,AREAS,WADI,PLACES,SEA,PIERS,LABELS,RAISED} from './mawaleh.js';
 export const BOUNDS={x0:-2540,x1:6630,z0:-6380,z1:3560};
@@ -82,6 +83,11 @@ const buildings=BUILD.map((b,id)=>{const w=b[4]/10,d=b[5]/10,p=[];if(b.length>11
 for(const b of buildings){b.fenced=b.ty===0&&b.y[0]>1.2&&b.y[2]+b.y[3]>1;const L0=-b.w/2-b.y[2],L1=b.w/2+b.y[3];b.gate=L1-L0<7?0:(b.seed&1?L0+3.4:L1-3.4)}
 export const floorH=b=>[3.35,3.3,3.25,2.9,4.2,3.4,4,5.2][b.ty];
 // height of the garden wall, the same for what is drawn and what is climbed
+/** the garden wall of a house whose front stands on the edge of its plot: pieces of wall [x0,z0,x1,z1] beside and behind it, and the small door in it [x,z] */
+export function sideWalls(b){const[,B,L,R]=b.y,w=b.w/2,d=b.d/2,L0=-w-L,L1=w+R,D0=-d-B,o=[];if(B)o.push([L0,D0,L1,D0]);if(L){o.push([L0,D0,L0,d]);if(!B)o.push([L0,-d,-w,-d])}else if(B)o.push([-w,D0,-w,-d]);if(R){o.push([L1,D0,L1,d]);if(!B)o.push([w,-d,L1,-d])}else if(B)o.push([w,D0,w,-d]);
+  // the strip beside the front is closed by a wall with a door for people
+  let door=null;for(const[a,e]of[[L,-1],[R,1]])if(a){const m=e*(w+a/2);if(!door){door=[m,d];const g=.55;if(a/2-g>.15){o.push(e<0?[L0,d,m-g,d]:[w,d,m-g,d],e<0?[m+g,d,-w,d]:[m+g,d,L1,d])}}else o.push(e<0?[L0,d,-w,d]:[w,d,L1,d])}
+  return{o,door,box:[L0,D0,L1,d]}}
 export const fenceH=b=>1.9+((b.seed>>>4)%6)*.09;
 export const topOf=b=>b.ty===4?6.5:b.ty===5?9:b.ty===1?4.1+(b.fl-1)*3.3:.45+b.fl*floorH(b);
 const META={fort:['حصن الموالح',116,92,2],farm:['مزرعة النخيل',150,66,2],rig:['موقع الحفر',84,84,1],hotel:['فندق الموالح',86,62,2],market:['سوق الموالح',96,70,0],workshop:['مصنع اللبان',90,56,2],police:['مركز الشرطة',66,56,-1],showroom:['وكالة ومعرض السيارات',68,46,-1],garage:['كراج أبو ناصر',66,44,1],clinic:['المستشفى',60,50,2],college:['كلية مسقط',90,60,2],airline:['مركز الطيران',62,48,2],engineer:['مكتب الهندسة',58,44,2],park:['حديقة الموالح',150,66,2],cafe:['كرك الوادي',44,42,2],home:['بيتك',30,30,1]};
@@ -113,6 +119,8 @@ export const survey=()=>{const g=graph(1);index(g);return{g,buildings,SEG,nearSe
 let cache;
 export function buildMap(){if(cache)return cache;const g=graph();index(g);
   apart();
+  // walls round the villas that the survey shows without one (scripts/fences.mjs)
+  {const B=new Map(buildings.map(b=>[b.id,b]));for(let i=0;i<FENCE.length;i+=5){const b=B.get(FENCE[i]);if(!b||b.ty!==0||b.fenced)continue;b.y=[1,2,3,4].map(k=>FENCE[i+k]/2);if(b.y[0]){b.fenced=true;const L0=-b.w/2-b.y[2],L1=b.w/2+b.y[3];b.gate=L1-L0<7?0:(b.seed&1?L0+3.4:L1-3.4)}else b.part=true}}
   // real places used by the story and jobs
   const mos=byArea(4,470,-346),fuel=byArea(7,845,-355),st=buildings.filter(b=>b.ty===5)[0],nearB=(x,z,min)=>buildings.filter(b=>b.area>min&&hyp(b.x-x,b.z-z)<260).sort((a,b)=>b.area-a.area)[0],spots=[real('mall','سيتي سنتر',nearB(4415,1236,3000)),real('mosque','جامع السيدة ميزون',mos),real('fuel','شيشة البترول',fuel),{...real('pitch','مجمع السيب الرياضي',st)}];
   // a shop front must open on free ground, not on the back of a neighbour

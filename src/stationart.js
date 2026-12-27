@@ -1,5 +1,5 @@
 // How a petrol station is drawn, and its names and price signs.
-import * as THREE from 'three';
+import * as THREE from 'three';import {slimCanvas} from './rgba.js';
 import {hyp} from './util.js';
 import {BRAND,PRICE,at} from './stations.js';
 // one island: kerb, columns, pump with its nozzles and hoses
@@ -25,7 +25,7 @@ export function stationSigns(M,scene,col,surf,near){const L=M.buildings.filter(b
   const draw=()=>{const g=c.getContext('2d');g.fillStyle='#fff8ea';g.fillRect(512,0,512,384);g.textAlign='center';g.textBaseline='middle';g.direction='rtl';const F=(s,w='700')=>`${w} ${s}px "Readex Pro","Geeza Pro","Noto Naskh Arabic",Tahoma,sans-serif`;K.forEach((q,i)=>{const[n,A,B]=BRAND[q],y=i*96;g.fillStyle=A;g.fillRect(0,y,512,96);g.fillStyle=q==='shell'?B:'#fff';g.font=F(74);g.fillText(n,256,y+53);
       const x=(i%4)*256;g.fillStyle='#f7f6f2';g.fillRect(x,400,256,624);g.fillStyle=A;g.fillRect(x,400,256,170);g.fillStyle=B;g.fillRect(x,570,256,12);g.fillStyle=q==='shell'?B:'#fff';g.font=F(n.length>6?46:62);g.fillText(n,x+128,488);
       [['ممتاز ٩١',PRICE.m91,'#c8202f'],['ممتاز ٩٥',PRICE.m95,'#2f9e44'],['ممتاز ٩٨',PRICE.m98,'#5b2a7a'],['ديزل',PRICE.dsl,'#1b1d20'],['كهرباء',PRICE.ev,'#1f6fb0']].forEach(([t,p,k2],j)=>{const Y=592+j*85;g.fillStyle=k2;g.fillRect(x+10,Y,236,33);g.fillStyle='#fff';g.font=F(24);g.fillText(t,x+128,Y+18);g.fillStyle='#14171a';g.fillRect(x+10,Y+33,236,46);g.fillStyle='#ffb02e';g.font='700 42px "Courier New",monospace';g.fillText(p.toFixed(3),x+128,Y+58)})})};draw();
-  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;document.fonts?.load?.('700 40px "Readex Pro"','محطة').then(()=>{draw();t.needsUpdate=true}).catch(()=>{});
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;document.fonts?.load?.('700 40px "Readex Pro"','محطة').then(()=>{draw();slimCanvas(t).needsUpdate=true}).catch(()=>{});
   const p=[],n=[],u=[],ix=[],posts=[],quad=(P,N,U)=>{const o=p.length/3;for(let i=0;i<4;i++){p.push(...P[i]);n.push(...N);u.push(...U[i])}ix.push(o,o+1,o+2,o,o+2,o+3)};
   for(const b of L){const f=b.fuel,i=K.indexOf(f.brand),W=(u,y,v)=>{const q=at(b,u,v);return[q[0],y,q[1]]},cs=Math.cos(b.rot),sn=Math.sin(b.rot),N=(a,c2)=>[a*cs+c2*sn,0,-a*sn+c2*cs],y0=5.44,y1=6.32,h=2.35,U=[[.002,1-(i+1)*.09375+.004],[.498,1-(i+1)*.09375+.004],[.498,1-i*.09375-.004],[.002,1-i*.09375-.004]];
     for(const s of[-1,1]){const z=s*(b.d/2+.075),x=s*(b.w/2+.075);quad([W(-h*s,y0,z),W(h*s,y0,z),W(h*s,y1,z),W(-h*s,y1,z)],N(0,s),U);quad([W(x,y0,h*s),W(x,y0,-h*s),W(x,y1,-h*s),W(x,y1,h*s)],N(s,0),U)}
