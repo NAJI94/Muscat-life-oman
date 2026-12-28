@@ -1,3 +1,6 @@
+# 2.5.2 notes
+- `scripts/check/boot.mjs` opens the built game in Chrome before every deploy; when the first screen does not come up, nothing is published.
+
 # 2.5.1 notes
 - Cards with one or two answers are one row high on a phone held sideways. `col.sight()` also serves the car camera.
 

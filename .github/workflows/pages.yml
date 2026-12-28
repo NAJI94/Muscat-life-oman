@@ -23,11 +23,15 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - name: Install dependencies
         run: npm install
       - name: Build Vite site
         run: npm run build
+      # the first screen has to come up in a real browser, or the version that is online stays
+      - name: Open the built game
+        run: node scripts/check/boot.mjs dist /Muscat-life-oman/
+        timeout-minutes: 7
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:

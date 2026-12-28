@@ -14,6 +14,12 @@ They open the game in a real (headless) Chromium and play it. Needed: Python wit
 | `home.py` | six drives home by autopilot and into the yard | `inY: true`, empty `wd` and `wy` |
 | `memory.py high` | four long rounds through town on a phone | the last round is no higher than the one before |
 
+| `seen.py <seed>` | stands at 46 places and looks from eight sides: is the player in the picture, or is a wall before the lens | at most a few of 368 |
+| `grow.py h\|b <ids>` | draws a cut or a beard as it grows, from front and side | look at the sheet: longer every time, nothing over the eyes |
+| `hs.py <ids> 0\|1` | draws cuts of men (0) or women (1) from three sides | look at the sheet |
+| `mv.py jump,run,turn,wall` | film strips of the body in movement | look at the strip |
+| `soak.py` | ten rounds of walking and driving in far places | no errors, `nan 0`, counts that do not grow |
+
 Device names: se, ip, ipl, max, pad, padl, tab, lap, pc. These run on a processor without a graphics card: they find faults, they do not tell the real speed or heat of a device.
 
 `compat.py` opens the game in browsers and on chips that lack something (no wide colour formats, an old JavaScript, no picture decoder, no storage, no sound, small textures, no WebGL 2): every line but `nogl2` must show pictures and `badDraw 0` or `None`; `nogl2` must show the "update" message. `hasem.py` compares the stand-in for `:has()` with the real one: every list must be empty.
