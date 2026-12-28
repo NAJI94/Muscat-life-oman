@@ -1,7 +1,7 @@
 // Dresses a figure's head: combed hair for the soft cuts of men, the hair of women in the salon and at home, and what women wear besides clothes.
 import * as THREE from 'three';
 import {hairGeo,hairMat,HEAD} from './strands.js';
-import {WOMEN,SOFT} from './hairdos.js';
+import {WOMEN,SOFT,combed} from './hairdos.js';
 import {trinket} from './trinkets.js';import {TRINKETS,UNDER,fits} from './trinketlist.js';
 const geos=new Map;const keep=(k,f)=>{let g=geos.get(k);if(g){geos.delete(k);geos.set(k,g);return g}g=f();geos.set(k,g);if(geos.size>44){const[k0,g0]=geos.entries().next().value;geos.delete(k0);g0.dispose()}return g};
 /** a style with what has grown since it was cut, or what was taken off it at home (millimetres) */
@@ -16,7 +16,7 @@ function neck(skin,robe){const B=HEAD.f,[cx,cy,cz]=B.C,[rx,ry,rz]=B.R,k=new THRE
   const g=new THREE.BufferGeometry;g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.setAttribute('skinIndex',new THREE.Uint8BufferAttribute(si,4));g.setAttribute('skinWeight',new THREE.Uint8BufferAttribute(sw,4,true));g.setIndex(I);return g}
 /* p.gr: what this figure carries now */
 export function strip(p){for(const m of p.gm||[])m.removeFromParent();p.gm=[]}
-export async function groom(p,l,spec,scalpOf){const my=p.gk=(p.gk||0)+1,f=!!l.f,bare=f&&l.bare,st=bare?{...styleOf(l.wh,l.gr,null,1),lo:l.pl?undefined:1}:!f&&!spec.hat&&!l.massar?styleOf(l.hair,l.gr,l.hz):null,roots=st&&!f?await scalpOf(spec.h):null;if(p.gk!==my||!p.J)return;strip(p);const J=p.J,sk=p.mesh.skeleton,
+export async function groom(p,l,spec,scalpOf){const my=p.gk=(p.gk||0)+1,f=!!l.f,bare=f&&l.bare,st=bare?{...styleOf(l.wh,l.gr,null,1),lo:l.pl?undefined:1}:!f&&!spec.hat&&!l.massar?(spec.cb?combed(l.hair,l.gr,l.hz):styleOf(l.hair,l.gr,l.hz)):null,roots=st&&!f?await scalpOf(spec.h):null;if(p.gk!==my||!p.J)return;strip(p);const J=p.J,sk=p.mesh.skeleton,
   skinned=(g,m)=>{const o=new THREE.SkinnedMesh(g,m);o.bind(sk,p.mesh.bindMatrix);o.frustumCulled=false;o.castShadow=o.receiveShadow=true;p.mesh.parent.add(o);p.gm.push(o)},hang=(o,b)=>{const q=J[b];o.position.x-=q[0];o.position.y-=q[1];o.position.z-=q[2];p.bones[b].add(o);p.gm.push(o)};
   if(st&&(f||roots?.length)){const geo=keep(JSON.stringify([st,f?'f':spec.h]),()=>hairGeo(st,f?'f':'m',roots)),m=hairMat(l.hc2||'#1a120d',st.curl||st.wave?.5:1,l.skin);skinned(geo,m)}
   if(bare)skinned(keep('n'+l.skin+l.robe,()=>neck(l.skin,l.robe)),SKM);

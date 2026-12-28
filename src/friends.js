@@ -5,7 +5,7 @@ import {seatOf} from './board.js';
 const pick=(L,r=Math.random)=>L[r()*L.length|0],hash=s=>{let h=7;for(const c of String(s))h=h*31+c.charCodeAt(0)>>>0;return h};
 // [he|she] is about the friend, {he|she} about the player
 export const friendly=(t,fem)=>t.replace(/\[([^|\]]*)\|([^\]]*)\]/g,(_,m,f)=>fem?f:m);
-export const KNOWN=k=>!!k&&(k.b>=15||k.n>=2);
+export const KNOWN=k=>!!k&&(k.b>=5||k.n>=1);
 const SPOTS=[[6,12,['cafe','market','grocery','mall','college']],[12,16,['omani','mall','cafe','grill']],[16,19,['park','cafe','halwa','fort','market']],[19,23,['cafe','mall','grill','park']]];
 /** where somebody is at an hour of a day; '' = at home asleep */
 export function whereIs(id,hour,day,has=()=>true){const s=SPOTS.find(q=>hour>=q[0]&&hour<q[1]);if(!s)return'';const L=s[2].filter(has);return L.length?L[(hash(id)+day*3+(hour|0))%L.length]:''}

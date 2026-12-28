@@ -1,6 +1,7 @@
 // Getting to know someone, asking for her hand, the wedding and life together. Plain data and rules, no rendering.
 // Everyone here is a grown person; a man marries a woman, with her own yes and her family's blessing.
 import {clamp} from './util.js';
+import {ROSTER} from './roster.js';
 const w=(name,fam,age,job,temper,loves,wish,line)=>({name,fam,age,job,temper,loves,wish,line});
 // temper: warm | fun | bold. wish: what matters to the family. loves: an item from the shops
 export const WOMEN=[
@@ -45,14 +46,23 @@ export const LATER=['خلّنا نكمّل وقت ثاني، عندي مشوار
 export const WISH={job:['شغل ثابت',s=>s.job],home:['بيت باسمك',s=>s.home],rep:['سمعة طيبة (20 وفوق)',s=>s.rep>=20],clean:['مظهر مرتب ونظافة',s=>s.clean>=60],fit:['صحة ولياقة (35 وفوق)',s=>s.fit>=35],study:['شهادة من الكلية',s=>s.degs>0],money:['ادّخار 1500 ر.ع',s=>s.money>=1500]};
 export const MAHR=[600,1100,1800];
 export const newFam=()=>({know:{},sp:null,ask:null,log:[]});
-export const profile=(id)=>{const[k,n]=String(id).split(':'),L=k==='w'?WOMEN:k==='m'?MEN:null;return L&&L[n]||null};
-export const full=p=>`${p.name} ${p.fam}`;
-export const suits=(id,f)=>!!profile(id)&&(f?id[0]==='m':id[0]==='w');
+// the shopkeepers one meets at their place
+export const HOSTS={garage:['أبو ناصر','صاحب الكراج',58],market:['خالة مريم','تبيع الحلوى',55],cafe:['الكابتن ماجد','صاحب كوفي',47],showroom:['راشد البرق','صاحب المعرض',44],farm:['العم خميس','صاحب المزرعة',66],mosque:['الشيخ سعيد','إمام المسجد',63]};
+// everybody grown who lives here can be known, not only the nearest neighbours. What the list of people does not say follows from the person's number and never changes
+const made=new Map,TEMP=['warm','fun','bold'],LOVE=['dates','fruit','halwa','qahwa','karak','luban','juice','laban','nuts'],WISHES=[['job','home'],['clean','rep'],['home','clean'],['study','job'],['rep','fit'],['rep','money']];
+function person(k,n){if(k==='c'){const h=HOSTS[n];return h?{name:h[0],fam:'',age:h[2],job:h[1],temper:'warm',loves:'qahwa',wish:['rep'],line:'حيّاك الله.',old:1,fem:n==='market'}:null}
+  const e=ROSTER.find(e=>e.id==='r'+n);if(!e||e.small)return null;const i=+n,gran=!!(e.look.grey||e.fem&&e.look.trad&&/^الوالدة/.test(e.name));return{name:e.name,fam:e.fam||'',age:gran?61+i*7%16:/طالب/.test(e.job)?20+i%4:24+i*5%15,job:e.job,temper:TEMP[i%3],loves:LOVE[i*4%9],wish:WISHES[i%6],line:e.lines?.[0]||'',lines:e.lines,old:gran?1:0,guest:!e.fam&&!e.fem?1:0,fem:!!e.fem,look:e.look,k:e.k}}
+export const profile=(id)=>{const[k,n]=String(id).split(':'),L=k==='w'?WOMEN:k==='m'?MEN:null;if(L)return L[n]||null;if(k!=='r'&&k!=='c')return null;if(!made.has(id))made.set(id,person(k,n));return made.get(id)};
+export const femOf=id=>String(id)[0]==='w'||!!profile(id)?.fem;
+export const full=p=>`${p.name} ${p.fam}`.trim();
+export const suits=(id,f)=>{const p=profile(id);return!!p&&!p.old&&!p.guest&&femOf(id)!==!!f};
 const num=(v,a,b,d=0)=>Number.isFinite(v)?clamp(v,a,b):d;
 export function cleanFam(o,f){const r=newFam();if(!o||typeof o!=='object')return r;for(const id in o.know||{})if(profile(id)){const k=o.know[id]||{};r.know[id]={b:num(k.b,0,100),n:num(k.n,0,999),l:Array.isArray(k.l)?k.l.filter(Number.isInteger).slice(-6):[],no:num(k.no,0,1e6)}}
   if(o.sp&&suits(o.sp.id,f))r.sp={id:o.sp.id,love:num(o.sp.love,0,100,60),day:num(o.sp.day,0,1e6,1),fed:num(o.sp.fed,0,1e6),up:o.sp.up?1:0,n:num(o.sp.n,0,1e6),w:typeof o.sp.w==='string'?o.sp.w.slice(0,20):'',s:num(o.sp.s,0,1e6)};
   if(!r.sp&&o.ask&&suits(o.ask.id,f)&&[1,2,3].includes(o.ask.st))r.ask={id:o.ask.id,st:o.ask.st,m:num(o.ask.m,0,1e5),v:Number.isFinite(o.ask.x)&&Number.isFinite(o.ask.z)?1:0,x:num(o.ask.x,-2e4,2e4),z:num(o.ask.z,-2e4,2e4)};
   return r}
+/** taken out of the list for good: they start again as strangers. The one he is married or promised to stays */
+export const forget=(F,id)=>{if(F.sp?.id===id||F.ask?.id===id||!F.know[id])return false;delete F.know[id];return true};
 export const met=(F,id)=>F.know[id]||(F.know[id]={b:0,n:0,l:[],no:0});
 // the next question: nothing repeated from the last few talks; the first one is always a greeting
 export function topic(F,id,rnd=Math.random){const k=met(F,id);if(!k.n)return 0;const L=TOPICS.map((_,i)=>i).filter(i=>i&&!k.l.includes(i));return L[rnd()*L.length|0]}

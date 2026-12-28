@@ -1,3 +1,9 @@
+# 2.4.0 notes
+- Start in steps (`wizard()` in main.js, `ways.js`): sex, name + tribe + password, one of 12 styles with a perk, then the maker.
+- Children (`kids.js`, `kiddata.js`): groups by hour of the day, ball, tag, talk, walk to school. Cars only move them aside.
+- Hair: `furMat` had one program key for beard and hair, so hair was drawn with the beard's shader; now two. Combed strands follow the real scalp, classic cuts use strands on the player (`combed()` in hairdos.js), fades have a gradient of short roots in the head shader.
+- Friends: every adult can be known (`r:`, `c:` ids), people can be removed. Kennel placement stays inside the wall. Account deletion works without a record.
+
 # 2.3.0 notes
 - Heads refined with Google GNM Head (Apache 2.0, a face model learned from scans). `scripts/models/gnm/make.py`: each Rocketbox head is matched by the model (about 0.55 mm), its face cut finer and laid on that surface; photographs, bones and seams stay. Run it after `folk.py` heads; then `scripts/models/faces.py`.
 - `folk/g_*.bin`: seven other people per head (movement and normal of each point). `kinOf` in `folk.js` picks one from the number of the face; `KIN` in `faces.js` ties the maker's numbers to them. The old `features()` remain as a fallback when that file does not load.
