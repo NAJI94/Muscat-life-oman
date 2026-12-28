@@ -18,6 +18,8 @@ try:
     pg.evaluate("async()=>{for(const why of[0,2])await fetch('http://127.0.0.1:8799/report',{method:'POST',headers:{authorization:'Bearer a.b.bot001'},body:JSON.stringify({u:'bot000',why})})}")
     def sh(n):pg.wait_for_timeout(300);pg.screenshot(path=f'{TG}_{n}.png',full_page=True)
     pg.click('[data-tab=on]');pg.wait_for_selector('.onr');sh('on');print(pg.locator('.onr').count(),'ov',pg.evaluate("document.documentElement.scrollWidth-innerWidth"),pg.evaluate("document.querySelector('.sum').innerText"))
+    cmd({'uid':'bot007','name':'راشد','x':0,'z':0,'talk':['واتساب 99887766','رقمي 99887766']});pg.wait_for_timeout(4500);pg.click('[data-tab=on]');pg.wait_for_timeout(5000);pg.click('[data-tab=on]');pg.wait_for_timeout(1200);sh('bad');print('bad',pg.locator('[data-onx=refund]').count())
+    pg.locator('[data-onx=refund]').first.click();pg.wait_for_timeout(700);print('refund',pg.inner_text('#msg'),pg.locator('[data-onx=refund]').count());pg.fill('#onwords','بطاطس\nخيار');pg.fill('#onf0','75');pg.click('[data-onx=cfg]');pg.wait_for_timeout(900);print('cfg',pg.inner_text('#msg'),pg.input_value('#onwords').split(),pg.input_value('#onf0'))
     msg=lambda:pg.locator('#msg').inner_text()
     pg.locator('[data-onx=mute]').first.click();pg.wait_for_timeout(500);print(msg(),pg.locator('[data-onx=mute0]').count())
     pg.locator('[data-onx=done]').first.click();pg.wait_for_timeout(500);print('rep',pg.locator('[data-onx=done]').count())

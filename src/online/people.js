@@ -29,7 +29,7 @@ export function createPeople(A){const all=new Map;let left=0;const{G,scene}=A,ct
     move(u,p){const q=all.get(u);if(!q||!Array.isArray(p)||p.length<7||!p.every(Number.isFinite))return;const t=A.now(),e=q.q.at(-1);
       // after a rest the wait is not played as a slow walk
       if(e&&t-e.t>900)q.q.push({t:t-200,p:e.p});q.q.push({t,p});while(q.q.length>10)q.q.shift()},
-    say(u,i){const q=all.get(u);if(!q||!WORDS[i])return null;q.say=WORDS[i];q.until=A.now()+5200;return q},
+    say(u,i){const q=all.get(u),t=typeof i==='string'?i.slice(0,120):WORDS[i];if(!q||!t)return null;q.say=t;q.until=A.now()+Math.max(5200,2500+t.length*70);return q},
     where(u){return all.get(u)?.at||null},
     update(dt,time,eye,max){const t=A.now()-DELAY;const L=[];for(const q of all.values()){const p=between(q.q,t);q.at=p;if(!p)continue;q.d=Math.hypot(p[1]-eye.x,p[3]-eye.z);L.push(q)}L.sort((a,b)=>a.d-b.d);
       L.forEach((q,i)=>{const p=q.at,car=p[0]===1?ride(q,p):null;

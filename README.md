@@ -1,3 +1,9 @@
+# 2.0.0 notes
+- Online stage 3, first part. Free writing (`k:'t'`) is checked on the server by `talk.js`; fines go to cash, then debt; the ceiling closes online (4005). Debt is paid from online cash or from solo money (5,000 a day).
+- `src/online/jobs.js`: deliveries between 99 real places, measured by the server from the positions it already gets, paid once, 2,000 a day at most.
+- Owner's page: list of chat offences with refund, last words of a reported player, fines, ceiling, daily work limit, extra forbidden words.
+- `scripts/check/online` now covers talk, delivery and debt.
+
 # 1.99.1 notes
 - `kennelmap.js`: the animals' house is placed on a plan of the garden (drag, snap to walls, suggest). `pets.fits` refused every place before, because garden ground counts as 0.5 m high; it now tests the house outline and the plot.
 - Own animals: feed, water and "where to buy" beside the animal and from the bag; the bag can throw items away (one or all, asked once).

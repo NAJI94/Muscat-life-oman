@@ -42,6 +42,13 @@ try:
     pg.evaluate("__ML.TG().sky=()=>'clear'");sh('play');print(st());print('dbg',pg.evaluate("(()=>{const m=__ML;return[[...m.TG().people.all.values()].map(q=>[q.n,q.d,q.at,q.q.length]),m.P.x,m.P.z,m.G.time]})()"))
     pg.evaluate("__ML.openMenu('on')");pg.wait_for_timeout(900);sh('page');print('page ov',pg.evaluate("(()=>{const p=document.querySelector('#pane');return[p.scrollWidth-p.clientWidth,p.scrollHeight,p.clientHeight]})()"))
     pg.evaluate("document.querySelector('#pane').scrollTop=1e5");sh('page2')
+    pg.evaluate("document.querySelector('#pane').scrollTop=0");pg.fill('#onT','هلا شباب، من يبا سباق؟');pg.wait_for_timeout(200);print('kept',pg.input_value('#onT'));pg.keyboard.press('Enter');pg.wait_for_timeout(500);print('log',pg.inner_text('#onLog'),'| left',repr(pg.input_value('#onT')))
+    pg.wait_for_timeout(1300);pg.fill('#onT','رقمي 99887766');pg.locator('[data-on=txt]').click();pg.wait_for_timeout(600);sh('talk');print('notes',pg.evaluate("document.querySelector('#notes').innerText"))
+    pg.evaluate("document.activeElement.blur()");pg.wait_for_timeout(1300);pg.evaluate("__ML.closeMenu()");T(12);pg.wait_for_timeout(500);pg.evaluate("__ML.openMenu('on')");pg.wait_for_timeout(400);pg.locator('[data-on=job]').click();pg.wait_for_timeout(500);T(6);sh('job');print('job',pg.evaluate("[__ML.TG().job,__ML.G.goal,document.querySelector('#goal').innerText,document.querySelector('#menu').hidden]"))
+    for k in range(2):
+        if not pg.evaluate("!!__ML.TG().job"):print('no job');break
+        cmd({'warp':90});print('way',pg.evaluate("(()=>{const m=__ML,j=m.TG().job;if(m.P.car)m.leaveCar(1);m.put(m.G.goal.x,m.G.goal.z,0);return[j.t,Math.hypot(m.G.goal.x-j.x,m.G.goal.z-j.z)|0]})()"));T(20);pg.wait_for_timeout(700);T(20);pg.wait_for_timeout(500);print('j',pg.evaluate("[__ML.TG().job,document.querySelector('#notes').innerText,__ML.S().money]"))
+    pg.evaluate("__ML.openMenu('on')");pg.wait_for_timeout(300)
     pg.locator('[data-on=w]').nth(3).click();pg.wait_for_timeout(200);pg.evaluate("document.querySelector('#menu [data-t=map]').click()");pg.wait_for_timeout(900);sh('map');pg.evaluate("document.querySelector('#menu [data-t=set]').click()");pg.wait_for_timeout(300);sh('set');pg.evaluate("document.querySelector('#pane').scrollTop=1e5");sh('set2');pg.evaluate("document.querySelector('#menu [data-t=garage]').click()");pg.wait_for_timeout(300);sh('gar')
     pg.evaluate("__ML.closeMenu()");T(5)
     # drive his own car: others see it
@@ -57,6 +64,10 @@ try:
     pg.evaluate("__ML.save();__ML.sync()");pg.wait_for_timeout(500)
     print('own untouched while on',own==pg.evaluate("(()=>{const o=JSON.parse(localStorage.k0);delete o.last;return JSON.stringify(o)})()"),srv0==fs.get('players/u0')['save'])
     pg.evaluate("__ML.TG().net.leave;__ML.toTitle()");pg.wait_for_timeout(1500);sh('title2');now=pg.evaluate("(()=>{const o=JSON.parse(localStorage.k0);delete o.last;return JSON.stringify(o)})()");a,c=json.loads(own),json.loads(now);print('own after',a==c,[k for k in a if a[k]!=c.get(k)],pg.evaluate("[__ML.G.online,__ML.G.cars.filter(c=>c.mode==='net').length,document.querySelectorAll('.ntag').length,document.body.className]"))
+    ad=lambda path,o:pg.evaluate("([p,o])=>fetch('http://127.0.0.1:8799/'+p,{method:'POST',headers:{authorization:'Bearer a.b.azBLuVlHjHaNSZBUwT2p2gLpTqy2'},body:JSON.stringify(o)}).then(r=>r.json())",[path,o])
+    print('set',ad('admin/money',{'u':pg.evaluate("__ML.me.uid||'u0____'"),'cash':0,'debt':25500}),ad('admin/money',{'u':'u0____','cash':0,'debt':25500}));pg.click('#online');pg.wait_for_timeout(1200);sh('debt');print('purse',pg.inner_text('#onM'))
+    pg.evaluate("__ML.S().money=9000");pg.click('[data-on=now]');pg.wait_for_timeout(900);print('refused',pg.evaluate("[__ML.G.online,document.querySelector('#notes').innerText]"))
+    pg.evaluate("__ML.closeMenu()");pg.click('#online');pg.wait_for_timeout(1200);pg.locator('[data-on=solo]').click();pg.wait_for_timeout(1500);print('paid',pg.inner_text('#onM'),pg.evaluate("__ML.S().money"));sh('debt2');pg.evaluate("__ML.closeMenu()")
     pg.click('#play');pg.wait_for_timeout(1200);T(30);print('solo',pg.evaluate("(()=>{const m=__ML;return[m.G.mode,m.S().money,m.S().home,m.HOME.x,!!m.my(),m.S().pets.length]})()"));sh('solo')
     print('stat',Q.urlopen('http://127.0.0.1:8799/_stat').read().decode());print('ERR',er[:6])
 finally:srv.kill()
