@@ -3,6 +3,36 @@
 <title>حياة مسقط</title>
 <meta name="claude:search" content="Muscat Life (حياة مسقط) is a playable 3D open-world driving game in Arabic, set in a coastal Omani district inspired by South Al Mawaleh. The player walks, drives, takes story missions, runs taxi fares, buys cars and shops, and shakes off police patrols, with touch controls on phones and keyboard on laptops. Sunny white villas, palms, sea and brown mountains, with a day and night cycle.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#2a1530"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="حياة مسقط"><link rel="apple-touch-icon" href="/icon-180.png"><link rel="icon" type="image/png" href="/favicon.png"><link rel="manifest" href="/manifest.webmanifest">
+<script>
+/* Runs first, in every browser: fills in what older browsers lack, and says plainly why when the game cannot open. */
+(function(w,d){
+  function add(o,k,f){if(!o[k])Object.defineProperty(o,k,{value:f,writable:true,configurable:true})}
+  function at(i){i=Math.trunc(i)||0;return this[i<0?this.length+i:i]}
+  add(Array.prototype,'at',at);add(String.prototype,'at',at);if(w.Uint8Array&&Object.getPrototypeOf)add(Object.getPrototypeOf(Uint8Array.prototype),'at',at);
+  add(Object,'hasOwn',function(o,k){return Object.prototype.hasOwnProperty.call(o,k)});
+  add(String.prototype,'replaceAll',function(a,b){return a instanceof RegExp?this.replace(a,b):this.split(a).join(b)});
+  /* pictures: Safari before 15 has no createImageBitmap, older Firefox refuses its options */
+  var bit=w.createImageBitmap;function draw(b,o){return new Promise(function(ok,no){var u=URL.createObjectURL(b),i=new Image;i.onload=function(){var c=d.createElement('canvas'),x;c.width=o&&o.resizeWidth||i.naturalWidth;c.height=o&&o.resizeHeight||i.naturalHeight;x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c)};i.onerror=function(){URL.revokeObjectURL(u);no(new Error('picture'))};i.src=u})}
+  w.createImageBitmap=function(b,o){if(!(b instanceof Blob))return bit?bit.apply(w,arguments):Promise.reject(new TypeError('source'));if(!bit)return draw(b,o);try{return bit.apply(w,arguments).catch(function(){return draw(b,o)})}catch(e){return draw(b,o)}};
+  /* the game sets __up once it is ready to play */
+  var ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||/Macintosh/.test(ua)&&navigator.maxTouchPoints>1,done=0;
+  function say(t,b){var l=d.getElementById('lead'),p=d.getElementById('play');if(w.__up||done||!l||!p||d.body.classList.contains('nocard'))return;done=1;l.textContent=t;p.textContent=b||'جرّب مرة ثانية';p.disabled=false;p.onclick=function(){location.reload()}}
+  function old(){say(ios?'نظام جهازك قديم على اللعبة. حدّثه من الإعدادات ثم «عام» ثم «تحديث البرامج».':/Android/.test(ua)?'متصفحك قديم على اللعبة. حدّث كروم من متجر Play وافتحها من جديد.':'متصفحك قديم على اللعبة. حدّثه، أو افتحها في كروم أو إيدج.')}
+  function net(){say('ما تحمّلت اللعبة كاملة. تأكد من النت وجرّب مرة ثانية.');w.addEventListener('online',function(){if(!w.__up)location.reload()})}
+  w.__old=old;
+  w.addEventListener('error',function(e){var t=e.target,s=t&&t.tagName==='SCRIPT',m=String(e.message||'');if(w.__up||!s&&(!e.message||String(e.filename||'').indexOf(location.origin)))return;setTimeout(s?net:/SyntaxError|Unexpected|is not a function|is not defined/.test(m)?old:function(){say('صار خلل وقت فتح اللعبة. تقدمك محفوظ.')},s?0:1200)},true);
+  d.addEventListener('DOMContentLoaded',function(){if(!('noModule'in d.createElement('script'))||!w.WebGL2RenderingContext)old()});
+  setTimeout(function(){var l=d.getElementById('lead');if(!w.__up&&!done&&l&&!d.body.classList.contains('nocard')){var was=l.textContent;l.textContent='النت بطيء شوي. اللعبة باقي تتحمّل، خلك معنا.';w.__ready=function(){l.textContent=was}}},20000);
+  /* :has() in the style sheet, for browsers that do not know it: the same rules with classes kept up to date here */
+  if(w.CSS&&CSS.supports&&CSS.supports('selector(:has(a))')||!w.fetch||!w.MutationObserver)return;
+  d.addEventListener('DOMContentLoaded',function(){var L=d.querySelector('link[rel=stylesheet]');L&&fetch(L.href).then(function(r){return r.text()}).then(function(css){
+    var A=[],out="";function conv(x){for(var i,n;(i=x.indexOf(':has('))>=0;){for(var j=i+5,k=1;k;j++)k+=x[j]==='('?1:x[j]===')'?-1:0;var a=conv(x.slice(i+5,j-1));n=A.indexOf(a);if(n<0)n=A.push(a)-1;x=x.slice(0,i)+'.has'+n+x.slice(j)}return x}
+    out=conv(css);if(!A.length)return;var s=d.createElement('style');s.textContent=out;L.after(s);
+    var parts=A.map(function(a){var p=[],k=0,b='';for(var q=0;q<a.length;q++){var c=a[q];if(c==='(')k++;if(c===')')k--;if(c===','&&!k){p.push(b);b=''}else b+=c}p.push(b);return p}),wait=0;
+    function run(){wait=0;d.querySelectorAll('html,body,#start,#heroes,.ph,#hud,.item,.two,#tune .to button').forEach(function(e){for(var q=0;q<A.length;q++)e.classList.toggle('has'+q,parts[q].some(function(p){try{return!!e.querySelector(':scope '+p)}catch(_){return false}}))})}
+    new MutationObserver(function(){if(!wait)wait=setTimeout(run,60)}).observe(d.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']});run()}).catch(function(){})})
+})(window,document)
+</script>
 <link rel="stylesheet" href="./src/style.css">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head><body>

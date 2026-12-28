@@ -1,3 +1,13 @@
+# 1.96.0 notes
+
+- Old and odd browsers: a small classic script at the top of `index.html` runs before the game. It fills in `at`, `Object.hasOwn`, `replaceAll` and `createImageBitmap` where they are missing, stands in for `:has()` in the style sheet (`scripts/check/hasem.py` compares it with the real one), and says plainly when a browser is too old, a file did not arrive or the net is slow. `window.__up` is set by `main.js` once the game can be played.
+- `src/soft.js`: chips that cannot draw into half-float pictures showed a black world. They now get 8-bit sRGB targets for everything (post, mirror, probe, room light).
+- WebGL 1 only: the game asks for an update instead of drawing a black picture.
+- The start page on phones 320 to 380 wide and 320 to 360 high: nothing cut off, the start button stays in sight.
+- Graphics: sand drifts over the edge of the asphalt (`tG` in `roadMat`, read from the ground picture), painted lines follow bends in a curve (`line4`), warmer pebbles and dry grass, darker wet sand, sign backs of bare metal, longer headlight beams, and a real spot light for the player's own car at high and ultra (`W.headlamp`).
+- The barber's page kept the workshop's tabs after a visit to the workshop.
+- `scripts/check/compat.py` and `hasem.py` are new.
+
 # 1.95.0 notes
 - `scenes.js`: five small happenings beside the player (`wash`, `lost`, `wallet`, `karak`, `ball`), chosen with those of `events.js`. `passing()` takes a car that drives there anyway before one is sent from far away. What the player does goes through `city.onHelp` in `main.js`.
 - `GLINT` in `finish.js`: the sun in car glass. `clearOf` in `buildings.js`: steps, tubs and shop goods stay off the asphalt.

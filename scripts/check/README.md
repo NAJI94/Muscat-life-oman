@@ -15,3 +15,5 @@ They open the game in a real (headless) Chromium and play it. Needed: Python wit
 | `memory.py high` | four long rounds through town on a phone | the last round is no higher than the one before |
 
 Device names: se, ip, ipl, max, pad, padl, tab, lap, pc. These run on a processor without a graphics card: they find faults, they do not tell the real speed or heat of a device.
+
+`compat.py` opens the game in browsers and on chips that lack something (no wide colour formats, an old JavaScript, no picture decoder, no storage, no sound, small textures, no WebGL 2): every line but `nogl2` must show pictures and `badDraw 0` or `None`; `nogl2` must show the "update" message. `hasem.py` compares the stand-in for `:has()` with the real one: every list must be empty.
