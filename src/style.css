@@ -262,7 +262,7 @@ body:has(:is(#menu,#phone,#tune,#deco):not([hidden])) #notes{top:calc(12px + var
 @media(prefers-reduced-motion:reduce){#notes p{transform:none;transition:opacity .2s}#notes .got em svg{animation:none}}
 /* the list of everything near */
 #act3{background:rgba(36,18,40,.78);color:var(--cream);border:1px solid rgba(255,243,220,.28);display:inline-flex;align-items:center;gap:7px;padding-inline:12px 14px;white-space:nowrap}#act3 b{min-width:24px;height:24px;border-radius:12px;display:grid;place-items:center;background:var(--sun);color:var(--ink);font-size:14px;line-height:1}
-#start .row>div:not(:has(>:not([hidden]))){display:none}
+claude-share:empty{display:none}
 #pick{position:fixed;z-index:20;left:50%;bottom:calc(18px + var(--b));transform:translateX(-50%);width:min(560px,calc(100vw - 24px - var(--l) - var(--r)));max-height:min(520px,calc(100dvh - 36px - var(--t) - var(--b)));display:flex;flex-direction:column;border-radius:20px;background:rgba(30,15,34,.94);border:1px solid rgba(255,243,220,.16);color:var(--cream);overflow:hidden;animation:pk .18s ease-out}@keyframes pk{from{opacity:0;transform:translate(-50%,14px)}}
 #pick header{display:flex;align-items:center;justify-content:space-between;padding:8px 18px 4px}#pick header b{font:400 21px/1.2 Lalezar,sans-serif}#pick .px{background:none;color:var(--cream);width:44px;min-height:44px;padding:0;margin-inline-end:-10px}
 #pick .pl{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:0 12px 12px;display:grid;grid-template-columns:1fr 1fr;gap:7px;scrollbar-width:thin}#pick h3{grid-column:1/-1;margin:5px 6px 0;font-size:13px;font-weight:500;opacity:.72}
