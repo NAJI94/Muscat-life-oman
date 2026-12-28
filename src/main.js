@@ -635,7 +635,14 @@ const cardTick=dt=>{const o=cardO;if(!o)return;o.t-=dt;$('#card').lastElementChi
 const claimText=c=>Object.entries(c.items).map(([k,n])=>n>1?`${k} ×${n}`:k).join('، ');
 const settleClaim=now=>{const c=city.claim;if(!c)return;const what=claimText(c);if(now&&S.money<c.total){toast('بيساتك ما تكفي، تسجلت دين عليك في البنك');now=false}city.decide(now);S.st.broke=(S.st.broke||0)+Object.values(c.items).reduce((a,n)=>a+n,0);if(now)pay(-c.total,`مخالفة: ${what}`);else{L.addDebt(S,what.slice(0,60),c.total);toast(`انكتبت عليك ${fmt(c.total)} ر.ع. سددها من البنك خلال 3 أيام`,3800);save()}};
 city.onClaim=c=>card({k:'claim',title:`مخالفة حق عام · ${fmt(c.total)} ر.ع`,text:claimText(c),ttl:13,opts:[['ادفع الحين',()=>settleClaim(true)],['بعدين، دين في البنك',()=>settleClaim(false)]],late:()=>settleClaim(false)});city.onLate=()=>{if(cardO?.k!=='claim')settleClaim(false)};
-city.onHelp=(k,p)=>{if(k==='mend'){P.h=Math.atan2(p.x-P.x,p.z-P.z);P.pose='work';P.eat=4.6;S.rep+=4;save();audio.spot?.('metal',.3,p.x,p.z,{rate:1.2});return toast('ما قصّرت! الموتر بيمشي الحين، والرجال يدعي لك. سمعتك زادت',4200)}P.h=Math.atan2(p.x-P.x,p.z-P.z);P.pose='work';P.eat=5;S.rep+=5;save();toast('كفو! خففت على المصاب لين يوصل الإسعاف. سمعتك زادت',4200)};
+city.onHelp=(k,p)=>{const face=()=>{P.h=Math.atan2(p.x-P.x,p.z-P.z)},glad=n=>{S.rep+=n;S.body.mood=Math.min(100,(S.body.mood??60)+3);save()};
+  if(k==='lost?')return toast('واحد ضايع يبغى يسألك عن الدرب. قرّب من موتره',4200);
+  if(k==='way'){const L=M.biz.concat(M.pois).filter(q=>hyp(q.x-P.x,q.z-P.z)>150),q=L[Math.random()*L.length|0];face();P.pose='wave';P.eat=1.8;glad(3);return toast(`دلّيته على درب ${q?.name||'السوق'}. سمعتك زادت`,3600)}
+  if(k==='found'){face();P.pose='work';P.eat=1;return toast('محفظة طاحت من واحد قدامك. الحقه ورجّعها له',4200)}
+  if(k==='wallet'){face();P.pose='talk';P.eat=2.2;glad(6);audio.win?.();return toast('رجّعت المحفظة لصاحبها. بيّض الله وجهك! سمعتك زادت',4200)}
+  if(k==='police'){glad(1);return toast('ما لحقته، فسلّمت المحفظة لمركز الشرطة',3600)}
+  if(k==='ball'){wants.did('ball');glad(1);return toast('حيّاك معنا! خلّك قريب والكورة بتجيك',3600)}
+  if(k==='mend'){P.h=Math.atan2(p.x-P.x,p.z-P.z);P.pose='work';P.eat=4.6;S.rep+=4;save();audio.spot?.('metal',.3,p.x,p.z,{rate:1.2});return toast('ما قصّرت! الموتر بيمشي الحين، والرجال يدعي لك. سمعتك زادت',4200)}P.h=Math.atan2(p.x-P.x,p.z-P.z);P.pose='work';P.eat=5;S.rep+=5;save();toast('كفو! خففت على المصاب لين يوصل الإسعاف. سمعتك زادت',4200)};
 function settle2(n){while(n>0&&S.debts.length){const d=S.debts[0];if(d.c<=n+.01){n-=d.c;S.debts.shift()}else{d.c=Math.round((d.c-n)*10)/10;n=0}}}
 /* ---------- a car that cannot go on ---------- */
 const sellFor=k=>DEAL.resale(TYPES[k].price||900,S.cplan[k],k===S.cur.type&&myCar?myCar.hp:100);

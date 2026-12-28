@@ -25,6 +25,8 @@ if(t<5.5)return smoothstep(L2*.75,-L2*.75,o.z+(fract(sin(dot(floor(o*90.),vec3(1
 if(t<6.5)return max(step(D.w+.12,o.z),step(o.z,D.z+.1))*smoothstep(.45,.6,n.y);
 return smoothstep(a,-a,abs(o.y-mid-.13-o.z*.035)-.09)*smoothstep(.4,.6,abs(n.x));}
 `;
+/** the sun in a flat pane of glass is a small sharp glint, not a white cloud */
+export const GLINT='#include <lights_fragment_end>\nreflectedLight.directSpecular=smoothstep(vec3(300.),vec3(14000.),reflectedLight.directSpecular)*1.6+min(reflectedLight.directSpecular,vec3(.12));';
 /* ---- lamps ---- */
 // one number per car tells its lamps what to do: 1 in reverse, +2 the signal on its +x side is lit, +4 the one on its -x side
 export const SIGNAL=`float sgOn(float k,float x){k=floor(k+.5);return x>0.?step(1.5,mod(k,4.)):step(3.5,k);}\nfloat rvOn(float k){return mod(floor(k+.5),2.);}\n`;

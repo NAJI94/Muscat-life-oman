@@ -1,3 +1,7 @@
+# 1.95.0 notes
+- `scenes.js`: five small happenings beside the player (`wash`, `lost`, `wallet`, `karak`, `ball`), chosen with those of `events.js`. `passing()` takes a car that drives there anyway before one is sent from far away. What the player does goes through `city.onHelp` in `main.js`.
+- `GLINT` in `finish.js`: the sun in car glass. `clearOf` in `buildings.js`: steps, tubs and shop goods stay off the asphalt.
+
 # 1.94.0 notes
 - `upscale.js`: AMD FSR 1 (MIT) in WebGL, used by `post.js` when the picture is drawn smaller than the screen. `budget.js` keeps the smoothing of edges at every step: losing it was what blurred laptops.
 - `revive.js`: when no graphics context can be had, the page waits 6 to 125 seconds and opens again by itself.

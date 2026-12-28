@@ -97,6 +97,8 @@ const byArea=(ty,x,z)=>buildings.filter(b=>b.ty===ty&&!b.biz).sort((a,b)=>hyp(a.
 const frontOf=(b,g=3)=>local(b,0,b.d/2+g);
 // the main door of a big building is on its longest wall facing the front
 const mainDoor=(b,out,shop)=>{let m=[-1e9,0,0];const P=b.pts;let A=0;P.forEach((p,i)=>{const q=P[(i+1)%P.length];A+=p[0]*q[1]-q[0]*p[1]});const g=A>0?1:-1;P.forEach((p,i)=>{const q=P[(i+1)%P.length],l=hyp(q[0]-p[0],q[1]-p[1])||1,nx=(q[1]-p[1])/l*g,nz=-(q[0]-p[0])/l*g,x=(p[0]+q[0])/2,z=(p[1]+q[1])/2,v=nz>.7?l+z*.6:-99;const c=Math.max(1,Math.round(l/5)),o=shop?-l/2+((c>>1)+.5)*l/c:0;if(v>m[0])m=[v,x+nx*out+nz*o,z+nz*out-nx*o]});return local(b,m[1],m[2])};
+/** the ground before the door of a shop */
+export const shopDoor=b=>mainDoor(b,2.7,true);
 const real=(id,name,b)=>{const[x,z]=id==='mall'?mainDoor(b,9):frontOf(b,6);b.biz=id;if(id==='mall')b.fl=3;return{id,name,x,z,rot:b.rot,w:b.w,d:b.d,real:b,at:b.ty===0?local(b,b.fenced?b.gate:0,b.d/2+(b.fenced?b.y[0]:0)+2.4):mainDoor(b,id==='mall'?9:3.4,b.ty===1)}};
 const BIZ=[['grocery','بقالة النور',150,-260],['barber','حلاق الموالح',60,-330],['grill','مشاكيك بو سالم',-60,-500],['wash','مغسلة المواتر',250,-350],['gym','نادي اللياقة',-300,-540],['tailor','خياط دشاديش',-150,-530],['courier','مكتب التوصيل',0,-520],['halwa','حلوى خالة مريم',120,-300],['swahili','مطبخ زنجبار',-30,-440],['fish','مطعم البحر',200,-300],['omani','المطبخ العماني',-210,-560],['pets','بيت الأليف',300,-380],['furn','أثاث الموالح',-120,-460],['decor','بيت الديكور',90,-420],['salon','صالون الياسمين',20,-380]];
 import {layout,brandOf} from './stations.js';

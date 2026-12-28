@@ -8,9 +8,11 @@ import {local as inCar} from './board.js';
 import {pave,walkable} from './crossings.js';
 import {LOOKS,POLICE,CREW} from './people.js';
 import {clamp,hyp,angDiff} from './util.js';
+import {SCENES,createScenes} from './scenes.js';
 import * as THREE from 'three';
 // w: how often, cd: seconds before the same may come again, big: an emergency, h: hours of the day it belongs to
 export const KINDS={taxi:{w:4,cd:100},drop:{w:3,cd:120},parcel:{w:2.4,cd:200,h:[8,22]},bins:{w:3,cd:420,h:[5,12]},breakdown:{w:2.6,cd:300},stop:{w:2.2,cd:320},pass:{w:2,cd:240},works:{w:1.5,cd:480,h:[7,24]},wedding:{w:1.6,cd:900,h:[16,24]},bump:{w:1.5,cd:480,big:1},sick:{w:1,cd:700,big:1},crash:{w:.9,cd:900,big:1},fire:{w:.35,cd:2400,big:1}};
+if(typeof SCENES!=='undefined')Object.assign(KINDS,SCENES);
 export const CALM=210; // seconds between two emergencies
 /** which happening comes next. log: {kind:time it began}, big0: when the last emergency began; null when nothing suits */
 export function choose(log,now,hour,rand=Math.random,K=KINDS){const last=Object.keys(log).sort((a,b)=>log[b]-log[a])[0],big=Math.max(-1e9,...Object.keys(log).filter(k=>K[k]?.big).map(k=>log[k])),L=Object.entries(K).filter(([k,q])=>k!==last&&now-(log[k]??-1e9)>q.cd&&(!q.big||now-big>CALM)&&(!q.h||hour>=q.h[0]&&hour<q.h[1]));let s=L.reduce((a,[,q])=>a+q.w,0)*rand();for(const[k,q]of L)if((s-=q.w)<=0)return k;return L.length?L[L.length-1][0]:null}
@@ -102,4 +104,4 @@ export function createEvents(C){
       const done=()=>{if(!e.T)return;p.hurt=0;p.down=0;gone(p);e.gone=1};e.end=()=>{if(n?.self)back(n);if(!e.gone&&!e.T){p.hurt=0;p.down=2}};
       e.up=dt=>{e.t+=dt;if(n&&n.self){if(n.down>0)n.self=0;else if(go(n,...f,dt,3.2)){n.pose=e.t%16<9?'phone':'work';face(n,p.x,p.z,dt)}else n.pose='idle'}if(e.t>6&&!e.T&&!e.gone&&(e.tr=(e.tr||0)-dt)<0){e.tr=8;e.T=ambulance(p,p.x,p.z,done);if(!e.T){if((e.n=(e.n||0)+1)>3){e.end();return true}}}if(e.gone||e.t>190){if(n?.self)back(n);return true}};
       e.act=a=>!e.gone&&!e.helped&&p.hurt===1&&hyp(a.x-p.x,a.z-p.z)<4?{l:'ساعد المريض',fn(){e.helped=1;api.onHelp?.('aid',p)}}:null;return e}};
-  return EV}
+  return Object.assign(EV,createScenes(C))}

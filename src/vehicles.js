@@ -13,7 +13,7 @@ import {driven} from './driver.js';
 import {seatOf} from './board.js';
 import {loadCar,forgetCar,share,pictured,MODELS,READY,ASK} from './realcars.js';
 import {wear,taxiSign} from './livery.js';
-import {lamp,wheelMat,ground} from './finish.js';
+import {GLINT,lamp,wheelMat,ground} from './finish.js';
 // lorries: L length, W width, hood/belt/deck heights
 export const TYPES={
   satha:{name:'رافعة',svc:1,truck:3,L:7.6,W:2.3,wr:.46,wb:4.5,hood:1.9,belt:1.75,deck:1.1,roof:2.6,sill:.55,vmax:32,acc:5.5,brake:12,grip:7,off:.75,mass:6,bar:['#ffa21a','#ffa21a']},
@@ -45,6 +45,8 @@ export function createFleet(scene,max=72){
 {vec3 q=position;float nz=sin(q.x*9.+q.y*5.)*.5+sin(q.y*13.-q.x*4.+dmg.x*9.)*.3+sin(q.z*11.+q.y*7.)*.4;float a=dmg.x*smoothstep(dim.x*.35,dim.x,q.z),b=dmg.y*smoothstep(dim.x*.35,dim.x,-q.z),l=dmg.z*smoothstep(dim.y*.3,dim.y,q.x)*smoothstep(dim.x,dim.x*.3,abs(q.z)),r2=dmg.w*smoothstep(dim.y*.3,dim.y,-q.x)*smoothstep(dim.x,dim.x*.3,abs(q.z));transformed.z+=-a*(.3+nz*.16)+b*(.3+nz*.16);transformed.y+=(a+b)*(nz*.09-.05)*smoothstep(.3,.8,q.y);transformed.x+=-l*(.12+nz*.07)+r2*(.12+nz*.07);}`)};return m};[paintM,glassM,detM,lampM].forEach(dent);
   paintM.shadowSide=glassM.shadowSide=THREE.FrontSide;// smoked glass over a real cabin; it turns opaque where it mirrors the sky
   const cabinM=new THREE.MeshStandardMaterial({color:'#4a5054',roughness:.05,metalness:1,envMapIntensity:.8,transparent:true,depthWrite:false});cabinM.onBeforeCompile=h=>{h.fragmentShader=h.fragmentShader.replace('#include <opaque_fragment>','{float l=dot(outgoingLight,vec3(.3,.59,.11));outgoingLight=mix(vec3(l),outgoingLight,.5);float f=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),3.);diffuseColor.a=clamp(.42+f*.5+max(l-.7,0.),0.,1.);}\n#include <opaque_fragment>')};dent(cabinM);cabinM.shadowSide=THREE.FrontSide;glassM.onBeforeCompile=(f=>(h,q)=>{f(h,q);h.fragmentShader=h.fragmentShader.replace('#include <opaque_fragment>','outgoingLight=mix(vec3(dot(outgoingLight,vec3(.3,.59,.11))),outgoingLight,.5);\n#include <opaque_fragment>')})(glassM.onBeforeCompile);
+  // the sun in a flat pane is a small sharp glint, not a white cloud
+  for(const m of[cabinM,glassM]){const f=m.onBeforeCompile;m.onBeforeCompile=(h,q)=>{f(h,q);h.fragmentShader=h.fragmentShader.replace('#include <lights_fragment_end>',GLINT)}}
   const sets={},shiny=[paintM,glassM,cabinM];
   const inst=(g,m,n,shadow,tint)=>{const o=new THREE.InstancedMesh(g,m,n);o.frustumCulled=false;o.castShadow=!!shadow;o.count=0;if(tint)o.setColorAt(0,new THREE.Color(1,1,1));scene.add(o);return o};
   for(const k in TYPES){const t=TYPES[k];if(!t.truck)continue;const q=shape(t),n=6,D=new THREE.InstancedBufferAttribute(new Float32Array(n*4),4),dm=new THREE.InstancedBufferAttribute(new Float32Array(n*2),2);for(let i=0;i<n;i++)dm.setXY(i,t.L/2,t.W/2);const S=sets[k]={paint:inst(q.paint.build(),paintM,n,1,1),glass:inst(q.glass.build(),glassM,n,1),det:inst(q.det.build(),detM,n),front:inst(q.front.build(),lampM,n,0,1),rear:inst(q.rear.build(),lampM,n,0,1)};for(const p in S){S[p].geometry.setAttribute('dmg',D);S[p].geometry.setAttribute('dim',dm)}S.paint.dmg=D}

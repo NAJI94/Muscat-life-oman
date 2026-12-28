@@ -9,6 +9,9 @@ They open the game in a real (headless) Chromium and play it. Needed: Python wit
 | `inside.py` | walks every corner of the house and uses everything in it | `bad: []` |
 | `monkey.py <seed>` | presses things at random for a minute; the seed also picks the device | `O: []` |
 | `screens.py [WxH]` | opens and closes 57 screens | `ok: 57`, `bad: []` |
+| `scenes.py` | starts the small street scenes, takes part in them and makes a sheet of pictures | each one ends, no errors |
+| `barber.py hair\|beard\|len` | draws every cut, beard and length and looks for two that cannot be told apart | `0` |
+| `home.py` | six drives home by autopilot and into the yard | `inY: true`, empty `wd` and `wy` |
 | `memory.py high` | four long rounds through town on a phone | the last round is no higher than the one before |
 
 Device names: se, ip, ipl, max, pad, padl, tab, lap, pc. These run on a processor without a graphics card: they find faults, they do not tell the real speed or heat of a device.
