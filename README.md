@@ -1,3 +1,9 @@
+# 2.5.0 notes
+- Hair grows out (`combed()` in hairdos.js): clipped cuts turn into combed strands with length, HAIRMAX 120 mm. Beards over two weeks old are strands from `chinOf()`; stubble is dots in the head shader.
+- Movement: jump, landing and wall walking are poses over the captured walk (`jumpPose`, `AIRY` in motion.js), turning is a damped spring (`P.hv`), `P.dip` is the give of the knees.
+- Camera on foot: `col.sight()` stops it at fences and walls; the home gateway fades (doors.js). `sky light` is stronger at low sun (world.js setTime).
+- Strong phones start at `high` and may reach 1.16 x dots; a lost page or context still steps down.
+
 # 2.4.0 notes
 - Start in steps (`wizard()` in main.js, `ways.js`): sex, name + tribe + password, one of 12 styles with a perk, then the maker.
 - Children (`kids.js`, `kiddata.js`): groups by hour of the day, ball, tag, talk, walk to school. Cars only move them aside.

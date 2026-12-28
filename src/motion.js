@@ -25,6 +25,18 @@ const POOL={m:{idle:['midle1','midle2','midle3','midle4','midle5','midle6'],now:
 // what the hands do on top of the rest: [bone, x, y, z]
 const HOLD={carry:[[3,-.95,0,.05],[4,-.55,0,0],[5,-.95,0,-.05],[6,-.55,0,0],[14,0,0,0],[15,0,0,0]],hose:[[3,-1.05,-.35,.1],[4,-.55,0,0],[5,-.8,.45,-.1],[6,-.95,0,0],[14,0,0,0],[15,0,0,0]],film:[[3,-1.18,-.42,.08],[4,-.82,0,0],[5,-1.05,.5,-.08],[6,-1,0,0],[14,0,0,0],[15,0,0,0]],eat:t=>{const d=Math.max(0,Math.sin(t*4.2));return[[3,-.75-d*.35,.35,.1],[4,-1.35-d*.75,0,0],[14,0,0,0]]}};
 const LEGACY={door:1,ride:1,dance:1};
+// in the air, landing and along the top of a wall: the captured walk goes on underneath, these only bend it
+const AIRY={air:1,land:1,balance:1};
+/** the body in a jump: vy how fast it rises (m/s), run 0..1, sd which leg leads. Angles for [thigh, shin, foot] of both legs, the arms, the chest */
+export function jumpPose(vy,run,sd){const up=clamp(vy/4.5,0,1),dn=clamp(-vy/5,0,1),top=1-Math.max(up,dn),A={},L=sd>0?[7,8,11,3,4]:[9,10,12,5,6],R=sd>0?[9,10,12,5,6]:[7,8,11,3,4],m=(a,b,c)=>a*up+b*top+c*dn,put=(b,x,y=0,z=0)=>{A[b]=[x,y,z]},s=sd>0?1:-1;
+  // standing: legs push long, gather under him, and reach for the ground
+  const S={t:m(-.12,-.72,-.42),k:m(.18,1.18,.55),f:m(.55,.25,-.10)};
+  // running: a long stride held in the air
+  put(L[0],lerp(S.t,m(-1.10,-1.05,-.62),run),0,.05*s);put(L[1],lerp(S.k,m(1.20,.80,.28),run));put(L[2],lerp(S.f,m(.30,.15,-.18),run));
+  put(R[0],lerp(S.t*.86,m(.52,.38,-.05),run),0,-.05*s);put(R[1],lerp(S.k*1.08,m(.35,.95,.95),run));put(R[2],lerp(S.f,m(.60,.45,.15),run));
+  // arms swing up with the push, spread at the top, come down to steady him
+  put(L[3],lerp(m(-1.25,-.70,-.35),m(.75,.50,.15),run),0,s*m(.22,.55,.62));put(L[4],m(-.55,-.60,-.65));put(R[3],lerp(m(-1.25,-.70,-.35),m(-1.05,-.75,-.45),run),0,-s*m(.22,.55,.62));put(R[4],m(-.75,-.75,-.70));
+  A[20]=[lerp(m(-.06,.16,.14),m(.10,.18,.16),run),run*.12*s*(1-dn),0];A[13]=[m(-.10,.02,.16),0,0];return A}
 const NBODY={},smile={glad:1,laugh:1.3,wave:1,cheer:1.2,clap:.9,nod:.5};
 /* ---------- a tumbling body: joints held together by rods, falling under gravity ---------- */
 const JP=[0,7,9,2,3,5,-1,4,6,14,15,8,10,11,12],RAD=[.12,.09,.09,.07,.07,.07,.1,.05,.05,.045,.045,.06,.06,.055,.055],LIMB=[[4,7],[7,9],[5,8],[8,10],[1,11],[11,13],[2,12],[12,14]];
@@ -104,7 +116,7 @@ export function createMover(p,mesh,bones,root){const s={Q:new Float32Array(NB*4)
     step(dt,speed,time){const C=MO.C;if(!C||!MO.on||!p.real||!p.J)return false;
       if(p.pose==='fall'){if(!s.rag){s.rag=ragStart(p,p.J,bones,root);p.kx=p.kz=0;p.av=null;p.ay=0}ragStep(s.rag,Math.min(dt,.05),p);ragPose(s.rag,p.J,bones);p.fell=1;s.legacy=true;face(dt,time,0,-.6);return true}
       const bd=p.bd||p.mv3;if(bd){limbs(bd,p.J,bones,root.scale.x,p.snap?1:1-Math.exp(-dt*(s.bdT=bd.q?Math.min(60,(s.bdT||16)+dt*260):Math.min(26,(s.bdT||9)+dt*60))));grip(dt,...(bd.g||[.45+.4*(bd.hd?.[0]?.[1]||0),.45+.4*(bd.hd?.[1]?.[1]||0)]),18);p.snap=0;s.rag=null;s.legacy=true;s.cat='';s.mv=0;s.run=0;s.v=0;s.h=p.h;face(dt,time,0,.1);return true}s.bdT=0;
-      const pose=p.pose||'idle';if(p.act||LEGACY[pose]||pose==='work'&&p.f){s.rag=null;if(!s.legacy){s.legacy=true}for(const b of[13,14,15,20,21])bones[b].quaternion.slerp(qA.set(0,0,0,1),1-Math.exp(-12*dt));bones[0].position.z=damp(bones[0].position.z,0,12,dt);face(dt,time,0,0);s.cat='';{const G=p.act?p.act==='balance'?[.05,.05]:p.act==='air'?[.1,.1]:[.5,.5]:GRIP[pose]||[.3,.3];grip(dt,G[0],G[1])}return false}
+      const pose=p.pose||'idle';if(p.act&&!AIRY[p.act]||LEGACY[pose]||pose==='work'&&p.f){s.rag=null;if(!s.legacy){s.legacy=true}for(const b of[13,14,15,20,21])bones[b].quaternion.slerp(qA.set(0,0,0,1),1-Math.exp(-12*dt));bones[0].position.z=damp(bones[0].position.z,0,12,dt);face(dt,time,0,0);s.cat='';{const G=p.act?p.act==='balance'?[.05,.05]:p.act==='air'?[.1,.1]:[.5,.5]:GRIP[pose]||[.3,.3];grip(dt,G[0],G[1])}return false}
       const sex=p.folk?.f||p.fem?'f':'m',B=p.body||NBODY,J=p.J,rs=root.scale.x,size=J[0][1]/.895*rs,v=speed/size;
       if(s.rag){s.rag=null;s.up=1}
       // what is this person doing?
@@ -130,7 +142,13 @@ export function createMover(p,mesh,bones,root){const s={Q:new Float32Array(NB*4)
       s.R.set(s.Q);for(let q=0;q<3;q++)s.PR[q]=s.P[q];
       // leaning into turns and speed; a full belly or tiredness shows
       const sl=(B.slouch||0)+(p.old?.55:0);first(s.Q,0,clamp(s.acc*.016,-.12,.13)*w,0,clamp(-s.turn*Math.min(v,4)*.026,-.16,.16));if(p.kick>0){p.kick-=dt;const a=clamp(1-p.kick/.42,0,1),f=a<.3?.6*a/.3:a<.58?.6-1.75*(a-.3)/.28:-1.15*(1-(a-.58)/.42),k=a<.3?1.1*a/.3:a<.55?1.1-1.05*(a-.3)/.25:.05;first(s.Q,9,f,0,0);first(s.Q,10,k,0,0)}if(sl)first(s.Q,20,sl*.22,0,0),first(s.Q,13,-sl*.16,0,0);if(cat==='idle'||cat==='hear'){const a=(sex==='m'?.085:.04)*(1-w*.6);first(s.Q,3,0,0,-a);first(s.Q,5,0,0,a)}if(B.heavy){first(s.Q,3,0,0,.12);first(s.Q,5,0,0,-.12)}
-      s.ly=damp(s.ly||0,p.look||0,7,dt);if(Math.abs(s.ly)>.01){first(s.Q,20,0,s.ly*.16,0);first(s.Q,2,0,s.ly*.32,0);first(s.Q,13,0,s.ly*.46,0)}
+      s.ly=damp(s.ly||0,clamp((p.look||0)+(p.lead||0),-1.05,1.05),7,dt);if(Math.abs(s.ly)>.01){first(s.Q,20,0,s.ly*.16,0);first(s.Q,2,0,s.ly*.32,0);first(s.Q,13,0,s.ly*.46,0)}
+      // off the ground, down again, and along a wall
+      {const air=p.act==='air',bal=p.act==='balance',land=p.act==='land'?Math.sin(Math.PI*Math.min(1,(p.pt||0)*1.15+.18)):0;s.air=damp(s.air||0,air?1:0,air?15:13,dt);if(air&&!s.was){s.jr=smooth(2.2,3.8,p.v||0);s.js=s.ph<.5?1:-1}s.was=air;
+        if(p.dip>0){s.dv=(s.dv||0)+p.dip*9;p.dip=0}{const K=150,D=17,n=Math.max(1,Math.ceil(dt/.012)),h=dt/n;for(let i=0;i<n;i++){s.dv=(s.dv||0)+(-K*(s.dp||0)-D*(s.dv||0))*h;s.dp=clamp((s.dp||0)+s.dv*h,-.12,1)}}
+        if(s.air>.01){const A=jumpPose(p.vy||0,s.jr||0,s.js||1);for(const b in A)mix(s.Q,IX[b]*4,eul(...A[b]),0,s.air*(b==20||b==13?.7:.93))}
+        const q=Math.max(land,clamp(s.dp||0,0,1)*(1-s.air));if(q>.01){/* knees, hips and ankles give together, so the soles stay where they are */const a=q*(land>.01?.95:.62);first(s.Q,20,a*.42,0,0);first(s.Q,13,-a*.25,0,0);for(const[t,k,f]of[[7,8,11],[9,10,12]]){first(s.Q,t,-a,0,0);first(s.Q,k,a*1.95,0,0);first(s.Q,f,-a*.95,0,0)}first(s.Q,3,a*.15,0,a*.35);first(s.Q,5,a*.15,0,-a*.35);s.P[1]-=.80*(1-Math.cos(a))+.0;s.P[2]-=.10*a}
+        s.bal=damp(s.bal||0,bal?1:0,9,dt);if(s.bal>.01){/* arms out, one foot before the other, small corrections of the trunk */const k=s.bal,w=Math.sin(time*2.1+s.seed*9)*.10+Math.sin(time*3.7)*.05,st=Math.sin(s.ph*TAU)*.10*s.mv;mix(s.Q,IX[3]*4,eul(-.10,0,1.18+w+st),0,.94*k);mix(s.Q,IX[4]*4,eul(-.22,0,.08),0,.94*k);mix(s.Q,IX[5]*4,eul(-.10,0,-1.18+w+st),0,.94*k);mix(s.Q,IX[6]*4,eul(-.22,0,-.08),0,.94*k);first(s.Q,7,0,0,-.075*k);first(s.Q,9,0,0,.075*k);first(s.Q,20,.05*k,0,-(w+st)*.42*k);first(s.Q,13,.20*k,0,(w+st)*.35*k)}}
       // things held in the hands
       const H=HOLD[pose];if(H){s.hd=typeof H==='function'?H(time):H}s.hold=damp(s.hold,H?1:0,9,dt);if(s.hold>.01&&s.hd)for(const[b,x,y,z]of s.hd)mix(s.Q,IX[b]*4,eul(x,y,z),0,s.hold);
       if(p.folk?.st&&!H&&cat!=='rise'){const sw=Math.sin(s.ph*TAU)*.2*w;mix(s.Q,IX[5]*4,eul(-.12+sw,0,-.05),0,.9);mix(s.Q,IX[6]*4,eul(-.08-Math.max(0,sw)*.4,0,0),0,.9);mix(s.Q,IX[15]*4,eul(-sw*.6,0,0),0,.92)}

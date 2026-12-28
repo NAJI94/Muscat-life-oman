@@ -3,10 +3,9 @@
 import {SOFT} from './hairdos.js';
 import {clamp} from './util.js';
 // a day of the game lasts twenty minutes: hair gains a little under a millimetre in it, a beard shows after half a day, is full after ten and long after a month
-export const HAIRMAX=60,grown=d=>Math.min(HAIRMAX,Math.max(0,d||0)*.9);
+export const HAIRMAX=120,grown=d=>Math.min(HAIRMAX,Math.max(0,d||0)*.9);
 /** in steps, so that the body is only drawn anew when a difference shows */
 export const step=mm=>mm<12?Math.round(mm/1.5)*1.5:Math.round(mm/3)*3;
-export const beardMM=d=>Math.max(0,d||0)*.8;
 const line=(L,d)=>{if(d<=L[0][0])return L[0][1];for(let i=1;i<L.length;i++)if(d<=L[i][0]){const[p,q]=L[i-1],[r,s]=L[i];return q+(s-q)*(d-p)/(r-p)}return L[L.length-1][1]};
 /** how full (b) and how long (l) a beard of so many days is */
 export const beardOf=d=>d<.35?{b:0,l:0}:{b:Math.round(line([[.35,.3],[1.2,.3],[1.5,.4],[3,.5],[6,.7],[10,.88],[16,1.08],[24,1.25]],d)*10)/10,l:Math.round(line([[8,0],[14,.6],[21,1],[32,1.5]],d)*5)/5};

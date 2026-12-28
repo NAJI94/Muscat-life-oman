@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import {smooth} from './util.js';
 const TAU=Math.PI*2,G='#ff0000',A='#00ff00',B='#0000ff';
 /** what each pattern is called */
-export const KUMMA={0:'معيّنات',1:'لوز',2:'نجوم',3:'ورد',4:'موج',5:'محاريب',6:'شبك',7:'نخيل',8:'مثلثات',9:'مخرّم'},MASSARS={0:'لوز كشميري',1:'ورد',2:'مقلّم',3:'معيّنات',4:'لوز صغير',5:'سادة بحاشية',6:'أغصان',7:'مربعات'};
+
 const canvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const d=c.getContext('2d',{willReadFrequently:true});d.fillStyle=G;d.fillRect(0,0,w,h);d.lineJoin=d.lineCap='round';return[c,d]};
 const pen=d=>({line(P,c,w,shut){d.strokeStyle=c;d.lineWidth=w;d.beginPath();P.forEach(([x,y],i)=>i?d.lineTo(x,y):d.moveTo(x,y));if(shut)d.closePath();d.stroke()},fill(P,c){d.fillStyle=c;d.beginPath();P.forEach(([x,y],i)=>i?d.lineTo(x,y):d.moveTo(x,y));d.fill()},dot(x,y,r,c){d.fillStyle=c;d.beginPath();d.arc(x,y,r,0,TAU);d.fill()},ring(x,y,r,c,w){d.strokeStyle=c;d.lineWidth=w;d.beginPath();d.arc(x,y,r,0,TAU);d.stroke()},
   flower(x,y,r,c1,c2,n=6,a0=0){for(let i=0;i<n;i++){const a=a0+TAU*i/n;this.dot(x+Math.cos(a)*r*.6,y+Math.sin(a)*r*.6,r*.36,c1)}this.dot(x,y,r*.3,c2)},star(x,y,r,k,n,c,a0=0){this.fill(Array.from({length:n*2},(_,i)=>{const a=a0+Math.PI*i/n,q=i%2?r*k:r;return[x+Math.sin(a)*q,y-Math.cos(a)*q]}),c)},

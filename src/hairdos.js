@@ -59,9 +59,21 @@ export const SOFT={
 const CL={side:{r:[26,30],t:.044,f:.052,comb:'side',part:-1,vol:.3,base:U0},sider:{r:[28,34],t:.046,f:.055,comb:'side',part:1,vol:.3,base:U0},quiff:{r:[30,46],t:.050,f:.062,comb:'back',vol:1,base:U0},slick:{r:[24,24],t:.052,f:.056,comb:'back',vol:.15,base:U0},
  french:{r:[20,32],t:.036,f:.044,comb:'front',vol:.35,base:UF},over:{r:[32,40],t:.064,f:.074,comb:'side',part:-1,vol:.55,base:UF},pomp:{r:[36,60],t:.062,f:.084,comb:'back',vol:1.35,base:U0},under:{r:[38,40],t:.074,f:.080,comb:'back',vol:.3,base:UF},
  curtain:{r:[36,52],t:.078,f:.096,comb:'down',part:0,vol:.4,base:U0},fluffy:{r:[40,48],t:.050,f:.056,comb:'fall',vol:1,wave:.4,base:U0},mid:{r:[30,40],t:.10,f:.115,s:.072,b:.08,comb:'down',part:0,base:UL},mane:{r:[36,48],t:.15,f:.16,s:.12,b:.14,comb:'down',part:0,base:UL}};
-/** the strands of one of the first cuts, or null when it is too short to comb; gr and hz as in groom.js */
-export function combed(id,gr=0,hz=null){const[k,v]=(id||'').split('~'),c=CL[k];if(!c)return null;const cut=hz?.length===4,q=v==='sm'?.7:v==='lg'?1.32:1,r=cut?[hz[0]/c.r[0],hz[1]/c.r[1]]:[q,q],g=gr/1000;if(cut&&(hz[0]<14||r[0]<.45))return null;const base=v==='lo'?{...c.base,s:Math.min(c.base.s,.003),b:Math.min(c.base.b,.004),sh:.45}:v==='hi'?{...c.base,s:0,b:0,sh:1}:c.base,long=c.s>0;
- return{id:'c_'+id,comb:c.comb,part:c.part,vol:Math.min(1.4,c.vol??.35)+(v==='wv'?.25:0),wave:v==='wv'?.9:c.wave,t:Math.min(.24,c.t*r[0])+g,f:Math.min(.25,c.f*r[1])+g,s:long?(cut?hz[2]/1000:c.s*q)+g:0,b:long?(cut?hz[3]/1000:c.b*q)+g:0,base}}
+// what the clipped cuts measure (top, forehead, sides, back in millimetres): once they have grown out they are combed hair too. c: curly hair
+const RAW={crop:[11,12,5,6],buzz:[3,3,2,2],bald:[0,0,0,0],fade:[16,18,0,1],crew:[15,19,3,4],skin:[5,5,0,0],wet:[13,13,8,11],spiky:[34,36,7,10],hawk:[34,38,2,6],flat:[50,50,1,2],mullet:[24,22,1,72],curly:[34,36,14,20,1],curlf:[40,44,1,3,1],waves:[9,9,4,5,1],curll:[56,54,52,66,1]},TRIM={sm:[.6,.7],lg:[1.38,1.15]};
+const under=(base,s,b,g)=>{const S=Math.min(.013,(base.s||0)+g*.9),B=Math.min(.015,(base.b||0)+g*.9);return{...base,s:s===undefined?S:Math.min(.013,s),b:b===undefined?B:Math.min(.015,b),sh:base.sh?base.sh*(1-Math.min(1,Math.max(0,(g-.003)/.006))):0}};
+/** the strands of a cut of men as it is worn today, or null when it is too short to comb. gr: what has grown since (mm), hz: the lengths left by the tools at home (mm) */
+export function combed(id,gr=0,hz=null){const[k,v]=(id||'').split('~'),g=(gr||0)/1000,cut=hz?.length===4,soft=SOFT[id]?.[2],c=soft||CL[k];
+ if(c&&!(cut&&hz[0]<14)){const q=v==='sm'?.7:v==='lg'?1.32:1,o=soft?[c.t*1000,c.f*1000]:c.r,r=cut?[hz[0]/o[0],hz[1]/o[1]]:[q,q],b0=v==='lo'?{...c.base,s:Math.min(c.base.s,.003),b:Math.min(c.base.b,.004),sh:.45}:v==='hi'?{...c.base,s:0,b:0,sh:1}:c.base,long=c.s>0;
+  let t=Math.min(.24,c.t*r[0])+g,f=Math.min(.25,c.f*r[1])+g;const s=(cut?Math.min(hz[2]/1000,long?1:b0.s||.013):long?c.s*q:b0.s||0)+g*.9,b=(cut?Math.min(hz[3]/1000,long?1:b0.b||.015):long?c.b*q:b0.b||0)+g*.9;
+  // what was combed up or over lies down of its own weight when it has grown long
+  let comb=c.comb,part=c.part,vol=Math.min(1.4,c.vol??.35)+(v==='wv'?.25:0);if(g>.02&&comb!=='down'&&t>.125){comb='down';part=c.part??0;vol=Math.min(vol,.5)}else if(g>.02)vol*=1-.5*Math.min(1,g/.06);
+  if((comb==='front'||comb==='fall')&&g>0)f=Math.min(f,Math.max(c.f*r[1],.055));
+  return{id:'c_'+id,comb,part,vol,wave:v==='wv'?.9:c.wave,curl:c.curl,t,f,s:s>.02?s:0,b:b>.02?b:0,base:under(b0,cut||long?s:undefined,cut||long?b:undefined,g)}}
+ const R=cut?[...hz,RAW[k]?.[4]]:RAW[k];if(!R)return null;const q=cut?[1,1]:TRIM[v]||[1,1],low=!cut&&(v==='lo'||v==='hi'),L=[R[0]*q[0],R[1]*q[0],low?0:R[2]*q[1],low?0:R[3]*q[1]].map((x,i)=>x/1000+g*(i<2?1:.9)),curl=R[4]?.5:0;
+ // clipped hair stays clipped until there is something to comb
+ if(L[0]<(curl?.075:.030)||!g&&!cut)return null;const comb=L[0]<.055?'front':L[0]<.10||curl?'fall':'down';
+ return{id:'g_'+k,comb,part:comb==='down'?-1:undefined,vol:curl?.9:.5,wave:v==='wv'?.9:.35,curl:curl||undefined,t:L[0],f:comb==='down'?L[1]:Math.min(L[1],.055),s:L[2]>.02?L[2]:0,b:L[3]>.02?L[3]:0,base:{t:.007,f:.007,s:Math.min(L[2],.013),b:Math.min(L[3],.015),up:.35,c:'f',sh:L[2]<.0013?1:0}}}
 /** where the older cuts belong in the barber's list */
 export const groupOf=k=>{if(SOFT[k])return/_(neck|should|shouldw|shback|backl|curtl|mid|midw|curlsm|wolf)$/.test(k)?'long':/_curls/.test(k)?'curl':'soft';const b=k.split('~')[0];if(/^(mid|mane|mullet|curtain)$/.test(b))return'long';if(/^(curl|curlf|afro|curll|waves)$|~wv$/.test(b+(k.endsWith('~wv')?'~wv':''))||b==='curly')return'curl';if(/~(lo|hi)$/.test(k)||/^(fade|skin|french|hawk|mohawk|over|under|flat)$/.test(b))return'fade';return'short'};
 /** beards by kind */

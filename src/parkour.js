@@ -70,7 +70,7 @@ export function createParkour({P,col,M,fx,audio,toast,body,hurtBody}){
     q.off=I.l>.5&&cr>.82?(q.off||0)+dt:0;if(q.off>.28&&q.wait<0){st.perch=null;P.act=null;P.h=Math.atan2(I.fx,I.fz);P.v=1.8;P.vy=1.2;P.x+=I.fx*.42;P.z+=I.fz*.42;return false}
     return true}
   // in the air: remember the fastest fall, allow a kick off a wall, then land
-  function fly(dt,gy,I){const up=P.y>gy+.08;if(up){air+=dt;vmax=Math.max(vmax,-P.vy);if(air>.16&&!P.act)P.act='air';P.pt=clamp(-P.vy/8+.4,0,1);
+  function fly(dt,gy,I){const up=P.y>gy+.08;if(up){air+=dt;vmax=Math.max(vmax,-P.vy);if((air>.16||air>.02&&P.vy>1.2)&&!P.act)P.act='air';P.pt=clamp(-P.vy/8+.4,0,1);
       if((I.jump||I.hold&&I.l>.12)&&air>.12){if(P.st>.4){const w=probe(.95);if(w&&w.top-P.y>.5){if(w.top-P.y<=reachOf(body(),true)-.3&&tryUp()){air=0;vmax=0;return}if(I.jump&&kicks<2){kicks++;P.h=Math.atan2(w.nx+(I.fx||0)*.5,w.nz+(I.fz||0)*.5);P.vy=5.2;P.v=5.4;P.st-=.5;vmax=0;audio.step();for(let i=0;i<5;i++)fx.emit(w.x,P.y+.4,w.z,{color:'#d9cbb0',sp:.8,up:.5,life:.6,size:.25,grow:1.6,a:.4})}}}}return}
-    if(air>.16){if(P.act==='air')P.act=null;const v=vmax,go=P.v>2.6,h=landing(v,go);if(v>6.4){for(let i=0;i<10;i++)fx.emit(P.x,.15+gy,P.z,{color:'#d2bd95',sp:1.7,up:.5,life:.8,size:.4,grow:2,a:.4});if(h)hurtBody(h);if(v>14.5){P.down=2.4;P.kx=P.vx*.3;P.kz=P.vz*.3}else if(go&&v>7.4)begin('roll',.72);else begin('land',v>9?.62:.34)}audio.step()}air=0;vmax=0;kicks=0}
+    if(P.act==='air')P.act=null;if(air>.16){const v=vmax,go=P.v>2.6,h=landing(v,go);if(v>6.4){for(let i=0;i<10;i++)fx.emit(P.x,.15+gy,P.z,{color:'#d2bd95',sp:1.7,up:.5,life:.8,size:.4,grow:2,a:.4});if(h)hurtBody(h);if(v>14.5){P.down=2.4;P.kx=P.vx*.3;P.kz=P.vz*.3}else if(go&&v>7.4)begin('roll',.72);else begin('land',v>9?.62:.34)}audio.step();P.dip=clamp(v/8.5,.22,1)}air=0;vmax=0;kicks=0}
   return Object.assign(st,{tryUp,run,fly,roof,probe,clear(){A=null;P.mv3=null;st.perch=null;P.act=null;air=vmax=kicks=0},get air(){return air}})}
