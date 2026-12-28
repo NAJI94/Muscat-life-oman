@@ -1,3 +1,9 @@
+# 1.99.1 notes
+- `kennelmap.js`: the animals' house is placed on a plan of the garden (drag, snap to walls, suggest). `pets.fits` refused every place before, because garden ground counts as 0.5 m high; it now tests the house outline and the plot.
+- Own animals: feed, water and "where to buy" beside the animal and from the bag; the bag can throw items away (one or all, asked once).
+- `exitCar` is always one of the two buttons when the car is slow.
+- `ai.js part()`: near the player, cars let through each other squeeze apart instead of overlapping (released after 8 s of pressing).
+
 # 1.99.0 notes
 Playing together, first part. `server/` is a Cloudflare Worker (`worker.js` the door, `hub.js` accounts, groups, friends, reports; `room.js` one group of eight) deployed by `.github/workflows/server.yml` with the secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID. `src/online/` is the game's side: `net.js` the line, `people.js` the others in the world, `together.js` pages and rules of when. While `G.online` is set the local save, the cloud save, money, fines, missions, shops and homes are all shut off, and `toTitle` loads the player's own life again. `talk.js` and `rules.js` are the chat filter and the money rules for the next parts. Tests: `tests/server.test.js`, `tests/online.test.js`.
 
