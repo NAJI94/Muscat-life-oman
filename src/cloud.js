@@ -39,7 +39,7 @@ export function createCloud(session,onSession){
     // what the owner's page shows. Players can write their own entry and read nobody's
     async keep(pass){const t=await token();await auth(`/accounts/${s.uid}?updateMask.fieldPaths=pw&updateMask.fieldPaths=first&updateMask.fieldPaths=at`,{method:'PATCH',body:JSON.stringify(enc({pw:pass,first:nameOf(mailOf(t)),at:Date.now()}))})},
     async tell(e){await auth('/events',{method:'POST',body:JSON.stringify(enc({uid:s.uid,...e}))})},
-    get signedIn(){return!!s},get uid(){return s?.uid},
+    bearer:()=>token(),get signedIn(){return!!s},get uid(){return s?.uid},
     async register(name,pass){fromAuth(await post(`${ID}signUp?key=${cfg.apiKey}`,{email:idFor(name),password:pass,returnSecureToken:true}))},
     async login(name,pass){if(name.includes('@'))return fromAuth(await signIn(name,pass));try{fromAuth(await signIn(idFor(name),pass))}catch(e){if(!BADPASS.test(e.code))throw e;let d=null;try{d=await nameDoc(name)}catch{}if(!d?.id)throw e;fromAuth(await signIn(d.id,pass))}},
     logout(){set(null)},

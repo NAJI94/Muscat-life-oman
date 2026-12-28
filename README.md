@@ -1,3 +1,6 @@
+# 1.99.0 notes
+Playing together, first part. `server/` is a Cloudflare Worker (`worker.js` the door, `hub.js` accounts, groups, friends, reports; `room.js` one group of eight) deployed by `.github/workflows/server.yml` with the secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID. `src/online/` is the game's side: `net.js` the line, `people.js` the others in the world, `together.js` pages and rules of when. While `G.online` is set the local save, the cloud save, money, fines, missions, shops and homes are all shut off, and `toTitle` loads the player's own life again. `talk.js` and `rules.js` are the chat filter and the money rules for the next parts. Tests: `tests/server.test.js`, `tests/online.test.js`.
+
 # 1.98.0 notes
 
 - `src/rules.js`: settings the owner changes for everyone (pay, fines, petrol, a standing notice), kept in `cfg/main` and read every ten minutes. Needs the new `cfg` part of `firestore.rules`; without it the game runs as before and the management page says what to do.

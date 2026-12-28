@@ -1,5 +1,5 @@
 // One group. Positions are passed on as they come and never stored; only what a newcomer must know (looks and vehicle) is kept.
-export const PHRASES=30,LIMIT={m:14,burst:30,look:1800},BOX=4000,FAR=260;
+export const PHRASES=30,LIMIT={m:14,burst:30,look:1800},BOX=12000,FAR=260;
 const num=(v,a,b)=>typeof v==='number'&&Number.isFinite(v)?Math.min(b,Math.max(a,v)):null;
 /** a position: [kind, x, y, z, heading, speed, pose, extra] ; null when it is not one */
 export function cleanPos(p){if(!Array.isArray(p)||p.length<7||p.length>9)return null;const k=num(p[0],0,2),x=num(p[1],-BOX,BOX),y=num(p[2],-30,120),z=num(p[3],-BOX,BOX),h=num(p[4],-1e4,1e4),v=num(p[5],-140,140),s=num(p[6],0,255);if([k,x,y,z,h,v,s].includes(null))return null;const r=(n,d)=>Math.round(n*d)/d;const o=[k|0,r(x,100),r(y,100),r(z,100),r(h,1000),r(v,10),s|0];if(p.length>7){const e=num(p[7],-2,2);if(e===null)return null;o.push(r(e,100))}return o}

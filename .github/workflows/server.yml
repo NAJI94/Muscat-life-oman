@@ -2,7 +2,7 @@ name: Deploy the online server
 on:
   push:
     branches: ["production-build"]
-    paths: ["server/**", "src/online/**", ".github/workflows/server.yml"]
+    paths: ["server/**", "src/online/**", "src/names.js", ".github/workflows/server.yml"]
   workflow_dispatch:
 permissions:
   contents: read
