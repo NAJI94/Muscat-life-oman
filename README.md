@@ -1,3 +1,6 @@
+# 2.5.1 notes
+- Cards with one or two answers are one row high on a phone held sideways. `col.sight()` also serves the car camera.
+
 # 2.5.0 notes
 - Hair grows out (`combed()` in hairdos.js): clipped cuts turn into combed strands with length, HAIRMAX 120 mm. Beards over two weeks old are strands from `chinOf()`; stubble is dots in the head shader.
 - Movement: jump, landing and wall walking are poses over the captured walk (`jumpPose`, `AIRY` in motion.js), turning is a damped spring (`P.hv`), `P.dip` is the give of the knees.
