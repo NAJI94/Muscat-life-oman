@@ -18,6 +18,8 @@ They open the game in a real (headless) Chromium and play it. Needed: Python wit
 | `grow.py h\|b <ids>` | draws a cut or a beard as it grows, from front and side | look at the sheet: longer every time, nothing over the eyes |
 | `hs.py <ids> 0\|1` | draws cuts of men (0) or women (1) from three sides | look at the sheet |
 | `mv.py jump,run,turn,wall` | film strips of the body in movement | look at the strip |
+| `dots.py` | looks for letters whose lower dots are cut off by the box round them | nothing printed |
+| `engines.mjs` | on GitHub after every push: the built game in Safari's and Firefox's engines, from the first screen into play | three notices, no warning |
 | `soak.py` | ten rounds of walking and driving in far places | no errors, `nan 0`, counts that do not grow |
 
 Device names: se, ip, ipl, max, pad, padl, tab, lap, pc. These run on a processor without a graphics card: they find faults, they do not tell the real speed or heat of a device.

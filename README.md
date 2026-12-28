@@ -1,3 +1,6 @@
+# 2.5.3 notes
+- Boxes that hide their overflow leave room for the dots of a final ya (`dots.py`). A job on GitHub plays the built game in WebKit, Firefox and Chrome (`engines.mjs`).
+
 # 2.5.2 notes
 - `scripts/check/boot.mjs` opens the built game in Chrome before every deploy; when the first screen does not come up, nothing is published.
 
