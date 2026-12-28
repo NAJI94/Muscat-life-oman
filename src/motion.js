@@ -80,9 +80,11 @@ const GRIP={carry:[.95,.95],hose:[1,1],film:[.8,.35],eat:[.75,.3],phone:[.8,.8],
 const fingers=(bones,g)=>{for(let h=0;h<2;h++){const o=24+h*3,s=h?1:-1,c=g[h],a=bones[o];if(!a)return;const k=clamp(c,-.2,1.2);a.quaternion.setFromAxisAngle(vA.set(0,0,1),s*(.10+k*1.12));bones[o+1].quaternion.setFromAxisAngle(vA,s*(.12+Math.max(0,k)*1.45));bones[o+2].quaternion.setFromEuler(E9.set(-.06+.50*Math.max(0,k),s*.25*Math.max(0,k),s*.72*Math.max(0,k),'XYZ'))}};
 // the arm that holds an umbrella
 const UMB=[[5,-.62,.12,-.16],[6,-1.62,.3,0],[15,0,0,0]];
+// a hand laid on the chest: the Omani way of answering a greeting
+HOLD.salam=t=>[[5,-.29,.37,-.29],[6,-1.29,-.73,1.08],[15,.04,.03,.18],[13,.10+.05*Math.sin(t*2),0,0]];GRIP.salam=[.2,.02];smile.salam=1;
 export function createMover(p,mesh,bones,root){const s={Q:new Float32Array(NB*4),L:new Float32Array(NB*4),M:new Float32Array(NB*4),N:new Float32Array(NB*4),O:new Float32Array(NB*4),R:new Float32Array(NB*4),P:[0,0,0],PL:[0,0,0],PM:[0,0,0],PN:[0,0,0],run:0,PO:[0,0,0],PR:[0,0,0],ot:9,od:.4,ph:Math.random(),mv:0,seed:Math.random(),hx:0,hz:0,hvx:0,hvz:0,hold:0,legacy:true,cat:'',v:0,blink:1+Math.random()*3,bl:-1,sx:0,sy:0,st:0,jaw:0,sm:0,eyx:0,eyy:0};
   for(let i=0;i<NB;i++)s.R[i*4+3]=1;p.hipH=()=>MO.C&&MO.on&&p.real&&p.J?p.J[0][1]*root.scale.x:0;
-  const pick=(cat,sex)=>{const L=POOL[sex][cat]||POOL.m[cat]||POOL[sex].idle;let k=L[Math.random()*L.length|0];if(L.length>1&&k===s.clip?.k)k=L[(L.indexOf(k)+1)%L.length];return MO.C[k]};
+  const pick=(cat,sex)=>{const L=POOL[sex][cat]||POOL.m[cat]||POOL[sex].idle;let k=p.still?L[0]:L[Math.random()*L.length|0];if(!p.still&&L.length>1&&k===s.clip?.k)k=L[(L.indexOf(k)+1)%L.length];return MO.C[k]};
   // take the old pose along and let it melt into the new one, so nothing ever jumps
   const gr=[.25,.25],grip=(dt,l,r,q=11)=>{if(hyp(p.x-MO.cam.x,p.z-MO.cam.z)>16)return;const n=p.near??0,w=Math.sin((s.gt=(s.gt||s.seed*20)+dt)*.55)*.05;gr[0]=damp(gr[0],l+w,q,dt);gr[1]=damp(gr[1],r-w*.7,q,dt);fingers(bones,gr)};
   const melt=(d=.4)=>{s.fresh=1;s.od=d;s.ot=0};
@@ -109,7 +111,7 @@ export function createMover(p,mesh,bones,root){const s={Q:new Float32Array(NB*4)
       let cat=pose==='talk'?(p.mood&&POOL[sex][p.mood]?p.mood:'talk'):HOLD[pose]?'idle':POOL[sex][pose]||POOL.m[pose]?pose:'idle';
       if(s.up){if(s.up===1){s.up=2;s.rt=0}s.rt+=dt;cat='rise';if(v>.3&&s.rt>.45||s.rt>2.7)s.up=0}
       if(v>.25&&cat!=='idle'&&!s.up)cat='idle';
-      if(cat!==s.cat||s.legacy||s.t>=s.clip.d){const again=cat===s.cat;let c=again&&cat==='idle'&&!p.calm&&s.mv<.1&&Math.random()<.3?pick('now',sex):pick(cat,sex);s.cat=cat;s.clip=c;s.t=cat==='idle'&&!again&&s.legacy?Math.random()*c.d*.8:!again&&/talk|glad|sad|angry/.test(cat)?Math.random()*c.d*.5:0;if(cat==='rise')s.t=.2;melt(s.legacy?s.up?.75:.35:again?.5:.38)}
+      if(cat!==s.cat||s.legacy||s.t>=s.clip.d){const again=cat===s.cat;let c=again&&cat==='idle'&&!p.calm&&s.mv<.1&&Math.random()<.3?pick('now',sex):pick(cat,sex);s.cat=cat;s.clip=c;s.t=p.still?0:cat==='idle'&&!again&&s.legacy?Math.random()*c.d*.8:!again&&/talk|glad|sad|angry/.test(cat)?Math.random()*c.d*.5:0;if(cat==='rise')s.t=.2;melt(s.legacy?s.up?.75:.35:again?.5:.38)}
       s.t+=dt*(cat==='rise'?1.55:.94+s.seed*.14);sample(s.clip,s.t,s.Q,s.P);
       // walking and running, in step at every speed
       s.mv=damp(s.mv,v>.12?1:0,v>.12?10:8,dt);const acc=clamp((v-s.v)/Math.max(dt,.004),-9,9);s.v=v;s.acc=damp(s.acc||0,acc,7,dt);const dh=angDiff(p.h,s.h??p.h)/Math.max(dt,.004);s.h=p.h;s.turn=damp(s.turn||0,clamp(dh,-5,5),8,dt);
@@ -136,5 +138,5 @@ export function createMover(p,mesh,bones,root){const s={Q:new Float32Array(NB*4)
       if(p.ph)p.ph.visible=pose==='film';if(pose==='film'&&!p.ph)p.phone?.();
       {const G=GRIP[pose]||GRIP[cat],R=s.run*w,b=.24+.16*s.mv+R*.62;grip(dt,H||G?(G||[b,b])[0]:b,p.folk?.st||p.umK>.3?1.05:H||G?(G||[b,b])[1]:b)}
       write();const g=J[0][1]/.895;bones[0].position.set(s.P[0]*g,J[0][1]+s.P[1]*g,s.P[2]*g);hem(dt,s.acc,s.turn,v);
-      face(dt,time,pose==='talk',smile[cat]??(p.look&&cat==='idle'?.35:p.mood==='sad'?-.8:.1));return true}}}
+      face(dt,time,pose==='talk',Math.max(smile[pose]??smile[cat]??(p.look&&cat==='idle'?.35:p.mood==='sad'?-.8:.1),p.mood==='sad'||p.mood==='angry'?-1:p.smile||0));return true}}}
 MO.lid=.62;MO.jaw=.12;

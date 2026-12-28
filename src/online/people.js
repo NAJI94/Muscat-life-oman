@@ -1,15 +1,15 @@
 // The other players of the group in this world: who they are, where they are, what they wear and drive. What arrives is checked again here:
 // anything unknown becomes something ordinary, so nobody can break another player's game with it.
-import {validLook,LOOK0} from '../looks.js';import {cleanFace} from '../faces.js';import {TRINKETS} from '../trinketlist.js';import {WEAR,HEADS,base} from '../clothes.js';
+import {validLook,LOOK0} from '../looks.js';import {cleanFace} from '../faces.js';import {fits} from '../trinketlist.js';import {WEAR,HEADS,base} from '../clothes.js';
 const HEX=/^#[0-9a-f]{6}$/i,num=(v,a,b,d=a)=>typeof v==='number'&&Number.isFinite(v)?Math.min(b,Math.max(a,v)):d,str=v=>typeof v==='string'?v:'',hex=(v,d='')=>HEX.test(v)?v:d;
-export const POSES=['idle','talk','fall','dance','work','wave','eat','stand','sit','ride'];
+export const POSES=['idle','talk','fall','dance','work','wave','eat','stand','sit','ride','salam'];
 export const WORDS=['السلام عليكم','وعليكم السلام','هلا والله','تعال عندي','جايك الحين','جاهزين؟','جاهز','انتظرني','اتبعني','يالله نسابق','كفو عليك','مشكور','العفو','آسف، ما قصدت','أحتاج فزعة','أبشر','موترك حلو','نروح البحر؟','نشرب كرك؟','لازم أطلع، مع السلامة'];
 /** what goes to the others about oneself */
 export const pack=(me,look,car)=>({f:me.f?1:0,k:me.skin|0,o:look,c:car?{t:car.t,c:car.c,l:Object.fromEntries(Object.entries(car.l||{}).filter(([k,v])=>v!==LOOK0[k]))}:null});
 /** what came about another one, made safe. has = the kinds of vehicles that exist and may be owned; hairs = known hairstyles */
 export function unpack(l,{has,hairs,women}){if(!l||typeof l!=='object')l={};const f=l.f===1?1:0,o=l.o&&typeof l.o==='object'?l.o:{},set=WEAR[f?'f':'m'],keys=Object.keys(set),top=str(o.top),head=str(o.head),b0=base(top);
   const r={top:b0&&keys.includes(b0)?top:keys[0],bot:str(o.bot),shoe:str(o.shoe),shy:str(o.shy),head:HEADS[head]?head:f?'':'kumma',out:0,beard:f?0:num(o.beard,0,6,0),bs:str(o.bs),hair:hairs[o.hair]?o.hair:'crop',hc:hex(o.hc),bc:hex(o.bc),gr:num(o.gr,-2,12,0),hz:Array.isArray(o.hz)&&o.hz.length===4&&o.hz.every(v=>Number.isFinite(v)&&v>=0&&v<=260)?o.hz:[],bd:num(o.bd,0,400,0),face:cleanFace(o.face),fat:num(o.fat,-1,1,0),mus:num(o.mus,0,1,0),worn:0};
-  if(f){r.wh=women[o.wh]?o.wh:'soft_mid';r.tk=Array.isArray(o.tk)?o.tk.filter(k=>TRINKETS[k]).slice(0,8):[];r.bare=o.bare===1?1:0}
+  r.tk=Array.isArray(o.tk)?o.tk.filter(k=>typeof k==='string'&&fits(k,f)).slice(0,8):[];if(f){r.wh=women[o.wh]?o.wh:'soft_mid';r.bare=o.bare===1?1:0}
   const c=l.c&&typeof l.c==='object'&&has(l.c.t)?{t:l.c.t,c:hex(l.c.c,'#f4f3ef'),l:l.c.l&&typeof l.c.l==='object'?validLook(l.c.l):null}:null;return{f,skin:num(l.k,0,4,0)|0,o:r,car:c}}
 const angle=(a,b,k)=>{let d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return a+d*k};
 /** where somebody is at a moment, between two reports, or a little beyond the last one */

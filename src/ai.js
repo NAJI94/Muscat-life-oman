@@ -246,7 +246,7 @@ function react(G,p,dt,near,P){const c=P.car,s=c?c.s:P,dx=s.x-p.x,dz=s.z-p.z,d=hy
   if(G.wanted>=2&&d<14){p.act2={k:'run',t:3,x:-dx/d,z:-dz/d};return again(7)}
   if(c&&(G.hornT||-9)>G.time-.35&&d<15&&Math.abs(angDiff(Math.atan2(-dx,-dz),s.h))<1){tell(G,p,'horn');p.act2={k:'look',t:2.2};p.wait=2.2;return again(8)}
   if(c&&d<11&&v<9&&(c.t.lux||c.t.cls==='s'||c.t.moto)&&Math.random()<dt*.9){tell(G,p,c.t.moto?'bike':'wow',3);p.act2={k:!p.fem&&Math.random()<.45?'film':'look',t:4};p.wait=4;return again(40)}
-  if(!c&&d<4.2&&Math.abs(a)<1.25&&!P.down){const h=G.hour;tell(G,p,h>16||h<4?'eve':'hi');p.act2={k:p.fem?'look':'wave',t:1.8};p.wait=1.9;return again(55)}
+  if(!c&&d<4.2&&Math.abs(a)<1.25&&!P.down){const h=G.hour;tell(G,p,h>16||h<4?'eve':'hi');p.act2={k:p.fem?'look':Math.random()<.45?'salam':'wave',t:1.9};p.wait=1.9;return again(55)}
   if(G.world.rain>.4&&Math.random()<dt*.03){tell(G,p,'rain');again(30)}}
 // who is at which crossing: drivers read G.xa. The player on foot counts like anybody else
 function claims(G,M){const L=G.xa||(G.xa=[]);for(const l of L){l.on.length=0;l.up=0}L.length=0;const add=(S,p,ux,uz,on)=>{for(const l of S.legs){l.on??=[];if(!l.up){l.up=1;L.push(l)}if(on)l.on.push({p,x:ux,z:uz})}};
@@ -282,7 +282,7 @@ export function updatePeds(G,dt){
     // danger check
     let dodge=null;for(const c of G.cars){const v=hyp(c.s.vx,c.s.vz);if(v<3)continue;const dx=p.x-c.s.x,dz=p.z-c.s.z,d=hyp(dx,dz);if(d>13)continue;const f=(dx*c.s.vx+dz*c.s.vz)/v,l=(-dx*c.s.vz+dz*c.s.vx)/v;if(f>-1&&f<v*1.1+3&&Math.abs(l)<2.4&&!(p.cr&&c.yx&&c.yx.X===p.cr.X&&v*v/(2*Math.max(.2,f-1))<6.5))dodge=[(l>0?-1:1)*c.s.vz/v,(l>0?1:-1)*c.s.vx/v]}
     if(dodge&&!p.fixed){p.v=damp(p.v,5,8,dt);p.x+=dodge[0]*p.v*dt;p.z+=dodge[1]*p.v*dt;p.h+=angDiff(Math.atan2(dodge[0],dodge[1]),p.h)*Math.min(1,dt*10);col.resolve(p,.35);if((p.rt||0)<G.time){tell(G,p,'near');p.rt=G.time+7}p.scare=1.5;p.pose='idle';p.animate(dt,p.v,G.time);p.sync();continue}
-    if(p.talk>0){p.talk-=dt;p.v=0;p.h+=angDiff(Math.atan2(P.x-p.x,P.z-p.z),p.h)*Math.min(1,dt*6);p.pose='talk';if(p.talk<=0)p.pose=p.base||'idle';p.animate(dt,0,G.time);p.sync();continue}
+    if(p.talk>0){p.talk-=dt;p.v=0;p.h+=angDiff(Math.atan2(P.x-p.x,P.z-p.z),p.h)*Math.min(1,dt*6);p.pose=p.ans||'talk';p.smile=p.ans?1:.4;if(p.talk<=0){p.pose=p.base||'idle';p.ans=null;p.smile=0}p.animate(dt,0,G.time);p.sync();continue}
     if(p.fixed){p.animate(dt,0,G.time);p.sync();continue}
     if(p.wait>0){p.wait-=dt;p.v=damp(p.v,0,6,dt);if(p.act2){const s=p.act2.at||(P.car?P.car.s:P);p.h+=angDiff(Math.atan2(s.x-p.x,s.z-p.z),p.h)*Math.min(1,dt*4.5)}}
     else{let t=p.to,far=null,hold=false,brisk=1;if(p.cr){const w=over(G,p,dt);t=w.t;hold=w.hold;brisk=w.pace;p.to=null}
@@ -304,7 +304,7 @@ export function updatePeds(G,dt){
       // held up by something he cannot pass: he thinks again and goes back the other way
       {const m=hyp(p.x-(p.lx??p.x),p.z-(p.lz??p.z));p.lx=p.x;p.lz=p.z;p.held=p.v>.4&&m<p.v*dt*.3?(p.held||0)+dt:Math.max(0,(p.held||0)-dt*2);if(p.held>1.1){p.held=0;if(p.cr)leave(p);else if(p.to&&p.pe)back(p);else p.dir*=-1;p.to=null;p.av=null;p.seen=G.time+8;p.s=clamp(p.s+p.dir*1.5,0,p.e.len);p.wait=rnd(.4,1)}}
       if(!w&&!p.cr&&Math.random()<dt*.02){p.idler=[null,'phone',p.fem?null:'text',null,'think'][Math.random()*5|0];p.wait=p.idler?rnd(6,13):rnd(2,5)}}
-    p.y=G.world.surf.at(p.x,p.z)===2?.17:p.cr?.st===2&&p.cr.X.kind==='hump'&&hyp((p.x-p.cr.X.legs[0].x)*p.cr.X.legs[0].dx+(p.z-p.cr.X.legs[0].z)*p.cr.X.legs[0].dz,0)<1?.1:.04;p.pose=p.act2&&p.v<.6&&(p.act2.k==='wave'||p.act2.k==='film')?p.act2.k:p.wait>.6&&p.v<.2&&p.idler&&!p.act2?p.idler:'idle';p.animate(dt,p.v,G.time);p.sync();
+    p.y=G.world.surf.at(p.x,p.z)===2?.17:p.cr?.st===2&&p.cr.X.kind==='hump'&&hyp((p.x-p.cr.X.legs[0].x)*p.cr.X.legs[0].dx+(p.z-p.cr.X.legs[0].z)*p.cr.X.legs[0].dz,0)<1?.1:.04;p.pose=p.act2&&p.v<.6&&(p.act2.k==='wave'||p.act2.k==='salam'||p.act2.k==='film')?p.act2.k:p.wait>.6&&p.v<.2&&p.idler&&!p.act2?p.idler:'idle';p.animate(dt,p.v,G.time);p.sync();
   }
 }
 export const chat=p=>p.line||p.lines&&Math.random()<.8&&pick(p.lines)||pick(LINES);

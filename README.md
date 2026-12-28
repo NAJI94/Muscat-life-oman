@@ -1,3 +1,10 @@
+# 2.2.0 notes
+- Men's accessories: 47 pieces on seven shelves (`MSHELF` in `trinketlist.js`, built by `men()` in `trinkets.js`). `fits(id, f)` decides who may wear what, in the shop, online looks, gifts and the owner's page. The dagger and the cane use the parts of the folk models.
+- `attend.js`: heads turn to whoever is near (street people, other players, the player), smiles, and an answer to a greeting (`p.ans`). New pose `salam` in `motion.js` (last in `POSES`, older clients show a plain stand).
+- Faces: men's features at two thirds of their strength, blemishes and the edge of a shaven beard removed in the head shader (`zn`), better faces first in the list (`faces.js`). `faces.webp` made again.
+- `dressUp` hides the stand-in body until the real one has loaded (5 s for the player, 14 s for others at most).
+- Shop figure stands in one fixed pose (`p.still`) and the camera goes to the hand that wears the piece.
+
 # 2.1.0 notes
 - Faces (`folk.js`): `calm()` gives every head a resting expression and women finer features; skin keeps the chosen tone (less red in dark tones), white in the eyes with a glint, kohl and lips for women only. Loose hair keeps clear of the eyes (`strands.js`).
 - The maker (`salon.js`): plain wall and soft light, camera framed in the part of the screen no panel covers, faces chosen from pictures (`src/assets/faces.webp`, made by `scripts/models/faces.py`; run it after any change to the heads).

@@ -3,7 +3,7 @@
 import {CARS} from './cars.js';
 import {ITEMS} from './missions.js';
 import {WEAR,HEADS} from './clothes.js';
-import {TRINKETS} from './trinketlist.js';
+import {TRINKETS,fits} from './trinketlist.js';
 import {BAGTOP} from './life.js';
 import {applyEdit} from './cloud.js';
 export const EXTRA={full:'بترول فل لكل المواتر',heal:'صحة وطاقة كاملة',bag:'شنطة أكبر'};
@@ -21,7 +21,7 @@ export function giftLines(g){const L=[];if(!g)return L;if(g.money)L.push([`${Mat
 export function give(S,g,f){const r={cars:[],items:{},wm:[],wf:[],heads:[],tks:[],ex:[]},add=(from,ok,to,out)=>{for(const k of list(from))if(ok(k)&&!to.includes(k)){to.push(k);out.push(k)}};if(!g||typeof g!=='object')return r;
   if(Number.isFinite(g.money)){const a=S.money;S.money=num(Math.min(1e9,Math.max(0,a+g.money)));r.money=num(S.money-a)}if(Number.isFinite(g.rep)){const a=S.rep||0;S.rep=Math.min(1e6,Math.max(0,a+g.rep));r.rep=S.rep-a}
   add(g.cars,carOk,S.owned,r.cars);for(const k in g.items||{}){const n=Math.min(99,g.items[k]|0);if(ITEMS[k]&&n>0){S.bag[k]=(S.bag[k]||0)+n;r.items[k]=n}}
-  if(f){add(g.wf,k=>WEAR.f[k],S.wear,r.wf);add(g.tks,k=>TRINKETS[k],S.tks,r.tks)}else{add(g.wm,k=>WEAR.m[k],S.wear,r.wm);add(g.heads,k=>HEADS[k],S.heads,r.heads)}
+  add(g.tks,k=>fits(k,f),S.tks,r.tks);if(f)add(g.wf,k=>WEAR.f[k],S.wear,r.wf);else{add(g.wm,k=>WEAR.m[k],S.wear,r.wm);add(g.heads,k=>HEADS[k],S.heads,r.heads)}
   for(const k of list(g.ex)){if(k==='full')for(const c of S.owned)S.fuel[c]=1;else if(k==='heal')for(const b of['health','food','water','energy'])S.body[b]=100;else if(k==='bag'){if((S.bagN||0)>=BAGTOP)continue;S.bagN=(S.bagN||0)+1}else continue;r.ex.push(k)}return r}
 /** everything that waits, taken once. null when there is nothing new; otherwise the new name (if any) and one entry for each letter */
 export function takeMail(S,raw,lists,f){S.acks=list(S.acks);const L=waiting(raw,S);if(!L.length)return null;let name='';const out=[];for(const q of L){const a=applyEdit(S,JSON.stringify({id:q.id,set:q.set,msg:q.msg}),lists);if(!a)continue;if(a.name)name=a.name;const got=q.gift?give(S,q.gift,f):null;S.acks.push(q.id);out.push({msg:a.msg,gift:!!q.gift,got:got?giftLines(got):[],set:!!Object.keys(q.set||{}).length})}

@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {hairGeo,hairMat,HEAD} from './strands.js';
 import {WOMEN,SOFT} from './hairdos.js';
-import {trinket} from './trinkets.js';import {TRINKETS,UNDER} from './trinketlist.js';
+import {trinket} from './trinkets.js';import {TRINKETS,UNDER,fits} from './trinketlist.js';
 const geos=new Map;const keep=(k,f)=>{let g=geos.get(k);if(g){geos.delete(k);geos.set(k,g);return g}g=f();geos.set(k,g);if(geos.size>44){const[k0,g0]=geos.entries().next().value;geos.delete(k0);g0.dispose()}return g};
 /** a style with what has grown since it was cut, or what was taken off it at home (millimetres) */
 export const styleOf=(id,gr=0,hz=null,f=0)=>{if(f){const w=WOMEN[id]||WOMEN.soft_mid,s=w[3];return{...s,id,len:s.len?Math.min(.52,s.len+gr/1000):undefined}}const s=SOFT[id]?.[2];if(!s)return null;const g=gr/1000,q=hz?.length===4?hz.map(v=>v/1000):[s.t,s.f,s.s,s.b];return{...s,id,t:q[0]+g,f:q[1]+g,s:s.s||hz?.length===4?q[2]+g:0,b:s.b||hz?.length===4?q[3]+g:0}};
@@ -20,4 +20,4 @@ export async function groom(p,l,spec,scalpOf){const my=p.gk=(p.gk||0)+1,f=!!l.f,
   skinned=(g,m)=>{const o=new THREE.SkinnedMesh(g,m);o.bind(sk,p.mesh.bindMatrix);o.frustumCulled=false;o.castShadow=o.receiveShadow=true;p.mesh.parent.add(o);p.gm.push(o)},hang=(o,b)=>{const q=J[b];o.position.x-=q[0];o.position.y-=q[1];o.position.z-=q[2];p.bones[b].add(o);p.gm.push(o)};
   if(st&&(f||roots?.length)){const geo=keep(JSON.stringify([st,f?'f':spec.h]),()=>hairGeo(st,f?'f':'m',roots)),m=hairMat(l.hc2||'#1a120d',st.curl||st.wave?.5:1,l.skin);skinned(geo,m)}
   if(bare)skinned(keep('n'+l.skin+l.robe,()=>neck(l.skin,l.robe)),SKM);
-  if(f)for(const id of l.tk||[]){if(!TRINKETS[id]||UNDER(TRINKETS[id][2])&&!bare||bare&&TRINKETS[id][2]==='pin')continue;const o=trinket(id);if(bare&&TRINKETS[id][2]==='neck')o.position.z+=.017;hang(o,o.userData.bone)}}
+  for(const id of l.tk||[]){if(!fits(id,f)||UNDER(TRINKETS[id][2])&&!bare||bare&&TRINKETS[id][2]==='pin')continue;const o=trinket(id);if(!o)continue;if(bare&&TRINKETS[id][2]==='neck')o.position.z+=.017;hang(o,o.userData.bone)}}
