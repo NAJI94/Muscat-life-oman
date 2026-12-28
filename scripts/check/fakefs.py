@@ -16,8 +16,9 @@ class FS:
         H={'access-control-allow-origin':'*','access-control-allow-headers':'*'}
         if r.request.method=='OPTIONS':return r.fulfill(status=200,headers=H)
         if 'signInWithPassword' in u:
-            j=json.loads(b);uid=ADMIN if j['email']=='admin@x.com' else None
-            if not uid or j['password']!='secret1':return r.fulfill(status=400,headers=H,json={'error':{'message':'INVALID_LOGIN_CREDENTIALS'}})
+            j=json.loads(b);uid=ADMIN if j['email']=='admin@x.com' else getattr(s,'who',None) if j['password']=='mypass1' else None
+            if not uid or uid==ADMIN and j['password']!='secret1':return r.fulfill(status=400,headers=H,json={'error':{'message':'INVALID_LOGIN_CREDENTIALS'}})
+        elif 'accounts:delete' in u:s.dead=json.loads(b)['idToken'].split('.')[-1];return r.fulfill(status=200,headers=H,json={})
         elif 'securetoken' in u:uid=U.parse_qs(b)['refresh_token'][0].split(':')[1]
         else:return r.fulfill(status=400,headers=H,json={'error':{'message':'OPERATION_NOT_ALLOWED'}})
         r.fulfill(status=200,headers=H,json={'localId':uid,'user_id':uid,'refreshToken':'r:'+uid,'refresh_token':'r:'+uid,'idToken':'a.b.'+uid,'id_token':'a.b.'+uid,'expiresIn':'3600'})

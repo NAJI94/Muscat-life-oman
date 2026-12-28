@@ -1,3 +1,9 @@
+# 2.1.0 notes
+- Faces (`folk.js`): `calm()` gives every head a resting expression and women finer features; skin keeps the chosen tone (less red in dark tones), white in the eyes with a glint, kohl and lips for women only. Loose hair keeps clear of the eyes (`strands.js`).
+- The maker (`salon.js`): plain wall and soft light, camera framed in the part of the screen no panel covers, faces chosen from pictures (`src/assets/faces.webp`, made by `scripts/models/faces.py`; run it after any change to the heads).
+- Deleting an account: `cloud.erase` (password, online server `/erase`, record emptied, sign-in deleted). The empty record (`trait: 'gone'`) is removed when the owner opens the page.
+- Installed on an iPhone the picture reaches the bottom of the glass (`wholeGlass`). Not tried on a real iPhone.
+
 # 2.0.0 notes
 - Online stage 3, first part. Free writing (`k:'t'`) is checked on the server by `talk.js`; fines go to cash, then debt; the ceiling closes online (4005). Debt is paid from online cash or from solo money (5,000 a day).
 - `src/online/jobs.js`: deliveries between 99 real places, measured by the server from the positions it already gets, paid once, 2,000 a day at most.

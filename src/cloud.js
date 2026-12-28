@@ -20,6 +20,7 @@ export const enc=o=>({fields:Object.fromEntries(Object.entries(o).map(([k,v])=>[
 export const dec=d=>{const o={};for(const k in d?.fields||{}){const v=d.fields[k];o[k]=v.stringValue??v.booleanValue??Number(v.doubleValue??v.integerValue)}if(d?.updateTime)Object.defineProperty(o,'ut',{value:d.updateTime});if(d?.createTime)Object.defineProperty(o,'ct',{value:Date.parse(d.createTime)||0});return o};
 /** the public record with the settings for everyone: null when there is none, undefined when it could not be asked */
 export async function getRules(){try{return dec(await call(`${DB()}/cfg/main?key=${cfg.apiKey}`))}catch(e){return e.code==='NOT_FOUND'||e.code==='404'?null:undefined}}
+const GONE=()=>({name:'محذوف',sex:'m',skin:0,trait:'gone',money:0,day:1,story:0,rep:0,job:'',updated:Date.now(),save:'{}',ack:''});
 export function createCloud(session,onSession){
   let s=session||null;const set=v=>{s=v;onSession?.(v&&{uid:v.uid,refresh:v.refresh})};
   const fromAuth=j=>set({uid:j.localId||j.user_id,refresh:j.refreshToken||j.refresh_token,token:j.idToken||j.id_token,exp:Date.now()+(+(j.expiresIn||j.expires_in||3600)-120)*1000});
@@ -43,6 +44,10 @@ export function createCloud(session,onSession){
     async register(name,pass){fromAuth(await post(`${ID}signUp?key=${cfg.apiKey}`,{email:idFor(name),password:pass,returnSecureToken:true}))},
     async login(name,pass){if(name.includes('@'))return fromAuth(await signIn(name,pass));try{fromAuth(await signIn(idFor(name),pass))}catch(e){if(!BADPASS.test(e.code))throw e;let d=null;try{d=await nameDoc(name)}catch{}if(!d?.id)throw e;fromAuth(await signIn(d.id,pass))}},
     logout(){set(null)},
+    /** the player's own account goes for good. `before` clears what is kept elsewhere (playing together); nothing is touched until the password is right.
+        Players may not delete their record, only empty it: the empty shell (trait 'gone') is taken away by the owner's page */
+    async erase(pass,before){await this.confirm(pass);await before?.();try{await auth(`/players/${s.uid}?currentDocument.exists=true&`+Object.keys(GONE()).map(k=>'updateMask.fieldPaths='+k).join('&'),{method:'PATCH',body:JSON.stringify(enc(GONE()))})}catch(e){if(!['NOT_FOUND','404'].includes(e.code))throw e}
+      await auth(`/accounts/${s.uid}?updateMask.fieldPaths=pw&updateMask.fieldPaths=first&updateMask.fieldPaths=at`,{method:'PATCH',body:JSON.stringify(enc({pw:'',first:'',at:Date.now()}))}).catch(()=>{});await post(`${ID}delete?key=${cfg.apiKey}`,{idToken:await token()});set(null)},
     async pull(){try{return dec(await auth('/players/'+s.uid))}catch(e){if(e.code==='NOT_FOUND'||e.code==='404')return null;throw e}},
     // only the listed fields are written, so an admin's pending edit is never overwritten; the reply carries it back
     // ut = version last seen; the write is refused if anyone else wrote since

@@ -16,7 +16,7 @@ function strandTex(){if(TX)return TX;const W=512,H=512,c=document.createElement(
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;t.flipY=false;return TX=t}
 const mats=new Map;
 export function hairMat(col='#1a120d',soft=1,skin='#a87450'){const key=col+soft+skin;if(mats.has(key))return mats.get(key);const m=new THREE.MeshStandardMaterial({map:strandTex(),color:new THREE.Color(col).multiplyScalar(1.5),vertexColors:true,roughness:.72,envMapIntensity:.3,side:THREE.DoubleSide,alphaTest:.34,/* soft edges wherever the picture is drawn with several samples to a dot */alphaToCoverage:true});
-  m.onBeforeCompile=h=>{h.uniforms.uSoft={value:soft};h.uniforms.uSkin={value:new THREE.Color(skin).multiplyScalar(.8)};h.vertexShader='attribute vec3 tg;varying vec3 vTg;\n'+h.vertexShader.replace('#include <skinnormal_vertex>','#include <skinnormal_vertex>\n#ifdef USE_SKINNING\nvTg=normalMatrix*(skinMatrix*vec4(tg,0.)).xyz;\n#else\nvTg=normalMatrix*tg;\n#endif');
+  m.onBeforeCompile=h=>{h.uniforms.uSoft={value:soft};h.uniforms.uSkin={value:new THREE.Color(skin).multiplyScalar(.34)};h.vertexShader='attribute vec3 tg;varying vec3 vTg;\n'+h.vertexShader.replace('#include <skinnormal_vertex>','#include <skinnormal_vertex>\n#ifdef USE_SKINNING\nvTg=normalMatrix*(skinMatrix*vec4(tg,0.)).xyz;\n#else\nvTg=normalMatrix*tg;\n#endif');
     // light runs along a strand and not across it: two bands, one of the lamp's colour and one tinted by the hair
     h.fragmentShader='varying vec3 vTg;uniform float uSoft;uniform vec3 uSkin;\n'+h.fragmentShader.replace('#include <color_fragment>','if(vColor.r<0.)diffuseColor=vec4(uSkin,1.);else diffuseColor.rgb*=vColor;').replace('#include <opaque_fragment>',`{vec3 T=normalize(vTg),V=normalize(vViewPosition);float j=(diffuseColor.r/max(diffuse.r,.001)-.6)*.16;vec3 add=vec3(0.);
 #if NUM_DIR_LIGHTS>0
@@ -33,7 +33,9 @@ export function hairGeo(st,sex='f',roots=null){
   const onHead=(x,y,z,o=1)=>{const q=out(x,y,z)||1;return[Cx+(x-Cx)/q*o,Cy+(y-Cy)/q*o,Cz+(z-Cz)/q*o]};
   // the brow of the head stands a little out of the round shape: hair has to lie over it
   const brow=p=>.0125*smooth(Cy+.005,Cy+.038,p[1])*smooth(Cz+.25*Rz,Cz+.65*Rz,p[2]);
-  const push=(p,off,fr=1)=>{// keep off the skull, the face, the neck and the shoulders
+  const push=(p,off,fr=1,fringe=0)=>{// keep off the skull, the face, the neck and the shoulders
+    // loose hair frames the face and never hangs before the eyes
+    if(sex==='f'&&!fringe&&p[2]>Cz+.02){const m=.0665*smooth(Cy+.058,Cy+.018,p[1])*smooth(Cy-.17,Cy-.11,p[1])*smooth(Cz+.02,Cz+.045,p[2]),s=p[0]>=(st.part??0)*.030*k?1:-1;if(p[0]*s<m)p[0]=s*m}
     if(sex==='f'&&p[1]>Cy&&p[2]>Cz)off+=brow(p);const o=1+off/Rz,q=out(...p);if(q<o){const e=onHead(...p,o);p[0]=e[0];p[1]=e[1];p[2]=e[2]}
     const nx=p[0],nz=p[2]-B.neck[1],nr=B.neck[2]+off;if(p[1]<Cy-.03&&p[1]>B.torso[1]+.1){const d=hyp(nx,nz);if(d<nr){const f=nr/(d||1);p[0]=nx*f;p[2]=B.neck[1]+nz*f}}
     const[tx,ty,tz,ta,tb,tc]=B.torso,a=(p[0]-tx)/(ta+off),b=(p[1]-ty)/(tb+off),c=(p[2]-tz)/(tc+off),e=a*a+b*b;if(e<1&&e+c*c<1){// it lies on the chest or on the back, whichever side of the shoulder it came down
@@ -65,7 +67,7 @@ export function hairGeo(st,sex='f',roots=null){
     const side=o.push?(o.push[2]<0?-1:1):r[2]>Cz+(o.fz??-.004)*k?1:-1;const ph=(o.ph??az*(cu?2.2:.9))+lay*(cu?6:.7),fq=TAU/(cu?.026+.022*(1-cu)+.008*lay:.098+.012*lay),am=cu?(.0075+.006*cu)*k:.0165*wv*k;A.push([...p]);let s=0;
     for(let i=1;i<=N1;i++){s+=ds;const over=out(...p)<1.45&&p[1]>Cy-.03;let d=comb(...p,m),dl=hyp(...d)||1;if(over){const g=o.stiff??.5;v=v.map((q,j)=>q+d[j]/dl*g*(ds/.0145))}v[1]-=(o.g??(over?.10:.85))*(ds/.0145);if(o.push)for(let j=0;j<3;j++)v[j]+=o.push[j]*(ds/.0145);if(st.flip&&s/L>.72&&!over){const e=(s/L-.72)/.28;v[0]+=(p[0]>=0?1:-1)*st.flip*e*1.3;v[1]+=Math.abs(st.flip)*e*.75;if(st.flip<0)v[2]+=.4*e}
       {const w=nrm(...p),q=out(...p),hug=smooth(Cy-.13*k,Cy-.05*k,p[1]);if(hug>0&&!o.free){const vn=v[0]*w[0]+v[1]*w[1]+v[2]*w[2],most=clamp((1.09+.34*vol+.07*lay-q)*3,-.7,.5+lift*.4),cut=vn>most?(vn-most)*hug:0;for(let j=0;j<3;j++)v[j]-=w[j]*cut}}
-      l=hyp(...v)||1;v=v.map(q=>q/l);p[0]+=v[0]*ds;p[1]+=v[1]*ds;p[2]+=v[2]*ds;push(p,off0*(.35+.65*lay)+(o.off||0)+(over?.010*vol*smooth(0,.25,s/L):0),side);
+      l=hyp(...v)||1;v=v.map(q=>q/l);p[0]+=v[0]*ds;p[1]+=v[1]*ds;p[2]+=v[2]*ds;push(p,off0*(.35+.65*lay)+(o.off||0)+(over?.010*vol*smooth(0,.25,s/L):0),side,o.fr);
       const q=[...p];if(am){const e=smooth(cu?.02:.05,cu?.18:.38,s/L),w=nrm(...p),t=v,sd=[t[1]*w[2]-t[2]*w[1],t[2]*w[0]-t[0]*w[2],t[0]*w[1]-t[1]*w[0]],a=Math.sin(ph+s*fq)*am*e,b=Math.cos(ph+s*fq)*am*e*(cu?1:.35);for(let j=0;j<3;j++)q[j]+=sd[j]*a+w[j]*(b+am*e*(cu?.9:.3))}A.push(q)}
     // where it lies on the back it lies smooth
     if(sex==='f')for(let k0=0;k0<3;k0++)for(let i=1,z=A[0][2];i<A.length-1;i++){const c=A[i][2];if(A[i][1]<Cy-.08)A[i][2]=(z+2*c+A[i+1][2])/4;z=c}
@@ -77,7 +79,7 @@ export function hairGeo(st,sex='f',roots=null){
   if(!roots)for(let i=0;i<64;i++){const az=(i/63*2-1)*1.5,y=lineAt(az)+.002+.004*R(),E=Math.asin(clamp((y-Cy)/Ry,-1,1));roots1.push([Cx+Rx*Math.cos(E)*Math.sin(az)*1.035,y,Cz+Rz*Math.cos(E)*Math.cos(az)*1.035])}
   const W0=(st.w||.021)*k,F=st.fringe;
   // the parting: a fine line of scalp from the brow to the crown
-  const line=sex==='f'&&(st.comb||'down')==='down'&&!st.short&&!tie&&!cu&&!/full|curtain/.test(F||'')||st.id?.endsWith('lowp');if(line){const b=P.length/3;for(let i=0;i<=10;i++){const u=i/10,z=mix(Cz+Rz*.86,Cz-Rz*.25,u),y=Cy+Ry*Math.sqrt(Math.max(0,1-((px-Cx)/Rx)**2-((z-Cz)/Rz)**2)),q=onHead(px,y,z,1.055+brow([px,y,z])/Rz),n=nrm(...q),w=.0011*Math.sin(Math.PI*mix(.12,1,u))+.0003;for(const g of[-1,1]){vert([q[0]+g*w,q[1],q[2]],n,[0,0,1],.1,.05,-1)}if(i){const a=b+i*2;I.push(a-2,a-1,a,a,a-1,a+1)}}}
+  const line=sex==='f'&&(st.comb||'down')==='down'&&!st.short&&!tie&&!cu&&!/full|curtain/.test(F||'')||st.id?.endsWith('lowp');if(line){const b=P.length/3;for(let i=0;i<=10;i++){const u=i/10,z=mix(Cz+Rz*.86,Cz-Rz*.25,u),y=Cy+Ry*Math.sqrt(Math.max(0,1-((px-Cx)/Rx)**2-((z-Cz)/Rz)**2)),q=onHead(px,y,z,1.055+brow([px,y,z])/Rz),n=nrm(...q),w=.0008*Math.sin(Math.PI*mix(.12,1,u))+.0003;for(const g of[-1,1]){vert([q[0]+g*w,q[1],q[2]],n,[0,0,1],.1,.05,-1)}if(i){const a=b+i*2;I.push(a-2,a-1,a,a,a-1,a+1)}}}
   const isF=r=>F&&r[2]>Cz+.45*Rz&&r[1]>Cy+.42*Ry&&Math.abs(r[0])<.62*Rx;
   for(const r of roots1){const lay=R(),c=.62+.42*lay,hi=(r[1]-(Cy-.06))/(Ry+.06);
     if(isF(r)&&F!=='none'||line&&Math.abs(r[0]-px)<.0035&&r[2]>Cz-Rz*.2)continue;
@@ -89,8 +91,8 @@ export function hairGeo(st,sex='f',roots=null){
     const L=(st.blunt?Math.max(.05,r[1]-(1.60-(st.len||.3))+.05*Math.abs(r[0])/Rx):(st.len||.3)*mix(.62,1.05,1-clamp(hi,0,1)*(st.layer??.5))+.06*hi)*(.94+.10*R());ribbon(grow(r,st.comb||'down',L,{lay,off:.004*lay}),W0*(.85+.5*R()),c)}
   // the hair over the forehead
   if(F&&F!=='none'){const n=st.fn||30;for(let i=0;i<n;i++){const u=(i+.5)/n*2-1,lay=R(),az=u*.62,row=i%3,yy=lineAt(az)+.004+row*.011,E=Math.asin(clamp((yy-Cy)/Ry,-1,.98)),r=[Cx+Rx*Math.cos(E)*Math.sin(az)*1.01,yy,Cz+Rz*Math.cos(E)*Math.cos(az)*1.01],c=.66+.4*lay,s=r[0]>=px?1:-1;
-      if(F==='full')ribbon(grow(r,[r[0]*1.06,1.0,r[2]+1],.062+.012*row+.004*R(),{lay,lift:.28,g:.32,stiff:.3}),W0*.8,c,{taper:.8,v1:.86});
-      else if(F==='sweep'){const d=(st.part||1)<0?1:-1;ribbon(grow(r,[d*3,1.45,.6],.105+.02*R(),{lay,lift:.35,g:.20,stiff:.55}),W0*.9,c)}
+      if(F==='full')ribbon(grow(r,[r[0]*1.06,1.0,r[2]+1],.062+.012*row+.004*R(),{lay,lift:.28,g:.32,stiff:.3,fr:1}),W0*.8,c,{taper:.8,v1:.86});
+      else if(F==='sweep'){const d=(st.part||1)<0?1:-1;ribbon(grow(r,[d*3,1.45,.6],.105+.02*R(),{lay,lift:.35,g:.20,stiff:.55,fr:1}),W0*.9,c)}
       else if(F==='curtain')ribbon(grow(r,[s*3,1.35,.9],.125+.03*Math.abs(u)+.02*R(),{lay,lift:.42,g:.24,stiff:.42}),W0*.9,c);
       else if(F==='wisp'){if(i%3)continue;ribbon(grow([r[0]*1.25,yy-.004*Math.abs(u),r[2]],[s*2.2,1.2,.9],.13+.06*R(),{lay,lift:.2,g:.34,stiff:.25}),W0*.45,c,{taper:.3})}}
     // what grows behind the fringe goes where the rest goes

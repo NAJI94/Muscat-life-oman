@@ -452,7 +452,7 @@ Simplified, recoloured and given game plates.
 2. People, animals and movement
 -------------------------------
 The Omani clothing (massar, kumma, khanjar, embroidery) was modelled and drawn for this game.
-"Microsoft Rocketbox: people" by Microsoft Corporation, MIT (bodies, heads and clothes; adapted, all badges removed)  [folk/*, crew1.*, crew2.*, medic.*, fireman.*]
+"Microsoft Rocketbox: people" by Microsoft Corporation, MIT (bodies, heads and clothes; adapted, all badges removed)  [folk/*, faces.webp, crew1.*, crew2.*, medic.*, fireman.*]
   https://github.com/microsoft/Microsoft-Rocketbox
 "Microsoft Rocketbox: animals" by Microsoft Corporation, MIT (adapted)  [beagle.*, camel.*, dog.*, donkey.*, goat.*, goatw.*, hen.*, horse.*, sheep.*, sparrow.*]
   https://github.com/microsoft/Microsoft-Rocketbox
