@@ -833,6 +833,8 @@ Recordings trimmed, levelled and mixed (scripts/sound/bank.py). Engines, exhaust
 --------------------------
 "خريطة الموالح · Map data" by مساهمو OpenStreetMap contributors, ODbL 1.0 (the derived database is offered under the same licence: https://github.com/NAJI94/Muscat-life-oman/blob/production-build/src/mawaleh.js)
   https://www.openstreetmap.org/copyright
+"FidelityFX Super Resolution 1.0" by Advanced Micro Devices, Inc., MIT (Rewritten for WebGL in upscale.js.)
+  https://github.com/GPUOpen-Effects/FidelityFX-FSR
 "three.js 0.160" by three.js authors, MIT
   https://github.com/mrdoob/three.js
 "Lalezar" by Borna Izadpanah, SIL OFL 1.1  [fonts/lalezar*]
@@ -847,6 +849,7 @@ Recordings trimmed, levelled and mixed (scripts/sound/bank.py). Engines, exhaust
 MIT License, for:
   Microsoft Rocketbox — Copyright (c) 2020 Microsoft
   three.js — Copyright © 2010-2023 three.js authors
+  FidelityFX Super Resolution 1.0 — Copyright (c) 2021 Advanced Micro Devices, Inc. All rights reserved.
   engine-sim sound library — Copyright 2022 AngeTheGreat (Ange Yaghi)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy

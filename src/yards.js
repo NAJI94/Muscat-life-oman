@@ -10,7 +10,9 @@ export function slot(b,L=4.8){const f=b&&(b.dep??=depth(b));if(!f||f<L+.75)retur
 /* moving along it. c.yd = {w: the way, s: how far along it, back: out of the yard, job: the search for it while it runs, lead: only the first metres of a longer ride} */
 // the whole outline of the car, a hand's breadth wider, against walls, gate leaves, posts and palms
 const RIM=[];for(let i=-1;i<=1;i+=.5)for(let j=-1;j<=1;j+=.25)if(Math.abs(i)===1||Math.abs(j)===1)RIM.push([i,j]);
-export function touches(col,x,z,h,t,air=.06){const C=Math.cos(h),S=Math.sin(h),o={x:0,z:0,y:0};for(const[i,j]of RIM){const u=i*(t.W/2+air),v=j*(t.L/2+air),a=x+C*u+S*v,b=z-S*u+C*v;o.x=a;o.z=b;const n=col.resolve(o,.05);if(n&&!n.o?.low&&hyp(o.x-a,o.z-b)>.008)return n}return null}
+export function touches(col,x,z,h,t,air=.06){const C=Math.cos(h),S=Math.sin(h),o={x:0,z:0,y:0};for(const[i,j]of RIM){const u=i*(t.W/2+air),v=j*(t.L/2+air),a=x+C*u+S*v,b=z-S*u+C*v;o.x=a;o.z=b;const n=col.resolve(o,.05);if(n&&!n.o?.low&&hyp(o.x-a,o.z-b)>.008)return n}
+  // a thin post can stand between two points of the outline: the body itself is asked as well
+  const w=t.W/2-.02,l=t.L/2-w,k=Math.max(2,Math.ceil(l*2/.9));for(let i=0;i<=k;i++){const v=-l+2*l*i/k,a=x+S*v,b=z+C*v;o.x=a;o.z=b;const n=col.resolve(o,w);if(n&&!n.o?.low&&hyp(o.x-a,o.z-b)>.01)return n}return null}
 // does the car stand free behind this gate? A little nearer to or further from the gate is tried as well
 export function free(b,t,col){const q=slot(b,t.L);return !!q&&!touches(col,q.x,q.z,q.h,t,.04)}
 const inCar=(o,x,z,m)=>{const dx=x-o.s.x,dz=z-o.s.z,S=Math.sin(o.s.h),C=Math.cos(o.s.h);return Math.abs(dx*C-dz*S)<o.t.W/2+m&&Math.abs(dx*S+dz*C)<o.t.L/2+m};

@@ -1,3 +1,13 @@
+# 1.94.0 notes
+- `upscale.js`: AMD FSR 1 (MIT) in WebGL, used by `post.js` when the picture is drawn smaller than the screen. `budget.js` keeps the smoothing of edges at every step: losing it was what blurred laptops.
+- `revive.js`: when no graphics context can be had, the page waits 6 to 125 seconds and opens again by itself.
+- `hats.js`: patterns (`hp`), cuts (`hs`) and the loose end (`tail`) of kumma and massar, drawn at run time; the sports cap is built round the kumma's rim, so a player keeps his own face under it. New headwear goes to the END of `HEADS`.
+- `folk.js`: strands of hair and beard are placed by where they stand on the head (attribute `root`), not by the picture of the skin. `skull()` is the shaved head. Beards grow on no triangle that reaches down the throat.
+- `pantry.js`: days of food and water per pet. The kennel can be moved (`S.kenp`).
+- `world.js`: edges of asphalt meet at bends (`fits`, `bendAt`), pavement never lies on its own road (`own`), sand along the edge fades out before a junction (`wear`, read in `roadMat`).
+- `ai.js`: overtaking on open stretches only; waits behind the line; `yards.js` feels for thin poles along the whole body.
+- `shop.js`: `balance()` turns the lamps to the paint, `env.glow` keeps white cars from glowing.
+
 # 1.93.0 notes
 - `QUALITY.md` is the gate for every addition; `scripts/check` holds the programs that play the game on nine screen sizes and four quality levels.
 - The furniture and decor shops had no way in from the street (`PLACES` in `main.js` lacked them). `tests/places.test.js` now compares the shops of the map with that list.

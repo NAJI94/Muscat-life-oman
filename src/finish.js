@@ -43,8 +43,10 @@ const hook=(m,k,f)=>{const o=m.onBeforeCompile,pk=Object.hasOwn(m,'customProgram
 export const lamp=rear=>hook(new THREE.MeshStandardMaterial({vertexColors:true,toneMapped:false,side:THREE.DoubleSide,roughness:.1,metalness:0,envMapIntensity:.8}),'lamp'+!!rear,h=>{h.vertexShader='attribute vec4 lq;attribute vec2 sv;attribute float rvf;varying vec2 vSv;varying vec4 vLq;varying float vRv;varying float vSx;\n'+h.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvLq=lq;vRv=rvf;vSx=position.x;vSv=sv;');
   h.fragmentShader='varying vec2 vSv;varying vec4 vLq;varying float vRv;varying float vSx;\n'+SIGNAL+h.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
 if(vLq.w<0.)diffuseColor.rgb=${rear?'vec3(.5,.13,.03)':'vec3(.4,.42,.44)'};else{vec3 L=diffuseColor.rgb;vec2 q=vLq.xy;float a=vLq.z/max(vLq.w,.01),in1=step(0.,q.x)*step(q.x,1.)*step(0.,q.y)*step(q.y,1.)*step(.001,vLq.z),fw=max(fwidth(q.x)*a,fwidth(q.y));
-${rear?`float wide=step(1.15,a),rib=.86+.14*sin(q.y*vLq.w*420.),hot=smoothstep(.75,1.05,L.r),bar=smoothstep(.32,.2,abs(q.y-.62));rib=mix(rib,.93,smoothstep(.05,.2,fw));
-L*=mix(1.,rib*(.82+hot*bar*.75),in1);
+${rear?`/* a guide of light along the rim of the cluster, small reflectors inside it, and a dark tinted glass over both when nothing is lit */
+float hot=smoothstep(.75,1.05,L.r),night=smoothstep(.3,.5,L.r),rim=min(min(q.x,1.-q.x)*a,min(q.y,1.-q.y)),line=smoothstep(.085,.03,abs(rim-.17)),rib=.86+.14*sin(q.y*vLq.w*420.);rib=mix(rib,.93,smoothstep(.05,.2,fw));
+vec2 cl=(fract(vec2(q.x*a,q.y)*6.)-.5)*2.;float cell=smoothstep(.95,.35,length(cl))*step(.24,rim),fine=smoothstep(.22,.07,fw);cell=mix(.45,cell,fine);
+float off=(.62+.42*q.y)*rib+line*.5+cell*.22,on=.46+line*1.25+cell*.2,br=.95+line*.55+cell*.75;L*=mix(1.,mix(mix(off,on,night),br,hot),in1*smoothstep(.45,.15,fw));
 `:`float n=clamp(floor(a+.35),1.,3.);vec2 c=vec2(fract(q.x*n)-.5,q.y-.5)*vec2(a/n,1.);float r=length(c),on=smoothstep(.85,1.25,max(L.r,L.g)),bowl=smoothstep(.47,.42,r),lens=smoothstep(.25,.21,r),ring=smoothstep(.05,.0,abs(r-.33)),rays=.9+.1*sin(atan(c.y,c.x)*26.),drl=smoothstep(.13,.07,abs(q.y-.1));
 float off=.34+bowl*.3*rays+ring*.45-lens*.22+lens*smoothstep(.12,.0,length(c-vec2(-.05,.07)))*.5+drl*.35,lit=.62+bowl*.35+1.1*exp(-r*r*16.)+drl*.5;L*=mix(1.,mix(off,lit,on),in1*smoothstep(.5,.2,fw));`}
 {float sg=sgOn(vRv,vSx);if(sg>.5){vec2 e=max(fwidth(vSv),vec2(.02)),k=smoothstep(1.+e,1.-e,abs(vSv));float z=k.x*k.y*step(.001,vLq.z);

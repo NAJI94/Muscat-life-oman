@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';import * as P from '../src/pantry.js';
+const tire=(p,h)=>{p.food=Math.max(0,p.food-h*1.5);p.water=Math.max(0,p.water-h*2.1);return false};
+const pet=(o={})=>({k:'dog',at:'home',food:60,water:60,love:60,hp:100,a:3,...o});
+test('a month put aside keeps an animal well for a month, with one word of warning and one when it is gone',()=>{const p=pet();const q=P.price(p,30,30);assert.equal(q.food,30);P.add(p,q.food,q.water);const said=[];let low=100;for(let h=0;h<29.8*24;h+=.5){const w=P.eat(p,.5);if(w)said.push(w);assert.ok(!tire(p,.5));if(h>24)low=Math.min(low,p.food,p.water)}assert.ok(low>70,'low '+low);assert.deepEqual(said,['low']);for(let h=0;h<24;h+=.5){const w=P.eat(p,.5);if(w)said.push(w);tire(p,.5)}assert.deepEqual(said,['low','out'])});
+test('nothing is paid for what does not fit, and never more than a month is kept',()=>{const p=pet({sf:28,sw:30}),q=P.price(p,30,30);assert.equal(q.food,2);assert.equal(q.water,0);P.add(p,99,99);assert.equal(p.sf,30);assert.equal(p.sw,30)});
+test('the old sack and tank are shared out among the animals at home',()=>{const s={kib:12,pwater:6,pets:[pet(),pet(),pet({at:'with'})]};P.share(s);assert.equal(s.kib,0);assert.equal(s.pets[0].sf,6);assert.equal(s.pets[1].sw,3);assert.equal(s.pets[2].sf,undefined)});

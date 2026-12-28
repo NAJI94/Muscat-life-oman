@@ -1,11 +1,14 @@
 // Keeps a chosen level of graphics fluent. Everything that gives the picture its look stays on; when the graphics card falls behind,
-// the picture is drawn with fewer dots and laid on the screen smoothed and sharpened (post.js), and when there is time to spare the dots come back.
-/** k: share of the dots in each direction, aa: samples per dot (0 = edges are smoothed in the last step) */
-export const STEPS=[{k:1,aa:4},{k:1,aa:0},{k:.9,aa:0},{k:.8,aa:0},{k:.72,aa:0},{k:.64,aa:0},{k:.57,aa:0}];
+// the picture is drawn with fewer dots and laid on the whole screen with its edges rebuilt (upscale.js), and when there is time to spare the dots come back.
+// The smooth edges are the last thing to go: few dots with clean edges look far better on a big screen than many with ragged ones.
+/** k: share of the dots in each direction, aa: samples per dot */
+export const STEPS=[{k:1,aa:4},{k:.86,aa:4},{k:.77,aa:4},{k:.68,aa:4},{k:.67,aa:2},{k:.59,aa:2},{k:.52,aa:2}];
+/** what the samples cost beside a picture without */
+export const AACOST={0:1,2:1.35,4:1.7};
 /** graphics built into the processor, or no graphics card at work at all */
 export const chipOf=n=>/SwiftShader|llvmpipe|Basic Render|Software/i.test(n)?'none':/Intel(?!.*Arc)|UHD|Iris|Radeon\(TM\) Graphics|Radeon Graphics|Vega \d+ Graphics|Radeon(\(TM\))? \d{3}M\b/i.test(n)?'shared':'own';
 // part of the time does not depend on the number of dots
-const cost=(gpu,a,b)=>gpu*(.3+.7*(STEPS[b].k/STEPS[a].k)**2*(STEPS[b].aa?1.7:1)/(STEPS[a].aa?1.7:1));
+const cost=(gpu,a,b)=>gpu*(.3+.7*(STEPS[b].k/STEPS[a].k)**2*AACOST[STEPS[b].aa]/AACOST[STEPS[a].aa]);
 /** which: called with the new step. floor: the last step allowed. tick() gives 'over' when even that is too slow or the dots are not the reason, 'spare' when everything fits with ease */
 export function createBudget({step=1,which}){
   let at=step,fps=60,wait=3,slow=0,good=0,over=0,rich=0,lock=0,floor=STEPS.length-1,trial=null,rise=null;const bad=new Set;
