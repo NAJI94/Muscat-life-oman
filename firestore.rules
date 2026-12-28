@@ -35,6 +35,11 @@ service cloud.firestore {
         && request.resource.data.first is string && request.resource.data.first.size() <= 40
         && request.resource.data.at is number;
     }
+    // the settings of the game for everyone: anyone may read them, only the owner changes them
+    match /cfg/{id} {
+      allow get: if true;
+      allow write: if admin();
+    }
     // who changed a name or a password, and when
     match /events/{id} {
       allow get, list, delete: if admin();

@@ -1,3 +1,8 @@
+# 1.98.0 notes
+
+- `src/rules.js`: settings the owner changes for everyone (pay, fines, petrol, a standing notice), kept in `cfg/main` and read every ten minutes. Needs the new `cfg` part of `firestore.rules`; without it the game runs as before and the management page says what to do.
+- The fine for hitting a person or a car follows the speed of the blow (`blow`).
+
 # 1.97.0 notes
 
 - The management page (`admin.html`, `src/admin.js`, `src/admin.css`) is rebuilt: overview, players (filters, choosing several), presents, letters and a log. Everything it did before is still there.

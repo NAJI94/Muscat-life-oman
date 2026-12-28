@@ -36,7 +36,7 @@ class FS:
                 p=f'{path}/{random.random()}'.replace('.','');s.put(p,f);return r.fulfill(status=200,headers=H,json=s.D[p])
             if not adm:return no(403,'PERMISSION_DENIED')
             return r.fulfill(status=200,headers=H,json={'documents':[d for k,d in s.D.items() if k.startswith(path+'/')]})
-        own=path.split('/')[1]==me
+        own=path.split('/')[1]==me or path.startswith('cfg/') and q.method=='GET'
         if not adm and not own:return no(403,'PERMISSION_DENIED')
         if q.method=='GET':return r.fulfill(status=200,headers=H,json=s.D[path]) if path in s.D else no(404,'NOT_FOUND')
         if q.method=='DELETE':s.D.pop(path,None);return r.fulfill(status=200,headers=H,json={})

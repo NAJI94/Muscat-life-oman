@@ -18,6 +18,8 @@ export const mailOf=t=>{try{return JSON.parse(atob(t.split('.')[1].replace(/-/g,
 const keyOf=n=>idFor(n).split('@')[0],BADPASS=/INVALID_LOGIN|INVALID_PASSWORD|EMAIL_NOT_FOUND/;
 export const enc=o=>({fields:Object.fromEntries(Object.entries(o).map(([k,v])=>[k,typeof v==='string'?{stringValue:v}:typeof v==='boolean'?{booleanValue:v}:{doubleValue:v}]))});
 export const dec=d=>{const o={};for(const k in d?.fields||{}){const v=d.fields[k];o[k]=v.stringValue??v.booleanValue??Number(v.doubleValue??v.integerValue)}if(d?.updateTime)Object.defineProperty(o,'ut',{value:d.updateTime});if(d?.createTime)Object.defineProperty(o,'ct',{value:Date.parse(d.createTime)||0});return o};
+/** the public record with the settings for everyone: null when there is none, undefined when it could not be asked */
+export async function getRules(){try{return dec(await call(`${DB()}/cfg/main?key=${cfg.apiKey}`))}catch(e){return e.code==='NOT_FOUND'||e.code==='404'?null:undefined}}
 export function createCloud(session,onSession){
   let s=session||null;const set=v=>{s=v;onSession?.(v&&{uid:v.uid,refresh:v.refresh})};
   const fromAuth=j=>set({uid:j.localId||j.user_id,refresh:j.refreshToken||j.refresh_token,token:j.idToken||j.id_token,exp:Date.now()+(+(j.expiresIn||j.expires_in||3600)-120)*1000});
@@ -52,6 +54,7 @@ export function createCloud(session,onSession){
     async patch(uid,f){return dec(await auth(`/players/${uid}?currentDocument.exists=true&`+Object.keys(f).map(k=>'updateMask.fieldPaths='+k).join('&'),{method:'PATCH',body:JSON.stringify(enc(f))}))},
     // a letter or a present is added to what already waits there. The record is read right before, and the write is refused if the player saved in between
     async mail(uid,make){for(let i=0;;i++){const d=dec(await auth('/players/'+uid));try{return dec(await auth(`/players/${uid}?currentDocument.updateTime=${encodeURIComponent(d.ut)}&updateMask.fieldPaths=edit`,{method:'PATCH',body:JSON.stringify(enc({edit:make(d)}))}))}catch(e){if(i>4||!['FAILED_PRECONDITION','ABORTED'].includes(e.code))throw e;await new Promise(r=>setTimeout(r,200+i*300))}}},
+    async setRules(o){await auth('/cfg/main',{method:'PATCH',body:JSON.stringify(enc(o))})},
     async remove(uid){await auth('/players/'+uid,{method:'DELETE'});await auth('/accounts/'+uid,{method:'DELETE'}).catch(()=>{})}};
 }
 // an admin edit is {id,set:{...},msg}; only known fields and sane values are applied
