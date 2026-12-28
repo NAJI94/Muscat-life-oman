@@ -1,8 +1,11 @@
 // What a player can choose for his own person: face, skin, eyes and build. Plain data, no Three.js.
-// A face is one of the heads with a number that moves jaw, cheeks, nose, mouth and chin a little (features in folk.js); 0 leaves it as it is.
+// A face is one of the heads with a number: 0 is the head itself, the others are seven people of the same head (folk/g_*.bin, scripts/models/gnm/make.py). New numbers go at the end.
+const NM=[0,3,8,14,21,27,33,41],NF=[0,5,12,19,26,34,43,52];
 const of=(H,N)=>H.flatMap((h,i)=>N.map(n=>h+':'+(n?1e5+n*97+i*13:0)));
 const mixed=L=>{const o=[];for(let k=0;k<L.length;k++){const i=k*7%L.length;o.push(L[i])}return new Set(o).size===L.length?o:L};
-export const FACES={m:mixed(of(['sami','faris','nabil','jaber'],[0,3,8,14,21,27])),f:mixed(of(['layla','salma','noor','jokha','asma','zain'],[0,5,12,19]))};
+export const FACES={m:mixed(of(['sami','faris','nabil','jaber'],NM)),f:mixed(of(['layla','salma','noor','jokha','asma','zain'],NF))};
+/** number of a face → which of the seven */
+export const KIN=new Map([NM,NF].flatMap(N=>N.flatMap((n,j)=>n?[0,1,2,3,4,5].map(i=>[1e5+n*97+i*13,j]):[])));
 export const TONES=['#d6ac88','#cda07b','#c6966e','#c1916b','#b5835d','#a87450','#97643f','#8c5b3b','#7a4c31','#5f3a26'];
 // how the iris takes the light: red, green, blue
 export const EYES={brown:['بني',[.84,.53,.32]],black:['أسود',[.34,.26,.21]],honey:['عسلي',[1.25,.80,.30]],green:['أخضر',[.52,.80,.42]],grey:['رمادي',[.78,.84,.88]],blue:['أزرق',[.42,.68,1.05]]};

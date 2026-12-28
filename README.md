@@ -1,3 +1,9 @@
+# 2.3.0 notes
+- Heads refined with Google GNM Head (Apache 2.0, a face model learned from scans). `scripts/models/gnm/make.py`: each Rocketbox head is matched by the model (about 0.55 mm), its face cut finer and laid on that surface; photographs, bones and seams stay. Run it after `folk.py` heads; then `scripts/models/faces.py`.
+- `folk/g_*.bin`: seven other people per head (movement and normal of each point). `kinOf` in `folk.js` picks one from the number of the face; `KIN` in `faces.js` ties the maker's numbers to them. The old `features()` remain as a fallback when that file does not load.
+- Head files carry two lists of triangles: the fine one and the old one (`Ic`), used for the shells of beard and hair so they cost no more than before.
+- `gnm_head.npz` itself is not in the repository.
+
 # 2.2.0 notes
 - Men's accessories: 47 pieces on seven shelves (`MSHELF` in `trinketlist.js`, built by `men()` in `trinkets.js`). `fits(id, f)` decides who may wear what, in the shop, online looks, gifts and the owner's page. The dagger and the cane use the parts of the folk models.
 - `attend.js`: heads turn to whoever is near (street people, other players, the player), smiles, and an answer to a greeting (`p.ans`). New pose `salam` in `motion.js` (last in `POSES`, older clients show a plain stand).

@@ -4,7 +4,7 @@ import {readFileSync,writeFileSync} from 'node:fs';import {fileURLToPath} from '
 import {CARS} from '../../src/cars.js';
 const at=p=>new URL(p,import.meta.url),read=p=>readFileSync(at(p),'utf8'),CARL=JSON.parse(read('vehicles.json')),HOME=JSON.parse(read('polyhaven-home.json'));
 const BY4='https://creativecommons.org/licenses/by/4.0/',BY3='https://creativecommons.org/licenses/by/3.0/',ZERO='https://creativecommons.org/publicdomain/zero/1.0/',FS=(u,i)=>`https://freesound.org/people/${u}/sounds/${i}/`,PH=n=>`https://polyhaven.com/a/${n}`;
-const LINK={'CC BY 4.0':BY4,'CC BY 3.0':BY3,'CC0 1.0':ZERO,'MIT':'#mit','SIL OFL 1.1':'#ofl','ODbL 1.0':'https://opendatacommons.org/licenses/odbl/1-0/','Public Domain Mark':'https://creativecommons.org/publicdomain/mark/1.0/'};
+const LINK={'CC BY 4.0':BY4,'CC BY 3.0':BY3,'CC0 1.0':ZERO,'MIT':'#mit','Apache 2.0':'https://www.apache.org/licenses/LICENSE-2.0','SIL OFL 1.1':'#ofl','ODbL 1.0':'https://opendatacommons.org/licenses/odbl/1-0/','Public Domain Mark':'https://creativecommons.org/publicdomain/mark/1.0/'};
 const ar=f=>CARS[f]?.name||Object.values(CARS).find(c=>c.real===f||c.m===f)?.name||'';
 /** t title, a author, l licence, u source, n note in Arabic, e the same in English, f files (globs under src/assets) */
 export const SECTIONS=[
@@ -14,6 +14,7 @@ export const SECTIONS=[
       {t:'Cabins fitted in other cars',a:'BadKarma™ (Mercedes Benz E-Class W211), Márcio Meireles (Mercedes-Benz AMG-GT 2015)',l:'CC BY 4.0',u:CARL.find(v=>v.file==='w211').url,n:'داخلية مركّبة في سيارات ثانية بعد تغيير مقاسها وألوانها',e:'resized and recoloured; second source: '+CARL.find(v=>v.file==='amggt').url,f:['cars/cabins.bin']}]},
   {id:'folk',h:'الناس والحيوانات والحركة',en:'People, animals and movement',p:'اللبس العماني (المصر والكمة والخنجر والتطريز) مرسوم خصيصًا لهذه اللعبة.',pe:'The Omani clothing (massar, kumma, khanjar, embroidery) was modelled and drawn for this game.',
     items:[{t:'Microsoft Rocketbox: people',a:'Microsoft Corporation',l:'MIT',u:'https://github.com/microsoft/Microsoft-Rocketbox',n:'أجسام ووجوه وملابس، بعد تعديلها وإزالة الشعارات',e:'bodies, heads and clothes; adapted, all badges removed',f:['folk/*','faces.webp','crew1.*','crew2.*','medic.*','fireman.*']},
+      {t:'GNM Head',a:'Google LLC',l:'Apache 2.0',u:'https://github.com/google/gnm',n:'أشكال الوجوه: ملامح أوجه اللعبة مضبوطة على نموذج رؤوس مبني من مسح ناس حقيقيين',e:'shape model used to refine and vary the heads (scripts/models/gnm/make.py); modified, the model itself is not included',f:['folk/g_*.bin']},
       {t:'Microsoft Rocketbox: animals',a:'Microsoft Corporation',l:'MIT',u:'https://github.com/microsoft/Microsoft-Rocketbox',n:'جمال وأغنام وماعز وخيل وحمير وكلاب وطيور',e:'adapted',f:['beagle.*','camel.*','dog.*','donkey.*','goat.*','goatw.*','hen.*','horse.*','sheep.*','sparrow.*']},
       {t:'Microsoft Rocketbox: motion capture',a:'Microsoft Corporation',l:'MIT',u:'https://github.com/microsoft/Microsoft-Rocketbox',n:'81 حركة',e:'81 clips, resampled',f:['folk/motion.bin']},
       {t:'MakeHuman base mesh',a:'MakeHuman team',l:'CC0 1.0',u:'https://github.com/makehumancommunity/makehuman',n:'أساس بعض الوجوه',e:'base of some faces',f:[]}]},
