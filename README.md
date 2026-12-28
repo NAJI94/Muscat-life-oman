@@ -1,3 +1,11 @@
+# 1.97.0 notes
+
+- The management page (`admin.html`, `src/admin.js`, `src/admin.css`) is rebuilt: overview, players (filters, choosing several), presents, letters and a log. Everything it did before is still there.
+- It opens inside the game as a frame (`src/adminbox.js`): five taps on the version line at the end of the settings. After a successful sign-in the settings of that device list it by name. Access is decided by `firestore.rules`, which did not change.
+- `src/gifts.js`: presents and letters wait in the player's `edit` field as a queue `{q:[...]}`; the save remembers the numbers it has taken (`acks`). A game older than 1.97 leaves the queue alone until it has updated. An edit in the old form `{id,set,msg}` still works.
+- Fixed: saving any vehicle change from the old page dropped the player's trucks and motorcycles, because the page did not list them.
+- `scripts/check/fakefs.py` stands in for the accounts server; `admt.py` and `admg.py` go through the page alone and inside the game.
+
 # 1.96.0 notes
 
 - Old and odd browsers: a small classic script at the top of `index.html` runs before the game. It fills in `at`, `Object.hasOwn`, `replaceAll` and `createImageBitmap` where they are missing, stands in for `:has()` in the style sheet (`scripts/check/hasem.py` compares it with the real one), and says plainly when a browser is too old, a file did not arrive or the net is slow. `window.__up` is set by `main.js` once the game can be played.

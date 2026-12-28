@@ -17,7 +17,7 @@ export const nameOf=id=>{try{return new TextDecoder().decode(Uint8Array.from(id.
 export const mailOf=t=>{try{return JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).email||''}catch{return''}};
 const keyOf=n=>idFor(n).split('@')[0],BADPASS=/INVALID_LOGIN|INVALID_PASSWORD|EMAIL_NOT_FOUND/;
 export const enc=o=>({fields:Object.fromEntries(Object.entries(o).map(([k,v])=>[k,typeof v==='string'?{stringValue:v}:typeof v==='boolean'?{booleanValue:v}:{doubleValue:v}]))});
-export const dec=d=>{const o={};for(const k in d?.fields||{}){const v=d.fields[k];o[k]=v.stringValue??v.booleanValue??Number(v.doubleValue??v.integerValue)}if(d?.updateTime)Object.defineProperty(o,'ut',{value:d.updateTime});return o};
+export const dec=d=>{const o={};for(const k in d?.fields||{}){const v=d.fields[k];o[k]=v.stringValue??v.booleanValue??Number(v.doubleValue??v.integerValue)}if(d?.updateTime)Object.defineProperty(o,'ut',{value:d.updateTime});if(d?.createTime)Object.defineProperty(o,'ct',{value:Date.parse(d.createTime)||0});return o};
 export function createCloud(session,onSession){
   let s=session||null;const set=v=>{s=v;onSession?.(v&&{uid:v.uid,refresh:v.refresh})};
   const fromAuth=j=>set({uid:j.localId||j.user_id,refresh:j.refreshToken||j.refresh_token,token:j.idToken||j.id_token,exp:Date.now()+(+(j.expiresIn||j.expires_in||3600)-120)*1000});
@@ -46,10 +46,12 @@ export function createCloud(session,onSession){
     // ut = version last seen; the write is refused if anyone else wrote since
     async push(f,ut,keep){return dec(await auth(`/players/${s.uid}?${ut?'currentDocument.updateTime='+encodeURIComponent(ut)+'&':'currentDocument.exists=false&'}`+Object.keys(f).map(k=>'updateMask.fieldPaths='+k).join('&'),{method:'PATCH',body:JSON.stringify(enc(f)),keepalive:!!keep}))},
     // admin side
-    async list(){const out=[];let t='';do{const j=await auth(`/players?pageSize=200${t?'&pageToken='+encodeURIComponent(t):''}`);for(const d of j.documents||[])out.push({uid:d.name.split('/').pop(),...dec(d)});t=j.nextPageToken}while(t&&out.length<5000);return out},
+    async list(){const out=[];let t='';do{const j=await auth(`/players?pageSize=200${t?'&pageToken='+encodeURIComponent(t):''}`);for(const d of j.documents||[]){const o=dec(d);out.push({uid:d.name.split('/').pop(),...o,born:o.ct||0})}t=j.nextPageToken}while(t&&out.length<5000);return out},
     // everything in a collection that is newer than a moment, newest first
-    async since(col,field,t,max=300){const j=await auth(':runQuery',{method:'POST',body:JSON.stringify({structuredQuery:{from:[{collectionId:col}],where:{fieldFilter:{field:{fieldPath:field},op:'GREATER_THAN',value:{doubleValue:t}}},orderBy:[{field:{fieldPath:field},direction:'DESCENDING'}],limit:max}})});return j.filter(q=>q.document).map(q=>{const id=q.document.name.split('/').pop();return{doc:id,uid:id,...dec(q.document)}})},
+    async since(col,field,t,max=300){const j=await auth(':runQuery',{method:'POST',body:JSON.stringify({structuredQuery:{from:[{collectionId:col}],where:{fieldFilter:{field:{fieldPath:field},op:'GREATER_THAN',value:{doubleValue:t}}},orderBy:[{field:{fieldPath:field},direction:'DESCENDING'}],limit:max}})});return j.filter(q=>q.document).map(q=>{const id=q.document.name.split('/').pop(),o=dec(q.document);return{doc:id,uid:id,...o,born:o.ct||0}})},
     async patch(uid,f){return dec(await auth(`/players/${uid}?currentDocument.exists=true&`+Object.keys(f).map(k=>'updateMask.fieldPaths='+k).join('&'),{method:'PATCH',body:JSON.stringify(enc(f))}))},
+    // a letter or a present is added to what already waits there. The record is read right before, and the write is refused if the player saved in between
+    async mail(uid,make){for(let i=0;;i++){const d=dec(await auth('/players/'+uid));try{return dec(await auth(`/players/${uid}?currentDocument.updateTime=${encodeURIComponent(d.ut)}&updateMask.fieldPaths=edit`,{method:'PATCH',body:JSON.stringify(enc({edit:make(d)}))}))}catch(e){if(i>4||!['FAILED_PRECONDITION','ABORTED'].includes(e.code))throw e;await new Promise(r=>setTimeout(r,200+i*300))}}},
     async remove(uid){await auth('/players/'+uid,{method:'DELETE'});await auth('/accounts/'+uid,{method:'DELETE'}).catch(()=>{})}};
 }
 // an admin edit is {id,set:{...},msg}; only known fields and sane values are applied
@@ -58,4 +60,4 @@ export function applyEdit(S,raw,lists){let e;try{e=JSON.parse(raw)}catch{return 
   if(Array.isArray(v.owned)){const o=[...new Set(v.owned.map(carId))].filter(k=>lists.cars.includes(k));S.owned=o.length?o:['camry'];if(!S.owned.includes(S.cur.type))S.cur={type:S.owned[0],color:'#f4f3ef'}}
   if(Array.isArray(v.degs))S.degs=v.degs.filter(k=>lists.degs.includes(k));if(v.shops&&typeof v.shops==='object'){S.shops={};for(const k in v.shops)if(lists.shops.includes(k)&&v.shops[k]>=1)S.shops[k]=Math.min(3,v.shops[k]|0)}
   if(v.hours&&typeof v.hours==='object')for(const k in v.hours)if(lists.jobs.includes(k)&&v.hours[k]>=0)S.hours[k]=Math.min(1e5,+v.hours[k]);
-  S.ack=e.id;return{name:typeof v.name==='string'&&!nameProblem(v.name)?v.name.trim().slice(0,14):'',msg:typeof e.msg==='string'?e.msg.slice(0,200):''}}
+  S.ack=e.id;return{name:typeof v.name==='string'&&!nameProblem(v.name)?v.name.trim().slice(0,14):'',msg:typeof e.msg==='string'?e.msg.slice(0,300):''}}
