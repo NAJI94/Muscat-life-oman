@@ -485,8 +485,6 @@ The Omani clothing (massar, kumma, khanjar, embroidery) was modelled and drawn f
   https://polyhaven.com/a/asphalt_02
 "coast_sand_01" by Poly Haven, CC0 1.0  [g_sand.webp]
   https://polyhaven.com/a/coast_sand_01
-"pavement_02" by Poly Haven, CC0 1.0  [g_pave.webp]
-  https://polyhaven.com/a/pavement_02
 "beige_wall_002" by Poly Haven, CC0 1.0  [g_plaster.webp]
   https://polyhaven.com/a/beige_wall_002
 "floor_tiles_04" by Poly Haven, CC0 1.0  [g_tiles.webp]

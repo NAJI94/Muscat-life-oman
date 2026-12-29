@@ -8,6 +8,7 @@ They open the game in a real (headless) Chromium and play it. Needed: Python wit
 | `things.py ip 30` | goes to every door and to people, cars and streets, and does everything the button offers | `0` bad |
 | `inside.py` | walks every corner of the house and uses everything in it | `bad: []` |
 | `monkey.py <seed>` | presses things at random for a minute; the seed also picks the device | `O: []` |
+| `chosen.py [WxH] [0/1 woman]` | 150 screens: chosen states show, words are clear, buttons reachable, a way out | no lines under the counts |
 | `screens.py [WxH]` | opens and closes 57 screens | `ok: 57`, `bad: []` |
 | `scenes.py` | starts the small street scenes, takes part in them and makes a sheet of pictures | each one ends, no errors |
 | `barber.py hair\|beard\|len` | draws every cut, beard and length and looks for two that cannot be told apart | `0` |
