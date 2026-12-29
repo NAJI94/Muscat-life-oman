@@ -34,7 +34,7 @@ export const MISSIONS=[...ORDER.map(id=>({part:1,...(CHAPTERS[id]||JOBS0.find(m=
 // how far a player is: the first piece of the story not yet done
 export const progress=done=>{const i=MISSIONS.findIndex(m=>!done.includes(m.id));return i<0?MISSIONS.length:i};
 export {CARS_FOR_SALE} from './cars.js';
-export const SHOPS={grocery:{name:'بقالة النور',price:600,rate:9},barber:{name:'حلاق الموالح',price:800,rate:12},wash:{name:'مغسلة المواتر',price:1100,rate:17},cafe:{name:'كرك الوادي',price:1500,rate:24},grill:{name:'مشاكيك بو سالم',price:1900,rate:31},halwa:{name:'حلوى خالة مريم',price:2100,rate:35},swahili:{name:'مطبخ زنجبار',price:2300,rate:38},fish:{name:'مطعم البحر',price:2500,rate:41},garage:{name:'كراج أبو ناصر',price:2800,rate:46},fuel:{name:'شيشة البترول',price:4200,rate:72},workshop:{name:'مصنع اللبان',price:7000,rate:125}};
+import {SHOPS} from './shops.js';export {SHOPS};
 // pay is per real hour on shift; fit = minimum fitness; tire = energy used per real hour
 // pay is per real hour on shift. fit = minimum fitness, deg = diploma, xp = hours needed in another job
 export const JOBS={

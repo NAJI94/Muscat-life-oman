@@ -43,8 +43,7 @@ export const rankName=(id,h)=>JOBS[id].ranks?.[rank(h)]||RANKS[rank(h)][1];
 // why a job is still closed, or '' when the player may start
 export function jobLock(id,S){const j=JOBS[id];if(j.deg&&!(j.alt?S.degs.length:S.degs.includes(j.deg)))return`يحتاج ${j.alt?'أي شهادة من الكلية':DEGREES[j.deg].name}`;if(j.xp&&(S.hours[j.xp[0]]||0)<j.xp[1])return`يحتاج خبرة ${count(j.xp[1],'hour')}: ${JOBS[j.xp[0]].role}`;if(j.fit&&S.body.fit<j.fit)return`يحتاج لياقة ${j.fit} (عندك ${Math.round(S.body.fit)})`;return''}
 export function shiftPay(s,now){const total=(s.end-s.start)/3600000,done=clamp((now-s.start)/3600000,0,total),full=now>=s.end;return{hours:done,full,left:Math.max(0,s.end-now),pay:Math.round(done*s.rate*(full?1+(total>=8?.2:total>=4?.1:0):.8))}}
-export const shopRate=(id,l)=>Math.round(SHOPS[id].rate*(1+.6*(l-1)));
-export const income=shops=>Object.entries(shops).reduce((a,[k,l])=>a+shopRate(k,l),0);
+import {shopRate,income} from './shops.js';export {shopRate,income};
 // away: shops keep trading at a quarter pace, for at most eight hours
 export const awayIncome=(shops,ms)=>Math.floor(income(shops)*Math.min(480,Math.max(0,ms)/60000)*.25);
 export const borrowRate=t=>Math.max(1,Math.round((t.price||900)/450));

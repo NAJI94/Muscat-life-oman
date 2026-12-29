@@ -2,7 +2,7 @@ name: Deploy the online server
 on:
   push:
     branches: ["production-build"]
-    paths: ["server/**", "src/online/**", "src/names.js", ".github/workflows/server.yml"]
+    paths: ["server/**", "src/online/**", "src/names.js", "src/cars.js", "src/clothes.js", "src/trinketlist.js", "src/shops.js", ".github/workflows/server.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,7 +18,7 @@ jobs:
         with:
           node-version: 22
       - name: Check the rules
-        run: node --test tests/online.test.js tests/server.test.js
+        run: node --test tests/online.test.js tests/server.test.js tests/party.test.js
       - name: Deploy
         working-directory: server
         env:

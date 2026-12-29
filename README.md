@@ -1,3 +1,6 @@
+# 2.6.0 notes
+- Online: buying cars and clothes (`src/online/shop.js`, prices from the game's own lists), houses (`server/homes.js`, written by `scripts/homes.mjs` after any map or price change), half the income of shops (`till`), gifts, races and team missions (`src/online/party.js` rules, `src/online/play.js` in the game). The server decides everything; the game shows it. `own.py` plays all of it in the real game against the real server code.
+
 # 2.5.4 notes
 - New life: the chosen way shows (its CSS lost to a later rule of equal weight). Every step, the sign-in pages and the mirror have back and cancel; Escape and B step back. The mirror comes before the account: `toMaker()`/`fromMaker()` dress a stand-in, and `enterGame()` makes the account and the save only after «جاهز».
 - `chosen.py` walks through every screen: what can be chosen must look different once chosen, words must be clear on their button, buttons must be on the screen and uncovered, and each screen needs a way out. `engines.mjs` taps through the steps in WebKit.

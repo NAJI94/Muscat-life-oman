@@ -30,3 +30,4 @@ details{background:var(--paper);border-radius:14px;margin-bottom:10px;padding:0 
 
 .onr{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-top:1px solid rgba(36,18,40,.12)}.onr small{display:block;color:var(--dim)}.onr .a{margin:0}.box h4{margin:12px 0 4px;font-size:16px}button.lk{background:none;color:inherit;padding:0;min-height:0;font:inherit;text-decoration:underline;text-underline-offset:4px}
 .sum:has(+.box),.sum:has(+.need){margin-bottom:14px}
+.box .g{align-items:end}
