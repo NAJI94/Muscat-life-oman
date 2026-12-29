@@ -44,12 +44,12 @@ export function createPlay(A,T){const{G,P,$,esc,toast}=A,games=new Map;let mine=
     if(!h?.key)o=I('ما عندك بيت هني',h?.asked?`طلبك عند ${esc(h.owner)}`:'اختر بيت من الخريطة، أو اسكن مع لاعب',(h?.asked?btn('hl','اسحب الطلب','','ghost2'):'')+btn('hm','افتح الخريطة'));
     else{const own=h.how!=='mate';o=I(own?'بيتك':`بيت ${esc(h.owner)}`,own?h.left?`باقي ${h.left} قسط، كل يوم ${f(h.step)} ر.ع`:'ملكك':'ساكن معه',btn('hw','دلّني')+(own?btn('hs','بيعه','','ghost2'):btn('hl','اطلع من السكن','','ghost2')));for(const q of h.ask||[])o+=I(esc(q.n),'يبا يسكن معك',btn('hn','لا',q.u,'ghost2')+btn('hy','وافق',q.u));if(own)for(const q of h.mates)o+=I(esc(q.n),'ساكن معك',btn('ho','طلّعه',q.u,'ghost2'))}
     return`<h2 class="onh">السكن</h2><div class="list">${o}</div>`}
-  function click(d,b){const u=d.u,s=m=>T.net.send({k:'g',...m});switch(d.on){
+  function click(d,b){const u=d.u,s=m=>T.net.send({k:'g',...m});if((d.on==='gn'||d.on==='gi')&&G.mode==='home')return toast('اطلع من البيت أول'),true;switch(d.on){
     case'gn':s({a:'new',t:u});break;case'gi':s({a:'in',id:+u});break;case'gx':s({a:'out'});break;case'gg':s({a:'go'});break;
     case'hm':A.map();break;case'hw':{const g=A.gate();if(g)A.way(g);break}case'hs':sure(()=>A.open());break;case'hl':act({a:'leave'},()=>T.redraw());break;case'hy':act({a:'yes',u},()=>T.redraw());break;case'hn':act({a:'no',u},()=>T.redraw());break;case'ho':act({a:'out',u},()=>T.redraw());break;
     case'gift':{const n=T.people.all.get(u)?.n||'';A.panel(`<h2>هدية إلى ${esc(n)}</h2><p>من رصيدك في الأون لاين، ولين 500 ر.ع في اليوم.</p><div class="row">${[50,100,200,500].map(v=>`<button data-a="g${v}">${v} ر.ع</button>`).join('')}<button class="dk" data-a="n">رجوع</button></div>`,{...Object.fromEntries([50,100,200,500].map(v=>['g'+v,async()=>{if(busy)return;busy=true;const r=await T.net.ask('gift',{u,n:v});busy=false;if(r.no)return toast(T.why(r),4600);T.money(r);toast(`وصلت هديتك إلى ${r.n}`);A.open()}])),n:()=>A.open()});break}
     default:return false}return true}
-  return{msg,paid,told,card,buy,click,games:games_,house:home_,get mine(){return mine},get home(){return home},list:games,
+  return{get housemates(){return[home?.ou,...(home?.mates||[]).map(q=>q.u)]},msg,paid,told,card,buy,click,games:games_,house:home_,get mine(){return mine},get home(){return home},list:games,
     hi(L,h){games.clear();const was=mine;mine=null;now0=null;for(const g of L||[])games.set(g.id,g);for(const g of games.values())if(g.who.includes(T.me()))msg({g});if(was&&!mine){A.goal(null);count('')}},
     enter(h){home=null;setHome(h);if(!h?.key)A.home(null);home=h||null;till=300},end(){if(mine)drop();games.clear();home=null;count('')},
     /** what the line under the clock says */

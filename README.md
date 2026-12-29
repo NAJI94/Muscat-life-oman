@@ -1,3 +1,7 @@
+# 2.6.2 notes
+- Online: housemates see each other indoors. Position kind 2 = inside a house, in the coordinates of its plan (`lodger()` in interior.js); the server never counts such a place for jobs, races or missions.
+- Lighter, sun-bleached asphalt (`roadMat`), calmer goods behind shop glass.
+
 # 2.6.1 notes
 - Open ground: groves of samr and heaps of earth (`plan()` and `heap()` in open.js), stony patches in `sandMat`. `engines.mjs` gives each browser six minutes.
 

@@ -15,7 +15,7 @@ export function shopMat(){const m=glassMat(true),base=m.onBeforeCompile,key=m.cu
   m.customProgramCacheKey=()=>'shop'+key;return m}
 const GOODS=`
 float sh(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5453);}
-vec3 hue3(float h){return clamp(abs(fract(h+vec3(0.,.667,.333))*6.-3.)-1.,0.,1.);}
+vec3 hue3(float h){vec3 k=clamp(abs(fract(h+vec3(0.,.667,.333))*6.-3.)-1.,0.,1.);return mix(vec3(dot(k,vec3(.3,.59,.11))),k,.52)*mix(vec3(.62,.5,.4),vec3(.9),fract(h*7.3));}
 // colour of one thing on a shelf, by what the shop sells
 vec3 goods(float g,float r,float q){if(g>8.5&&g<9.5||g>1.5&&g<2.5)return mix(vec3(.94,.93,.89),mix(vec3(.72,.62,.48),vec3(.45,.55,.68),step(.5,q)),step(.6,r));if(g<1.5)return mix(hue3(r)*.75+.12,vec3(.9,.88,.8),step(.72,q));if(g<3.5)return mix(vec3(.85,.62,.2),vec3(.55,.1,.12),step(.6,r))*(.75+.4*q);if(g<4.5)return mix(vec3(.8,.55,.28),vec3(.55,.32,.14),r)*(.8+.3*q);if(g<6.5)return mix(vec3(.93),mix(vec3(.2,.5,.85),vec3(.2,.65,.45),step(.5,q)),step(.45,r));if(g<8.5)return mix(vec3(.85,.55,.18),mix(vec3(.45,.2,.5),vec3(.9,.8,.55),q),step(.55,r));return mix(vec3(.35,.17,.08),vec3(.75,.5,.2),step(.6,r))*(.8+.4*q);}
 // a wall of shelves: p in metres from its foot

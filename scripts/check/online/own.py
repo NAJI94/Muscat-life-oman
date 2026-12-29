@@ -46,6 +46,20 @@ try:
     bot=lambda u,path,o:ev("([u,p,o])=>fetch('http://127.0.0.1:8799/'+p,{method:'POST',headers:{authorization:'Bearer a.b.'+u},body:JSON.stringify(o)}).then(r=>r.json())",[u,path,o])
     print('ask',bot('bot000','house',{'a':'ask','key':hk[0]}).get('ok'));pg.wait_for_timeout(900);ev("__ML.openMenu('on')");pg.wait_for_timeout(500);print('reqs',pg.locator('[data-on=hy]').count());ev("document.querySelector('[data-on=hy]')?.scrollIntoView({block:'center'})");sh('ask');pg.locator('[data-on=hy]').click();pg.wait_for_timeout(700);print('mates',ev("__ML.TG().play.home.mates.map(q=>q.n)"));sh('page')
     ev("document.querySelector('#pane').scrollTop=0;document.querySelector('[data-on=gn]').scrollIntoView({block:'center'})");sh('games')
+    # both at home at once: walking, on a chair, in bed; outside he is not to be seen
+    ev("(()=>{const m=__ML;m.closeMenu();m.put(m.HOME.x,m.HOME.z,0);m.goIn()})()")
+    for i in range(80):
+        T(3)
+        if ev("__ML.G.mode==='home'&&__ML.inn().open"):break
+        pg.wait_for_timeout(120)
+    st=ev("(()=>{const n=__ML.inn(),P=__ML.P,u=w=>n.items.filter(q=>q.g&&(q.i.includes(w))).map(q=>[q.i,q.x,q.z])[0];return{p:[P.x,P.z],r:n.plan.rooms.map(r=>[(r.x0+r.x1)/2,(r.z0+r.z1)/2]),bed:u('bed'),sofa:u('sofa')||u('chair')}})()");print('plan',st)
+    MM="(()=>{const q=__ML.TG().people.all.get('bot000'),m=q.man;return[q.at?.map(v=>+v.toFixed(2)),!!m,m?.root.visible,m&&m.root.parent===__ML.inn().scene,m&&[m.root.position.x.toFixed(2),m.root.position.y.toFixed(2),m.root.position.z.toFixed(2),m.root.rotation.x.toFixed(2)],!q.tag?.hidden]})()"
+    def look(x,z,n):
+        ev("([x,z])=>{const m=__ML,P=m.P,r=m.inn().plan.rooms.find(r=>x>=r.x0&&x<=r.x1&&z>=r.z0&&z<=r.z1),cx=(r.x0+r.x1)/2,cz=(r.z0+r.z1)/2;let dx=cx-x,dz=cz-z,l=Math.hypot(dx,dz)||1;P.x=x+dx/l*2;P.z=z+dz/l*2;P.h=Math.atan2(x-P.x,z-P.z);(m.C||{}).yaw=P.h}",[x,z]);T(12);pg.wait_for_timeout(400);sh(n);print(n,ev(MM))
+    x,z=st['r'][0];cmd({'bot':'bot000','raw':[2,x,0,z,1,0,0]},.8);look(x,z,'mate1')
+    if st['sofa']:_,x,z=st['sofa'];cmd({'bot':'bot000','raw':[2,x,0,z,0,0,64]},.8);look(x,z,'mate2')
+    if st['bed']:_,x,z=st['bed'];cmd({'bot':'bot000','raw':[2,x,.62,z,0,0,65]},.8);look(x,z,'mate3')
+    ev("__ML.goOut()");T(8);pg.wait_for_timeout(400);T(8);print('from outside',ev(MM));cmd({'bot':'bot000','raw':None},.6);T(12);pg.wait_for_timeout(400);T(5);print('out again',ev(MM));ev("__ML.openMenu('on')");pg.wait_for_timeout(500)
     # the race
     pg.locator('[data-on=gn][data-u=race]').click();pg.wait_for_timeout(500);g=ev("(()=>{const g=__ML.TG().play.mine;return g&&{id:g.id,st:g.st,meet:g.meet}})()");print('open',g,ev("document.querySelector('[data-on=gg]')?.disabled"));cmd({'bot':'bot000','send':{'k':'g','a':'in','id':g['id']}});cmd({'bot':'bot001','send':{'k':'g','a':'in','id':g['id']}});pg.wait_for_timeout(500);pg.locator('[data-on=gg]').click();pg.wait_for_timeout(500);ev("__ML.closeMenu()");T(8);sh('meet')
     print('meet',ev("(()=>{const m=__ML;return[m.TG().play.mine.st,m.TG().job,m.G.goal,document.querySelector('#goal').innerText]})()"))
