@@ -19,10 +19,10 @@ export default{async fetch(req,env){const u=new URL(req.url);if(req.method==='OP
   const hub=env.HUB.get(env.HUB.idFromName('main'),{locationHint:'me'}),path=u.pathname.slice(1);
   try{if(path.startsWith('admin/')){if(uid!==env.ADMIN)return send(env,{no:'admin'},403);return send(env,await hub.admin(path.slice(6),b))}
     if(path==='join'){const p=await record(env,uid,token);if(!p||!p.name)return send(env,{no:'record'},409);if(p.ban)return send(env,{no:'ban'},403);return send(env,await hub.join({uid,...p},b))}
-    if(['me','friends','ask','answer','unfriend','block','report','pay','erase','buy','house','till','gift'].includes(path))return send(env,await hub.act(path,uid,b));
+    if(['me','friends','ask','answer','unfriend','block','report','pay','erase','buy','house','till','gift','top'].includes(path))return send(env,await hub.act(path,uid,b));
     return send(env,{no:'path'},404)}catch(e){console.error(path,e?.stack||e);return send(env,{no:'server'},500)}}};
 export class Hub extends DurableObject{constructor(ctx,env){super(ctx,env);this.core=new HubCore(ctx.storage,id=>env.ROOM.get(env.ROOM.idFromName(id),{locationHint:'me'}))}
-  join(p,b){return this.core.join(p,b)}act(k,uid,b){return this.core.act(k,uid,b)}admin(k,b){return this.core.admin(k,b)}left(room,uid){return this.core.left(room,uid)}bad(u,k,t){return this.core.bad(u,k,t)}paid(u,n,k){return this.core.paid(u,n,k)}}
+  join(p,b){return this.core.join(p,b)}act(k,uid,b){return this.core.act(k,uid,b)}admin(k,b){return this.core.admin(k,b)}left(room,uid){return this.core.left(room,uid)}bad(u,k,t){return this.core.bad(u,k,t)}paid(u,n,k,x){return this.core.paid(u,n,k,x)}}
 export class Room extends DurableObject{constructor(ctx,env){super(ctx,env);const hub=()=>env.HUB.get(env.HUB.idFromName('main'));this.core=new RoomCore(ctx,(room,uid)=>hub().left(room,uid),Date.now,{bad:(...a)=>hub().bad(...a),paid:(...a)=>hub().paid(...a)})}
   tell(u,o){return this.core.tell(u,o)}expect(t){return this.core.expect(t)}roster(){return this.core.roster()}drop(uid,why){return this.core.drop(uid,why)}setMute(uid,t){return this.core.setMute(uid,t)}setBlock(uid,L){return this.core.setBlock(uid,L)}say(m){return this.core.say(m)}setWords(L){return this.core.setWords(L)}lines(u){return this.core.lines(u)}
   async fetch(req){const p=await this.core.enter(new URL(req.url).searchParams);if(!p)return new Response('gone',{status:403});const[a,b]=Object.values(new WebSocketPair);this.ctx.acceptWebSocket(b,[p.uid]);await this.core.open(b,p);return new Response(null,{status:101,webSocket:a})}

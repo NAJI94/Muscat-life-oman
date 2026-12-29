@@ -61,7 +61,7 @@ try:
     if st['bed']:_,x,z=st['bed'];cmd({'bot':'bot000','raw':[2,x,.62,z,0,0,65]},.8);look(x,z,'mate3')
     ev("__ML.goOut()");T(8);pg.wait_for_timeout(400);T(8);print('from outside',ev(MM));cmd({'bot':'bot000','raw':None},.6);T(12);pg.wait_for_timeout(400);T(5);print('out again',ev(MM));ev("__ML.openMenu('on')");pg.wait_for_timeout(500)
     # the race
-    pg.locator('[data-on=gn][data-u=race]').click();pg.wait_for_timeout(500);g=ev("(()=>{const g=__ML.TG().play.mine;return g&&{id:g.id,st:g.st,meet:g.meet}})()");print('open',g,ev("document.querySelector('[data-on=gg]')?.disabled"));cmd({'bot':'bot000','send':{'k':'g','a':'in','id':g['id']}});cmd({'bot':'bot001','send':{'k':'g','a':'in','id':g['id']}});pg.wait_for_timeout(500);pg.locator('[data-on=gg]').click();pg.wait_for_timeout(500);ev("__ML.closeMenu()");T(8);sh('meet')
+    pg.locator('[data-on=gn][data-u=loop]').click();pg.wait_for_timeout(500);g=ev("(()=>{const g=__ML.TG().play.mine;return g&&{id:g.id,st:g.st,meet:g.meet}})()");print('open',g,ev("document.querySelector('[data-on=gg]')?.disabled"));cmd({'bot':'bot000','send':{'k':'g','a':'in','id':g['id']}});cmd({'bot':'bot001','send':{'k':'g','a':'in','id':g['id']}});pg.wait_for_timeout(500);pg.locator('[data-on=gg]').click();pg.wait_for_timeout(500);ev("__ML.closeMenu()");T(8);sh('meet')
     print('meet',ev("(()=>{const m=__ML;return[m.TG().play.mine.st,m.TG().job,m.G.goal,document.querySelector('#goal').innerText]})()"))
     go=lambda:ev("(()=>{const m=__ML,j=m.TG().job;if(m.P.car)m.leaveCar(1);m.put(j.x,j.z,0);return[j.x,j.z]})()")
     x,z=go()
@@ -70,11 +70,12 @@ try:
         T(8);pg.wait_for_timeout(200)
         if ev("__ML.TG().play.mine?.st")=='run':break
     pg.wait_for_timeout(1300);T(4);sh('count');print('cdbox',ev("(()=>{const e=document.querySelector('#onCd'),r=e.getBoundingClientRect(),c=getComputedStyle(e);return[r.x|0,r.y|0,r.width|0,r.height|0,c.opacity,c.color,c.display,c.fontSize,e.parentNode.id]})()"));print('count',ev("[__ML.TG().play.mine.st,document.querySelector('#onCd')?.textContent,document.querySelector('#goal').innerText]"));pg.wait_for_timeout(5500);T(4)
-    for k in range(4):
+    for k in range(5):
         cmd({'warp':120},.2);x,z=go();T(8);pg.wait_for_timeout(500);T(8);pg.wait_for_timeout(300)
         if k==1:sh('race');print('goal',ev("document.querySelector('#goal').innerText"))
         if k<2:cmd({'bot':'bot000','at':[x,z]},.3)
     print('done?',ev("[__ML.TG().play.mine?.res.length,document.querySelector('#notes').innerText]"));cmd({'bot':'bot000','send':{'k':'g','a':'out'}},.4);cmd({'bot':'bot001','send':{'k':'g','a':'out'}},.4);T(4);pg.wait_for_timeout(1300);T(8);pg.wait_for_timeout(400);sh('won');print('won',ev("[__ML.TG().play.mine,__ML.S().money,__ML.G.goal,document.querySelector('#notes').innerText]"))
+    ev("__ML.openMenu('on')");pg.wait_for_timeout(500);pg.locator('[data-on=top]').click();pg.wait_for_timeout(900);sh('top');print('top',pg.inner_text('#pane').replace('\n',' | '));ev("document.querySelector('#pane').scrollTop=9999");sh('top2');pg.locator('#pane [data-a=n]').click();pg.wait_for_timeout(500);print('back',pg.locator('[data-on=top]').count());ev("__ML.closeMenu()")
     # the agency and the shop for clothes
     ev("(()=>{const m=__ML,d=m.door('showroom');m.put(d.x,d.z,0)})()");T(12);print('acts',ev("__ML.G.act?.l"));ev("__ML.place('showroom')");pg.wait_for_timeout(300);sh('agency');pg.locator('#pane [data-a=in]').click();pg.wait_for_timeout(1500)
     k=ev("(()=>{const S=__ML.S(),b=[...document.querySelectorAll('#tuPane [data-car]')].map(e=>e.dataset.car).filter(k=>!S.owned.includes(k)&&__ML.TY(k).price<30000)[4];document.querySelector(`#tuPane [data-car=\"${b}\"]`).click();return b})()")

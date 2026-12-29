@@ -236,7 +236,7 @@ export const NAMES=['سالم','ناصر','حمد','سعيد','خميس','مري
 let pe=[],pt=0,pxx=1e9,pzz=0;function nearEdges(M,n){if(pt--<0||hyp(pxx-n.x,pzz-n.z)>45){pt=90;pxx=n.x;pzz=n.z;pe=M.edges.filter(e=>(e.kind==='arterial'||e.kind==='street')&&e.len>36&&!e.h&&hyp(e.pts[e.pts.length>>1][0]-n.x,e.pts[e.pts.length>>1][1]-n.z)<210)}return pe}
 // what people around the player say and do about it
 const SAY={hi:['السلام عليكم','هلا والله','كيف حالك؟','صباح النور','حياك الله'],eve:['مساء الخير','السلام عليكم','هلا والله'],wow:['ما شاء الله على الموتر!','أوه! شوف الموتر','موتر يفتح النفس','كم حصانه هذا؟'],bike:['ما شاء الله على الدراجة!','البس خوذتك دوم','صوتها حلو'],horn:['خير؟ إيش فيك؟','زين زين، سمعناك','شوي شوي!'],block:['لو سمحت، الطريق!','باركن غريب هذا!','عن إذنك','يا أخي سكّرت الدرب','ما عليه، ألف من هنا'],near:['انتبه!','هيه! شوي شوي','كدت تدعمني!'],fire:['حريق! ابعدوا','يا ستّار!','المطافي وين؟','حد داخل؟'],bang:['الله يستر!','حد تعوّر؟','اتصلوا بالشرطة!'],up:['آخ… انتبه يا أخي','الحمد لله سلامات'],rain:['المطر! الله يجعله خير','بنتبلل، يلا!']};
-const tell=(G,p,k,t=2.6)=>{const L=SAY[k].filter(t=>t!==G.said);p.say={t:G.said=L[Math.random()*L.length|0],until:G.time+t}};
+const tell=(G,p,k,t=2.6)=>{const L=((k==='hi'||k==='eve')&&G.greet&&Math.random()<.7?G.greet:SAY[k]).filter(t=>t!==G.said);p.say={t:G.said=L[Math.random()*L.length|0],until:G.time+t}};
 function react(G,p,dt,near,P){const c=P.car,s=c?c.s:P,dx=s.x-p.x,dz=s.z-p.z,d=hyp(dx,dz),v=c?Math.abs(s.fwd):P.v||0,to=Math.atan2(dx,dz),a=angDiff(to,p.h),busy=(p.rt||0)>G.time;p.look=damp(p.look||0,d<9&&Math.abs(a)<1.9?clamp(a,-1.05,1.05):0,5,dt);
   if(p.act2&&(p.act2.t-=dt)<=0){if(p.act2.k!=='run')p.pose='idle';p.act2=null}
   if(busy||p.talk>0||p.down>0||d>26)return;const again=q=>{p.rt=G.time+q};

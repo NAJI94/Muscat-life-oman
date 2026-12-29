@@ -1,3 +1,8 @@
+# 2.7.0 notes
+- Seasons: `src/seasondays.js` (which one, by the umm al-qura calendar in Asia/Muscat, 18-21 Nov for the National Day, or `season` in cfg/main set on the admin page) and `src/season.js` (banners on lamp posts, one instanced mesh, made only in a season; drones' first picture; fireworks 21:00-21:30). Never touches money or the save except one read mark in `acks`.
+- Online: fixed ways and the wedding procession in `KINDS` (party.js: `pts`, `meet`, `race`, `as`); table of the week in `hub.js` (`top` record: week, points, last three, best times), act `top`, admin `untop`, cleared with the account.
+- People: the men's eyeball is found by its bones (`vEy` in folk.js); the old distance missed it, so iris colour, white and gloss never showed. The inner side of a robe below the waist is not drawn.
+
 # 2.6.2 notes
 - Online: housemates see each other indoors. Position kind 2 = inside a house, in the coordinates of its plan (`lodger()` in interior.js); the server never counts such a place for jobs, races or missions.
 - Lighter, sun-bleached asphalt (`roadMat`), calmer goods behind shop glass.

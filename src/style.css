@@ -385,4 +385,5 @@ body.touch #goal b,body.touch #goal span,#goal.sm span,body.touch #street,body.t
 #heroes.wz .wzp canvas{margin-inline:auto}
 #onCd[hidden]{display:none}#onCd{position:absolute;z-index:5;inset:36% 0 auto;text-align:center;font:400 clamp(72px,17vmin,150px)/1 Lalezar,sans-serif;color:#fff3dc;text-shadow:0 4px 26px rgba(0,0,0,.6);pointer-events:none}#onCd.go{animation:cdn .8s ease-out}@keyframes cdn{0%{transform:scale(1.5);opacity:0}25%{transform:none;opacity:1}}.onh{margin-top:20px!important}#pane .item button:disabled{opacity:.45}
 @media(max-height:500px) and (orientation:landscape){.onw{grid-template-columns:none;grid-template-rows:repeat(2,auto);grid-auto-flow:column;grid-auto-columns:max-content;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding-bottom:4px}.onw,.onw *{touch-action:pan-x!important}}
-.nw{white-space:nowrap}
+.nowr{white-space:nowrap}
+.tp{font-weight:700;white-space:nowrap}

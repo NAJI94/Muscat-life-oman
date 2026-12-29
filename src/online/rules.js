@@ -18,6 +18,10 @@ export function wage(a,n,day,r=R){if(a.workDay!==day){a.workDay=day;a.earned=0}n
 export function till(a,now,day,r=R){const m=Math.min(6,Math.max(0,(now-(a.till||now))/60000));a.till=now;if(a.tillDay!==day){a.tillDay=day;a.tillGot=0}const n=Math.min(Math.floor((a.rate||0)*r.shops*m*100)/100,cents(r.shopDay-(a.tillGot||0)));if(!good(n))return 0;a.tillGot=cents((a.tillGot||0)+n);a.cash=cents(a.cash+n);return n}
 /** the instalments of the days gone by, as far as the money lasts */
 export function dues(h,a,day){let n=0;for(let i=h.last??day;i<day&&instal(h,a);i++)n++;h.last=day;return n}
+/** the table of the week, from Sunday to Saturday: five points for winning a race, three and two for the next, one for arriving, three for a mission done together, one for a delivery */
+export const weekOf=day=>Math.floor((day+4)/7),points=(kind,at,race)=>kind==='job'?1:race?[5,3,2][at-1]||1:3;
+export function score(T,uid,name,day,kind,at,race){const w=weekOf(day);if(T.w!==w){const L=table(T);T.last=T.w===w-1?L.slice(0,3).map(q=>({n:q.n,p:q.p,u:q.u})):[];T.w=w;T.r={}}const q=T.r[uid]??={n:name,p:0,w:0,m:0};q.n=name;q.p+=points(kind,at,race);if(race&&at===1)q.w++;if(!race&&kind!=='job')q.m++;return q}
+export const table=T=>Object.entries(T.r||{}).map(([u,q])=>({u,...q})).sort((a,b)=>b.p-a.p||b.w-a.w||(a.u<b.u?-1:1));
 /** which group: a friend's, by code, or the fullest open one with room. rooms: [{id,n,code}] ; code = private */
 export function place(rooms,{friend,code}={},r=R){if(friend||code){const q=rooms.find(x=>code?x.code===code:x.id===friend);return!q?{no:'gone'}:q.n>=r.room?{no:'full'}:{id:q.id}}const q=rooms.filter(x=>!x.code&&x.n<r.room).sort((a,b)=>b.n-a.n)[0];return q?{id:q.id}:{fresh:true}}
 /** every reward is paid once, in equal shares, to those who finished */

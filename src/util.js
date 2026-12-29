@@ -21,5 +21,5 @@ export const plainText=s=>String(s).toLowerCase().replace(/[\u064b-\u0652\u0640]
 export const found=(text,ask)=>{const t=plainText(text);return plainText(ask).split(' ').every(w=>t.includes(w.replace(/^ال(?=..)/,'')))};
 
 /** a number with its word the way it is said: ساعة، ساعتين، 3 ساعات، 11 ساعة */
-const WORD={min:['دقيقة','دقيقتين','دقايق'],hour:['ساعة','ساعتين','ساعات'],day:['يوم','يومين','أيام'],room:['غرفة','غرفتين','غرف'],pay:['قسط','قسطين','أقساط'],trip:['مشوار','مشوارين','مشاوير'],piece:['قطعة','قطعتين','قطع'],player:['لاعب','لاعبين','لاعبين'],year:['سنة','سنتين','سنين']};
+const WORD={min:['دقيقة','دقيقتين','دقايق'],hour:['ساعة','ساعتين','ساعات'],day:['يوم','يومين','أيام'],room:['غرفة','غرفتين','غرف'],pay:['قسط','قسطين','أقساط'],trip:['مشوار','مشوارين','مشاوير'],piece:['قطعة','قطعتين','قطع'],player:['لاعب','لاعبين','لاعبين'],year:['سنة','سنتين','سنين'],race:['سباق','سباقين','سباقات'],mission:['مهمة','مهمتين','مهمات'],point:['نقطة','نقطتين','نقاط']};
 export const count=(n,w)=>{const[a,b,c]=WORD[w];n=Math.round(n*10)/10;return n===1?a:n===2?b:n>=3&&n<=10&&n%1===0?n+' '+c:n+' '+a};
