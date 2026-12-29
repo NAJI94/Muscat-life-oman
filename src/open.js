@@ -23,4 +23,9 @@ export function plan(R,X0,Z0,CH,free,nearRoad){const o=[],ok=(x,z,w,d,a)=>{const
   for(let g=0;g<2;g++){const x=X0+R()*CH,z=Z0+R()*CH,n=2+(R()*4|0);if(R()<.5)continue;for(let i=0;i<n;i++){const X=x+(R()-.5)*30,Z=z+(R()-.5)*30;if(apart(X,Z,5)&&ok(X,Z,7,7,0))o.push({t:'ghaf',x:X,z:Z,s:.8+R()*.55,r:3})}}
   // two wheel ruts wandering over the sand
   if(R()<.75){let x=X0+R()*CH,z=Z0+R()*CH,a=R()*TAU,b=0;const P=[];for(let i=0;i<22;i++){if(!free(x,z)||!apart(x,z,2))break;P.push([x,z]);b=b*.7+(R()-.5)*.16;a+=b;x+=Math.sin(a)*4.5;z+=Math.cos(a)*4.5}if(P.length>6)o.push({t:'track',x:P[0][0],z:P[0][1],P,r:0})}
+  // groves of samr, close together with room to walk between, and heaps of earth that lorries have left
+  for(let g=0;g<5;g++){const x=X0+R()*CH,z=Z0+R()*CH,n=2+(R()*5|0),w=12+R()*16;for(let i=0;i<n;i++){const a=R()*TAU,l=Math.sqrt(R())*w,s=.55+R()*.75,X=x+Math.sin(a)*l,Z=z+Math.cos(a)*l;if(apart(X,Z,3.5)&&ok(X,Z,5,5,0))o.push({t:'ghaf',x:X,z:Z,s,r:2.5})}}
+  for(let g=0;g<4;g++){const x=X0+R()*CH,z=Z0+R()*CH,n=1+(R()*4|0),a=R()*TAU;for(let i=0;i<n;i++){const X=x+Math.sin(a)*i*3.1+R()*.8,Z=z+Math.cos(a)*i*3.1+R()*.8,s=.75+R()*.55,v=R();if(o.every(q=>Math.hypot(q.x-X,q.z-Z)>(q.t==='heap'?2.4:(q.r||2)+2.5))&&ok(X,Z,5,5,0))o.push({t:'heap',x:X,z:Z,s,v,r:1.6})}}
   return o}
+/** a load of earth tipped out: a soft uneven cone, with a few stones that rolled down */
+export function heap(k,p){const G=k.solid,s=p.s,c=p.v<.3?'#8f897e':p.v<.65?'#a49478':'#9a8a70',one=(x,z,q)=>G.lathe(x,z,[[1.95*q,-.04],[1.6*q,.16*q],[1.22*q,.47*q],[.82*q,.82*q],[.45*q,1.06*q],[.18*q,1.16*q],[0,1.18*q]],16,c);one(0,0,s*.92);for(let i=0;i<3;i++){const a=k.R()*TAU,l=(.5+k.R()*.45)*s;one(Math.sin(a)*l,Math.cos(a)*l,s*(.55+k.R()*.25))}for(let i=0;i<5;i++){const a=k.R()*TAU,q=(1.8+k.R()*.9)*s;k.rock?.(Math.sin(a)*q,Math.cos(a)*q,.14+k.R()*.14)}}

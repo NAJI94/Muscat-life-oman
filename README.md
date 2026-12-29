@@ -1,3 +1,6 @@
+# 2.6.1 notes
+- Open ground: groves of samr and heaps of earth (`plan()` and `heap()` in open.js), stony patches in `sandMat`. `engines.mjs` gives each browser six minutes.
+
 # 2.6.0 notes
 - Online: buying cars and clothes (`src/online/shop.js`, prices from the game's own lists), houses (`server/homes.js`, written by `scripts/homes.mjs` after any map or price change), half the income of shops (`till`), gifts, races and team missions (`src/online/party.js` rules, `src/online/play.js` in the game). The server decides everything; the game shows it. `own.py` plays all of it in the real game against the real server code.
 
