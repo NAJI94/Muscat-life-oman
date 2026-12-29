@@ -1,3 +1,6 @@
+# 2.7.1 notes
+- Low sun: less light from the open sky and a cooler tint of it, a stronger sun (`setTime` in world.js). Walls: rain marks, uneven bleaching and a higher band of dust at the foot (`STAIN` in textures.js; the light shader for weak devices leaves the marks out).
+
 # 2.7.0 notes
 - Seasons: `src/seasondays.js` (which one, by the umm al-qura calendar in Asia/Muscat, 18-21 Nov for the National Day, or `season` in cfg/main set on the admin page) and `src/season.js` (banners on lamp posts, one instanced mesh, made only in a season; drones' first picture; fireworks 21:00-21:30). Never touches money or the save except one read mark in `acks`.
 - Online: fixed ways and the wedding procession in `KINDS` (party.js: `pts`, `meet`, `race`, `as`); table of the week in `hub.js` (`top` record: week, points, last three, best times), act `top`, admin `untop`, cleared with the account.
