@@ -23,11 +23,11 @@ export function createDriver(slot=0){const T=new THREE.Matrix4,V=new THREE.Vecto
       P.root.scale.setScalar(sc*k);P.bd=p;P.v=0;P.look=o.as?o.look||0:lk;const px=P.x,pz=P.z,ph=P.h;P.animate(dt,0,time);P.x=px;P.z=pz;P.h=ph;
       T.makeTranslation(p.x,0,p.z).premultiply(c.mx).decompose(V,Q,S);P.root.position.copy(V);P.root.quaternion.copy(Q);SEAT.value[slot].set(V.x,V.y,V.z,floorOf(t));P.root.visible=!(o.cam&&Math.hypot(o.cam.x-V.x,o.cam.y-V.y-y-.5,o.cam.z-V.z)<.95);return true}}}
 
-// the four nearest cars of the traffic have real people at the wheel too: three men and a woman, handed on as cars come and go
-export function createOthers(scene,make,LOOKS){const who=[0,0,0,1].map((f,i)=>({f,i,d:createDriver(i+1),p:null,c:null})),S=[];let born=0;
+// the four nearest cars of the traffic have real people at the wheel too: three men and a woman, and an officer in the car of the police, handed on as cars come and go
+export function createOthers(scene,make,LOOKS){const who=[0,0,0,1,0].map((f,i)=>({f,i,cop:i===4,d:createDriver(i===4?6:i+1),p:null,c:null})),S=[];let born=0;
   return{max:4,who,update(cars,me,cam,time){const day=c=>{const s=c.s;return(s.x-cam.x)**2+(s.z-cam.z)**2};S.length=0;
       if(this.max)for(const c of cars)if((c!==me||c.cab)&&driven(c)&&c.t.seat&&!c.t.moto&&c.mx&&c.seenAt===time&&day(c)<(c.sat?900:676))S.push(c);S.sort((a,b)=>day(a)-day(b)-(a.sat?60:0)+(b.sat?60:0));
       for(const w of who)if(w.c&&!S.includes(w.c)){w.d.off(w.p);w.p.root.visible=false;w.c.sat=false;w.c=null}
       let n=0;for(const w of who)if(w.c)n++;
-      for(const c of S){if(c.sat||n>=this.max)continue;const w=who.find(w=>!w.c&&w.f===+(c.fem===1));if(!w)continue;if(!w.p){if(time-born<1.2)continue;born=time;w.p=make(LOOKS[w.i],1,1);w.p.root.visible=false;scene.add(w.p.root);continue}if(!w.p.hipH?.())continue;w.c=c;c.sat=true;n++}
+      for(const c of S){if(c.sat||n>=this.max)continue;const w=who.find(w=>!w.c&&w.f===+(c.fem===1)&&w.cop===!!c.t.police);if(!w)continue;if(!w.p){if(time-born<1.2)continue;born=time;w.p=make(LOOKS[w.i],1,1);w.p.root.visible=false;scene.add(w.p.root);continue}if(!w.p.hipH?.())continue;w.c=c;c.sat=true;n++}
       for(const w of who)if(w.c){const p=w.p;p.root.visible=true;w.d.update(p,w.c,time,{cam})}}}}

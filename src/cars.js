@@ -236,7 +236,7 @@ Object.assign(CARS,{
   taxi:{...CARS.camry,name:'تاكسي',model:'camry',taxi:1,price:8500,wear:'taxi',vmax:52,acc:8.4},
   hafila:{...CARS.van,name:'حافلة صغيرة',wear:'bus',price:12000},
   police:{...CARS.lcgr,name:'دورية',model:'lcgr',police:1,price:undefined,wear:'police',vmax:64,acc:12.4,grip:9.4,off:.95,lux:0,bar:['#ff2418','#2a5cff'],barZ:.1,barY:1.99},
-  esaaf:{...CARS.van,name:'إسعاف',svc:1,price:undefined,wear:'esaaf',vmax:50,acc:9,bar:['#ff2418','#2a5cff'],barZ:1.0,barY:2.68},
+  esaaf:{...CARS.van,name:'إسعاف',svc:1,price:undefined,wear:'esaaf',vmax:50,acc:9,bar:['#ff2418','#2a5cff'],barZ:.3,barY:2.68},
   siyana:{...CARS.hilux,name:'صيانة الطرق',model:'hilux',svc:1,price:undefined,wear:'siyana',bar:['#ffa21a','#ffa21a'],barZ:.35,barY:1.915}
 });
 for(const k in CARS){CARS[k].real=1;if(CARS[k].cab)CARS[k].seat=[.38,CARS[k].roof-(k==='van'||CARS[k].model==='sprinter'?1.42:k==='sprint19'?1.3:.93),(CARS[k].B+CARS[k].A)/2-(CARS[k].boxy?.5:.62),1.18]}

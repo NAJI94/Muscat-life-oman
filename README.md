@@ -1,3 +1,8 @@
+# 2.7.2 notes
+- Traffic (`src/ai.js`): a car is let through others (`ghost`) only out of the player's sight and beyond 46 m, never through a vehicle of an event, and never in a queue he himself holds up (`pbl` runs back along the queue); within sight only after 40 s of a real knot. Long vehicles go round what stands still. `scripts/check/queue.py` measures it.
+- Events: police pair gives up when one of the two does not arrive; a service car stuck 32 s ends its call; lights go off when it leaves; a fault in one event ends that event only (`sure` in city.js). The flatbed's last step could throw on every frame.
+- Officer at the wheel of the police car (seat 6 in `SEAT`), lettering no longer seen back to front through the glass (`livery.js`), light bar of the ambulance.
+
 # 2.7.1 notes
 - Low sun: less light from the open sky and a cooler tint of it, a stronger sun (`setTime` in world.js). Walls: rain marks, uneven bleaching and a higher band of dust at the foot (`STAIN` in textures.js; the light shader for weak devices leaves the marks out).
 

@@ -49,9 +49,11 @@ void main(){vec2 p=u*2.-vec2(1.,0.);p.y*=.5;float q=fb(vec2(p.x*2.6+sd*7.,p.y*3.
   function clearWay(c){const s=c.s,sn=Math.sin(s.h),cs=Math.cos(s.h);let n=0;for(const o of cars){if(o===c||o.mode==='carried')continue;const dx=o.s.x-s.x,dz=o.s.z-s.z,f=dx*sn+dz*cs,l=-dx*cs+dz*sn;if(f<2||f>38||Math.abs(l)>3)continue;if(o.mode==='route'&&!o.urgent&&Math.cos(o.s.h-s.h)>.5&&o!==G.player.car)o.pull=1.6;if(f<24&&l>-1.6)n=1}
     if(n&&!(c.y>.4)&&G.ai.room(c,-2.1)){c.T=-2.1;c.hold=.7;c.dg=1}}
   // true when it has arrived. One that cannot get through in a long time gives up (c.lost)
-  function driveOn(c,dt){if(c.mode==='hold')return true;c.age+=dt;if(c.urgent)clearWay(c);const d=hyp(c.s.x-c.at1[0],c.s.z-c.at1[1]);c.near1=c.v<.3&&d<(c.nr||20)?c.near1+dt:0;c.near2=c.nr2&&c.v<.3&&d<c.nr2?(c.near2||0)+dt:0;if(c.age>140&&d>30&&!seen(c.s.x,c.s.z))c.lost=1;
+  function driveOn(c,dt){if(c.mode==='hold')return true;c.age+=dt;if(c.urgent)clearWay(c);const d=hyp(c.s.x-c.at1[0],c.s.z-c.at1[1]);c.near1=c.v<.3&&d<(c.nr||20)?c.near1+dt:0;c.near2=c.nr2&&c.v<.3&&d<c.nr2?(c.near2||0)+dt:0;if(c.age>140&&d>30&&!seen(c.s.x,c.s.z))c.lost=1;/* stuck in the very queue it was called for: whoever waits there settles it without it, and the road is free again */c.jw=c.v<.3&&!c.krd&&d>12?(c.jw||0)+dt:Math.max(0,(c.jw||0)-dt);if(c.jw>32)c.lost=1;
     if(!c.arrived&&c.near1<1.2&&!(c.near2>14)&&!c.lost&&!(c.age>170&&c.v<.3))return false;G.ai.unpilot(c);c.mode='hold';c.v=0;c.braking=true;const s=c.s;s.vx=s.vz=s.fwd=0;s.steer=0;c.hz=true;return true}
-  const away=(c,siren)=>{c.siren=!!siren;c.urgent=siren===2?1:0;c.hz=false;c.leaving=1;if(!G.ai.depart(c))c.mode='hold';c.eager=siren===2?1.4:1;c.v=0;leaving.push(c)};
+  const away=(c,siren)=>{c.siren=!!siren;c.beacon=0;c.urgent=siren===2?1:0;c.hz=false;c.leaving=1;if(!G.ai.depart(c))c.mode='hold';c.eager=siren===2?1.4:1;c.v=0;leaving.push(c)};
+  // a fault in one happening ends that one and never stops the game
+  const sure=(e,dt)=>{try{return e.up(dt)}catch(x){console.warn('event',e.name,x);try{e.a?.forEach?.(free);if(e.p?.root&&e.p.used)free(e.p);e.end?.();if(e.c&&cars.includes(e.c)&&!e.c.leaving)away(e.c,0)}catch{}return true}};
   let leaving=[];const remove=c=>{const i=cars.indexOf(c);if(i>=0)cars.splice(i,1)};
   /* ---------- breaking things ---------- */
   const fallen=[],sites=[],jobs=[];let claim=null;
@@ -116,7 +118,7 @@ void main(){vec2 p=u*2.-vec2(1.,0.);p.y*=.5;float q=fb(vec2(p.x*2.6+sd*7.,p.y*3.
       else if(T.st===4){hold(T.a,'work',...at(S,-hw+.2,TAIL+.9),dt);T.rk=clamp(T.t/2.6,0,1);if(T.rk>=1){if(G.player.car===car){if(T.t>60)return give();return}T.p={...car.s};car.mode='carried';car.driver=false;car.hz=false;audio.spot?.('metal',.35,...at(S,0,TAIL),{rate:.6,far:16});const dx=T.p.x-S.x,dz=T.p.z-S.z;T.v0=dx*Math.sin(h)+dz*Math.cos(h);T.u0=dx*Math.cos(h)-dz*Math.sin(h);T.v1=Math.min(-1.35,.85-L/2);next(5)}}
       else if(T.st===5){hold(T.a,'work',...at(S,-hw+.2,TAIL+.9),dt);const n=(T.v1-T.v0)/1.05,k=clamp(T.t/n,0,1),e=k<.08?k*k/.16:k>.92?1-(1-k)*(1-k)/.16:(k-.04)/.92,v=lerp(T.v0,T.v1,e),g=clamp(e*3,0,1),u=T.u0*(1-g*g*(3-2*g)),[x,z]=at(S,u,v),H=p=>DECK*clamp((p-TAIL+RAMP)/RAMP,0,1),zf=car.t.zf??car.t.wb/2,zr=car.t.zr??-car.t.wb/2,a=H(v+zf),b=H(v+zr);Object.assign(car.s,{x,z,h:T.p.h+angDiff(S.h,T.p.h)*g*g*(3-2*g),vx:0,vz:0,fwd:k<1?1.05:0,steer:0});car.tilt=Math.atan2(a-b,zf-zr);car.y=lerp(b,a,-zr/(zf-zr));T.nose=[u,v+L/2-.15,car.y+Math.sin(car.tilt)*L/2+.42];if(k>=1){car.tilt=0;car.s.fwd=0;c.bedV=T.v1;c.load=car;done?.();next(6)}}
       else if(T.st===6){hold(T.a,'work',...at(S,-hw+.2,TAIL+.9),dt);T.nose=null;T.rk=1-clamp(T.t/2.2,0,1);if(!T.rk){T.i=0;next(7)}}
-      else if(walk([OUT[1],OUT[0],[hw+.45,c.t.seat?.[2]??2.2]],dt)||T.t>16){free(T.a);T.a=null;T.rk=0;if(T.stay&&T.t<22)return;end();slam(c);away(c,1);return true}
+      else if(!T.a||walk([OUT[1],OUT[0],[hw+.45,c.t.seat?.[2]??2.2]],dt)||T.t>16){free(T.a);T.a=null;T.rk=0;if(T.stay&&T.t<22)return;end();slam(c);away(c,1);return true}
       towing.draw(T,S,T.rk||0,T.nose,{TAIL,RAMP,DECK});if(c.load)rideOn(c)};return T}
   const rideOn=c=>{const b=at(c.s,0,c.bedV??-1.35);Object.assign(c.load.s,{x:b[0],z:b[1],h:c.s.h,vx:0,vz:0,fwd:0});c.load.y=(c.y||0)+DECK;c.load.tilt=c.tilt||0};
   /* ---------- things that happen on their own ---------- */
@@ -124,7 +126,7 @@ void main(){vec2 p=u*2.-vec2(1.,0.);p.y*=.5;float q=fb(vec2(p.x*2.6+sd*7.,p.y*3.
   const side=(q,o)=>[q.x-q.dz*o,q.z+q.dx*o],put=(type,x,z,h,col)=>{const c=makeCar(type,x,z,h,col);c.keep=true;c.mode='script';cars.push(c);return c};
   const taken=q=>cars.some(c=>hyp(c.s.x-q.x,c.s.z-q.z)<11),hidden=(lo,hi)=>{for(let i=0;i<9;i++){const q=spot(lo,hi);if(q&&!seen(q.x,q.z)&&!taken(q))return q}return null};
   const EV={
-    crash(){const q=hidden(65,170);if(!q||q.e.len-q.e.b.r-q.s<26)return;const o=q.e.w/2-1.5,[x,z]=side(q,o),h=Math.atan2(q.dx,q.dz),A=put(any(['civic','corolla','creta','hilux']),x,z,h+.35),B=put(any(['camry','fj','creta','van']),x-q.dx*4.6,z-q.dz*4.6,h-.12);A.dmg=[.2,.95,.3,0];B.dmg=[1,.1,0,.4];A.hp=B.hp=20;A.show=B.show=true;const p=actor('hurt',LOOKS[3+(Math.random()*2|0)]);[p.x,p.z]=side(q,o+3);p.h=h+1;p.pose='fall';ground(p);const e={name:'حادث سير',x:p.x,z:p.z,cars:[A,B],p,t:0,icon:['!','#c8202f'],say:'حادث سير قريب، والإسعاف في الدرب.'};
+    crash(){const q=hidden(65,170);if(!q||q.e.len-q.e.b.r-q.s<26)return;const o=q.e.w/2-1.05,[x,z]=side(q,o),h=Math.atan2(q.dx,q.dz),A=put(any(['civic','corolla','creta','hilux']),x,z,h+.35),B=put(any(['camry','fj','creta','van']),x-q.dx*4.6,z-q.dz*4.6,h-.12);A.dmg=[.2,.95,.3,0];B.dmg=[1,.1,0,.4];A.hp=B.hp=20;A.show=B.show=true;const p=actor('hurt',LOOKS[3+(Math.random()*2|0)]);[p.x,p.z]=side(q,o+3);p.h=h+1;p.pose='fall';ground(p);const e={name:'حادث سير',x:p.x,z:p.z,cars:[A,B],p,t:0,icon:['!','#c8202f'],say:'حادث سير قريب، والإسعاف في الدرب.'};
       A.hz=B.hz=true;e.up=dt=>{e.t+=dt;if(!e.gone&&p.hurt!==2){p.animate(dt,0,G.time);p.sync()}if(cars.includes(B)&&B.mode!=='carried'&&Math.random()<dt*7)fx.emit(B.s.x+Math.sin(B.s.h)*1.9,1,B.s.z+Math.cos(B.s.h)*1.9,{color:'#a9a5a2',up:1.7,sp:.6,life:1.8,size:.6,grow:2.6,a:.4});if(e.t>4&&!e.T&&!e.gone&&(e.tr=(e.tr||0)-dt)<0){e.tr=7;e.T=ambulance(p,p.x,p.z,()=>{if(!e.T)return;p.hurt=0;free(p);e.gone=1;e.t=0})}
         // the flatbed comes for one wreck after the other; nothing vanishes in front of the player
         const L=e.cars.filter(c=>cars.includes(c)&&c.mode!=='carried');if(e.gone&&e.t>6&&L.length&&!tasks.some(t=>e.cars.includes(t.car))&&(e.tw||0)<4){e.tw=(e.tw||0)+1;e.t=0;tow(L[0])}
@@ -149,9 +151,9 @@ void main(){vec2 p=u*2.-vec2(1.,0.);p.y*=.5;float q=fb(vec2(p.x*2.6+sd*7.,p.y*3.
     burn(c){carFire.visible=!!c;if(c){const s=c.s,k=c.t.L*.34;carFire.position.set(s.x+Math.sin(s.h)*k,(c.y||0)+(c.t.hood||.9)-.12,s.z+Math.cos(s.h)*k);if(!evs.some(e=>e.bright)){light.position.set(carFire.position.x,1.8,carFire.position.z);light.intensity=40+14*Math.sin(G.time*15)}}else if(!evs.some(e=>e.bright))light.intensity=0},
     update(dt,quiet){FM.uniforms.t.value=G.time;falling(dt);const n=near();
       for(let i=jobs.length-1;i>=0;i--){const j=jobs[i];if(G.time<j.t)continue;const d=hyp(j.s[0].x-n.x,j.s[0].z-n.z);if(d>420){j.s.forEach(restore);jobs.splice(i,1)}else if(tasks.filter(t=>t.j).length<2){if(!works(j)||tasks.some(t=>t.j===j))jobs.splice(i,1)}}
-      for(let i=tasks.length-1;i>=0;i--)if(tasks[i].up(dt))tasks.splice(i,1);
+      for(let i=tasks.length-1;i>=0;i--)if(sure(tasks[i],dt))tasks.splice(i,1);
       leaving=leaving.filter(c=>{const d=hyp(c.s.x-n.x,c.s.z-n.z),e=c.mode!=='route'||c.gone;if(c.urgent&&!e)clearWay(c);if(c.load)rideOn(c);if(d>260||d>120&&!seen(c.s.x,c.s.z,260)||e&&d>70&&!seen(c.s.x,c.s.z)){remove(c);if(c.load)remove(c.load);return false}return true});
-      for(let i=evs.length-1;i>=0;i--){const e=evs[i];if(e.end&&hyp(e.x-n.x,e.z-n.z)>420){e.end();evs.splice(i,1)}else if(e.up(dt))evs.splice(i,1)}
+      for(let i=evs.length-1;i>=0;i--){const e=evs[i];if(e.end&&hyp(e.x-n.x,e.z-n.z)>420){e.end();evs.splice(i,1)}else if(sure(e,dt))evs.splice(i,1)}
       // what people in the street turn their heads to
       if((fcT-=dt)<0){fcT=.4;const L=G.focus??=[];L.length=0;for(const e of evs)if(KINDS[e.kind]?.big&&!e.gone&&!(e.k<.03)&&hyp(e.x-n.x,e.z-n.z)<150)L.push({x:e.x,z:e.z,r:e.kind==='fire'?34:20,k:e.kind});for(const c of cars)if(c.siren&&!c.beacon&&c.v>4&&hyp(c.s.x-n.x,c.s.z-n.z)<70)L.push({x:c.s.x,z:c.s.z,r:17,k:'siren',at:c.s})}
       // the ordinary comes often and two things may go on at once; an emergency comes alone, and seldom
