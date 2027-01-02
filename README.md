@@ -1,3 +1,7 @@
+# 2.8.0 notes
+
+Friends of playing together: `server/mates.js` (code, who, messages, invitation, presents, gifts of the owner), `src/online/mates.js` (one list for the phone, the first page and the group), `src/online/presents.js`. Messages pass the same filter and fines as the talk of the group. Look-alike names: `alikeKey` in src/cloud.js, held in Firestore `names` with the rules as they are. Checks: `scripts/check/online/mates.py`, `ongive.py`, `tests/mates.test.js`, `tests/alike.test.js`.
+
 # 2.7.3 notes
 
 Naji's iPhone: buttons and clock alive over an empty picture at the furniture shop until the game was closed. Reproduced by losing the graphics context without its event (scripts: lose.py). `src/eye.js`: the context is asked every second, a few dots of the screen are read without waiting, and a fault in `tick` no longer stops the drawing (`lostPicture`, `fixCam`, `seenIt2` in src/main.js). Trouble is listed for the owner without names (`oops` in server/hub.js, box «أعطال الأجهزة»). The rows of kinds inside the phone could not be swiped (touch-action); the taxi list starts with everything.

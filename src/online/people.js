@@ -23,7 +23,7 @@ export function createPeople(A){const all=new Map;let left=0;const{G,scene}=A,ct
   const tag=q=>{if(!q.tag){const e=q.tag=document.createElement('div');e.className='ntag';const b=document.createElement('b'),s=document.createElement('span');b.textContent=q.n;s.hidden=true;e.append(s,b);A.host.append(e)}return q.tag};
   const drop=u=>{const q=all.get(u);if(!q)return;strip(q);if(q.car)park(q);q.tag?.remove();all.delete(u)};
   const V=A.vec;
-  return{all,get size(){return all.size},drop,clear(){for(const u of[...all.keys()])drop(u)},
+  return{all,/** looks that came from elsewhere, made safe */plain:l=>unpack(l,ctx),get size(){return all.size},drop,clear(){for(const u of[...all.keys()])drop(u)},
     add(m){drop(m.u);const q={u:m.u,n:String(m.n||'لاعب').slice(0,20),s:m.s,k:unpack(m.l,ctx),q:[],say:'',until:0};if(m.p)q.q.push({t:A.now(),p:m.p});all.set(m.u,q);return q},
     look(u,l){const q=all.get(u);if(!q)return;const o=q.k;q.k=unpack(l,ctx);if(JSON.stringify([o.f,o.skin,o.o])!==JSON.stringify([q.k.f,q.k.skin,q.k.o]))strip(q)},
     move(u,p){const q=all.get(u);if(!q||!Array.isArray(p)||p.length<7||!p.every(Number.isFinite))return;const t=A.now(),e=q.q.at(-1);

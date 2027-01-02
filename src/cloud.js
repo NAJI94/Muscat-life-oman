@@ -1,10 +1,10 @@
 // Accounts and cloud saves over Firebase's REST API (no SDK). Everything is optional: with an empty config the game stays local.
 import {carId} from './cars.js';
 import cfg from './cloud-config.js';
-import {nameProblem} from './names.js';
+import {nameProblem,norm} from './names.js';
 export const enabled=!!(cfg.apiKey&&cfg.projectId);
 const ID='https://identitytoolkit.googleapis.com/v1/accounts:',TK='https://securetoken.googleapis.com/v1/token',DB=()=>`https://firestore.googleapis.com/v1/projects/${cfg.projectId}/databases/(default)/documents`;
-const MSG={OPERATION_NOT_ALLOWED:'التسجيل غير مفعّل في الخادم بعد',CONFIGURATION_NOT_FOUND:'التسجيل غير مفعّل في الخادم بعد',PERMISSION_DENIED:'الخادم رفض الوصول إلى الحساب',EMAIL_EXISTS:'الاسم مستخدم. اختر اسمًا آخر أو ادخل بحسابك',EMAIL_NOT_FOUND:'لا يوجد لاعب بهذا الاسم',INVALID_PASSWORD:'كلمة السر غير صحيحة',INVALID_LOGIN_CREDENTIALS:'الاسم أو كلمة السر غير صحيحة',WEAK_PASSWORD:'كلمة السر قصيرة. اكتب 6 أحرف أو أكثر',TOO_MANY_ATTEMPTS_TRY_LATER:'محاولات كثيرة. انتظر قليلًا ثم جرّب',USER_DISABLED:'هذا الحساب موقوف',TOKEN_EXPIRED:'انتهت الجلسة. ادخل من جديد',INVALID_REFRESH_TOKEN:'انتهت الجلسة. ادخل من جديد',WRONG_NOW:'كلمة السر الحالية غير صحيحة',NAME_TAKEN:'الاسم مستخدم. اختر اسمًا ثاني',ADMIN_ONLY_OPERATION:'الحذف مقفول من إعدادات الخادم. كلّمنا على الواتساب ونحذفه لك'};
+const MSG={NAME_LIKE:'الاسم مستخدم أو يشبه اسم لاعب ثاني. غيّر فيه شوي',OPERATION_NOT_ALLOWED:'التسجيل غير مفعّل في الخادم بعد',CONFIGURATION_NOT_FOUND:'التسجيل غير مفعّل في الخادم بعد',PERMISSION_DENIED:'الخادم رفض الوصول إلى الحساب',EMAIL_EXISTS:'الاسم مستخدم. اختر اسمًا آخر أو ادخل بحسابك',EMAIL_NOT_FOUND:'لا يوجد لاعب بهذا الاسم',INVALID_PASSWORD:'كلمة السر غير صحيحة',INVALID_LOGIN_CREDENTIALS:'الاسم أو كلمة السر غير صحيحة',WEAK_PASSWORD:'كلمة السر قصيرة. اكتب 6 أحرف أو أكثر',TOO_MANY_ATTEMPTS_TRY_LATER:'محاولات كثيرة. انتظر قليلًا ثم جرّب',USER_DISABLED:'هذا الحساب موقوف',TOKEN_EXPIRED:'انتهت الجلسة. ادخل من جديد',INVALID_REFRESH_TOKEN:'انتهت الجلسة. ادخل من جديد',WRONG_NOW:'كلمة السر الحالية غير صحيحة',NAME_TAKEN:'الاسم مستخدم. اختر اسمًا ثاني',ADMIN_ONLY_OPERATION:'الحذف مقفول من إعدادات الخادم. كلّمنا على الواتساب ونحذفه لك'};
 export class CloudError extends Error{constructor(code){super(MSG[code]||'تعذّر الاتصال بالخادم. جرّب بعد قليل');this.code=code}}
 async function call(url,opt){let r,j;try{r=await fetch(url,opt);j=r.status===204?{}:await r.json()}catch{throw new CloudError('NETWORK')}if(!r.ok){const m=url.startsWith('https://firestore')?String(j?.error?.status||r.status):String(j?.error?.message||r.status).split(' ')[0];throw new CloudError(r.status===403?'PERMISSION_DENIED':m)}return j}
 const post=(url,b)=>call(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
@@ -15,6 +15,8 @@ export const idFor=n=>'u'+[...new TextEncoder().encode(nameKey(n))].map(b=>b.toS
 export const nameOf=id=>{try{return new TextDecoder().decode(Uint8Array.from(id.split('@')[0].slice(1).match(/../g).map(h=>parseInt(h,16))))}catch{return''}};
 // the sign-in id inside a token (only read, never trusted: the server checks the token itself)
 export const mailOf=t=>{try{return JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).email||''}catch{return''}};
+/** names that look the same to the eye are one name: أحمد and احمد, فاطمة and فاطمه, a space or a dot between. The mark before it cannot be in a name, so the two kinds of entries never meet */
+export const alikeKey=n=>'u'+[...new TextEncoder().encode('~'+norm(String(n).normalize('NFKC').replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776)).replace(/[\s._-]/g,''))].map(b=>b.toString(16).padStart(2,'0')).join('');
 const keyOf=n=>idFor(n).split('@')[0],BADPASS=/INVALID_LOGIN|INVALID_PASSWORD|EMAIL_NOT_FOUND/;
 export const enc=o=>({fields:Object.fromEntries(Object.entries(o).map(([k,v])=>[k,typeof v==='string'?{stringValue:v}:typeof v==='boolean'?{booleanValue:v}:{doubleValue:v}]))});
 export const dec=d=>{const o={};for(const k in d?.fields||{}){const v=d.fields[k];o[k]=v.stringValue??v.booleanValue??Number(v.doubleValue??v.integerValue)}if(d?.updateTime)Object.defineProperty(o,'ut',{value:d.updateTime});if(d?.createTime)Object.defineProperty(o,'ct',{value:Date.parse(d.createTime)||0});return o};
@@ -27,13 +29,15 @@ export function createCloud(session,onSession){
   async function token(){if(!s)throw new CloudError('TOKEN_EXPIRED');if(!s.token||Date.now()>s.exp)fromAuth(await call(`${TK}?key=${cfg.apiKey}`,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:`grant_type=refresh_token&refresh_token=${encodeURIComponent(s.refresh)}`}));return s.token}
   const auth=async(path,opt={})=>call(DB()+path,{...opt,headers:{Authorization:'Bearer '+await token(),'Content-Type':'application/json'}});
   const signIn=(email,password)=>post(`${ID}signInWithPassword?key=${cfg.apiKey}`,{email,password,returnSecureToken:true});
-  const nameDoc=async n=>{try{return dec(await call(`${DB()}/names/${keyOf(n)}?key=${cfg.apiKey}`))}catch(e){if(e.code==='NOT_FOUND'||e.code==='404')return null;throw e}};
+  const entry=async k=>{try{return dec(await call(`${DB()}/names/${k}?key=${cfg.apiKey}`))}catch(e){if(e.code==='NOT_FOUND'||e.code==='404')return null;throw e}};
+  const nameDoc=n=>entry(keyOf(n)),alike=async n=>{let d=null;try{d=await entry(alikeKey(n))}catch{return}if(d&&d.uid!==s?.uid)throw new CloudError('NAME_LIKE')};
+  const claim=async n=>{const id=mailOf(await token());if(!id||id.includes('@')&&!id.endsWith('.example'))return false;try{await auth(`/names/${alikeKey(n)}?currentDocument.exists=false`,{method:'PATCH',body:JSON.stringify(enc({uid:s.uid,id,at:Date.now()}))});return true}catch(e){return['FAILED_PRECONDITION','ALREADY_EXISTS','ABORTED','409'].includes(e.code)}};
   // a changed name leads to the same account: the first name stays its id at the server, every later name points to it
-  async function alias(n){const id=mailOf(await token());if(!id)throw new CloudError('TOKEN_EXPIRED');if(idFor(n)===id)return true;const d=await nameDoc(n);if(d){if(d.uid===s.uid)return true;throw new CloudError('NAME_TAKEN')}
+  async function alias(n){const id=mailOf(await token());if(!id)throw new CloudError('TOKEN_EXPIRED');if(idFor(n)===id)return true;const d=await nameDoc(n);if(d){if(d.uid===s.uid)return true;throw new CloudError('NAME_TAKEN')}await alike(n);
     // an empty account holds the new name, so that nobody else can register it
     let hold;try{const rnd=[...crypto.getRandomValues(new Uint8Array(24))].map(b=>b.toString(16).padStart(2,'0')).join('');hold=await post(`${ID}signUp?key=${cfg.apiKey}`,{email:idFor(n),password:rnd,returnSecureToken:true})}catch(e){throw e.code==='EMAIL_EXISTS'?new CloudError('NAME_TAKEN'):e}
-    try{await auth(`/names/${keyOf(n)}?currentDocument.exists=false`,{method:'PATCH',body:JSON.stringify(enc({uid:s.uid,id,at:Date.now()}))})}catch(e){await post(`${ID}delete?key=${cfg.apiKey}`,{idToken:hold.idToken}).catch(()=>{});throw e}return true}
-  return{alias,
+    try{await auth(`/names/${keyOf(n)}?currentDocument.exists=false`,{method:'PATCH',body:JSON.stringify(enc({uid:s.uid,id,at:Date.now()}))})}catch(e){await post(`${ID}delete?key=${cfg.apiKey}`,{idToken:hold.idToken}).catch(()=>{});throw e}await claim(n).catch(()=>{});return true}
+  return{alias,claim,
     /** the player proves who he is before anything about the account changes */
     async confirm(pass){try{fromAuth(await signIn(mailOf(await token()),pass))}catch(e){throw BADPASS.test(e.code)?new CloudError('WRONG_NOW'):e}},
     async newPass(pass){const j=await post(`${ID}update?key=${cfg.apiKey}`,{idToken:await token(),password:pass,returnSecureToken:true});if(j.idToken)fromAuth(j);else fromAuth(await signIn(mailOf(s.token),pass))},
@@ -41,7 +45,7 @@ export function createCloud(session,onSession){
     async keep(pass){const t=await token();await auth(`/accounts/${s.uid}?updateMask.fieldPaths=pw&updateMask.fieldPaths=first&updateMask.fieldPaths=at`,{method:'PATCH',body:JSON.stringify(enc({pw:pass,first:nameOf(mailOf(t)),at:Date.now()}))})},
     async tell(e){await auth('/events',{method:'POST',body:JSON.stringify(enc({uid:s.uid,...e}))})},
     bearer:()=>token(),get signedIn(){return!!s},get uid(){return s?.uid},
-    async register(name,pass){fromAuth(await post(`${ID}signUp?key=${cfg.apiKey}`,{email:idFor(name),password:pass,returnSecureToken:true}))},
+    async register(name,pass){await alike(name);fromAuth(await post(`${ID}signUp?key=${cfg.apiKey}`,{email:idFor(name),password:pass,returnSecureToken:true}));await claim(name).catch(()=>{})},
     async login(name,pass){if(name.includes('@'))return fromAuth(await signIn(name,pass));try{fromAuth(await signIn(idFor(name),pass))}catch(e){if(!BADPASS.test(e.code))throw e;let d=null;try{d=await nameDoc(name)}catch{}if(!d?.id)throw e;fromAuth(await signIn(d.id,pass))}},
     logout(){set(null)},
     /** the player's own account goes for good. `before` clears what is kept elsewhere (playing together); nothing is touched until the password is right.
@@ -64,7 +68,7 @@ export function createCloud(session,onSession){
     // a letter or a present is added to what already waits there. The record is read right before, and the write is refused if the player saved in between
     async mail(uid,make){for(let i=0;;i++){const d=dec(await auth('/players/'+uid));try{return dec(await auth(`/players/${uid}?currentDocument.updateTime=${encodeURIComponent(d.ut)}&updateMask.fieldPaths=edit`,{method:'PATCH',body:JSON.stringify(enc({edit:make(d)}))}))}catch(e){if(i>4||!['FAILED_PRECONDITION','ABORTED'].includes(e.code))throw e;await new Promise(r=>setTimeout(r,200+i*300))}}},
     async setRules(o){await auth('/cfg/main',{method:'PATCH',body:JSON.stringify(enc(o))})},
-    async remove(uid){await auth('/players/'+uid,{method:'DELETE'});await auth('/accounts/'+uid,{method:'DELETE'}).catch(()=>{})}};
+    async remove(uid){await auth('/players/'+uid,{method:'DELETE'});await auth('/accounts/'+uid,{method:'DELETE'}).catch(()=>{});/* the names that led to him are free again */try{const j=await auth(':runQuery',{method:'POST',body:JSON.stringify({structuredQuery:{from:[{collectionId:'names'}],where:{fieldFilter:{field:{fieldPath:'uid'},op:'EQUAL',value:{stringValue:uid}}},limit:50}})});for(const q of j)if(q.document)await auth('/names/'+q.document.name.split('/').pop(),{method:'DELETE'}).catch(()=>{})}catch{}}};
 }
 // an admin edit is {id,set:{...},msg}; only known fields and sane values are applied
 export function applyEdit(S,raw,lists){let e;try{e=JSON.parse(raw)}catch{return null}if(!e||typeof e.id!=='string'||e.id===S.ack)return null;const v=e.set||{},num=(k,lo,hi,o=S)=>{if(Number.isFinite(v[k]))o[k]=Math.min(hi,Math.max(lo,v[k]))};
