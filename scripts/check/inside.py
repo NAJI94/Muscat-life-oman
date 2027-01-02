@@ -1,0 +1,11 @@
+from bg import *
+import json
+with game(393,852,mobile=True) as pg:
+    er=[];pg.on('pageerror',lambda e:er.append((e.stack or str(e))[:260]))
+    pg.evaluate("()=>{__ML.begin(true);__ML.setQ('mid');__ML.S().money=9000}");pg.wait_for_timeout(900)
+    pg.evaluate("async()=>{await __ML.P.ready;__ML.goIn()}");pg.wait_for_function("!__ML.inn().busy&&__ML.inn().items.length>5&&__ML.inn().items.every(q=>q.g)",timeout=60000)
+    print(json.dumps(pg.evaluate("""async()=>{const m=__ML,G=m.G,P=m.P,W=t=>new Promise(r=>setTimeout(r,t)),I=m.inn(),o=[],bad=[],seen={};const vis=q=>{const e=document.querySelector(q);return e&&!e.hidden&&e.getClientRects().length?1:0};
+     const st=()=>[G.mode,G.paused,vis('#menu'),vis('#phone'),vis('#tune'),vis('#deco'),P.pose,P.eat>0,Math.round(P.y*10),Math.round(P.x*4),Math.round(P.z*4),G.act?.l,(document.querySelector('#notes')?.textContent||'').slice(-50),!!m.card(),!!I.sit,Math.round(G.hour*6),vis('#pick')].join('|');
+     const calm=async()=>{for(let k=0;k<30;k++){let b=0;if(m.card()){m.pickCard(m.card().opts.length-1);b=1}if(m.phone.shown){m.phone.close();b=1}if(vis('#menu')){const x=document.querySelector('#tabs .x');if(x)x.click();else{if(!k)o.push('no x: '+document.querySelector('#menu').textContent.slice(0,120));m.closeMenu()}b=1}if(vis('#deco')){document.querySelector('#deOut').click();b=1}if(vis('#tune')){document.querySelector('#tuOut').click();b=1}if(G.act?.l==='قم'){G.act.fn();b=1}for(let i=0;i<10;i++)m.tick(.05);await W(20);if(!b&&G.mode==='home')break}return G.mode==='home'&&!G.paused};
+     for(let gx=-9;gx<9;gx+=.45)for(let gz=-9;gz<9;gz+=.45){P.x=gx;P.z=gz;for(let i=0;i<2;i++)m.tick(.03);for(const q of[G.act,G.act2]){if(!q||seen[q.l]||/اطلع من البيت/.test(q.l))continue;seen[q.l]=1;P.x=gx;P.z=gz;m.tick(.02);const a=st();try{q.fn()}catch(e){bad.push(q.l+' THROW '+(e.stack||e).slice(0,200));continue}let ch=0;for(let i=0;i<30&&!ch;i++){m.tick(.05);await W(8);ch=st()!==a}if(!ch)bad.push(q.l+' nothing');if(!await calm()){bad.push(q.l+' not left '+G.mode+G.paused);if(G.mode!=='home')return{seen,bad,st:st()}}}}
+     m.goOut();for(let i=0;i<9;i++)m.tick(.05);return{o,seen:Object.keys(seen),bad,out:G.mode}}"""),ensure_ascii=False));print(er[:5])

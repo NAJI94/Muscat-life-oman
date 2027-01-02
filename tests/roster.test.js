@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {ROSTER} from '../src/roster.js';
+test('more than a hundred people, no two alike in name or in looks',()=>{assert.ok(ROSTER.length>100);assert.equal(new Set(ROSTER.map(r=>r.name+r.fam)).size,ROSTER.length);assert.equal(new Set(ROSTER.map(r=>JSON.stringify(r.look))).size,ROSTER.length);for(const r of ROSTER){assert.ok(r.job&&r.lines.length&&r.lines.every(l=>l&&!/undefined/.test(l)));assert.ok(r.k>.75&&r.k<1.06);if(!r.look.kid)assert.ok(r.look.hd)}});

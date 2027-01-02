@@ -1,0 +1,7 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {round,boxOf,crosses,aside,pass} from '../src/aside.js';
+const car=(x,z,h=0,L=4.8,W=1.9)=>({s:{x,z,h,vx:0,vz:0},t:{L,W},y:0});
+function walk(p,goal,cars,cost=()=>0){const hit=c=>{const b=boxOf(c,.3),X=p.x-b.x,Z=p.z-b.z;return Math.abs(X*b.c-Z*b.s)<b.w&&Math.abs(X*b.s+Z*b.c)<b.l};let far=0;for(let i=0;i<1500;i++){const w=aside(p,goal,cars,cost),t=w?w.at:goal;if(!t)return'back';const dx=t[0]-p.x,dz=t[1]-p.z,d=Math.hypot(dx,dz);if(!w&&d<.1)return far;const k=Math.min(.05,d)/(d||1);p.x+=dx*k;p.z+=dz*k;far=Math.max(far,Math.abs(p.x));for(const c of cars)assert.ok(!hit(c),`inside the car at ${p.x.toFixed(2)},${p.z.toFixed(2)}`)}return'stuck'}
+test('people go round a car that stands across, along or aslant on their way',()=>{for(const h of[0,.4,.9,Math.PI/2,2.2,-1])for(const x of[-.6,0,.7]){const r=walk({x:0,z:-9,y:0},[0,9],[car(x,0,h)]);assert.equal(typeof r,'number',`${h} ${x} ${r}`)}});
+test('they take the open side, and turn back when both are closed',()=>{const p={x:0,z:-9,y:0};walk(p,[0,9],[car(-.2,0,Math.PI/2)],(x)=>x<0?Infinity:0);assert.ok(Math.abs(p.z-9)<.2);assert.equal(walk({x:0,z:-6,y:0},[0,9],[car(0,0,Math.PI/2)],()=>Infinity),'back')});
+test('two cars nose to tail do not trap anybody',()=>{const r=walk({x:0,z:-9,y:0},[0,9],[car(0,-1.2,Math.PI/2),car(.3,2.2,Math.PI/2)]);assert.equal(typeof r,'number',r)});
+test('people pass one another',()=>{const e=pass({x:0,z:0},[{x:0,z:1}],0);assert.ok(Math.abs(e[0])>.3);assert.equal(pass({x:0,z:0},[{x:0,z:-1}],0)[0],0)});
