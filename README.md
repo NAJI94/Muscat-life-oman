@@ -1,3 +1,7 @@
+# 2.7.3 notes
+
+Naji's iPhone: buttons and clock alive over an empty picture at the furniture shop until the game was closed. Reproduced by losing the graphics context without its event (scripts: lose.py). `src/eye.js`: the context is asked every second, a few dots of the screen are read without waiting, and a fault in `tick` no longer stops the drawing (`lostPicture`, `fixCam`, `seenIt2` in src/main.js). Trouble is listed for the owner without names (`oops` in server/hub.js, box «أعطال الأجهزة»). The rows of kinds inside the phone could not be swiped (touch-action); the taxi list starts with everything.
+
 # 2.7.2 notes
 - Traffic (`src/ai.js`): a car is let through others (`ghost`) only out of the player's sight and beyond 46 m, never through a vehicle of an event, and never in a queue he himself holds up (`pbl` runs back along the queue); within sight only after 40 s of a real knot. Long vehicles go round what stands still. `scripts/check/queue.py` measures it.
 - Events: police pair gives up when one of the two does not arrive; a service car stuck 32 s ends its call; lights go off when it leaves; a fault in one event ends that event only (`sure` in city.js). The flatbed's last step could throw on every frame.

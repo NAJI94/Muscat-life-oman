@@ -1,0 +1,9 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
+const mem=()=>{const m=new Map;return{getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k)}};
+globalThis.localStorage=mem();globalThis.sessionStorage=mem();
+const {empty,createEye,oops,sendOops,lostAgain}=await import('../src/eye.js');
+test('an empty screen is told from a dark night',()=>{assert(empty(new Uint8Array(24)));const a=new Uint8Array(24);a[9]=12;assert(!empty(a));const b=new Uint8Array(24);for(let i=3;i<24;i+=4)b[i]=255;assert(empty(b))});
+test('the eye counts looks that found nothing, and forgets them when a picture is back',()=>{let v=0;const gl={isContextLost:()=>false,createBuffer:()=>({}),bindBuffer(){},bufferData(){},readPixels(){},fenceSync:()=>({}),clientWaitSync:()=>1,deleteSync(){},flush(){},getBufferSubData(t,o,p){p.fill(v)},drawingBufferWidth:10,drawingBufferHeight:10,TIMEOUT_EXPIRED:2,WAIT_FAILED:3};const e=createEye(gl,1000);let t=0;const go=n=>{for(let i=0;i<n;i++)e.look(t+=700)};go(8);assert(e.n>=3);v=90;go(4);assert.equal(e.n,0)});
+test('trouble is kept until the server has it',async()=>{for(let i=0;i<5;i++)oops('stall',{x:i});assert.equal(JSON.parse(localStorage.getItem('muscat-life-oops')).length,3);await sendOops(async()=>({no:'net'}));assert(localStorage.getItem('muscat-life-oops'));await sendOops(async()=>({ok:1}));assert.equal(localStorage.getItem('muscat-life-oops'),null)});
+test('a picture lost again and again is counted for six minutes',()=>{assert.equal(lostAgain(1e6),1);assert.equal(lostAgain(1e6+1000),2);assert.equal(lostAgain(1e6+400000),1)});
+test('every row of kinds goes sideways under the finger, also inside a list',()=>{const c=readFileSync(new URL('../src/style.css',import.meta.url),'utf8'),m=/:is\(#pane,\.pb,[^{]*\.fch[^{]*\{touch-action:pan-x pan-y!important\}/.exec(c);assert(m);for(const k of['.gt','.chips','.fch','.slf .ch'])assert(m[0].includes(k),k)});
