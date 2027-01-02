@@ -1,3 +1,7 @@
+# 2.8.1 notes
+
+Uniforms at the wheel (`JOB`, `SUIT`, `WORK` in src/driver.js, ten seats in `uSeat`). Medics, firemen and road crews were invisible for up to 45 seconds after they came (the `veil` of folk.js was not lifted by `wear`). Edges on phones: `AA2` in src/post.js. Shorter happenings in src/events.js. `scripts/check/scrollall.py` swipes every list with a real finger.
+
 # 2.8.0 notes
 
 Friends of playing together: `server/mates.js` (code, who, messages, invitation, presents, gifts of the owner), `src/online/mates.js` (one list for the phone, the first page and the group), `src/online/presents.js`. Messages pass the same filter and fines as the talk of the group. Look-alike names: `alikeKey` in src/cloud.js, held in Firestore `names` with the rules as they are. Checks: `scripts/check/online/mates.py`, `ongive.py`, `tests/mates.test.js`, `tests/alike.test.js`.

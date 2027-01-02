@@ -60,7 +60,8 @@ export function makeCreature(k,scale=1,coat){
     root.position.set(c.x,c.y,c.z);root.rotation.set(0,c.h,c.pose==='dead'?1.35:0)};
   c.free=()=>{root.parent?.remove(root);c.mesh?.skeleton.dispose()};return c}
 /* ---------- realistic people on the walking rig ---------- */
-export function wear(p,name){const my=p.wearing=name+'!',m=ready(name);p.folk=null;if(m.geo)p.become(m);else m.p.then(()=>m.geo&&p.wearing===my&&p.become(m))}
+/** a uniform: a body of its own. Whoever was hidden while his first clothes were on the way is seen again as soon as it is on him */
+export function wear(p,name){const my=p.wearing=name+'!',m=ready(name),on=()=>{if(p.veil){clearTimeout(p.veil);p.veil=0}p.mesh.visible=true;if(m.geo)p.become(m)};p.folk=null;if(m.geo)on();else m.p.then(()=>p.wearing===my&&on(),()=>p.wearing===my&&on())}
 /* ---------- flocks in the sky ---------- */
 export function flocks(scene,max=60){
   const g=new THREE.BufferGeometry,q=[],w=[],T=(a,b,c,f)=>{for(const p of[a,b,c]){q.push(...p);w.push(f?Math.abs(p[0]):0)}};

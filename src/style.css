@@ -223,9 +223,9 @@ body.touch #help,body.touch #verb{min-height:40px}#help{order:2}#verb{order:1}#s
 /* every list moves under the finger wherever it is touched, also when the finger starts on a button, a card or a picture */
 :is(#pane,.pb,.pg,#tuPane,#dePane,#gGrid,#stCard,#shift,.sl) :is(button,label,summary,a,canvas,small,b,i,p,div,span,h2,h3){touch-action:pan-y}
 :is(#pane,.pb,.pg,#tuPane,#dePane,#gGrid){touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:rgba(36,18,40,.35) transparent}
-:is(#tabs .tb,.gt,.chips,.fch,.mtw,.slf .ch,#tuTabs,#deTabs,#heroes:not(.reg),.one .tc),:is(#tabs .tb,.gt,.chips,.fch,.mtw,.slf .ch,#tuTabs,#deTabs,#heroes:not(.reg),.one .tc) *{touch-action:pan-x}
+:is(#tabs .tb,.gt,.chips,.fch,.mtw,.shs,.onw,.tg,.vs,.slf .ch,#tuTabs,#deTabs,#heroes:not(.reg),.one .tc),:is(#tabs .tb,.gt,.chips,.fch,.mtw,.shs,.onw,.tg,.vs,.slf .ch,#tuTabs,#deTabs,#heroes:not(.reg),.one .tc) *{touch-action:pan-x}
 /* a row of kinds inside a list goes sideways and lets the list go up and down */
-:is(#pane,.pb,#tuPane,#dePane,#gGrid) :is(.gt,.chips,.fch,.mtw,.slf .ch,.one .tc),:is(#pane,.pb,#tuPane,#dePane,#gGrid) :is(.gt,.chips,.fch,.mtw,.slf .ch,.one .tc) *{touch-action:pan-x pan-y!important}
+:is(#pane,.pb,#tuPane,#dePane,#gGrid) :is(.gt,.chips,.fch,.mtw,.shs,.onw,.tg,.vs,.slf .ch,.one .tc),:is(#pane,.pb,#tuPane,#dePane,#gGrid) :is(.gt,.chips,.fch,.mtw,.shs,.onw,.tg,.vs,.slf .ch,.one .tc) *{touch-action:pan-x pan-y!important}
 .mv,.mv *{touch-action:none!important}.rg input,input[type=range]{touch-action:pan-x!important}
 #pane input,#pane textarea,.reg input{touch-action:manipulation}
 .item.top{background:rgba(255,138,36,.16);border-radius:14px;padding-inline:14px}.item .big{font-size:17px;min-height:52px}

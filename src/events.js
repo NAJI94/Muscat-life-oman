@@ -36,7 +36,7 @@ export function createEvents(C){
     face=(p,x,z,dt)=>{p.h+=angDiff(Math.atan2(x-p.x,z-p.z),p.h)*Math.min(1,dt*6);p.v=0;p.animate(dt,0,G.time);ground(p);p.sync()},
     smoke=(c,dt,k=6)=>{if(Math.random()<dt*k)C.fx.emit(c.s.x+Math.sin(c.s.h)*(c.t.L/2-.5),(c.t.hood||.9)+.1,c.s.z+Math.cos(c.s.h)*(c.t.L/2-.5),{color:'#c9c8c6',up:1.4,sp:.4,life:1.8,size:.5,grow:2.2,a:.3})};
   // an officer at the window of a car that stands before his
-  const officer=(e,A,B,dt,talk=18)=>{const p=e.p;
+  const officer=(e,A,B,dt,talk=11)=>{const p=e.p;
     if(!p){e.p=actor('cop',POLICE);[e.p.x,e.p.z]=door(B,1);e.p.h=B.s.h;slam(B);e.s=0;e.u=0;return false}
     e.u+=dt;const w=inCar(A.s,A.t.W/2+.62,(A.t.seat?.[2]??0)+.05),b=[inCar(B.s,B.t.W/2+.9,B.t.L/2+.6),w];
     if(e.s===0){if(e.u>1.2)A.win=clamp((A.win||0)+dt*1.4,0,1);if(go(p,...b[Math.min(e.k||0,1)],dt,1.7)&&(e.k=(e.k||0)+1)>1||e.u>14){e.s=1;e.u=0}}
@@ -76,7 +76,7 @@ export function createEvents(C){
     breakdown(){let q=null;for(let i=0;i<8&&!q;i++){const s=spot(60,170);if(s&&!seen(s.x,s.z)&&!C.taken(s))q=s}if(!q)return;const o=q.e.w/2-1.1,[x,z]=side(q,o),h=Math.atan2(q.dx,q.dz),A=put(daily(),x,z,h);A.hz=true;A.driver=false;const flat=q.e.len-q.e.b.r-q.s<25||Math.random()<.45,p=actor(any(['drv0','drv1']),LOOKS[Math.random()<.5?0:3]),e={name:'موتر متعطل',x,z,t:0,st:0,icon:flat?null:['⚠','#c98a2b']};const wheel=inCar(A.s,-(A.t.W/2+.55),A.t.zf??1.3),front=inCar(A.s,-.5,A.t.L/2+.75);[p.x,p.z]=flat?wheel:front;ground(p);
       const go1=()=>{free(p);slam(A);A.hz=false;drop(A);return true};e.end=()=>{if(p.used)free(p);if(cars.includes(A)&&A.mode==='script')drop(A)};
       e.up=dt=>{e.t+=dt;if(!cars.includes(A)){free(p);return true}
-        if(e.st===0){if(flat){hold(p,'work',...inCar(A.s,-A.t.W/2,A.t.zf??1.3),dt);if(e.t>75){e.st=2;e.t=0;p.pose='idle'}}else{smoke(A,dt);const n=near(),d=hyp(n.x-p.x,n.z-p.z);hold(p,d<14&&e.t%5<2.4?'wave':e.t%30<16?'phone':'work',d<14?n.x:A.s.x,d<14?n.z:A.s.z,dt);if(e.t>50){e.T=tow(A,()=>{e.tk=1});if(e.T){e.st=1;e.t=0}else e.t=25}}}
+        if(e.st===0){if(flat){hold(p,'work',...inCar(A.s,-A.t.W/2,A.t.zf??1.3),dt);if(e.t>42){e.st=2;e.t=0;p.pose='idle'}}else{smoke(A,dt);const n=near(),d=hyp(n.x-p.x,n.z-p.z);hold(p,d<14&&e.t%5<2.4?'wave':e.t%30<16?'phone':'work',d<14?n.x:A.s.x,d<14?n.z:A.s.z,dt);if(e.t>28){e.T=tow(A,()=>{e.tk=1});if(e.T){e.st=1;e.t=0}else e.t=12}}}
         else if(e.st===1){const T=tasks.find(t=>t.car===A);if(!T)return e.end(),true;const s=T.c.s;T.stay=1;e.k??=0;
           // off the road beside his car while they load it, and then round to the seat beside the driver
           if(T.st<7){const w=[inCar(A.s,-(A.t.W/2+.7),A.t.L/2+.5),e.g??=inCar(A.s,-(A.t.W/2+1.15),-.6)];if(e.k<2){p.pose='idle';if(go(p,...w[e.k],dt,1.8))e.k++}else hold(p,T.st<3&&e.t%20<11?'phone':e.t%14<4?'talk':'idle',T.st<3?s.x:A.s.x,T.st<3?s.z:A.s.z,dt)}
@@ -95,9 +95,9 @@ export function createEvents(C){
     bump(){let q=null;for(let i=0;i<8&&!q;i++){const s=spot(60,170);if(s&&!seen(s.x,s.z)&&!C.taken(s))q=s}if(!q)return;const o=q.e.w/2-1.05,[x,z]=side(q,o),h=Math.atan2(q.dx,q.dz),A=put(daily(),x,z,h),B=put(daily(),0,0,h+.05),g=(A.t.L+B.t.L)/2+.25;B.s.x=x-q.dx*g;B.s.z=z-q.dz*g;A.dmg=[0,.55,0,0];B.dmg=[.5,0,0,0];A.hz=B.hz=true;A.driver=B.driver=false;A.show=B.show=true;const P=[A,B].map((c,i)=>{const p=actor('drv'+i,LOOKS[i?3:0]);[p.x,p.z]=inCar(c.s,-(c.t.W/2+1),i?c.t.L/2-.7:-c.t.L/2+.5);ground(p);return p}),e={name:'حادث بسيط',x,z,t:0,st:0,icon:['!','#c98a2b']};
       e.end=()=>{P.forEach(p=>p.used&&free(p));if(e.p)free(e.p);for(const c of[A,B])if(cars.includes(c)){drop(c)}if(e.c&&!e.c.leaving&&cars.includes(e.c))away(e.c,0)};
       e.up=dt=>{e.t+=dt;if(e.st<2)P.forEach((p,i)=>{const o=P[1-i],a=(e.t+i*4)%12;hold(p,e.st===0&&a<5?i?'phone':'film':a<9?'talk':'idle',a<5&&e.st===0&&!i?(A.s.x+B.s.x)/2:o.x,a<5&&e.st===0&&!i?(A.s.z+B.s.z)/2:o.z,dt)});
-        if(e.st===0&&e.t>8&&!e.c&&(e.tr=(e.tr||0)-dt)<0){e.tr=8;e.c=send('police',{x:B.s.x,z:B.s.z},{gap:11});if(e.c){e.c.siren=true;e.c.beacon=1}else if((e.n=(e.n||0)+1)>4){e.end();return true}}
+        if(e.st===0&&e.t>4&&!e.c&&(e.tr=(e.tr||0)-dt)<0){e.tr=8;e.c=send('police',{x:B.s.x,z:B.s.z},{gap:11});if(e.c){e.c.siren=true;e.c.beacon=1}else if((e.n=(e.n||0)+1)>4){e.end();return true}}
         if(e.st===0&&e.c&&driveOn(e.c,dt)){if(e.c.lost){e.end();return true}slam(e.c);e.p=actor('cop',POLICE);[e.p.x,e.p.z]=door(e.c,1);e.st=1;e.t=0;e.u=0}
-        else if(e.st===1){const m=[(P[0].x+P[1].x)/2,(P[0].z+P[1].z)/2],s=inCar(B.s,-(B.t.W/2+2.1),B.t.L/2);if(e.u||go(e.p,...s,dt,1.7)||e.t>18){e.u+=dt;hold(e.p,e.u%8>4?'text':'talk',...m,dt);if(e.u>17){e.st=2;e.t=0;P.concat(e.p).forEach(p=>p.pose='idle')}}}
+        else if(e.st===1){const m=[(P[0].x+P[1].x)/2,(P[0].z+P[1].z)/2],s=inCar(B.s,-(B.t.W/2+2.1),B.t.L/2);if(e.u||go(e.p,...s,dt,1.7)||e.t>18){e.u+=dt;hold(e.p,e.u%8>4?'text':'talk',...m,dt);if(e.u>10){e.st=2;e.t=0;P.concat(e.p).forEach(p=>p.pose='idle')}}}
         else if(e.st===2){const d=[go(P[0],...inCar(A.s,-(A.t.W/2+.7),0),dt,1.7),go(P[1],...inCar(B.s,-(B.t.W/2+.7),0),dt,1.7),go(e.p,...door(e.c,1),dt,1.7)];if(d.every(Boolean)||e.t>14){slam(A);slam(B);e.end();return true}}};return e},
     /* somebody feels ill in the street; whoever is beside him calls and waits */
     sick(){const p=any(walkers(35,120));if(!p)return;const n=G.peds.filter(q=>q!==p&&!q.fixed&&!q.self&&!q.hurt&&!(q.down>0)&&q.e&&hyp(q.x-p.x,q.z-p.z)<45).sort((a,b)=>hyp(a.x-p.x,a.z-p.z)-hyp(b.x-p.x,b.z-p.z))[0];Object.assign(p,{kx:0,kz:0,av:null,ay:0,down:1e4,hurt:1,cr:null});if(n)lend(n);const e={name:'حالة مرضية',x:p.x,z:p.z,t:0,p,icon:['+','#c8202f'],say:'واحد طايح في الشارع قريب، والإسعاف في الدرب.'},f=n&&(()=>{const q=nearestRoad(M,p.x,p.z,['street','arterial','service'],1),l=q?hyp(p.x-q.x,p.z-q.z)||1:0;/* on the side away from the traffic */return q?[p.x+(p.x-q.x)/l*1.15,p.z+(p.z-q.z)/l*1.15]:[p.x+1.15,p.z]})();
